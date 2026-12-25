@@ -1,0 +1,3739 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/CONTRIBUTING-NODES/">
+      
+      
+        <link rel="prev" href="../../CONTRIBUTING/">
+      
+      
+        <link rel="next" href="../internals/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Adding a tool - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adding-a-node-to-patina" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Adding a tool
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-a-node-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What a node is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-three-files-and-nothing-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The three files (and nothing else)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-declaration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The declaration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. The declaration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-field-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Field types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#311-polymorphic-nodes-grayorcolor-and-likex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1.1 Polymorphic nodes: GrayOrColor and Like("x")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#312-list-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1.2 List parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-parameter-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Parameter types
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-numpy-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The numpy reference
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-wgsl-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The WGSL file
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. The WGSL file">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-what-the-generator-puts-in-front-of-your-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 What the generator puts in front of your file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-the-entry-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 The entry point
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-coordinates-and-wrapping-internals-32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Coordinates and wrapping (internals 3.2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-randomness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Randomness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-optional-inputs-and-atlas-bindings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Optional inputs and atlas bindings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-multi-pass-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Multi-pass nodes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-what-the-harness-checks-and-how-to-read-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. What the harness checks, and how to read failures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. What the harness checks, and how to read failures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-seeing-the-generated-shader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Seeing the generated shader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Running
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-testspec-per-node-knobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 TestSpec: per-node knobs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-worked-example-levels-single-pass-point-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Worked example: levels (single-pass point filter)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-before-you-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Before you commit
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-a-node-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What a node is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-three-files-and-nothing-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The three files (and nothing else)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-declaration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The declaration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. The declaration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-field-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Field types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#311-polymorphic-nodes-grayorcolor-and-likex" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1.1 Polymorphic nodes: GrayOrColor and Like("x")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#312-list-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1.2 List parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-parameter-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Parameter types
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-numpy-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The numpy reference
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-wgsl-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The WGSL file
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. The WGSL file">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-what-the-generator-puts-in-front-of-your-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 What the generator puts in front of your file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-the-entry-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 The entry point
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-coordinates-and-wrapping-internals-32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Coordinates and wrapping (internals 3.2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-randomness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Randomness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-optional-inputs-and-atlas-bindings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Optional inputs and atlas bindings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-multi-pass-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Multi-pass nodes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-what-the-harness-checks-and-how-to-read-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. What the harness checks, and how to read failures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. What the harness checks, and how to read failures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-seeing-the-generated-shader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Seeing the generated shader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Running
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-testspec-per-node-knobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 TestSpec: per-node knobs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-worked-example-levels-single-pass-point-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Worked example: levels (single-pass point filter)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-before-you-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Before you commit
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/CONTRIBUTING-NODES.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="adding-a-node-to-patina">Adding a node to patina<a class="headerlink" href="#adding-a-node-to-patina" title="Permanent link">&para;</a></h1>
+<p>This is the complete guide for adding a texture node, for people and for AI agents. It stands on its own: everything a node needs is here, and the test harness tells you when something is wrong.</p>
+<p>The binding specification is <code>docs/internals.md</code> (sections 1-4 and 8).
+Where this guide and docs/internals.md disagree, docs/internals.md wins; report the difference.</p>
+<h2 id="1-what-a-node-is">1. What a node is<a class="headerlink" href="#1-what-a-node-is" title="Permanent link">&para;</a></h2>
+<p>A node is one entry in the registry: a typed declaration, a WGSL compute shader (or a fixed list of shader
+passes), and a numpy reference that computes the same thing on the CPU. The evaluator runs the WGSL; the tests
+compare it with the reference and check the properties every texture node must have (it tiles, it is
+deterministic, it stays in range, it looks the same at 512 and 2048).</p>
+<h2 id="2-the-three-files-and-nothing-else">2. The three files (and nothing else)<a class="headerlink" href="#2-the-three-files-and-nothing-else" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patina/tex/nodes/&lt;name&gt;.py</code></td>
+<td>The <code>@node(...)</code> declaration (and, for multi-pass nodes, the <code>kernel(...)</code> objects and the <code>passes</code> function).</td>
+</tr>
+<tr>
+<td><code>patina/tex/wgsl/&lt;category&gt;/&lt;name&gt;.wgsl</code></td>
+<td>Helper functions and the <code>main</code> entry point. Nothing else (section 5).</td>
+</tr>
+<tr>
+<td><code>patina/tex/reference/&lt;name&gt;.py</code></td>
+<td>The numpy reference function, and any host maths shared with the node module.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>One module per node. The registry imports every module in <code>patina/tex/nodes/</code> by itself; there is no list
+  to edit, so two people adding nodes never touch the same file.</li>
+<li>Tests are generated from the registry (<code>tests/test_node_properties.py</code>). You do not write property tests.
+  Add a node-specific test file only for behaviour the generic checks cannot see (for example "JFA within
+  1 texel of brute force").</li>
+<li>Do not edit <code>patina/core/</code>, <code>patina/tex/wgsl/rng.wgsl</code>, <code>common.wgsl</code>, <code>patina/tex/wgsl/lib/</code> or
+  <code>tests/test_node_properties.py</code> from a node branch. Use the shared helpers there (section 5.1) instead of
+  copying them. If you need a new shared helper, put it in your node's WGSL file and mention it in your
+  report so it can be moved to <code>common.wgsl</code> or a <code>lib/</code> file once.</li>
+</ul>
+<p>Checklist:</p>
+<ol>
+<li>Pick the name (lower snake case, the recipe function name), category, inputs, outputs, parameters.</li>
+<li>Write the reference first (it is the specification), then the WGSL, then the declaration.</li>
+<li>Run <code>PATINA_DEVICE=cpu .venv/bin/python -m pytest -q -n 4 -k &lt;name&gt;</code> until it is green.</li>
+<li>Run the whole suite once (<code>-n auto</code>), commit the three files.</li>
+</ol>
+<h2 id="3-the-declaration">3. The declaration<a class="headerlink" href="#3-the-declaration" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">node</span><span class="p">,</span> <span class="n">Gray</span><span class="p">,</span> <span class="n">Float</span><span class="p">,</span> <span class="n">Int</span><span class="p">,</span> <span class="n">Seed</span>
+
+<span class="nd">@node</span><span class="p">(</span>
+    <span class="s2">"perlin"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="s2">"noise"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="p">{},</span>                       <span class="c1"># required field inputs, name -&gt; field type, in binding order</span>
+    <span class="n">optional_inputs</span><span class="o">=</span><span class="p">{},</span>              <span class="c1"># inputs that may be unbound (a has_&lt;name&gt; flag is generated)</span>
+    <span class="n">outputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="n">Gray</span><span class="p">},</span> <span class="n">default_output</span><span class="o">=</span><span class="s2">"out"</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">{</span>                         <span class="c1"># order = uniform order; every param needs a doc</span>
+        <span class="s2">"freq"</span><span class="p">:</span> <span class="n">Int</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"lattice cells per tile; an integer, so the noise wraps"</span><span class="p">),</span>
+        <span class="s2">"seed"</span><span class="p">:</span> <span class="n">Seed</span><span class="p">(),</span>
+    <span class="p">},</span>
+    <span class="n">tileable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">res_stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">neighbourhood</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>             <span class="c1"># True for every filter that reads neighbouring texels</span>
+    <span class="n">wgsl</span><span class="o">=</span><span class="s2">"noise/perlin.wgsl"</span><span class="p">,</span> <span class="n">entry</span><span class="o">=</span><span class="s2">"main"</span><span class="p">,</span>
+    <span class="n">reference</span><span class="o">=</span><span class="s2">"patina.tex.reference.perlin:perlin"</span><span class="p">,</span>
+    <span class="n">ranges</span><span class="o">=</span><span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)},</span>      <span class="c1"># promised output range for inputs in [0, 1]</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"Smooth periodic gradient (Perlin) noise around 0.5, in [0, 1]; freq cells across the tile."</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">perlin</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span> <span class="o">...</span>     <span class="c1"># body is not called; keep it `...`</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Unique, lower snake case, <code>^[a-z][a-z0-9_]*$</code>.</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>One of <code>noise</code>, <code>pattern</code>, <code>shape</code>, <code>filter</code>, <code>tone</code>, <code>colour</code>, <code>height</code>, <code>distance</code>, <code>id</code>, <code>math</code>, <code>stack</code>, <code>mesh</code>.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Start at 1. Bump it whenever the output pixels change for the same parameters (it is part of the cache key).</td>
+</tr>
+<tr>
+<td><code>inputs</code>, <code>optional_inputs</code>, <code>outputs</code></td>
+<td>Names lower snake case. Reserved: <code>ctx</code>, <code>params</code>, <code>table</code>, <code>coverage</code>, <code>island_id</code>. A parameter and an input cannot share a name.</td>
+</tr>
+<tr>
+<td><code>default_output</code></td>
+<td>What <code>x</code> means when the recipe writes <code>x</code> instead of <code>x.name</code>. Defaults to the first output.</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td>Typed (table below). Order is the uniform-struct order. Names cannot start with <code>has_</code>.</td>
+</tr>
+<tr>
+<td><code>tileable</code></td>
+<td>The output wraps when every input wraps. Almost every node: <code>True</code>.</td>
+</tr>
+<tr>
+<td><code>res_stable</code></td>
+<td>The output at 512 matches 2048 downsampled. True unless the node is defined in texels on purpose.</td>
+</tr>
+<tr>
+<td><code>neighbourhood</code></td>
+<td><code>True</code> for filters that read other texels (blur, warp, edge detect). It adds the <code>coverage</code> and <code>island_id</code> bindings atlas mode needs later (section 5.5). Point operations (levels, invert) are <code>False</code>.</td>
+</tr>
+<tr>
+<td><code>ranges</code></td>
+<td><code>{output: (lo, hi)}</code>, or a function of the IR params returning that, or <code>None</code> (unbounded). A promise for inputs in [0, 1]; the harness checks it with fuzzed parameters.</td>
+</tr>
+<tr>
+<td><code>doc</code></td>
+<td>One or two plain sentences: what it does and the units of its main parameters. This text becomes the user-facing node docs.</td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>Optional <code>TestSpec(...)</code>, section 7.3.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-field-types">3.1 Field types<a class="headerlink" href="#31-field-types" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Texture format</th>
+<th>WGSL input binding</th>
+<th>numpy array</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Gray</code></td>
+<td><code>r32float</code></td>
+<td><code>texture_2d&lt;f32&gt;</code></td>
+<td><code>(h, w)</code> float32</td>
+<td>read <code>.r</code></td>
+</tr>
+<tr>
+<td><code>Color</code></td>
+<td><code>rgba32float</code></td>
+<td><code>texture_2d&lt;f32&gt;</code></td>
+<td><code>(h, w, 4)</code> float32</td>
+<td>linear RGB, write A = 1</td>
+</tr>
+<tr>
+<td><code>Vec2</code></td>
+<td><code>rg32float</code></td>
+<td><code>texture_2d&lt;f32&gt;</code></td>
+<td><code>(h, w, 2)</code> float32</td>
+<td>slopes, warp vectors (texels or tile fractions: say which in <code>doc</code>)</td>
+</tr>
+<tr>
+<td><code>Vec3</code></td>
+<td><code>rgba32float</code></td>
+<td><code>texture_2d&lt;f32&gt;</code></td>
+<td><code>(h, w, 4)</code> float32</td>
+<td>write W = 0</td>
+</tr>
+<tr>
+<td><code>Id</code></td>
+<td><code>r32uint</code></td>
+<td><code>texture_2d&lt;u32&gt;</code></td>
+<td><code>(h, w)</code> uint32</td>
+<td>0 = none; never filtered or interpolated</td>
+</tr>
+</tbody>
+</table>
+<h3 id="311-polymorphic-nodes-grayorcolor-and-likex">3.1.1 Polymorphic nodes: <code>GrayOrColor</code> and <code>Like("x")</code><a class="headerlink" href="#311-polymorphic-nodes-grayorcolor-and-likex" title="Permanent link">&para;</a></h3>
+<p>A node that does the same thing to a Gray and to a Color field (tone curves, blurs, arithmetic)
+declares a <strong>union</strong> input and a <strong><code>Like</code></strong> output instead of being written twice:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Float</span><span class="p">,</span> <span class="n">GrayOrColor</span><span class="p">,</span> <span class="n">Like</span><span class="p">,</span> <span class="n">node</span>
+
+<span class="nd">@node</span><span class="p">(</span><span class="s2">"invert"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="s2">"tone"</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">GrayOrColor</span><span class="p">},</span> <span class="n">outputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="n">Like</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)},</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Declared type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GrayOrColor</code></td>
+<td>input accepts Gray or Color</td>
+</tr>
+<tr>
+<td><code>Numeric</code></td>
+<td>input accepts Gray, Color, Vec2 or Vec3 (arithmetic)</td>
+</tr>
+<tr>
+<td><code>GrayOrId</code></td>
+<td>input accepts an Id field or a Gray id in [0, 1) (worley); read it with the generated <code>key_&lt;input&gt;(p) -&gt; u32</code> (see <code>tile_random</code>)</td>
+</tr>
+<tr>
+<td><code>Like("x")</code></td>
+<td>output has the type of input <code>x</code></td>
+</tr>
+<tr>
+<td><code>Like("a", "b")</code></td>
+<td>output has the wider type: Gray widens to the other one (Gray + Color = Color); Color with Vec2 is an error</td>
+</tr>
+</tbody>
+</table>
+<p>How it runs: the compiler and the evaluator resolve the types per node instance, and the node is
+<strong>specialised</strong> (<code>decl.specialise({"x": Color})</code>): one generated prelude, one pipeline and one
+test case per resolved type. Your WGSL file is the same for every type. For each input and output
+the specialised prelude adds:</p>
+<ul>
+<li><code>fetch_&lt;input&gt;(p: vec2&lt;i32&gt;) -&gt; vec4&lt;f32&gt;</code>: wrapped load, widened to four channels
+  (Gray <code>v</code> -&gt; <code>(v, v, v, 1)</code>, Color <code>(r, g, b, 1)</code>, Vec2 <code>(x, y, 0, 0)</code>, Vec3 <code>(x, y, z, 0)</code>);</li>
+<li><code>store_&lt;output&gt;(p, v: vec4&lt;f32&gt;)</code>: <code>textureStore</code> that writes the right form for the output type
+  (Gray: <code>v.r</code>; Color: A = 1; Vec3: W = 0);</li>
+<li><code>const &lt;input&gt;_channels: u32</code> and <code>const out_&lt;output&gt;_channels: u32</code> (1 Gray, 3 Color, 2 Vec2, 3 Vec3).</li>
+</ul>
+<p>So most polymorphic shaders compute on <code>vec4</code> and never look at the type:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@compute</span><span class="w"> </span><span class="nd">@workgroup_size</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span>
+<span class="k">fn</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="nd">@builtin</span><span class="p">(</span><span class="nb">global_invocation_id</span><span class="p">)</span><span class="w"> </span><span class="n">gid</span><span class="p">:</span><span class="w"> </span><span class="nb">vec3</span><span class="o">&lt;</span><span class="nb">u32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gid</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">gid</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">vec2</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">gid</span><span class="p">.</span><span class="n">xy</span><span class="p">);</span>
+<span class="w">    </span><span class="n">store_out</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="nb">vec4</span><span class="o">&lt;</span><span class="nb">f32</span><span class="o">&gt;</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">fetch_x</span><span class="p">(</span><span class="n">p</span><span class="p">));</span><span class="w">   </span><span class="c1">// A is reset by store_out</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Branch on <code>x_channels == 1u</code> only to save work or keep a Gray result bit-identical to a scalar version
+(see <code>tone/levels.wgsl</code>). The numpy reference mirrors the helpers with <code>patina.tex.reference.poly</code>
+(<code>fetch</code>, <code>store</code>, <code>type_of(ctx, "x", array)</code>; <code>ctx.type_of(name)</code> gives the resolved type). Multi-pass
+nodes declare their kernels with the same types (<code>inputs={"src": GrayOrColor}, outputs={"dst": Like("src")}</code>);
+<code>plan.dispatch</code> specialises a kernel on the handles you bind, and <code>plan.temp(src.type)</code> (or
+<code>plan.temp(Like("x"))</code>) makes a temporary of the input's type. See <code>blur.py</code>.</p>
+<p>The harness runs a polymorphic node once per tested resolution (<code>-k "levels"</code> runs <code>levels[Gray]</code> and
+<code>levels[Color]</code>; two-input nodes also run the Gray-broadcast case such as <code>add[Gray,Color]</code>). Print a
+specialised shader with <code>get_registry().lookup("levels").specialise({"x": "Color"}).kernel().source()</code>.</p>
+<h3 id="312-list-parameters">3.1.2 List parameters<a class="headerlink" href="#312-list-parameters" title="Permanent link">&para;</a></h3>
+<p><code>Points(default=((0, 0), (1, 1)), lo=, hi=, min_len=, max_len=)</code> (control points, x strictly
+increasing; IR <code>[[x, y], ...]</code>) and <code>ColorStops(default=("#000000", "#ffffff"))</code> (gradient stops; IR
+<code>[[pos, r, g, b], ...]</code> linear; the compiler accepts hex colours, evenly spaced, or <code>(pos, "#hex")</code>
+pairs), <code>Positions(...)</code> (spots in the tile, <code>[[x, y], ...]</code> in 0..1, any order; <code>points</code>) and
+<code>Cells(default=(), hi=, min_len=, max_len=)</code> (grid cells <code>[[column, row], ...]</code>, whole numbers from 0,
+may be empty; <code>pick_cells</code>) are not uniforms: they have no WGSL member. Turn them into the node's <code>table</code>
+(<code>table=fn(ctx, params)</code>, <code>table_type="vec4&lt;f32&gt;"</code>); the shader reads <code>arrayLength(&amp;table)</code> for the
+count. See <code>curve</code> and <code>ramp</code>.</p>
+<p><code>Color</code> is linear. Never convert to sRGB inside a node unless the node is explicitly perceptual (then say so
+in <code>doc</code>, use <code>linear_to_srgb</code>/<code>srgb_to_linear</code> from <code>common.wgsl</code>, and convert back before writing).</p>
+<h3 id="32-parameter-types">3.2 Parameter types<a class="headerlink" href="#32-parameter-types" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Declaration</th>
+<th>IR value</th>
+<th>WGSL member</th>
+<th>What the shader (and the reference) sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Float(lo, hi, default=, doc=)</code></td>
+<td>ranged float</td>
+<td>float</td>
+<td><code>f32</code></td>
+<td>the value</td>
+</tr>
+<tr>
+<td><code>Length(lo, hi, default=, doc=)</code></td>
+<td>a distance</td>
+<td>fraction of the tile width (tiling)</td>
+<td><code>f32</code></td>
+<td><strong>texels</strong>: <code>L * ctx.size.x</code> (the host converts, internals 4.3)</td>
+</tr>
+<tr>
+<td><code>Int(lo, hi, default=, doc=)</code></td>
+<td>ranged integer</td>
+<td>int</td>
+<td><code>i32</code></td>
+<td>the value</td>
+</tr>
+<tr>
+<td><code>Seed(default=0)</code></td>
+<td>node random stream</td>
+<td>u32</td>
+<td><code>u32</code></td>
+<td>the value</td>
+</tr>
+<tr>
+<td><code>Bool(default=False)</code></td>
+<td>flag</td>
+<td>bool</td>
+<td><code>u32</code></td>
+<td>0 or 1 (reference gets a Python bool)</td>
+</tr>
+<tr>
+<td><code>Enum("a", "b", default="a")</code></td>
+<td>choice</td>
+<td>the name</td>
+<td><code>u32</code></td>
+<td>index in declared order (reference gets the name)</td>
+</tr>
+<tr>
+<td><code>Vec2Param(lo, hi, default=(x, y))</code></td>
+<td>float pair</td>
+<td><code>[x, y]</code></td>
+<td><code>vec2&lt;f32&gt;</code></td>
+<td>the pair</td>
+</tr>
+<tr>
+<td><code>IntVec2Param(lo, hi, default=(x, y))</code></td>
+<td>integer pair</td>
+<td><code>[x, y]</code></td>
+<td><code>vec2&lt;i32&gt;</code></td>
+<td>the pair</td>
+</tr>
+<tr>
+<td><code>Vec3Param(lo, hi, default=(x, y, z))</code></td>
+<td>float triple (a direction)</td>
+<td><code>[x, y, z]</code></td>
+<td><code>vec4&lt;f32&gt;</code></td>
+<td><code>(x, y, z, 0)</code></td>
+</tr>
+<tr>
+<td><code>ColorParam(default="#rrggbb" or (r, g, b))</code></td>
+<td>colour</td>
+<td>linear <code>[r, g, b]</code></td>
+<td><code>vec4&lt;f32&gt;</code></td>
+<td><code>(r, g, b, 1)</code> linear</td>
+</tr>
+</tbody>
+</table>
+<p>Rules that follow from the uniform layout (internals 2.3):</p>
+<ul>
+<li>There is no <code>vec3</code> member and no array in Params. A colour is a <code>vec4</code>. Constant tables (weights, gradient
+  stops, palettes) go in the <code>table</code> storage buffer (section 6).</li>
+<li>Frequencies of 2D generators are <code>Int</code> counts per tile, never floats: an integer number of cells per tile
+  is what makes the result wrap.</li>
+<li>Every distance is a <code>Length</code> (or a <code>Float</code> that is clearly a fraction of the tile, if it never needs texels).
+  Never a raw texel count: the node must look the same at every resolution.</li>
+<li>Ranges are what the writer of a recipe can use without breaking the node. The compiler rejects values
+  outside them, and the harness fuzzes inside them, so every in-range combination must give finite output.</li>
+</ul>
+<h2 id="4-the-numpy-reference">4. The numpy reference<a class="headerlink" href="#4-the-numpy-reference" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">levels</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="o">...</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)}</span>
+</code></pre></div>
+<ul>
+<li>Signature: <code>fn(ctx, inputs, params) -&gt; {output name: ndarray}</code> (a bare array is accepted for one output).<ul>
+<li><code>ctx</code>: <code>patina.core.registry.Context</code> with <code>size = (w, h)</code>, <code>seed</code> (the recipe seed), <code>wrap</code>,
+  <code>length_scale</code>.</li>
+<li><code>inputs</code>: numpy arrays by input name (shapes per 3.1). An unbound optional input is absent from the dict.</li>
+<li><code>params</code>: the values the shader sees (table in 3.2: lengths in texels, enum as its name, colour as
+  <code>(r, g, b, 1)</code>).</li>
+</ul>
+</li>
+<li>Mirror the shader step by step in float32 (<code>np.float32</code> scalars, <code>.astype(np.float32)</code>), in the same
+  operation order. The default tolerance is 1e-5 max abs (plus an opt-in relative part, 7.3); float maths is not bit-exact across devices
+  (fused multiply-add, <code>pow</code>, <code>sin</code>), integer hashing is.</li>
+<li>Use <code>patina.tex.reference.rng</code> (<code>hash_seed</code>, <code>hash2</code>, <code>hash3</code>, <code>u01</code>, <code>lowbias32</code>) for randomness. It is the
+  bit-exact mirror of <code>rng.wgsl</code>. Never <code>np.random</code> in a reference.</li>
+<li>Use <code>np.roll</code> for wrapped neighbours (<code>np.roll(a, -k, axis=1)[y, x] == a[y, x + k]</code>).</li>
+<li>Host maths shared by the node and the reference (tap weights, plan of passes) lives in the reference
+  module and is imported by the node module, so both always use the same numbers (see <code>blur</code>).</li>
+</ul>
+<h2 id="5-the-wgsl-file">5. The WGSL file<a class="headerlink" href="#5-the-wgsl-file" title="Permanent link">&para;</a></h2>
+<h3 id="51-what-the-generator-puts-in-front-of-your-file">5.1 What the generator puts in front of your file<a class="headerlink" href="#51-what-the-generator-puts-in-front-of-your-file" title="Permanent link">&para;</a></h3>
+<p>At pipeline build time the generator concatenates, in this order (internals 2.2):</p>
+<ol>
+<li><code>patina/tex/wgsl/rng.wgsl</code>:
+   <code>lowbias32(v: u32) -&gt; u32</code>, <code>hash_seed(seed: u32, node_seed: u32) -&gt; u32</code>,
+   <code>hash2(s: u32, x: u32, y: u32) -&gt; u32</code>, <code>hash3(s, x, y, z) -&gt; u32</code>, <code>u01(h: u32) -&gt; f32</code> (top 24 bits to [0, 1)).</li>
+<li><code>patina/tex/wgsl/common.wgsl</code>:<ul>
+<li><code>wrap_coord(p: i32, n: i32) -&gt; i32</code>, <code>wrap_coord2(p: vec2&lt;i32&gt;, n: vec2&lt;i32&gt;) -&gt; vec2&lt;i32&gt;</code>, <code>clamp_coord2(p, n)</code></li>
+<li><code>load_wrapped(t: texture_2d&lt;f32&gt;, p: vec2&lt;i32&gt;, n: vec2&lt;i32&gt;) -&gt; vec4&lt;f32&gt;</code>, <code>load_clamped(...)</code>,
+   <code>load_wrapped_u(t: texture_2d&lt;u32&gt;, p, n) -&gt; vec4&lt;u32&gt;</code> (n is the texture size: <code>vec2&lt;i32&gt;(ctx.size)</code>)</li>
+<li><code>bilinear_wrap(t, uv: vec2&lt;f32&gt;) -&gt; vec4&lt;f32&gt;</code>, <code>bilinear_clamp(t, uv)</code> (the only sampling path; there are no samplers)</li>
+<li><code>bilinear_wrap_texel(t, c: vec2&lt;f32&gt;)</code> (wrapped bilinear at continuous texel coordinates, centres at integers),
+   <code>sample_off(t, p: vec2&lt;i32&gt;, o: vec2&lt;f32&gt;, n: vec2&lt;i32&gt;)</code> (wrapped bilinear at texel <code>p</code> plus offset <code>o</code>)</li>
+<li><code>wrap_delta(d: i32, n: i32) -&gt; i32</code> (signed periodic difference in (-n/2, n/2]),
+   <code>seed_d2(p, c: vec2&lt;i32&gt;, n: vec2&lt;i32&gt;) -&gt; i32</code> (squared periodic texel distance)</li>
+<li><code>frac1(x: f32)</code> (<code>x - floor(x)</code>), <code>fmod_floor(x, y)</code> (floor modulo)</li>
+<li><code>texel_uv(gid: vec2&lt;u32&gt;, size: vec2&lt;u32&gt;) -&gt; vec2&lt;f32&gt;</code> (texel centre in [0, 1])</li>
+<li><code>fade_cubic(t)</code>, <code>fade_quintic(t)</code>, <code>srgb_to_linear(c: vec3&lt;f32&gt;)</code>, <code>linear_to_srgb(c)</code>, <code>luminance(c)</code></li>
+<li><code>gray4(v: f32) -&gt; vec4&lt;f32&gt;</code> (value for a Gray <code>textureStore</code>)</li>
+</ul>
+</li>
+<li>The shared libraries your file asks for, each once, with a comment line such as
+   <code>// #include "lib/noise.wgsl"</code> anywhere in your file (only files under <code>patina/tex/wgsl/lib/</code>):<ul>
+<li><code>lib/noise.wgsl</code>: <code>noise_lattice_offset</code>, <code>noise_perlin_grad</code>/<code>noise_perlin_at</code> (axis-aligned perlin),
+   <code>noise_bspline_w</code>/<code>noise_value_bspline</code>/<code>noise_value_at</code> (value noise), <code>noise_metric</code>/<code>noise_worley_at</code>,
+   <code>noise_octave_weight(k, fk, n, density)</code>, and fbm's tilted lattice (<code>noise_tilted</code>, <code>noise_tilted_key</code>,
+   <code>noise_tilted_hash</code>, <code>noise_perlin_tilted</code>, <code>noise_value_tilted</code>, <code>noise_floordiv</code>).</li>
+<li><code>lib/pattern.wgsl</code>: <code>exact_phase</code>, <code>wave_shape</code>, <code>periodic_sq</code>/<code>periodic_rho</code>, <code>sd_box</code>, <code>sd_star</code>.</li>
+<li><code>lib/morph.wgsl</code>: <code>morph_op</code> (erode/dilate).</li>
+<li><code>lib/fractal.wgsl</code>: <code>fr_noise</code>/<code>fr_noise2</code> (octaves of gradient noise around 0 that fade at the texel), <code>fr_smooth</code>.</li>
+<li><code>lib/detail.wgsl</code>: <code>dt_holes</code>, <code>dt_bumps</code> (a share of cells holds one), <code>dt_hairline</code> (cracks), <code>dt_pink</code> (equal contrast at
+   every size).
+ Like <code>common.wgsl</code>, a library cannot use <code>ctx</code>, <code>params</code> or a binding: pass values in.</li>
+</ul>
+</li>
+<li><code>struct Ctx</code> and your generated <code>struct Params</code>, bound as <code>ctx</code> and <code>params</code>:<ul>
+<li><code>ctx.size: vec2&lt;u32&gt;</code> (w, h of this pass), <code>ctx.seed: u32</code>, <code>ctx.wrap: u32</code> (1 tiling), <code>ctx.texel_density: f32</code>,
+   <code>ctx.has_coverage: u32</code>, <code>ctx.has_island_id: u32</code>.</li>
+<li><code>params.&lt;name&gt;</code> for each parameter, then <code>params.has_&lt;input&gt;</code> (u32 0/1) for each optional input.</li>
+</ul>
+</li>
+<li>The bindings: each input as a variable with the <strong>input's name</strong> (<code>x</code>, <code>mask</code>); each output as
+   <code>out_&lt;name&gt;</code> (<code>out_out</code>, <code>out_height</code>), <code>texture_storage_2d&lt;FORMAT, write&gt;</code>; <code>table</code> if declared; and for
+   <code>neighbourhood=True</code> nodes also <code>coverage: texture_2d&lt;f32&gt;</code> and <code>island_id: texture_2d&lt;u32&gt;</code>.</li>
+<li>Your file.</li>
+</ol>
+<p>Your file must not declare <code>struct Params</code>, <code>struct Ctx</code>, any <code>@group</code>/<code>@binding</code>, or the RNG functions. The
+lint check rejects them, and they would not compile anyway (duplicate declarations).</p>
+<h3 id="52-the-entry-point">5.2 The entry point<a class="headerlink" href="#52-the-entry-point" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nd">@compute</span><span class="w"> </span><span class="nd">@workgroup_size</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span>
+<span class="k">fn</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="nd">@builtin</span><span class="p">(</span><span class="nb">global_invocation_id</span><span class="p">)</span><span class="w"> </span><span class="n">gid</span><span class="p">:</span><span class="w"> </span><span class="nb">vec3</span><span class="o">&lt;</span><span class="nb">u32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gid</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">gid</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">vec2</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">gid</span><span class="p">.</span><span class="n">xy</span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="n">textureStore</span><span class="p">(</span><span class="n">out_out</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">gray4</span><span class="p">(</span><span class="n">value</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>Workgroup size is always 8 x 8; the evaluator dispatches <code>ceil(w / 8) x ceil(h / 8)</code>. Keep the bounds check.</li>
+<li>Every output texel must be written by every invocation that passes the bounds check (no early return after
+  it): pool textures are reused, so a texel you skip holds the previous node's data.</li>
+<li>Read inputs with <code>textureLoad</code> (or the helpers). There is no <code>textureSample</code>, no sampler, no derivatives
+  (<code>dpdx</code>), no workgroup barriers across texels you did not load yourself, no atomics, no read-write storage.</li>
+<li>An output is never also an input in the same pass. Nodes that need several steps are multi-pass (section 6).</li>
+</ul>
+<h3 id="53-coordinates-and-wrapping-internals-32">5.3 Coordinates and wrapping (internals 3.2)<a class="headerlink" href="#53-coordinates-and-wrapping-internals-32" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Texel (0, 0) is the top-left, y grows down. The centre of texel (x, y) is <code>(x + 0.5, y + 0.5)</code>.</li>
+<li>Normalised coordinate: <code>uv = texel_uv(gid.xy, ctx.size)</code>.</li>
+<li>Lattice maths at the texel centre: <code>u = (f32(gid.x) + 0.5) * f32(freq) / f32(ctx.size.x)</code>; cell index
+  <code>u32(floor(u)) % freq</code>, next cell <code>(i + 1u) % freq</code>. That <code>% freq</code> is what makes a generator wrap.</li>
+<li>Neighbours: always <code>load_wrapped(t, p + offset, vec2&lt;i32&gt;(ctx.size))</code>. For any integer that can be negative
+  use <code>wrap_coord(p, n)</code>: never <code>%</code> on a signed value that can be negative, not even the <code>((p % n) + n) % n</code>
+  idiom. WGSL <code>%</code> keeps the sign of the dividend, and on the NVIDIA Vulkan driver signed <code>%</code> with a negative
+  dividend is simply wrong (<code>-1 % 6</code> gives 3); with power-of-two sizes and counts the error hides, so the
+  harness at 64/128 px does not catch it. <code>u32 % u32</code> on non-negative values is safe everywhere. The lint
+  check rejects the idiom.</li>
+<li>For a field of another size (decimated passes) use <code>vec2&lt;i32&gt;(textureDimensions(t))</code> as <code>n</code>.</li>
+<li>Cell choices must come out the same on every device (lavapipe, NVIDIA, AMD), also for a texel that sits
+  exactly on a border. Tiles are square powers of two, so texel centres <code>(x + 0.5) / n</code> and <code>u * count</code> are
+  exact in f32; keep every value a decision depends on exact too:<ul>
+<li>compare exact quantities: an offset from the texel centre (<code>xp - (k + 0.5)</code>, exact) against a small
+  random offset, not <code>xp</code> against <code>k + 0.5 + offset</code> (one ulp of <code>k</code>, and fma contraction rounds it
+  differently per device);</li>
+<li>when a choice compares two float expressions that are equal in real arithmetic at some texels (hexagon
+  edges and vertices, <code>PITCH * PITCH</code> for 3/4), do it in integers on the texel centre's exact rational
+  form (<code>tile_hex</code> in <code>pattern/tiles.wgsl</code>);</li>
+<li>break ties the same way in the reference and the shader (strict <code>&lt;</code> in a fixed loop order: the first,
+  lowest candidate wins).
+Continuous outputs (distances, uv, heights) can stay float; only discontinuous ones (ids, which cell)
+need this. GPU runs (<code>PATINA_DEVICE=gpu</code>) check it.</li>
+</ul>
+</li>
+</ul>
+<h3 id="54-randomness">5.4 Randomness<a class="headerlink" href="#54-randomness" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A node's stream: <code>let s = hash_seed(ctx.seed, params.seed);</code> (needs a <code>Seed()</code> parameter).</li>
+<li>Per lattice point: <code>hash2(s, ix, iy)</code>; per point and layer: <code>hash3(s, ix, iy, k)</code>; sub-streams: <code>hash_seed(s, k)</code>.</li>
+<li>To a float in [0, 1): <code>u01(h)</code>. Do not derive randomness from texel coordinates when the node is meant to be
+  resolution-stable: hash lattice coordinates (cells), not texels.</li>
+<li>Results never depend on evaluation order or on other nodes, so adding a node to a recipe never changes
+  another node's output.</li>
+</ul>
+<h3 id="55-optional-inputs-and-atlas-bindings">5.5 Optional inputs and atlas bindings<a class="headerlink" href="#55-optional-inputs-and-atlas-bindings" title="Permanent link">&para;</a></h3>
+<ul>
+<li>An unbound optional input is a 1 x 1 dummy and <code>params.has_&lt;name&gt; == 0u</code>. Check the flag before reading:
+  <code>var m = 1.0; if (params.has_mask == 1u) { m = textureLoad(mask, p, 0).r; }</code>.</li>
+<li><code>neighbourhood=True</code> nodes get <code>coverage</code> and <code>island_id</code>. In tiling materials (<code>ctx.wrap == 1u</code>) they are
+  dummies and <code>ctx.has_coverage == 0u</code>; they are for mesh atlases (island-aware filtering); declaring
+  them now keeps the shader signature stable.</li>
+</ul>
+<h2 id="6-multi-pass-nodes">6. Multi-pass nodes<a class="headerlink" href="#6-multi-pass-nodes" title="Permanent link">&para;</a></h2>
+<p>Separable filters, decimation and jump flooding need several dispatches with intermediate textures. Declare
+the kernels and a <code>passes</code> function. The worked example is <code>patina/tex/nodes/blur.py</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gray</span><span class="p">,</span> <span class="n">Length</span><span class="p">,</span> <span class="n">TestSpec</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">patina.tex.reference.blur</span><span class="w"> </span><span class="kn">import</span> <span class="n">blur_plan</span><span class="p">,</span> <span class="n">gaussian_weights</span>
+
+<span class="n">BLUR_AXIS</span> <span class="o">=</span> <span class="n">kernel</span><span class="p">(</span>
+    <span class="s2">"blur_axis"</span><span class="p">,</span> <span class="s2">"filter/blur_axis.wgsl"</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">[(</span><span class="s2">"axis"</span><span class="p">,</span> <span class="s2">"vec2&lt;i32&gt;"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"radius"</span><span class="p">,</span> <span class="s2">"i32"</span><span class="p">)],</span>   <span class="c1"># raw WGSL types, uniform order</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"src"</span><span class="p">:</span> <span class="n">Gray</span><span class="p">},</span> <span class="n">outputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"dst"</span><span class="p">:</span> <span class="n">Gray</span><span class="p">},</span>         <span class="c1"># bound as `src` and `out_dst`</span>
+    <span class="n">table</span><span class="o">=</span><span class="s2">"f32"</span><span class="p">,</span> <span class="n">neighbourhood</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>                     <span class="c1"># `table: array&lt;f32&gt;` at group 0 binding 2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">blur_passes</span><span class="p">(</span><span class="n">plan</span><span class="p">):</span>
+    <span class="n">f</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">blur_plan</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">],</span> <span class="n">plan</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">size</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>   <span class="c1"># params: shader values (texels)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">gaussian_weights</span><span class="p">(</span><span class="n">sigma</span><span class="p">)</span>
+    <span class="n">src</span><span class="p">,</span> <span class="n">out</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">input</span><span class="p">(</span><span class="s2">"x"</span><span class="p">),</span> <span class="n">plan</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="s2">"out"</span><span class="p">)</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">temp</span><span class="p">(</span><span class="n">Gray</span><span class="p">)</span>                                            <span class="c1"># pool texture, lives for this node</span>
+    <span class="n">plan</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">BLUR_AXIS</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"axis"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"radius"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">},</span>
+                  <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"src"</span><span class="p">:</span> <span class="n">src</span><span class="p">},</span> <span class="n">outputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"dst"</span><span class="p">:</span> <span class="n">t</span><span class="p">},</span> <span class="n">table</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"blur_x"</span><span class="p">)</span>
+    <span class="n">plan</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">BLUR_AXIS</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"axis"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"radius"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">},</span>
+                  <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"src"</span><span class="p">:</span> <span class="n">t</span><span class="p">},</span> <span class="n">outputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"dst"</span><span class="p">:</span> <span class="n">out</span><span class="p">},</span> <span class="n">table</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"blur_y"</span><span class="p">)</span>
+
+<span class="nd">@node</span><span class="p">(</span><span class="s2">"blur"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="s2">"filter"</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">passes</span><span class="o">=</span><span class="n">blur_passes</span><span class="p">,</span> <span class="n">kernels</span><span class="o">=</span><span class="p">(</span><span class="n">BLUR_AXIS</span><span class="p">,</span> <span class="n">BLUR_DOWN</span><span class="p">,</span> <span class="n">BLUR_UP</span><span class="p">))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">blur</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span> <span class="o">...</span>
+</code></pre></div>
+<p><code>PassPlan</code> API:</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plan.ctx</code></td>
+<td><code>Context</code> (<code>size</code>, <code>seed</code>, <code>wrap</code>, <code>length_scale</code>)</td>
+</tr>
+<tr>
+<td><code>plan.params</code></td>
+<td>the node's params as the shader would see them (Length in texels, Enum name, Bool, <code>(r, g, b, 1)</code>)</td>
+</tr>
+<tr>
+<td><code>plan.input(name)</code></td>
+<td>handle of an input; <code>None</code> for an unbound optional input</td>
+</tr>
+<tr>
+<td><code>plan.output(name)</code></td>
+<td>handle of an output (full size)</td>
+</tr>
+<tr>
+<td><code>plan.temp(type, size=None)</code></td>
+<td>a pool texture of that type and size (default: full size)</td>
+</tr>
+<tr>
+<td><code>plan.dispatch(kernel, params=, inputs=, outputs=, size=None, table=None, label=)</code></td>
+<td>one compute pass; <code>size</code> defaults to the first output's size and becomes <code>ctx.size</code> inside the kernel</td>
+</tr>
+<tr>
+<td><code>plan.warn(code, message, hint=None, data=None)</code></td>
+<td>a render-time warning for this node (a <code>W</code> code from <code>patina/core/diagnostics.py</code>); the evaluator returns it in <code>EvalResult.warnings</code> with the node id, and <code>render</code>, <code>inspect</code> and <code>sheet</code> print it. <code>waves</code> reports W260 this way.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Every kernel the function can dispatch must be listed in <code>kernels=</code> (the lint and echo checks use it).</li>
+<li>Kernel input and output names are free (<code>src</code>, <code>dst</code>); the output variable is <code>out_&lt;name&gt;</code>.</li>
+<li>A kernel that needs a different binding set needs its own WGSL file (each file is compiled with its own
+  kernel's prelude).</li>
+<li><code>passes</code> runs on the host for every evaluation: keep it cheap (no numpy over whole images).</li>
+<li>The <code>table</code> is a float32 array (<code>f32</code>: 1-D; <code>vec4&lt;f32&gt;</code>: shape <code>(n, 4)</code>), never empty.</li>
+<li>A reduction whose result is a few numbers (a min/max, a sum) declares a fixed-size output with
+  <code>output_sizes={"range": (1, 1)}</code>; <code>plan.output("range")</code> then has that size, and the evaluator reads
+  it back as a <code>(1, 1, ...)</code> array. Roll and resolution checks do not apply to such an output: skip them
+  with a reason and test the values directly (see <code>stack_hnorm</code> in <code>patina/tex/nodes/stack_internal.py</code>).</li>
+<li>Single-pass nodes can also have a table: <code>table=fn(ctx, params) -&gt; ndarray</code>, <code>table_type="f32"</code>.</li>
+</ul>
+<h2 id="7-what-the-harness-checks-and-how-to-read-failures">7. What the harness checks, and how to read failures<a class="headerlink" href="#7-what-the-harness-checks-and-how-to-read-failures" title="Permanent link">&para;</a></h2>
+<p><code>tests/test_node_properties.py</code> runs these for every registered node (<code>patina/testing/properties.py</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Applies to</th>
+<th>Passes when</th>
+<th>Typical cause of a failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_lint</code></td>
+<td>all</td>
+<td>the WGSL declares no Params/Ctx/binding/RNG and uses <code>@workgroup_size(8, 8)</code></td>
+<td>copied a probe shader with its own struct</td>
+</tr>
+<tr>
+<td><code>test_param_echo</code></td>
+<td>all kernels</td>
+<td>a GPU shader reads every Params member back and the bits equal what the parameter types promise</td>
+<td>a new parameter type, a hand-packed value, or a type whose WGSL member does not match its packing</td>
+</tr>
+<tr>
+<td><code>test_reference</code></td>
+<td>nodes with <code>reference</code></td>
+<td>WGSL vs numpy error <code>&lt;= reference_tol + reference_rtol * \|ref\|</code> (<code>reference_rtol</code> is 0 unless declared) at 64 and 128 px, defaults plus 3 fuzzed parameter sets, optional inputs bound in half the cases</td>
+<td>different operation order, f64 in numpy, off-by-half-texel, <code>mix</code> vs <code>a + (b - a) * t</code> near the tolerance</td>
+</tr>
+<tr>
+<td><code>test_seam</code></td>
+<td>tileable generators</td>
+<td>the step across the right/left (and bottom/top) border is at most 1.5x the mean interior step, for the field and its first derivative</td>
+<td>lattice index without <code>% freq</code>, float frequency, texel-space hashing</td>
+</tr>
+<tr>
+<td><code>test_roll</code></td>
+<td>tileable nodes with inputs</td>
+<td><code>f(roll(x, k)) == roll(f(x), k)</code> within <code>roll_tol</code> for random shifts, defaults plus 3 fuzzed parameter sets, optional inputs bound in half the cases</td>
+<td>a <code>textureLoad</code> without wrapping, clamping at the border, position-dependent maths</td>
+</tr>
+<tr>
+<td><code>test_determinism</code></td>
+<td>all</td>
+<td>same parameters give identical bytes; changing a <code>Seed</code> param or the recipe seed changes the output; adding unrelated nodes before it (rendered in the same evaluation, so their textures go through the pool) does not</td>
+<td>reading uninitialised texels, using texel order, ignoring <code>ctx.seed</code></td>
+</tr>
+<tr>
+<td><code>test_fresh_process</code></td>
+<td>all</td>
+<td>a new Python process renders identical bytes</td>
+<td>hidden global state on the host side</td>
+</tr>
+<tr>
+<td><code>test_ranges</code></td>
+<td>all</td>
+<td>no NaN/Inf, and outputs inside <code>ranges</code>, for defaults plus 19 fuzzed in-range parameter sets (inputs uniform in [0, 1])</td>
+<td><code>pow</code> of a negative base, division by a parameter that can be 0, <code>log(0)</code>, a range that is too tight</td>
+</tr>
+<tr>
+<td><code>test_resolution</code></td>
+<td><code>res_stable</code> nodes</td>
+<td>2048 (box-downsampled x4) vs 512, inputs with 16-32 cycles per tile, for the defaults and each Float/Length/Int parameter at the top of its range: mean abs difference <code>&lt;= res_tol</code> and <code>&lt;= res_rel_tol</code> x what the node does at 512 (<code>\|f(x) - x\|</code> for filters, the output's mean deviation for generators) plus a small floor</td>
+<td>a length, radius or frequency in texels instead of tile fractions</td>
+</tr>
+</tbody>
+</table>
+<p>Limit of <code>test_param_echo</code> for multi-pass nodes: each kernel is packed from its own declared <code>params=[...]</code>
+list with random values, so the check proves the struct and the packer agree, but never sees the values
+your <code>passes()</code> function actually sends. A wrong value in <code>plan.dispatch(..., params={...})</code> (texels vs tile
+fractions, a swapped axis) is caught only by <code>test_reference</code>, <code>test_roll</code> and <code>test_resolution</code>, so give
+multi-pass nodes a numpy reference.</p>
+<p>Failure messages start with <code>[&lt;node&gt;] &lt;check&gt;:</code> and say what differed, by how much, and with which parameters,
+for example:</p>
+<div class="highlight"><pre><span></span><code>[bad_blur_clamp] roll: out: shifting the input by (61, 52) changed the output by 0.324 (&gt; 1e-05) beyond the
+same shift; params {'radius': 3}. The node does not wrap (check every textureLoad goes through load_wrapped/wrap_coord)
+[bad_layout] param_echo: kernel bad_layout: uniform words read back ['0x271', '0x3f65afce'] but the declared
+parameter types promise ['0x3f200642', '0x3f65afce']; ...
+[bad_noise_nowrap] seam: out: step across the columns seam 0.264 &gt; 1.5 x interior step 0.01879 (params {'freq': 8, 'seed': 0})
+</code></pre></div>
+<p>Reproduce one case by hand:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_evaluator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_registry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">patina.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">properties</span> <span class="k">as</span> <span class="n">P</span>
+<span class="n">ev</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">get_evaluator</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">spec</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">get_registry</span><span class="p">()</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"levels"</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">run_node</span><span class="p">(</span><span class="n">ev</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">full_params</span><span class="p">({</span><span class="s2">"gamma"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">}),</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">my_gray_array</span><span class="p">},</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">))</span>
+</code></pre></div>
+<p>Any record on the <code>wgpu</code> logger fails the test too (the plugin in <code>patina/testing/pytest_plugin.py</code>); the
+message is the wgpu validation text. Errors from the evaluator are <code>EvaluationError</code> with internals 8.2
+diagnostics: <code>E502</code> (WGSL or pipeline error; the message has the compiler's line and column, counted in the
+generated source: print <code>kernel.source()</code> to see it), <code>E501</code> (NaN/Inf, names the node).</p>
+<h3 id="71-seeing-the-generated-shader">7.1 Seeing the generated shader<a class="headerlink" href="#71-seeing-the-generated-shader" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_registry</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_registry</span><span class="p">()</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"perlin"</span><span class="p">)</span><span class="o">.</span><span class="n">kernel</span><span class="p">()</span><span class="o">.</span><span class="n">source</span><span class="p">())</span>       <span class="c1"># single-pass</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_registry</span><span class="p">()</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"levels"</span><span class="p">)</span><span class="o">.</span><span class="n">specialise</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="s2">"Color"</span><span class="p">})</span><span class="o">.</span><span class="n">kernel</span><span class="p">()</span><span class="o">.</span><span class="n">source</span><span class="p">())</span>  <span class="c1"># polymorphic</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_registry</span><span class="p">()</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s2">"blur"</span><span class="p">)</span><span class="o">.</span><span class="n">kernels</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">specialise</span><span class="p">({</span><span class="s2">"src"</span><span class="p">:</span> <span class="s2">"Gray"</span><span class="p">})</span><span class="o">.</span><span class="n">source</span><span class="p">())</span>  <span class="c1"># one pass kernel</span>
+</code></pre></div>
+<h3 id="72-running">7.2 Running<a class="headerlink" href="#72-running" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nv">PATINA_DEVICE</span><span class="o">=</span>cpu<span class="w"> </span>.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>-k<span class="w"> </span>levels<span class="w">      </span><span class="c1"># one node</span>
+<span class="nv">PATINA_DEVICE</span><span class="o">=</span>cpu<span class="w"> </span>.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-n<span class="w"> </span>auto<span class="w">               </span><span class="c1"># everything</span>
+</code></pre></div>
+<ul>
+<li><code>PATINA_DEVICE=cpu</code> is lavapipe, the test device of record.</li>
+<li><code>-n</code> (pytest-xdist) runs tests in worker processes. A wgpu error at <code>queue.submit</code> aborts the whole process
+  (it cannot be caught); with <code>-n</code>, that fails one test and the run goes on. Use <code>-n 4</code> or <code>-n auto</code>. Without
+  <code>-n</code>, the same abort ends the run with no report.</li>
+<li>Keep test sizes small (the harness uses 64-128 px; only the resolution check renders 512 and 2048).</li>
+<li>The suite must stay under 2 minutes on lavapipe. A node whose checks take more than a few seconds needs a
+  cheaper default or a smaller <code>TestSpec.size</code>.</li>
+</ul>
+<h3 id="73-testspec-per-node-knobs">7.3 <code>TestSpec</code>: per-node knobs<a class="headerlink" href="#73-testspec-per-node-knobs" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">tests</span><span class="o">=</span><span class="n">TestSpec</span><span class="p">(</span><span class="n">reference_tol</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">reference_rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">roll_tol</span><span class="o">=</span><span class="n">blur_roll_tol</span><span class="p">,</span> <span class="n">res_tol</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">res_rel_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+               <span class="n">res_limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"freq"</span><span class="p">:</span> <span class="mi">128</span><span class="p">},</span> <span class="n">size</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span>
+               <span class="n">skip</span><span class="o">=</span><span class="p">(),</span> <span class="n">skip_reason</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">fuzz_overrides</span><span class="o">=</span><span class="p">{</span><span class="s2">"freq"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">rng</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">))})</span>
+</code></pre></div>
+<ul>
+<li><code>reference_tol</code> (default 1e-5): raise it only for long accumulations (blur uses 1e-4) and say why in a comment.</li>
+<li><code>reference_rtol</code> (default 0): a relative part added to <code>reference_tol</code>. A texel passes when
+  <code>|gpu - ref| &lt;= reference_tol + reference_rtol * |ref|</code>. Use it only when the output can be large (hundreds
+  and up) and comes from an operation GPUs do not round exactly: WGSL allows <code>a / b</code> to be off by 2.5 ulp, and
+  NVIDIA computes it through a reciprocal, so a quotient of 2000 is off by 1-2 ulp (1e-4) there while
+  lavapipe and numpy agree to the bit. The value is <code>4 * FP32_EPS</code> (4 ulp of fp32, <code>FP32_EPS = 2**-23</code> from
+  <code>patina.core.registry</code>), never more; <code>div</code> and <code>remap</code> use it. A large relative error (a wrong cell, a
+  wrong operation order) still fails, and nodes with outputs around 1 gain nothing from it.</li>
+<li><code>reference_tie_share</code> (default none): the same for float outputs that jump where a near-tie decides which
+  shape is on top (<code>weave</code>: the shade of the topmost fibre), as <code>{output: share}</code>. The output that decides (the
+  height) must keep the tolerance everywhere.</li>
+<li><code>reference_id_share</code> (default 0, exact): the largest share of texels of an <code>Id</code> output that may differ from
+  numpy. Only for ids picked by comparing two float distances (the nearer crack or cell), where a texel on a
+  near-tie flips between devices however the comparison is written; first make the distances as
+  device-stable as you can (no finite difference of a large value), then show in the node's own tests that
+  every flip is a near-tie (the distance output agrees there). <code>fractures</code> uses 0.001: 8 flips in 4.9 M
+  texels over 300 fuzzed cases on an NVIDIA GPU. Float outputs keep their tolerance.</li>
+<li><code>roll_tol</code>: a float or <code>fn(params, size, shift) -&gt; float</code> (params as the shader sees them). Approximate paths
+  that are not exactly shift-invariant (decimation) return a looser bound for shifts that are not multiples
+  of their factor; see <code>blur_roll_tol</code>.</li>
+<li><code>res_tol</code> (default 0.01 mean abs) and <code>res_rel_tol</code> (default 0.1, relative to <code>|f(x) - x|</code> or the output's
+  spread): white-noise-like outputs at a fixed lattice are fine; anything defined per texel is not
+  res-stable, declare <code>res_stable=False</code> instead of raising these.</li>
+<li><code>res_limits</code>: param name -&gt; the largest value the resolution check uses, for values that a 512 px render
+  cannot resolve (perlin caps <code>freq</code> at 128: 256 cells are 2 texels each at 512). Say why in a comment.</li>
+<li><code>skip</code> + <code>skip_reason</code>: only when a check cannot apply (for example roll invariance for a node that is
+  deliberately position-dependent, which must then be <code>tileable=False</code>). Never skip to get green. The names are the
+  tests of the table above without <code>test_</code>; any other name is an error.</li>
+<li><code>fuzz_overrides</code>: restrict fuzzing to a meaningful sub-range when the full declared range is valid but too
+  slow for tests (huge frequencies). Prefer tightening the declared range.</li>
+</ul>
+<h2 id="8-worked-example-levels-single-pass-point-filter">8. Worked example: <code>levels</code> (single-pass point filter)<a class="headerlink" href="#8-worked-example-levels-single-pass-point-filter" title="Permanent link">&para;</a></h2>
+<p>This is a Gray-only form of <code>levels</code>, the simplest shape to start from. The file in the
+repository is now its polymorphic version (section 3.1.1: <code>GrayOrColor</code> -&gt; <code>Like("x")</code>, <code>fetch_x</code> /
+<code>store_out</code>, reference through <code>patina.tex.reference.poly</code>); its Gray results are bit-identical to this one.</p>
+<p>Reference, <code>patina/tex/reference/levels.py</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">F32</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">levels</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">inputs</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">F32</span><span class="p">)</span>
+    <span class="n">in_lo</span><span class="p">,</span> <span class="n">in_hi</span> <span class="o">=</span> <span class="n">F32</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"in_lo"</span><span class="p">]),</span> <span class="n">F32</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"in_hi"</span><span class="p">])</span>
+    <span class="n">out_lo</span><span class="p">,</span> <span class="n">out_hi</span> <span class="o">=</span> <span class="n">F32</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"out_lo"</span><span class="p">]),</span> <span class="n">F32</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"out_hi"</span><span class="p">])</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">in_hi</span> <span class="o">-</span> <span class="n">in_lo</span><span class="p">,</span> <span class="n">F32</span><span class="p">(</span><span class="mf">1e-6</span><span class="p">))</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">in_lo</span><span class="p">)</span> <span class="o">/</span> <span class="n">d</span><span class="p">,</span> <span class="n">F32</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">F32</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">t</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">power</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">F32</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">/</span> <span class="n">F32</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">])),</span> <span class="n">F32</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">F32</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="p">(</span><span class="n">out_lo</span> <span class="o">+</span> <span class="p">(</span><span class="n">out_hi</span> <span class="o">-</span> <span class="n">out_lo</span><span class="p">)</span> <span class="o">*</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">F32</span><span class="p">)}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">levels_range</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"out_lo"</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s2">"out_hi"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">))}</span>
+</code></pre></div>
+<p>Shader, <code>patina/tex/wgsl/tone/levels.wgsl</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@compute</span><span class="w"> </span><span class="nd">@workgroup_size</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span>
+<span class="k">fn</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="nd">@builtin</span><span class="p">(</span><span class="nb">global_invocation_id</span><span class="p">)</span><span class="w"> </span><span class="n">gid</span><span class="p">:</span><span class="w"> </span><span class="nb">vec3</span><span class="o">&lt;</span><span class="nb">u32</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gid</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">gid</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">size</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">vec2</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">gid</span><span class="p">.</span><span class="n">xy</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">textureLoad</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">r</span><span class="p">;</span><span class="w">               </span><span class="c1">// input binding is named after the input</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">params</span><span class="p">.</span><span class="n">in_hi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">in_lo</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-6</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clamp</span><span class="p">((</span><span class="n">v</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">in_lo</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">var</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span><span class="w">                                  </span><span class="c1">// pow(0, y) is undefined in WGSL</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pow</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">gamma</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">textureStore</span><span class="p">(</span><span class="n">out_out</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">gray4</span><span class="p">(</span><span class="n">params</span><span class="p">.</span><span class="n">out_lo</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">params</span><span class="p">.</span><span class="n">out_hi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">params</span><span class="p">.</span><span class="n">out_lo</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Declaration, <code>patina/tex/nodes/levels.py</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Float</span><span class="p">,</span> <span class="n">Gray</span><span class="p">,</span> <span class="n">node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">patina.tex.reference.levels</span><span class="w"> </span><span class="kn">import</span> <span class="n">levels_range</span>
+
+<span class="nd">@node</span><span class="p">(</span>
+    <span class="s2">"levels"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="s2">"tone"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">Gray</span><span class="p">},</span>
+    <span class="n">outputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"out"</span><span class="p">:</span> <span class="n">Gray</span><span class="p">},</span> <span class="n">default_output</span><span class="o">=</span><span class="s2">"out"</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"in_lo"</span><span class="p">:</span> <span class="n">Float</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"input value that maps to out_lo"</span><span class="p">),</span>
+        <span class="s2">"in_hi"</span><span class="p">:</span> <span class="n">Float</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"input value that maps to out_hi"</span><span class="p">),</span>
+        <span class="s2">"gamma"</span><span class="p">:</span> <span class="n">Float</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"midtone curve; above 1 brightens"</span><span class="p">),</span>
+        <span class="s2">"out_lo"</span><span class="p">:</span> <span class="n">Float</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"output for inputs at or below in_lo"</span><span class="p">),</span>
+        <span class="s2">"out_hi"</span><span class="p">:</span> <span class="n">Float</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"output for inputs at or above in_hi"</span><span class="p">),</span>
+    <span class="p">},</span>
+    <span class="n">tileable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">res_stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">wgsl</span><span class="o">=</span><span class="s2">"tone/levels.wgsl"</span><span class="p">,</span> <span class="n">entry</span><span class="o">=</span><span class="s2">"main"</span><span class="p">,</span>
+    <span class="n">reference</span><span class="o">=</span><span class="s2">"patina.tex.reference.levels:levels"</span><span class="p">,</span>
+    <span class="n">ranges</span><span class="o">=</span><span class="n">levels_range</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"Remaps x: values from in_lo to in_hi stretch to out_lo..out_hi (clamped), with a gamma curve."</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">levels</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">in_lo</span><span class="p">,</span> <span class="n">in_hi</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">out_lo</span><span class="p">,</span> <span class="n">out_hi</span><span class="p">):</span> <span class="o">...</span>
+</code></pre></div>
+<p>What made it pass, and what would have failed:</p>
+<ul>
+<li><code>pow(t, ...)</code> at <code>t == 0</code>: guarded, otherwise <code>test_ranges</code> can see NaN on some drivers.</li>
+<li><code>in_hi &lt; in_lo</code> is inside the declared ranges, so the fuzz hits it: <code>max(in_hi - in_lo, 1e-6)</code> plus the
+  clamp keeps it finite.</li>
+<li><code>ranges</code> is a function because the output range depends on <code>out_lo</code>/<code>out_hi</code>.</li>
+<li><code>levels</code> reads only its own texel, so <code>neighbourhood=False</code> and roll invariance holds exactly.</li>
+</ul>
+<p>The other exemplars: <code>perlin</code> (generator: lattice, <code>% freq</code>, seed stream, quintic fade, a per-stream
+sub-cell lattice offset so related noises do not share lattice lines;
+<code>patina/tex/nodes/perlin.py</code>) and <code>blur</code> (multi-pass, table, decimation path, custom roll tolerance;
+<code>patina/tex/nodes/blur.py</code>, <code>patina/tex/reference/blur.py</code>). <code>const_gray</code>/<code>const_color</code> are the minimal case.</p>
+<h2 id="9-pitfalls">9. Pitfalls<a class="headerlink" href="#9-pitfalls" title="Permanent link">&para;</a></h2>
+<ul>
+<li>WGSL <code>%</code> keeps the sign of the dividend; <code>u32</code> arithmetic wraps silently; <code>i32(f)</code> truncates toward zero
+  (use <code>floor</code> first for negative values).</li>
+<li><code>pow(x, y)</code> is undefined for <code>x &lt; 0</code> and for <code>x == 0, y &lt;= 0</code>; <code>log(0)</code> is <code>-inf</code>; <code>sqrt</code> of a negative is NaN;
+  <code>normalize(vec2(0))</code> is NaN. Guard all of them.</li>
+<li><code>mix(a, b, t)</code> is <code>a * (1 - t) + b * t</code>; numpy <code>a + (b - a) * t</code> differs in the last bits (fine within 1e-5,
+  not bit-exact).</li>
+<li>numpy promotes <code>float32 * python float</code> to float32 but <code>float32 * np.float64</code> to float64: wrap constants in
+  <code>np.float32(...)</code>.</li>
+<li>Gray outputs: <code>textureStore(out_x, p, gray4(v))</code>. Colour outputs: <code>vec4(rgb, 1.0)</code>. Vec3: <code>vec4(v, 0.0)</code>.
+  Id outputs: <code>vec4&lt;u32&gt;(id, 0u, 0u, 0u)</code>.</li>
+<li>Lengths arrive in texels; frequencies are integers per tile. A constant like <code>radius = 3</code> texels makes the
+  node resolution-dependent (and <code>test_resolution</code> fails).</li>
+<li>The reference must not import from <code>patina.tex.nodes</code> (circular imports); the node imports from the reference.</li>
+<li>Do not keep state between calls in the node module (<code>passes</code> must be a pure function of <code>plan</code>).</li>
+</ul>
+<h2 id="10-before-you-commit">10. Before you commit<a class="headerlink" href="#10-before-you-commit" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>PATINA_DEVICE=cpu .venv/bin/python -m pytest -q -n auto</code> is green, with no new skips except ones that
+  carry a real <code>skip_reason</code>.</li>
+<li>The declaration <code>doc</code> and every parameter <code>doc</code> are filled in, in plain words, with units.</li>
+<li>Regenerate the node reference: <code>PATINA_DEVICE=cpu .venv/bin/python -m patina.docs_gen</code> (rewrites
+  <code>docs/nodes.md</code> and renders <code>docs/nodes/img/&lt;node&gt;.png</code>); <code>tests/test_docs_gen.py</code> fails until you do.</li>
+<li>Commit only your three files plus <code>docs/nodes.md</code> and your node's picture (stage them by name).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../CONTRIBUTING/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Contributing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Contributing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../internals/" class="md-footer__link md-footer__link--next" aria-label="Next: How Patina works inside">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                How Patina works inside
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

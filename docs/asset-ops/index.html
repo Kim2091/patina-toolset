@@ -1,0 +1,3088 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/asset-ops/">
+      
+      
+        <link rel="prev" href="../asset-library/">
+      
+      
+        <link rel="next" href="../mesh-uv/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Prop building steps - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#asset-language-operations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Prop building steps
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combiners" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Combiners
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-atlas-capture-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh, atlas, capture, export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models-finished-things-with-their-own-textures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models: finished things with their own textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-atlas-capture-export_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh, atlas, capture, export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models-finished-things-with-their-own-textures_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models: finished things with their own textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part methods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-methods-texture-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh methods (texture side)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#texture-side-functions-for-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Texture-side functions for assets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-maps-texture-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh maps (texture side)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING-NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combiners" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Combiners
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Profiles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-atlas-capture-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh, atlas, capture, export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models-finished-things-with-their-own-textures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models: finished things with their own textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-atlas-capture-export_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh, atlas, capture, export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models-finished-things-with-their-own-textures_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models: finished things with their own textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part methods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-methods-texture-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh methods (texture side)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#texture-side-functions-for-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Texture-side functions for assets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mesh-maps-texture-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mesh maps (texture side)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/asset-ops.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="asset-language-operations">Asset language operations<a class="headerlink" href="#asset-language-operations" title="Permanent link">&para;</a></h1>
+<p>Generated by <code>python -m patina.lang.asset_ops &gt; docs/asset-ops.md</code> from the compiler's own tables (the same listing as <code>patina ops</code> and the MCP tool <code>list_ops</code>). Do not edit by hand. The prose reference is <a href="../mesh/">mesh.md</a>; every setting of the models is explained in <a href="../models/">models.md</a>.</p>
+<p>Units: metres, degrees, right-handed, +Z up. Anchors: <code>center</code>, <code>bottom_center</code>, <code>top_center</code>, <code>min_corner</code>.</p>
+<h2 id="parts">Parts<a class="headerlink" href="#parts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box(size=(1, 1, 1), anchor="center", bevel=0, segments=2, material="default", name=None)</code></td>
+<td>Box; <code>bevel</code> rounds every edge, <code>segments</code> per bevel.</td>
+<td><code>size</code> m, <code>bevel</code> m, <code>segments</code> count</td>
+</tr>
+<tr>
+<td><code>cylinder(radius=0.5, height=1, segments=32, anchor="bottom_center", bevel=0, bevel_segments=2, material="default", name=None)</code></td>
+<td>Cylinder along Z; <code>bevel</code> rounds both rims.</td>
+<td><code>radius</code> m, <code>height</code> m, <code>segments</code> count, <code>bevel</code> m, <code>bevel_segments</code> count</td>
+</tr>
+<tr>
+<td><code>sphere(radius=0.5, segments=32, rings=16, anchor="center", material="default", name=None)</code></td>
+<td>UV sphere, poles on Z.</td>
+<td><code>radius</code> m, <code>segments</code> count, <code>rings</code> count</td>
+</tr>
+<tr>
+<td><code>plane(size=(1, 1), anchor="center", material="default", name=None)</code></td>
+<td>One quad facing +Z (open, so W411).</td>
+<td><code>size</code> m</td>
+</tr>
+<tr>
+<td><code>lathe(profile, segments=32, angle=360, material="default", name=None)</code></td>
+<td>Revolves a profile of (radius, height) points around Z; points at radius 0 close it on the axis. A closed profile off the axis makes a ring: lathe(circle(0.02, center=(0.1, 0))) is a torus of radius 0.1 m and tube radius 0.02 m centred at the origin. The part's origin is on the axis at height 0 (no anchor). angle below 360 leaves the two cut ends open (no caps, W411): for closed segments (staves, sectors) intersect a full lathe with an extruded sector, see describe.</td>
+<td><code>segments</code> count, <code>angle</code> degrees</td>
+</tr>
+<tr>
+<td><code>extrude(profile, depth, material="default", name=None)</code></td>
+<td>Extrudes a closed XY profile from z = 0 to z = depth. No anchor: the part's origin is the profile's (0, 0) at z = 0, so .rotate turns it about that point. A side profile drawn in (x, z) and stood up: extrude(p, depth=d).rotate(90, 0, 0) puts profile y on +Z and the depth on -Y (y from -d to 0).</td>
+<td><code>depth</code> m</td>
+</tr>
+<tr>
+<td><code>sweep(profile, path, fillet=0, fillet_segments=4, material="default", name=None)</code></td>
+<td>Sweeps a closed profile along a 3D polyline, mitred at corners; <code>fillet</code> rounds the corners. Profile x lies along the world axis least aligned with the first path segment (ties: X, then Y, then Z), profile y = first direction x that axis; the frame then follows the path without twist. Join paths with +: spiral(...) + [(x, y, z), ...].</td>
+<td><code>path</code> m, <code>fillet</code> m, <code>fillet_segments</code> count</td>
+</tr>
+</tbody>
+</table>
+<h2 id="combiners">Combiners<a class="headerlink" href="#combiners" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bevel(shape, width, segments=2, angle=30, name=None)</code></td>
+<td>Bevels every edge of a shape sharper than <code>angle</code>.</td>
+<td><code>width</code> m, <code>segments</code> count, <code>angle</code> degrees</td>
+</tr>
+<tr>
+<td><code>subdivide(shape, levels=1, smooth=True, name=None)</code></td>
+<td>Catmull-Clark subdivision (<code>smooth=False</code>: plain split).</td>
+<td><code>levels</code> count</td>
+</tr>
+<tr>
+<td><code>boolean(a, b, operation="difference", solver="manifold", name=None)</code></td>
+<td>Difference, union or intersect of two closed shapes (Blender's Manifold solver by default). a and b keep their own .at/.rotate; the result has no anchor (its origin is the world origin), so a transform on the boolean moves the whole result about (0, 0, 0). Cut faces from b take b's material; a cutter without material= takes a's when a has one material slot (W416 otherwise).</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="profiles">Profiles<a class="headerlink" href="#profiles" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rect(size, center=(0, 0))</code></td>
+<td>Closed rectangle profile.</td>
+<td><code>size</code> m, <code>center</code> m</td>
+</tr>
+<tr>
+<td><code>rounded_rect(size, r, center=(0, 0), segments=4)</code></td>
+<td>Closed rectangle with rounded corners, <code>segments</code> per quarter circle.</td>
+<td><code>size</code> m, <code>r</code> m, <code>center</code> m, <code>segments</code> count</td>
+</tr>
+<tr>
+<td><code>circle(r, segments=32, center=(0, 0))</code></td>
+<td>Closed circle profile.</td>
+<td><code>r</code> m, <code>segments</code> count, <code>center</code> m</td>
+</tr>
+<tr>
+<td><code>polygon(points)</code></td>
+<td>Closed profile through the points (any winding, concave is fine).</td>
+<td><code>points</code> m</td>
+</tr>
+<tr>
+<td><code>polyline(points)</code></td>
+<td>Open profile through the points; for lathe only.</td>
+<td><code>points</code> m</td>
+</tr>
+</tbody>
+</table>
+<h2 id="paths">Paths<a class="headerlink" href="#paths" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spiral(r0, r1, turns, center=(0, 0, 0), plane="xz", start=0, rise=0, segments=24)</code></td>
+<td>A path for sweep: a flat spiral from radius r0 to r1 over <code>turns</code> around center in <code>plane</code> (angle <code>start</code> 0 on the plane's first axis, 90 on its second); <code>rise</code> adds a helix climb along the third axis. Scroll: spiral(0.06, 0.015, 1.25, plane="xz").</td>
+<td><code>r0</code> m, <code>r1</code> m, <code>turns</code> turns, <code>center</code> m, <code>start</code> degrees, <code>rise</code> m, <code>segments</code> count</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mesh-atlas-capture-export">Mesh, atlas, capture, export<a class="headerlink" href="#mesh-atlas-capture-export" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mesh(parts, uv=None, bake=(), edge_angle=20, ao_distance=0.2, ao_samples=128, edge_max=0.05)</code></td>
+<td>The asset: its parts, UV atlas, bakes and bake settings. One per asset, at the top level.</td>
+<td><code>edge_angle</code> degrees, <code>ao_distance</code> m, <code>ao_samples</code> count, <code>edge_max</code> m</td>
+</tr>
+<tr>
+<td><code>capture(path, prim=None, profile="remix:fallout4")</code></td>
+<td>Loads the captured game mesh this asset replaces (the ghost in sheets and readouts).</td>
+<td><code>path</code> file</td>
+</tr>
+<tr>
+<td><code>align_to(ghost, anchor="bottom_center", axes="xyz")</code></td>
+<td>Moves the mesh so its anchor point matches the ghost's on the given axes.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>export(format="usda+glb", profile="remix:fallout4", replaces=None, textures="dds", double_sided=False, subsets="none", displacement=False)</code></td>
+<td>Defaults for exporting this asset (format, profile, the mesh hash it replaces, ...).</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="models-finished-things-with-their-own-textures">Models: finished things with their own textures<a class="headerlink" href="#models-finished-things-with-their-own-textures" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model(parts, looks=())</code></td>
+<td>The model: a list of finished things from the builders below, placed with .at/.rotate/.scale/.array/.radial/.mirror. One per recipe, instead of mesh(...) and material(...). looks=[("fence_wire", "mine.pat")] puts another texture in place of a builder's own.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="mesh-atlas-capture-export_1">Mesh, atlas, capture, export<a class="headerlink" href="#mesh-atlas-capture-export_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>atlas(resolution=2048, texel_density=None, padding=8)</code></td>
+<td>UV atlas settings for mesh(uv=...): without texel_density the largest density that fits.</td>
+<td><code>resolution</code> px, <code>texel_density</code> px per metre, <code>padding</code> px</td>
+</tr>
+</tbody>
+</table>
+<h2 id="models-finished-things-with-their-own-textures_1">Models: finished things with their own textures<a class="headerlink" href="#models-finished-things-with-their-own-textures_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chain_link(width=3, height=1.8, opening=5, wire=3.5, age="old", rust=0.5, slack=0.4, tear=0, tear_at=0.7, bent=0, pushed=0, broken=0, posts="both", rail=True, barbed=0, detail=1, seed=0, name=None)</code></td>
+<td>A chain-link fence panel: spirals of wire hooked into each other, twisted barbs on top, tied to a pipe rail, held at both ends by a flat bar in clamps with bolts. Put panels side by side with posts="left" and close the row with one that has both.</td>
+<td><code>width</code> m, <code>height</code> m, <code>opening</code> cm, <code>wire</code> mm, <code>pushed</code> cm, <code>broken</code> count, <code>barbed</code> count, <code>detail</code> factor</td>
+</tr>
+<tr>
+<td><code>field_fence(width=3.5, height=1.2, rows=9, spacing=15, wire=2.8, age="old", rust=0.55, slack=0.5, pushed=0, broken=0, posts="both", post=14, barbed=0, detail=1, seed=0, name=None)</code></td>
+<td>Woven field fence on wooden posts, as round pastures: line wires, closer together at the bottom, between them short upright wires, each wrapped round the wire below and hooked over the one above. Put panels side by side with posts="left" and close the row with one that has both.</td>
+<td><code>width</code> m, <code>height</code> m, <code>rows</code> count, <code>spacing</code> cm, <code>wire</code> mm, <code>pushed</code> cm, <code>broken</code> count, <code>post</code> cm, <code>barbed</code> count, <code>detail</code> factor</td>
+</tr>
+<tr>
+<td><code>barbed_fence(width=3.5, height=1.2, strands=4, age="old", rust=0.6, slack=0.5, broken=0, barb=11, posts="both", post=13, detail=1, seed=0, name=None)</code></td>
+<td>Strands of barbed wire on wooden posts. Broken strands hang from both posts down to the ground. Put panels side by side with posts="left" and close the row with one that has both.</td>
+<td><code>width</code> m, <code>height</code> m, <code>strands</code> count, <code>broken</code> count, <code>barb</code> cm, <code>post</code> cm, <code>detail</code> factor</td>
+</tr>
+<tr>
+<td><code>chicken_wire(width=2, height=1, opening=5, wire=1.4, age="old", rust=0.6, slack=0.5, pushed=0, torn=0, posts="both", post=8, detail=1, seed=0, name=None)</code></td>
+<td>Hexagonal wire netting: two wires twisted round each other between every two cells, then each goes its own way; a straight wire along the upper and lower edge. Between wooden posts, or with posts="none" as a bare sheet to put into a frame or to lay down (rotate it by 90 degrees round x).</td>
+<td><code>width</code> m, <code>height</code> m, <code>opening</code> cm, <code>wire</code> mm, <code>pushed</code> cm, <code>post</code> cm, <code>detail</code> factor</td>
+</tr>
+<tr>
+<td><code>bar_grating(width=1, length=1, bar=30, thickness=4, gap=30, rods=100, trodden=0.4, bent=0.1, detail=1, seed=0, name=None)</code></td>
+<td>Walkway grating: upright flat bars with twisted square rods pressed and welded into them, a band all round. The bars run along y, its top is what one walks on. Lay it on beams with .at(0, 0, z).</td>
+<td><code>width</code> m, <code>length</code> m, <code>bar</code> mm, <code>thickness</code> mm, <code>gap</code> mm, <code>rods</code> mm, <code>trodden</code> cm, <code>detail</code> factor</td>
+</tr>
+<tr>
+<td><code>riveted_grating(width=1.8, length=1.8, cell=35, trodden=0.5, detail=1, seed=0, name=None)</code></td>
+<td>An old riveted walkway grating: wide T bars along y, between them pairs of bent angle bars that meet back to back and make hexagons, rivets through both. Heavier and older than bar_grating.</td>
+<td><code>width</code> m, <code>length</code> m, <code>cell</code> cm, <code>trodden</code> cm, <code>detail</code> factor</td>
+</tr>
+<tr>
+<td><code>expanded_metal(width=1.2, height=2, opening=7.3, strand=8, thickness=2.1, tube=7, frame=True, field=1.3, dent=0, torn=0, rust=0.4, detail=1, seed=0, name=None)</code></td>
+<td>A standing panel of expanded metal: one steel sheet, slit and pulled open to diamonds, clamped between flat bars with bolts in a welded frame of square tubes. For cages, gates, machine guards. It faces -y and stands on the ground.</td>
+<td><code>width</code> m, <code>height</code> m, <code>opening</code> cm, <code>strand</code> mm, <code>thickness</code> mm, <code>tube</code> cm, <code>field</code> m, <code>dent</code> cm, <code>detail</code> factor</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-methods">Part methods<a class="headerlink" href="#part-methods" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.at(x, y, z)</code></td>
+<td>Moves the part so its anchor lands at (x, y, z). .scale, .rotate and .at form one transform applied in the fixed order scale, then rotate, then move, whatever order they are written in; .array/.radial/.mirror come after it.</td>
+<td><code>x, y, z</code> m</td>
+</tr>
+<tr>
+<td><code>.rotate(x, y, z)</code></td>
+<td>Rotates the part about its anchor: first about world X, then world Y, then world Z (extrinsic XYZ, Blender's XYZ Euler), counter-clockwise looking down the axis (right-hand rule). rotate(90, 0, 0) turns +Z to -Y, rotate(0, 90, 0) turns +Z to +X, rotate(0, 0, 90) turns +X to +Y.</td>
+<td><code>x, y, z</code> degrees</td>
+</tr>
+<tr>
+<td><code>.scale(s) or .scale(x, y, z)</code></td>
+<td>Scales the part about its anchor, along the part's own axes before it is rotated; one number scales uniformly.</td>
+<td><code>s, x, y, z</code> factor</td>
+</tr>
+<tr>
+<td><code>.array(count, step=(x, y, z))</code></td>
+<td>Keeps the part and adds count - 1 copies, each moved by step (world axes) from the last. Applied after the part's .at/.rotate/.scale, then the next copy method in call order.</td>
+<td><code>count</code> copies, 1 to 256, <code>step</code> m</td>
+</tr>
+<tr>
+<td><code>.radial(count, axis="z", center=(0, 0, 0), step=360 / count)</code></td>
+<td>Polar array: keeps the part and adds count - 1 copies turned by step degrees each about a line along axis through center (world coordinates, after .at/.rotate/.scale). Bolts around a flange: bolt.at(0.2, 0, 0.05).radial(8).</td>
+<td><code>count</code> copies, 1 to 256, <code>axis</code> x, y or z, <code>center</code> m, <code>step</code> degrees</td>
+</tr>
+<tr>
+<td><code>.mirror("x" | "y" | "z" | "xy" | ..., center=(0, 0, 0))</code></td>
+<td>Keeps the part and adds a mirrored copy per axis letter, about the plane through center (default the world origin), after .at/.rotate/.scale: "x" makes 2 copies in all, "xy" makes 4 (the original, mirrored in x, both mirrored in y: the 4th is the point mirror through center in x and y), "xyz" makes 8.</td>
+<td><code>axes</code> axes, <code>center</code> m</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mesh-methods-texture-side">Mesh methods (texture side)<a class="headerlink" href="#mesh-methods-texture-side" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prop.part_mask("name")</code></td>
+<td>Texture side: 1 on the named part, 0 elsewhere (Gray).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>prop.material_mask("name")</code></td>
+<td>Texture side: 1 on the named material slot, 0 elsewhere (Gray).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>prop.angle(axis="z", center=(0, 0, 0))</code></td>
+<td>Texture side: degrees around an axis through center, 0 to 360 counter-clockwise looking down the axis (0 on +x for "z"); a stave, sector or clock position of a lathe or .radial part (Gray): prop.angle().smoothstep(80, 100) is a 20 degree band.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>prop.radius(axis="z", center=(0, 0, 0))</code></td>
+<td>Texture side: metres from an axis through center (Gray); rings on a lathe part: prop.radius().smoothstep(0.12, 0.13).</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="texture-side-functions-for-assets">Texture-side functions for assets<a class="headerlink" href="#texture-side-functions-for-assets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Description</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fbm3d(position, scale=4, octaves=5, gain=0.5, mode="fbm", seed=0)</code></td>
+<td>3D fractal noise of a position (prop.position, metres): continuous across UV cuts, so it is the noise for atlas materials. scale is cycles per metre; result in [0, 1] (fbm mode mostly 0.3-0.7: follow it with levels).</td>
+<td><code>scale</code> cycles per metre</td>
+</tr>
+<tr>
+<td><code>worley3d(position, scale=10, jitter=1, seed=0)</code></td>
+<td>3D cellular (Voronoi) noise of a position (prop.position, metres), continuous across UV cuts. f1 / f2: distance to the nearest / second nearest cell point in cell widths (f1 mostly 0-0.9); edge = f2 - f1 (0 on cell borders: threshold it for cracks); id: one random gray per cell.</td>
+<td><code>scale</code> cycles per metre</td>
+</tr>
+<tr>
+<td><code>scratches3d(position, normal, density=300, length=(0.03, 0.15), width=0.0008, depth=(0.3, 1), direction=(0, 0, 1), spread=40, bundle_size=3, bundle_width=0.006, fan=3, breakup=0.5, taper=0, seed=0)</code></td>
+<td>Hairline scratches and scuff bundles on a mesh: position (prop.position, metres) and normal (prop.normal_ws) in, so the pattern is continuous across UV cuts and its density, length and width are in metres on the surface. out: scratch strength in [0, max depth] (0 = untouched; each hairline a V groove, max over hairlines); id: one random gray per stroke (0 off the scratches). Strokes run along direction projected onto the surface, turned by up to spread / 2 either way. On surfaces curved tighter than the scratch length, scratches fade where they leave the surface. Example (asset): s = scratches3d(prop.position, prop.normal_ws, density=300, seed=4), then surface(albedo=mix("#8a2a20", "#b8a58c", s), roughness=0.45 - 0.15 * s).</td>
+<td><code>density</code> strokes per m2, <code>length</code> m (lo, hi), <code>width</code> m, <code>direction</code> world vector (+Z up), <code>spread</code> degrees, <code>bundle_width</code> m, <code>fan</code> degrees</td>
+</tr>
+<tr>
+<td><code>triplanar(path, position, normal, scale=1, sharpness=4)</code></td>
+<td>A tiling .pat recipe projected along the three world axes and blended by the normal; returns a surface (albedo, roughness, metallic, height in metres).</td>
+<td><code>path</code> file (relative to the recipe), <code>scale</code> m per tile</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mesh-maps-texture-side">Mesh maps (texture side)<a class="headerlink" href="#mesh-maps-texture-side" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Map</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prop.position</code></td>
+<td>Vec3</td>
+<td>world position of each texel, metres; the input of fbm3d, worley3d and triplanar</td>
+</tr>
+<tr>
+<td><code>prop.normal_ws</code></td>
+<td>Vec3</td>
+<td>world-space surface normal; the normal input of triplanar</td>
+</tr>
+<tr>
+<td><code>prop.part_id</code></td>
+<td>Id</td>
+<td>part index per texel</td>
+</tr>
+<tr>
+<td><code>prop.material_id</code></td>
+<td>Id</td>
+<td>material slot index per texel</td>
+</tr>
+<tr>
+<td><code>prop.island_id</code></td>
+<td>Id</td>
+<td>UV island per texel; tile_random(prop.island_id).value gives one random value per island</td>
+</tr>
+<tr>
+<td><code>prop.piece_id</code></td>
+<td>Id</td>
+<td>connected piece of geometry per texel (within a part): each .array / .radial / .mirror copy that touches no other is its own piece; tile_random(prop.piece_id).value gives one random value per copy (a tone per slat or stave)</td>
+</tr>
+<tr>
+<td><code>prop.coverage</code></td>
+<td>Gray</td>
+<td>1 inside a UV island, 0 in the gutter</td>
+</tr>
+<tr>
+<td><code>prop.ao</code></td>
+<td>Gray</td>
+<td>ambient occlusion from Cycles, 0 dark to 1 open; needs bake=["ao"]</td>
+</tr>
+<tr>
+<td><code>prop.edge_convex</code></td>
+<td>Gray</td>
+<td>distance to the nearest convex sharp edge, metres, capped at edge_max; needs bake=["edge_convex"]</td>
+</tr>
+<tr>
+<td><code>prop.edge_concave</code></td>
+<td>Gray</td>
+<td>distance to the nearest concave sharp edge, metres, capped at edge_max; needs bake=["edge_concave"]</td>
+</tr>
+</tbody>
+</table>
+<p>every other texture node (levels, mix, surface, layer, ...): <code>list_nodes</code> / <code>patina nodes</code>; <code>describe_node</code> / <code>patina describe NAME</code> for parameters.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../asset-library/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Prop library">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Prop library
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../mesh-uv/" class="md-footer__link md-footer__link--next" aria-label="Next: UV layout">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                UV layout
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

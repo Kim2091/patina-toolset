@@ -1,0 +1,3074 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/preview/">
+      
+      
+        <link rel="prev" href="../authoring/">
+      
+      
+        <link rel="next" href="../gui/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Preview sheets - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#looking-at-a-recipe-sheet-inspect-and-ab" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Preview sheets
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#patina-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina sheet
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="patina sheet">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-material-sheet-shows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a material sheet shows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-readout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The readout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#render-time-warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Render-time warnings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recipes-without-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recipes without material(...)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ab---against" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A/B: --against
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-video-spinning-sphere-and-moving-light-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina video: spinning sphere and moving-light plane
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina inspect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-stats-numbers-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina stats: numbers only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-units-real-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina units: real sizes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reference-deconstruction-patina-analyze" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reference Deconstruction (patina analyze)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING-NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#patina-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina sheet
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="patina sheet">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-material-sheet-shows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a material sheet shows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-readout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The readout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#render-time-warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Render-time warnings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recipes-without-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recipes without material(...)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ab---against" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A/B: --against
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-video-spinning-sphere-and-moving-light-plane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina video: spinning sphere and moving-light plane
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-inspect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina inspect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-stats-numbers-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina stats: numbers only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patina-units-real-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        patina units: real sizes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reference-deconstruction-patina-analyze" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reference Deconstruction (patina analyze)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/preview.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="looking-at-a-recipe-sheet-inspect-and-ab">Looking at a recipe: <code>sheet</code>, <code>inspect</code> and A/B<a class="headerlink" href="#looking-at-a-recipe-sheet-inspect-and-ab" title="Permanent link">&para;</a></h1>
+<p>Three commands show what a recipe makes:</p>
+<ul>
+<li><code>patina sheet</code> renders one PNG with the whole material: lit views, every channel, and a text readout.
+  Use it after every edit.</li>
+<li><code>patina inspect</code> renders single values (a mask, a noise, one layer's coverage) with their statistics.
+  Use it to find out why the sheet looks wrong.</li>
+<li><code>patina stats</code> gives the same numbers without any image (cheap): ranges, percentiles, the share above
+  thresholds and each layer's coverage.</li>
+</ul>
+<p>Both evaluate the recipe once on the GPU (or lavapipe with <code>--device cpu</code>) and never write anything but
+the PNGs you ask for.</p>
+<h2 id="patina-sheet"><code>patina sheet</code><a class="headerlink" href="#patina-sheet" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>patina sheet FILE [--size 512] [--supersample 1] [--width 1536 | --one-to-one] [-o out.png] [--profile] [--json]
+patina sheet FILE --against OTHER [...]          # A/B
+patina sheet FILE --size 1024 [--panels KEYS] [--crop X,Y,W[,H]]   # chosen panels at 1:1, cropped
+patina sheet FILE --map height=NAME --map albedo=NAME ...   # no material(...) yet
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--size N</code></td>
+<td>texture size to evaluate (power of two, default 512)</td>
+</tr>
+<tr>
+<td><code>--supersample K</code></td>
+<td>render at K times the size (1, 2, 4 or 8) and shrink the maps, as an export does with 2 (docs/export.md); default 1, which is quicker. The title says so. MCP: <code>render(..., supersample=2)</code></td>
+</tr>
+<tr>
+<td><code>--width W</code></td>
+<td>sheet width in pixels, 512 to 4096 (default 1536). The height follows from the layout and the readout. Panels are about <code>(W - 40) / 4</code> pixels, so a <code>--size 1024</code> sheet at the default width shows each panel at about a third of 1:1.</td>
+</tr>
+<tr>
+<td><code>--one-to-one</code></td>
+<td>lay the sheet out so every flat panel (raking light, albedo, normal, roughness, metallic, height, ao, emissive; A/B: raking light, albedo, differences) shows one texel per pixel, sampled at the texel centres: the width becomes <code>4 x size + 40</code> (<code>--size</code> 128 to 1024; not with <code>--width</code>). The sphere and the 2 x 2 tiling are not 1:1 views. Over 1024, use <code>inspect</code> (its PNGs are 1:1). MCP: <code>render(..., one_to_one=True)</code>.</td>
+</tr>
+<tr>
+<td><code>-o PATH</code></td>
+<td>output PNG (default <code>&lt;recipe&gt;.sheet.png</code>, or <code>&lt;recipe&gt;.ab.png</code> with <code>--against</code>, next to the recipe). Options are written in full, never shortened: <code>--out</code> is an error that names <code>-o</code> (it is not <code>--output</code>, which picks a value to show)</td>
+</tr>
+<tr>
+<td><code>--against OTHER</code></td>
+<td>a second recipe or IR file (not an image: an image gives E100 "is an image, not a recipe"); makes an A/B sheet</td>
+</tr>
+<tr>
+<td><code>--panels KEYS</code></td>
+<td>instead of the sheet, a row of just these panels at 1:1 (each <code>--size</code> pixels, <code>--size</code> 128 to 2048, at most 8192 px wide): <code>rake_ul</code>, <code>rake_lr</code>, <code>sphere</code>, <code>tiled</code>, <code>albedo</code>, <code>normal</code>, <code>roughness</code>, <code>metallic</code>, <code>height</code>, <code>ao</code>, <code>emissive</code>, <code>opacity</code>. The readout under it is the title line and every warning with its hint (no channel table); the text printed and the JSON have the full readout. Default file <code>&lt;recipe&gt;.panels.png</code>. MCP: <code>render(..., panels=[...])</code></td>
+</tr>
+<tr>
+<td><code>--crop X,Y,W[,H]</code></td>
+<td>cut every panel to that region in texels (H defaults to W), so a 1:1 look at a 1024 or 2048 render is a small image; without <code>--panels</code>: <code>rake_ul</code>, <code>albedo</code>, <code>roughness</code>, <code>height</code>. Default file <code>&lt;recipe&gt;.crop.png</code>. MCP: <code>render(..., crop=[x, y, w])</code></td>
+</tr>
+<tr>
+<td><code>--video</code></td>
+<td>also write spinning-sphere (<code>&lt;recipe&gt;.sphere.mp4</code>) and moving-light-plane (<code>&lt;recipe&gt;.plane.mp4</code>) MP4 preview videos next to the sheet (<code>--video-px</code>, <code>--frames</code>, <code>--fps</code>)</td>
+</tr>
+<tr>
+<td><code>--hdri FILE.hdr</code></td>
+<td>optional Radiance <code>.hdr</code> equirectangular HDRI for prefiltered split-sum IBL (default: built-in neutral studio softbox HDRI)</td>
+</tr>
+<tr>
+<td><code>--profile</code></td>
+<td>adds per-node GPU times (slowest first) and per-panel times to the readout. Nodes the layer stack adds are named by their layer or the material: <code>layer:rust:height_blend</code> (a layer's height step, by its mode), <code>layer:rust:albedo</code>, <code>material:height_norm</code>, <code>material:ao</code>, <code>surface:base:default_roughness</code></td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>prints the readout as JSON (statistics, layers, warnings, timings, image path) instead of text</td>
+</tr>
+<tr>
+<td><code>--output NAME</code></td>
+<td>without <code>material(...)</code>: which value to show (default: the last assigned one)</td>
+</tr>
+<tr>
+<td><code>--map CHANNEL=NAME</code></td>
+<td>without <code>material(...)</code>: use a named value as a material channel (repeatable)</td>
+</tr>
+<tr>
+<td><code>--relief R</code></td>
+<td>with <code>--map</code>: how tall one height unit is, as a fraction of the tile width (default 0.02)</td>
+</tr>
+<tr>
+<td><code>--device</code></td>
+<td><code>cpu</code>, <code>gpu</code> or part of an adapter name</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-a-material-sheet-shows">What a material sheet shows<a class="headerlink" href="#what-a-material-sheet-shows" title="Permanent link">&para;</a></h3>
+<p>Four panels per row:</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Panels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Raking light from the upper left; raking light from the lower right; lit sphere; the material tiled 2 x 2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Albedo; normal; roughness; metallic</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Height; ambient occlusion; emissive (only when the material glows)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Raking light</strong> comes in low (about 21 degrees above the surface), so relief and its shadows show.
+  The two opposite directions tell a bump from a dent: a bump is lit on the side facing the light and
+  throws a shadow away from it. Shadows are traced through the height map at the material's true depth and
+  to their full length; nothing is exaggerated, so a flat-looking sheet means a flat material.</li>
+<li><strong>Lit sphere:</strong> one key light from the upper left on a black background, a sky-and-ground environment and
+  two soft boxes, so rough and smooth areas and metal and paint look different. Uses all PBR maps: albedo,
+  normal, roughness, metallic, height (ray-marched 3D radial displacement with silhouette relief +
+  self-shadowing), ambient occlusion (diffuse and specular), emissive, and opacity (composited over a
+  checkerboard when below 1). The texture wraps twice around. Relief is drawn in its true proportion:
+  above about 5 % of the tile width the ball gets smaller, so that all of it fits the panel.</li>
+<li><strong>Ambient occlusion</strong> dims only the light that comes from the surroundings, never the key light: what blocks
+  that one is drawn as a shadow. A dark ao map does not make sunlit ground darker.</li>
+<li><strong>Tiled 2 x 2:</strong> four copies side by side. A visible line or a repeated blotch at the tile border is a
+  seam or an obvious repeat.</li>
+<li><strong>Normal:</strong> shown as stored for Remix: DirectX convention, +Y pointing down the image, so a bump is
+  pink-purple on its top edge and cyan on its bottom edge.</li>
+<li><strong>Height:</strong> normalised 0 (black) to 1 (white). The readout gives the raw range and the depth.</li>
+<li>A channel the recipe never sets shows its default (albedo grey 0.5, roughness 0.5, metallic 0, ao 1).</li>
+</ul>
+<p>Shading: Lambert diffuse plus GGX specular with height-correlated Smith visibility and Schlick Fresnel
+(the Filament formulas), ACES tone curve, sRGB output. It is a preview, not the game's renderer: use it
+to judge shapes, contrast and roughness differences, and check the final look in Remix.</p>
+<h3 id="the-readout">The readout<a class="headerlink" href="#the-readout" title="Permanent link">&para;</a></h3>
+<p>Below the panels, in plain text (the same text is printed to the terminal):</p>
+<ul>
+<li>recipe, texture size and the device it ran on;</li>
+<li>per channel: min..max and mean (colour channels per r, g, b); for albedo and roughness the share of
+  texels stuck at exactly 0 or 1; for height the raw range and the depth as a share of the tile width;
+  for normals the range of z (1 = flat);</li>
+<li>layer coverage: <code>base on top</code> and, per layer, <code>covers</code> (its final coverage: the mean of mask x opacity,
+  after the height comparison, over the tile, so a soft mask counts at its strength: 0.5 everywhere covers
+  50 %, and softening a mask lowers it even where the stain looks the same), for a soft mask <code>(soft: over
+  half on N%)</code> (the share where it is above 0.5), and <code>on top</code> (where no later layer covers it: what you
+  see as that layer; the base's and the layers' shares add up to 100%), and <code>(small)</code> for layers marked
+  <code>small=True</code>. JSON: <code>layers</code> with <code>coverage_pct</code>, <code>over_half_pct</code>, <code>on_top_pct</code>, <code>visible_pct</code> (not
+  overwritten in the channels it sets, the W212 measure) and a first <code>base</code> entry;</li>
+<li><code>Note:</code> lines: readouts that are not faults. A dark-albedo note when non-metal albedo falls under 0.02
+  linear (sRGB 39) on more than 0.5 % of the non-metal area: how much, the darkest value, which layers are
+  on top there (with their typical colour) and the <code>multiply</code> layers that darkened it (share and factor).
+  Tar, wet asphalt and dark rock sit near 0.02-0.04 on purpose; stacked multiplies (damp x streaks x
+  grime) often push a mid colour below that without anyone meaning it. For each <code>colonies(cover=)</code> with
+  a density (or one that falls short) a note with the share it asks for (cover x the density's mean)
+  and the share its mask got; when it cannot grow that far, what to raise. For each thin
+  <code>scatter(shape="line"/"leaf"/"tuft")</code> under a layer mask (stamps under two texels wide at this size) a
+  note that the layer can cover a different share at the export size. JSON: <code>notes</code>;</li>
+<li>warnings and errors with their codes (see <a href="../diagnostics/">diagnostics.md</a>), with a hint each;</li>
+<li>time: evaluation, the sheet's GPU work, layout and PNG writing; with <code>--profile</code> per-node GPU times.</li>
+</ul>
+<h3 id="render-time-warnings">Render-time warnings<a class="headerlink" href="#render-time-warnings" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W210, W212, W230</td>
+<td>layer covers almost nothing (the hint names the cause; not for <code>small=True</code> layers unless empty), layer hidden by later layers, height is flat (from the layer stack)</td>
+</tr>
+<tr>
+<td>W220</td>
+<td>albedo pure black or white on more than 25% of the surface, or roughness at exactly 0 or 1 on more than half</td>
+</tr>
+<tr>
+<td>W240</td>
+<td>metallic between 0.1 and 0.9 on more than 20% of the surface</td>
+</tr>
+<tr>
+<td>W250</td>
+<td>non-metal albedo outside about sRGB 30..240, or bare metal darker than about sRGB 120, on more than 10% of that area; the hint names the layers on top where it happens, with their typical colour (<code>data.by_layer</code>)</td>
+</tr>
+<tr>
+<td>W252</td>
+<td>one roughness everywhere and no relief finer than 1/32 of the tile: it looks like plastic (from 256 px up)</td>
+</tr>
+<tr>
+<td>W260</td>
+<td>a node snapped an angle to the nearest direction that tiles (reported by the node itself)</td>
+</tr>
+<tr>
+<td>W280</td>
+<td>more than 2% of the surface slopes over about 73 degrees in the normal map</td>
+</tr>
+<tr>
+<td>W281</td>
+<td>normal vectors not unit length (a patina bug)</td>
+</tr>
+<tr>
+<td>E501</td>
+<td>NaN or infinity in a node output or a material channel</td>
+</tr>
+</tbody>
+</table>
+<h3 id="recipes-without-material">Recipes without <code>material(...)</code><a class="headerlink" href="#recipes-without-material" title="Permanent link">&para;</a></h3>
+<p>A recipe that only computes fields gets a field sheet: the value, the value tiled 2 x 2, and for a Gray
+value a raking-light view that treats it as a height (one unit = 2% of the tile width). Values outside
+0..1 are stretched to their own min..max (the panel title says so). Vectors show as <code>0.5 + 0.5 * xyz</code>,
+ids as a colour per id.</p>
+<p><code>--map</code> builds a material from named values instead:</p>
+<div class="highlight"><pre><span></span><code>patina sheet tests/recipes_preview/panels_map.pat --map albedo=paint --map height=height \
+    --map roughness=rough --map metallic=metal --map ao=occl
+</code></pre></div>
+<p>The normal is then derived from the height and <code>--relief</code>.</p>
+<h3 id="ab---against">A/B: <code>--against</code><a class="headerlink" href="#ab---against" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>patina sheet new.pat --against old.pat
+</code></pre></div>
+<p>Rows: A (raking light, sphere, tiled, albedo; then roughness, metallic, height on A's own range, normal),
+B (the same two rows), and difference views of albedo, height, roughness and the normal angle (black = no change, yellow = the largest change, named in the title).
+The readout lists, per channel, the mean and largest difference and the share of texels that changed
+by more than 1/255 (0.5 degrees for normals), then for A and for B the layer coverage line and the
+warnings (or "no warnings"). JSON: <code>deltas</code>, <code>layers_a</code>, <code>layers_b</code>, <code>diagnostics_a</code>, <code>diagnostics_b</code>.
+Both sides are evaluated at the same <code>--size</code>. Two field recipes are compared field against field.</p>
+<h2 id="patina-video-spinning-sphere-and-moving-light-plane"><code>patina video</code>: spinning sphere and moving-light plane<a class="headerlink" href="#patina-video-spinning-sphere-and-moving-light-plane" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>patina video FILE [--mode both|sphere|plane] [--size 512] [--px 512] [--frames 240] [--fps 30] [-o PATH]
+</code></pre></div>
+<p>Renders smooth 360-degree looping H.264 MP4 preview videos (8 s default at 30 fps) using all PBR maps
+(albedo, normal, roughness, metallic, ray-marched 3D height displacement and shadows, AO, emissive, opacity):</p>
+<ul>
+<li><code>sphere</code>: spins the displaced sphere 360 degrees on a black background while a key light sweeps smoothly
+  across the front hemisphere.</li>
+<li><code>plane</code>: orbits a raking light 360 degrees around the plane (default 22-degree elevation, <code>--elev</code>) so
+  height shadows, normal relief, roughness, and metallic highlights sweep across the surface.</li>
+<li><code>both</code> (default): writes <code>&lt;recipe&gt;.sphere.mp4</code> and <code>&lt;recipe&gt;.plane.mp4</code>.</li>
+</ul>
+<p>Requires <code>ffmpeg</code> on <code>PATH</code>. Also available directly from <code>patina sheet FILE --video</code>.</p>
+<h2 id="patina-inspect"><code>patina inspect</code><a class="headerlink" href="#patina-inspect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>patina inspect FILE NAME... [--size 512] [-o DIR] [--json]
+</code></pre></div>
+<p><code>NAME</code> is any of:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grunge</code></td>
+<td>a variable of the recipe</td>
+</tr>
+<tr>
+<td><code>panels.height</code></td>
+<td>one output of a multi-output node</td>
+</tr>
+<tr>
+<td><code>albedo</code></td>
+<td>a material channel</td>
+</tr>
+<tr>
+<td><code>layer:paint.mask</code></td>
+<td>the mask the layer was given</td>
+</tr>
+<tr>
+<td><code>layer:paint.alpha</code></td>
+<td>where the layer really shows (its final coverage)</td>
+</tr>
+<tr>
+<td><code>layer:paint.height</code></td>
+<td>one channel of the stack right after that layer: <code>albedo</code>, <code>roughness</code>, <code>metallic</code>, <code>height</code> (raw units), <code>emissive</code>, <code>opacity</code>, <code>normal</code>, <code>ao</code>, <code>curvature</code></td>
+</tr>
+<tr>
+<td><code>base.albedo</code></td>
+<td>one channel of the base surface, before any layer</td>
+</tr>
+</tbody>
+</table>
+<p>For each name it writes <code>&lt;recipe&gt;.&lt;NAME&gt;.png</code> (into <code>-o DIR</code> if given) and prints min, max, mean, the
+1st/50th/99th percentiles, the share outside 0..1, and the resolved field type (a polymorphic node's
+real output type). Gray values are shown 0..1 as grey, Color as sRGB, Vec2/Vec3 as <code>0.5 + 0.5 * xyz</code>,
+ids as colours.</p>
+<p><code>--json</code> prints:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"ir_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="mi">512</span><span class="p">,</span><span class="w"> </span><span class="nt">"device"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"layer:paint.alpha"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"layer:paint.alpha"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Gray"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"...png"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"stats"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Gray"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">512</span><span class="p">,</span><span class="w"> </span><span class="mi">512</span><span class="p">],</span><span class="w"> </span><span class="nt">"nonfinite"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">                      </span><span class="nt">"components"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">""</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"min"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"max"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"mean"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.86</span><span class="p">,</span><span class="w"> </span><span class="nt">"p1"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"p50"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">                                          </span><span class="nt">"p99"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"clipped_low_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">14.1</span><span class="p">,</span>
+<span class="w">                                          </span><span class="nt">"clipped_high_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">80.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"outside_0_1_pct"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}},</span>
+<span class="w">            </span><span class="nt">"histogram_0_1"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">16</span><span class="w"> </span><span class="err">cou</span><span class="kc">nts</span><span class="p">]}],</span>
+<span class="w"> </span><span class="nt">"diagnostics"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}</span>
+</code></pre></div>
+<p>Errors: <code>layer:paint</code> without a part or an unknown part is E211; an unknown layer name is E201 with a
+suggestion; a recipe without <code>material(...)</code> is E209.</p>
+<h2 id="patina-stats-numbers-only"><code>patina stats</code>: numbers only<a class="headerlink" href="#patina-stats-numbers-only" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>patina stats FILE [NAME...] [--size 512] [--above 0.05,0.5,0.95] [--json]
+</code></pre></div>
+<p>The same names as <code>inspect</code>, but no image is written: per name min, max, mean, the 1st/5th/50th/95th/99th
+percentiles, the share of texels above each <code>--above</code> threshold (percent) and the share outside 0..1
+(colours per r, g, b; ids: the number of distinct ids and the share of id 0; <code>layer:NAME.height</code> and
+<code>base.height</code> are marked as raw height units). Without names it measures the material channels. For a
+material it also prints the raw height range, the layer coverage (<code>covers</code>, <code>over half</code>, <code>on top</code>), the
+typical albedo <code>colour</code> per layer (mean where it is on top over half; JSON <code>colour</code>), the notes and the warnings,
+so it answers "did my mask change" or "what height is under this layer" without spending a render. The
+MCP tool <code>stats</code> returns the same as JSON.</p>
+<ul>
+<li>A name whose value reads <code>below</code> (or <code>mask_of</code>/<code>alpha_of</code>) has one value per layer that uses it. The
+  compiler names them <code>NAME@LAYER</code> (in the IR's <code>names</code>, which are not hashed); <code>patina stats FILE low</code>
+  measures every one (<code>low@moss</code>, <code>low@dirt</code>, each with a <code>context</code> line), <code>low@dirt</code> one of them.
+  <code>render --output low</code> asks which one.</li>
+<li><code>notes</code>: a value made from <code>scratches</code> or <code>scatter</code> strokes under one texel, or <code>fractures</code> under two,
+  says so (they are drawn wider and fainter) and from which size they are full strength. Each note is
+  shown once, under the first value it affects; a W210 hint that names the same stroke points to it.</li>
+<li><code>spots</code> (layers visible on at most 3 % of the tile, up to 4 layers): where the layer landed, from its
+  alpha above half its peak: how many separate patches, the largest ones (centre <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> and
+  <code>texels</code>, in texels of this size, x right and y down) and <code>crop</code>: <code>[size, x, y, w]</code> for a 1:1 look at
+  the largest at twice the size (<code>patina sheet FILE --size 1024 --crop X,Y,256</code>). Aim a crop at five
+  cones or a few nails without spending renders to find them.</li>
+<li>With <code>material(tile_size=...)</code>: <code>tile_size</code>, <code>texel_mm</code> and <code>depth_mm</code>, and a line with the texel size
+  and the relief depth in millimetres (the sheet prints the same line under the channels). With
+  <code>tile_size=(across, down)</code> also <code>texel_mm_down</code>, and the line says how much the square texture is stretched.</li>
+</ul>
+<h2 id="patina-units-real-sizes"><code>patina units</code>: real sizes<a class="headerlink" href="#patina-units-real-sizes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$ patina units --tile 2 5mm 3cm
+tile 2 m across; lengths are fractions of the tile width
+5 mm: width/gap/sigma/radius 0.0025 (1.28 texels at 512 px, 5.12 at 2048); scatter size (a radius) 0.00125
+for stamps 5 mm across; something every 5 mm: freq/count/scale 400 (over the cap of fbm, tiles/waves, perlin)
+...
+</code></pre></div>
+<p>Without <code>--tile</code>, the first argument may be a recipe with <code>material(..., tile_size=...)</code>. <code>--tile 2,2.5</code> (or a
+recipe with <code>tile_size=(2, 2.5)</code>) adds a <code>down:</code> line per length: the fraction of the height, its texels and the
+count down.</p>
+<div class="highlight"><pre><span></span><code>$ patina stats wall.pat layer:moss.mask base.height --above 0.5
+layer:moss.mask (layer:moss.mask, Gray):
+  min 0  max 1  mean 0.1214  p1 0  p5 0  p50 0  p95 0.98  p99 1
+  share above: &gt;0.5 11.80%
+...
+</code></pre></div>
+<h2 id="speed">Speed<a class="headerlink" href="#speed" title="Permanent link">&para;</a></h2>
+<p>The sheet reuses the evaluated fields: one evaluation (two with <code>--against</code>), one upload, one GPU
+submit for all panels, one readback. <code>bench/sheet_timing.py</code> measures the warm path in process:</p>
+<div class="highlight"><pre><span></span><code>PATINA_DEVICE=cpu .venv/bin/python bench/sheet_timing.py bench/recipes/painted_metal_lite.pat
+</code></pre></div>
+<p>Target: a 512 px <code>painted_metal.pat</code> sheet under 200 ms warm on the RTX 5080; on
+lavapipe under 1.5 s.</p>
+<p>To see where an evaluation's time goes, <code>bench/phase_timing.py</code> prints the host phases from
+<code>EvalResult.stats["phase_ms"]</code> (prepare, plan, pipelines, record, submit, wait for the GPU, readback,
+release, NaN check) and the GPU time per node type from one <code>profile=True</code> run:</p>
+<div class="highlight"><pre><span></span><code>PATINA_DEVICE=gpu .venv/bin/python bench/phase_timing.py presets/old_brick_wall.pat --size 512
+</code></pre></div>
+<p><code>bench/targets.py</code> times all three speed targets (this sheet, 2K evaluate, 4K evaluate plus
+mips) for a list of recipes; <code>--ab OTHER_CHECKOUT</code> runs it from two checkouts alternately so a busy
+machine slows both sides alike. Up to 1024 px, a sheet asks for the extra values its diagnostics look at
+(the W210/W214/W234/W235 second looks, the dark-albedo and cover notes) in the same evaluation as the
+maps, so they need no second evaluation; this changes no output.</p>
+<h2 id="reference-deconstruction-patina-analyze">Reference Deconstruction (<code>patina analyze</code>)<a class="headerlink" href="#reference-deconstruction-patina-analyze" title="Permanent link">&para;</a></h2>
+<p>When recreating an arbitrary single reference image (a game texture, photo, or albedo map without PBR maps),
+run <code>patina analyze</code> before writing the <code>.pat</code> recipe:</p>
+<div class="highlight"><pre><span></span><code>patina analyze TARGET.png [-o target.deconstruct.png] [--crops 3] [--crop-px 256] [--palette 6] [--json]
+</code></pre></div>
+<p>It writes a 4x2 visual deconstruction sheet:
+- Row 1: full reference with numbered crop boxes, 2x2 tiled preview (with tiling seam ratio), Sobel
+  structure/edge map, and k-means palette cluster map.
+- Row 2: 3 auto-selected high-detail zoomed crops (so micro-details like cracks, pits, mortar grain,
+  or brush strokes are clearly visible at 1:1) plus a palette and blueprint summary panel.</p>
+<p>And prints a structured numeric blueprint (or JSON with <code>--json</code>): exact sRGB hex palette + area %,
+luminance/saturation percentiles, the number of repeating units across and courses down (<code>count_x</code>, <code>count_y</code> for bricks,
+tiles, planks, or panels, how far each course is shifted, and how certain the count is from 0 to 1; "no clear count" when the
+wall is too uneven to tell: then count by eye), multi-band FFT amplitudes and V/H/D direction shares, tiling seam score,
+and the top-3 nearest local base scans under <code>reference/quixel</code> for <code>scan(...)</code>.</p>
+<p>After authoring the recipe, <code>scripts/compare_reference.py</code> automatically switches to single-image mode
+when given a single reference file instead of a 4-map scan folder:</p>
+<div class="highlight"><pre><span></span><code>PATINA_DEVICE=gpu .venv/bin/python scripts/compare_reference.py my_recipe.pat TARGET.png -o compare.png --size 1024
+</code></pre></div>
+<p>The recipe is rendered at twice the size and shrunk, as an export is (<code>--supersample 1</code> renders it directly). This
+renders a 4x3 comparison sheet (reference, recipe albedo, raking light, abs diff; 1:1 and 2x-zoomed
+crops; Sobel edges, k=6 palette comparison, luminance histogram) and prints numeric flags (<code>W1 lum</code>,
+<code>W1 sat</code>, edge density ratio, and multi-band FFT amplitude/orientation).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../authoring/" class="md-footer__link md-footer__link--prev" aria-label="Previous: From a reference to a material">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                From a reference to a material
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../gui/" class="md-footer__link md-footer__link--next" aria-label="Next: The live page">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                The live page
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

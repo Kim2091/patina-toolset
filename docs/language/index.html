@@ -1,0 +1,3968 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/language/">
+      
+      
+        <link rel="prev" href="../nodes/">
+      
+      
+        <link rel="next" href="../diagnostics/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>The recipe language - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-patina-recipe-language" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The recipe language
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-can-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you can write
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#values-and-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Values and types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Values and types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#units-and-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Units and conventions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#real-sizes-to-recipe-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Real sizes to recipe numbers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-functions-def" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your own functions: def
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-code-for-every-pixel-pixel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your own code for every pixel: @pixel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Materials
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Materials">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Surfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#height-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Height modes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the stack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The material
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The material">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strips-tilex-walls-from-floor-to-ceiling-trims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strips: tile="x" (walls from floor to ceiling, trims)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#atlases-tilenone-a-picture-that-sits-on-an-existing-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atlases: tile="none" (a picture that sits on an existing mesh)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking a material
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scanned-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scanned surfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors-and-how-to-read-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors and how to read them
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING-NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-can-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you can write
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#values-and-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Values and types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Values and types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#units-and-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Units and conventions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#real-sizes-to-recipe-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Real sizes to recipe numbers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-functions-def" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your own functions: def
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-code-for-every-pixel-pixel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your own code for every pixel: @pixel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Materials
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Materials">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Surfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#height-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Height modes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the stack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The material
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The material">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strips-tilex-walls-from-floor-to-ceiling-trims" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strips: tile="x" (walls from floor to ceiling, trims)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#atlases-tilenone-a-picture-that-sits-on-an-existing-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atlases: tile="none" (a picture that sits on an existing mesh)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking a material
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scanned-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scanned surfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors-and-how-to-read-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors and how to read them
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/language.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="the-patina-recipe-language">The patina recipe language<a class="headerlink" href="#the-patina-recipe-language" title="Permanent link">&para;</a></h1>
+<p>A recipe (<code>*.pat</code>) describes a tiling PBR material as a small program in Python syntax: numbers, lists,
+loops, <code>if</code> and <code>def</code> as in Python, and fields, pictures of one value per pixel, that you calculate with
+as if they were numbers. Python itself never runs it: Patina parses it with Python's <code>ast</code> module and
+compiles it to a flat JSON node graph (the IR, printed by <code>patina compile</code>). What no ready-made node
+does, you write yourself as a function for every pixel: <a href="#your-own-code-for-every-pixel-pixel"><code>@pixel</code></a>.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># grain.pat</span>
+<span class="n">seed</span> <span class="o">=</span> <span class="mi">42</span>                                   <span class="c1"># the recipe seed; every node's random stream mixes it in</span>
+
+<span class="n">base</span>  <span class="o">=</span> <span class="n">perlin</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>              <span class="c1"># a node call makes a field</span>
+<span class="n">crisp</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">)</span>             <span class="c1"># method chain: same as levels(base, 0.35, 0.65)</span>
+<span class="n">soft</span>  <span class="o">=</span> <span class="n">crisp</span><span class="o">.</span><span class="n">blur</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">0.004</span><span class="p">)</span>             <span class="c1"># keyword arguments keep edits local</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>patina check grain.pat                      # find every mistake in one pass
+patina render grain.pat --output soft       # writes grain.soft.png next to the recipe
+patina inspect grain.pat base crisp soft    # one PNG per name, plus min/max/mean/percentiles
+patina stats grain.pat crisp --above 0.5    # the numbers only, no image (cheap)
+</code></pre></div>
+<p>To write a material that matches a photo or scan, measure the reference first and build to the
+numbers: <a href="../authoring/">authoring.md</a> walks through it and lists the nodes for wear (<code>scatter</code> with
+stamps and a density, <code>scratches</code> in bundles, <code>smear</code>, <code>tile_random</code> on ids).
+Natural patches that grow and merge (lichen, moss, verdigris, mould, spills, salt, peel, puddles) come
+from <code>colonies</code>; with <code>density=</code> they grow on it, also on thin joints and small pits, and cover about the
+share <code>amount</code> gives without density times the density's mean (<code>patina describe colonies</code> lists the
+shares). <code>cover=0.4</code> instead sets the share of the density directly (40 % of the density's sum, also
+on a thin mask). <code>form="rosette"</code> gives lobed crusts, <code>form="cushion"</code> a dome per colony, <code>porosity</code>
+breaks the inside into grains that thin out towards the margin, <code>stretch</code> with <code>direction</code> draws the
+patches out along an axis, and the <code>radial</code> output runs from 0 at a colony's centre to 1 at its edge.
+A stain that spreads one way from an edge as a front (damp, salt) comes from <code>seep</code> (its <code>length_by</code> scales
+the reach only: for a stain on part of the source, <code>seep(joints * damp, length_by=damp)</code>); runs (rain,
+rust, resin, oil) from <code>trickle</code>: thin lines narrower than their source, tapering at both ends, wandering and
+merging, each its own length (<code>out</code> and <code>halo</code> peak near 1). Runs leave a source's lower edge; a source
+the flow runs along (a vertical seam) or sparse runs from joints need <code>trickle(..., start="along")</code>, which
+starts runs anywhere along the source. <code>smear</code> drags whole marks at their own width
+(dragged dirt, motion). <code>tiles(...).parity</code> alternates tiles (with an even count on each axis that repeats, or the
+chessboard breaks at the repeat: W278), and
+<code>ramp(..., interpolation="constant")</code> with <code>(position, colour)</code> pairs is a weighted discrete colour pick.</p>
+<h2 id="what-you-can-write">What you can write<a class="headerlink" href="#what-you-can-write" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Construct</th>
+<th>Example</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assignment</td>
+<td><code>grunge = fbm(scale=3)</code></td>
+<td>Reassigning a name is allowed; the last value wins.</td>
+</tr>
+<tr>
+<td>Tuple unpacking</td>
+<td><code>w, d, h = 0.6, 0.3, 0.28</code></td>
+<td>The right side must be a tuple or list of the same length.</td>
+</tr>
+<tr>
+<td>Node call</td>
+<td><code>perlin(freq=8, seed=1)</code></td>
+<td>Positional arguments fill the inputs first, then the parameters in order.</td>
+</tr>
+<tr>
+<td>Method chain</td>
+<td><code>x.levels(0.2, 0.8).blur(0.01)</code></td>
+<td><code>x.name(...)</code> is <code>name(x, ...)</code>. Works for nodes and for your own <code>def</code>s.</td>
+</tr>
+<tr>
+<td>Named output</td>
+<td><code>panels.height</code>, <code>pits.id</code></td>
+<td>For nodes with several outputs. A multi-output node used directly means its default output.</td>
+</tr>
+<tr>
+<td>Vec2 components</td>
+<td><code>planks(...).uv.x</code>, <code>v.y</code></td>
+<td><code>.x</code> and <code>.y</code> of a Vec2 field are Gray fields (the node <code>split_vec2</code>). <code>vec2(x, y)</code> builds a Vec2 from two Gray fields, for <code>warp(by=...)</code>.</td>
+</tr>
+<tr>
+<td>Vec3 components</td>
+<td><code>prop.position.z</code>, <code>prop.normal_ws.z</code></td>
+<td><code>.x</code>, <code>.y</code> and <code>.z</code> of a Vec3 field are Gray fields (the node <code>split_vec3</code>); in an asset, metres and world normal components. <code>vec3(x, y, z)</code> builds one.</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td><code>0.28 + 0.15 * brushed</code>, <code>1 - mask</code>, <code>-x</code></td>
+<td><code>+ - * /</code> on fields and numbers. Numbers alone are computed at compile time. Dividing a field by values nearer 0 than 1e-6 divides by 1e-6 (no infinities).</td>
+</tr>
+<tr>
+<td><code>min</code>, <code>max</code></td>
+<td><code>max(a, b, 0.1)</code></td>
+<td>Two or more values.</td>
+</tr>
+<tr>
+<td><code>abs</code>, <code>pow</code>, <code>clamp</code></td>
+<td><code>abs(x - 0.5)</code>, <code>x.pow(2)</code>, <code>pow(x, 0.7)</code>, <code>clamp(x, 0.2, 0.8)</code></td>
+<td>On fields and numbers, per channel; the result has the type of <code>x</code>. <code>pow</code> gives 0 for values at or below 0.</td>
+</tr>
+<tr>
+<td><code>fract</code>, <code>mod</code>, <code>sin</code></td>
+<td><code>fract(t.uv.y * 4)</code>, <code>mod(x, 0.25)</code>, <code>0.5 + 0.5 * sin(r * 6.2832 * 3)</code></td>
+<td>Nodes on fields, per channel: the part after the decimal point, floor modulo (0 up to <code>by</code>, also for negative x), sine of radians. <code>floor(x)</code> is <code>x - fract(x)</code>, <code>cos(x)</code> is <code>sin(x + 1.5708)</code>.</td>
+</tr>
+<tr>
+<td>Grid cells</td>
+<td><code>wall.cell(4, 9)</code>, <code>wall.pick(cells=[(4, 9), (0, 2)])</code>, <code>wall.pick(count=3, seed=2)</code></td>
+<td>On a <code>tiles</code>, <code>planks</code>, <code>hex</code> or <code>ashlar</code> result: a mask, 1 on the chosen cells (gap texels count with their cell), 0 elsewhere; the node <code>pick_cells</code> with the grid's size filled in. Cells are <code>(column, row)</code> from 0, see "Which cell is (column, row)" below.</td>
+</tr>
+<tr>
+<td>Numbers, strings</td>
+<td><code>0.5</code>, <code>8</code>, <code>"ridged"</code></td>
+<td><code>True</code> and <code>False</code> for on/off parameters.</td>
+</tr>
+<tr>
+<td>Colours</td>
+<td><code>"#8f9296"</code>, <code>"#fff"</code></td>
+<td>sRGB hex. Patina converts to linear RGB at compile time.</td>
+</tr>
+<tr>
+<td>Lists, tuples</td>
+<td><code>count=(2, 2)</code>, <code>layers=[...]</code></td>
+<td>For parameters that take several values.</td>
+</tr>
+<tr>
+<td>Control points</td>
+<td><code>x.curve([(0, 0), (0.4, 0.7), (1, 1)])</code></td>
+<td><code>(x, y)</code> pairs from 0 to 1, x increasing, 2 to 16 points.</td>
+</tr>
+<tr>
+<td>Colour stops</td>
+<td><code>ramp(x, ["#3b1d10", "#b5651d"])</code>, <code>ramp(x, [(0, "#000000"), (0.8, "#ffffff")])</code></td>
+<td>Hex colours spread evenly, or <code>(position, colour)</code> pairs for every stop; 1 to 16 stops.</td>
+</tr>
+<tr>
+<td><code>def</code></td>
+<td>see below</td>
+<td>Your own functions, also with loops and <code>if</code>.</td>
+</tr>
+<tr>
+<td>Loops, <code>if</code></td>
+<td><code>for x0, x1 in rows:</code>, <code>while n &lt; 5:</code>, <code>if wide &gt; 3:</code></td>
+<td>They run while the recipe is compiled, so what they test is a number, a text or a list, never a field. <code>range</code>, <code>len</code>, <code>zip</code>, <code>enumerate</code>, <code>sum</code>, <code>sorted</code>, <code>append</code>, <code>[f(v) for v in rows if v &gt; 2]</code>, <code>f"box {x} {y}"</code> all work.</td>
+</tr>
+<tr>
+<td>Comparisons</td>
+<td><code>mask = h &gt; 0.5</code>, <code>(h &gt; 0.2) and (h &lt; 0.4)</code>, <code>not mask</code></td>
+<td>On fields: a mask, 1 where it is so. A soft edge is <code>h.smoothstep(0.45, 0.55)</code>.</td>
+</tr>
+<tr>
+<td>One line <code>if</code></td>
+<td><code>albedo = "#884422" if mask else "#556677"</code></td>
+<td>With a field as the condition it chooses per pixel.</td>
+</tr>
+<tr>
+<td>Ids</td>
+<td><code>t.id == 3</code>, <code>t.id in [3, 5]</code>, <code>t.id % 3 == 0</code></td>
+<td>Masks of single pieces. A random number for each piece: <code>tile_random(t.id).value</code>.</td>
+</tr>
+<tr>
+<td><code>**</code>, <code>%</code>, <code>//</code>, <code>+=</code></td>
+<td><code>h ** 2</code>, <code>x % 0.25</code></td>
+<td>On numbers and fields.</td>
+</tr>
+<tr>
+<td><code>import math</code>, <code>import random</code></td>
+<td><code>math.sqrt(2)</code>, <code>random.uniform(0, 1)</code></td>
+<td>Allowed but not needed; <code>random</code> gives the same numbers in every run.</td>
+</tr>
+<tr>
+<td><code>@pixel</code></td>
+<td><a href="#your-own-code-for-every-pixel-pixel">see below</a></td>
+<td>A function that is worked out for every pixel.</td>
+</tr>
+<tr>
+<td>Comments</td>
+<td><code># anything</code></td>
+<td>A string on its own line is also a comment.</td>
+</tr>
+<tr>
+<td><code>use("wall.measured.pat")</code></td>
+<td>alone on its line, at the top level</td>
+<td>Every name and <code>def</code> of that file (same folder, <code>.pat</code>) is available from here on: the tables <code>patina measure</code> writes, or <code>def</code>s you share between recipes. Unused names cost nothing.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not there</strong> (each gives an error with a suggestion): other imports, <code>lambda</code>, dictionaries, classes, <code>try</code>,
+<code>print</code>, <code>*args</code>, names starting with <code>__</code>, and <code>eval</code>/<code>exec</code>/<code>open</code> and similar built-ins. Numbers that need
+numpy or a picture come from a file of their own: <code>use("wall.measured.pat")</code>.</p>
+<p>A field differs from pixel to pixel, so a statement <code>if</code> or <code>while</code> cannot test one: write <code>x = a if mask else b</code>,
+or a <a href="#your-own-code-for-every-pixel-pixel"><code>@pixel</code></a> function, where <code>if</code> and loops see single pixels.</p>
+<h2 id="values-and-types">Values and types<a class="headerlink" href="#values-and-types" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>number</td>
+<td>a constant; also any arithmetic on numbers only</td>
+</tr>
+<tr>
+<td><code>Gray</code></td>
+<td>one value per texel (masks, heights, roughness)</td>
+</tr>
+<tr>
+<td><code>Color</code></td>
+<td>linear RGB per texel</td>
+</tr>
+<tr>
+<td><code>Vec2</code>, <code>Vec3</code></td>
+<td>vectors per texel (slopes, normals)</td>
+</tr>
+<tr>
+<td><code>Id</code></td>
+<td>an integer per texel (tile or cell ids); 0 means none</td>
+</tr>
+<tr>
+<td><code>Surface</code></td>
+<td>a bundle of channels made by <code>surface(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rules the checker enforces:</p>
+<ul>
+<li>A number where a field is expected becomes a constant field. A hex colour becomes a constant <code>Color</code>.</li>
+<li><code>Gray</code> and <code>Color</code> mix in arithmetic: the gray value is used for all three channels and the result is
+  <code>Color</code>. Anywhere else, <code>Color</code> where <code>Gray</code> is expected is an error (use <code>grayscale(x)</code>), and so is
+  the reverse (use <code>ramp(x, [...])</code> or <code>mix("#...", "#...", x)</code>).</li>
+<li>Many nodes take <strong>Gray or Color</strong> (<code>patina describe</code> shows the input as <code>Gray or Color</code> and the output
+  as <code>same type as x</code>): <code>levels</code>, <code>blur</code> and the tone nodes work on each colour channel the same way,
+  and their result has the type of what went in. So <code>"#336699".levels(gamma=2).blur(0.01)</code> is a
+  <code>Color</code>, and <code>perlin().blur(0.01)</code> stays <code>Gray</code>.</li>
+<li><code>Id</code> fields do not do arithmetic; turn ids into values with <code>tile_random(x)</code> (it takes an <code>Id</code> or a
+  <code>Gray</code>).</li>
+<li>Parameters take fixed values, never fields. To vary something per texel, combine fields.</li>
+<li>Integer parameters (frequencies, counts) need whole numbers, so patterns wrap: <code>freq=8</code>, not <code>8.5</code>.</li>
+<li>Constant masks must be between 0 and 1.</li>
+<li>Lengths (<code>sigma</code>, <code>radius</code>, <code>gap</code>, ...) are fractions of the tile width: <code>blur(sigma=0.01)</code> is 1 %
+  of the tile.</li>
+<li>A variable or <code>def</code> cannot take the name of a node or a language word (E105: <code>erode = ...</code> would hide
+  <code>erode()</code>). The full list is at the end of <a href="../nodes/#names-a-recipe-cannot-assign">nodes.md</a>.</li>
+</ul>
+<p><code>patina nodes</code> lists every node with its signature; <code>patina describe NAME</code> shows its parameters,
+ranges, defaults, inputs and outputs.</p>
+<h3 id="units-and-conventions">Units and conventions<a class="headerlink" href="#units-and-conventions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Unit or rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lengths: <code>sigma</code>, <code>radius</code>, <code>width</code>, <code>gap</code>, <code>bevel</code>, <code>size</code>, <code>length</code>, <code>amount</code> of a warp</td>
+<td>fractions of the tile width (<code>blur(sigma=0.01)</code> = 1 % of the tile; at 512 px that is 5.1 texels)</td>
+</tr>
+<tr>
+<td><code>worley</code> outputs <code>f1</code>, <code>f2</code>, <code>edge</code>, <code>border</code></td>
+<td>about cell widths: a distance <code>d</code> at <code>scale=s</code> is <code>d / s</code> tile widths. <code>border.smoothstep(0, 0.06)</code> at <code>scale=6</code> is a gap of 0.01 of the tile, and a <code>blur(0.014)</code> after it closes that gap; keep a blur under about a third of the gap; with <code>stretch</code>, <code>border</code> stays in widths across while <code>f1</code>/<code>edge</code> stretch with the cells</td>
+</tr>
+<tr>
+<td>Height-mode numbers: <code>level</code>, <code>scale</code>, <code>thickness</code>, <code>depth</code>, <code>range</code>, <code>softness</code></td>
+<td>raw stack height units (see Height modes); <code>material(relief=)</code> turns them into tile widths</td>
+</tr>
+<tr>
+<td>Thin strokes</td>
+<td>a <code>scratches(width=)</code> or <code>scatter(size=)</code> under one texel (<code>width &lt; 1 / size</code>) renders faint, so a threshold removes it; <code>fractures(width=)</code> under two texels is drawn 2 texels wide with its peak lowered to about (width in texels) / 2; W210 and <code>patina stats</code> (<code>notes</code>) name it, with the size from which it is full strength</td>
+</tr>
+<tr>
+<td><code>tiles(...).uv</code> in the gap</td>
+<td><code>uv</code> covers the whole cell, gap included: in the gap it keeps running towards 0 or 1 (no jump, no clamp); the tile face spans about <code>gap / 2 * count</code> to <code>1 - gap / 2 * count</code> on each axis (<code>planks</code>, <code>bricks</code> alike)</td>
+</tr>
+<tr>
+<td><code>cavity(radius=)</code> against the feature</td>
+<td><code>radius</code> is a blur sigma: about a quarter of a dent's or cell's radius marks only creases and the deepest part; about its radius or more darkens whole dents (discs)</td>
+</tr>
+<tr>
+<td>Real sizes</td>
+<td><code>material(..., tile_size=2.0)</code>: the tile is 2 m across. Readouts then give the texel size and the relief depth in millimetres, and thin-stroke hints the stroke width in mm; no value changes (in the IR only when given). <code>patina units --tile 2 5mm 3cm</code> (or <code>patina units FILE 5mm</code>) converts, see the table below</td>
+</tr>
+<tr>
+<td>Image axes</td>
+<td>row 0 is the top: +x right, +y down. <code>offset(shift=(0.1, 0.2))</code> moves content right and down; <code>smear(angle=90)</code> and <code>scratches(angle=90)</code> run down; normals are DirectX (+Y down)</td>
+</tr>
+<tr>
+<td><code>waves</code> phase</td>
+<td>with <code>t = kx * x + ky * y + phase</code> in cycles (x, y tile fractions): <code>sine</code>/<code>triangle</code> are 1 at <code>t = 1/8</code> and 0 at <code>t = 5/8</code>; <code>saw</code> rises from 0 at <code>t = 7/8</code>; <code>square</code> is 1 from <code>t = 7/8</code> to <code>3/8</code>. A positive <code>phase</code> moves the waves back along <code>freq</code> (left for <code>(k, 0)</code>, up for <code>(0, k)</code>). <code>phase=0.125</code> puts a sine peak on the tile border, so waves at <code>k</code> and <code>2k</code> both peak at <code>x = 0</code> with <code>phase=0.125</code></td>
+</tr>
+<tr>
+<td><code>gradient(mode="linear")</code> phase</td>
+<td>same <code>t</code>: 0.5 at <code>t = 0</code>, 1 at <code>t = 1/4</code>, 0 at <code>t = 3/4</code>; <code>phase=0.25</code> puts the peak on the border</td>
+</tr>
+<tr>
+<td>Frequency caps</td>
+<td><code>fbm(freq)</code> 1 to 256 (finer detail comes from <code>octaves</code>), <code>perlin(freq)</code> 256, <code>value_noise(freq)</code> 512, <code>worley(scale)</code> 1024, <code>waves(freq)</code> -64 to 64, <code>tiles</code>/<code>planks(count)</code> 64. <code>patina describe</code> shows every range; E205 names it</td>
+</tr>
+<tr>
+<td>Where <code>tiles</code> cells sit</td>
+<td>by default (<code>align="center"</code>) cell borders are half a cell in from the image edge: at x = (i + 0.5) / count[0], y = (j + 0.5) / count[1]. Cell id 1 has its top-left corner (uv (0, 0)) at x = 0.5 / count[0], y = -0.5 / count[1] (it straddles the top edge). So <code>tiles(count=(2, 1)).uv</code> has u = 0 at x = 0.25 and v = 0 at y = 0.5. <code>align="edge"</code> (tiles, bricks) puts the borders on the image edge: uv (0, 0) = the image's top-left corner, id 1 = the top-left cell; both tile. A <code>row_offset</code> r then moves even rows by -r/2 cells, odd rows by +r/2; <code>row_jitter</code> j adds a random j x (h - 0.5) cells per row on top (any alignment). <code>column_offset</code> c (tiles only, not with <code>row_offset</code>) staggers columns instead: even columns move up by c/2 cells, odd ones down (<code>row_jitter</code> then shifts columns); id and uv keep their meaning. <code>planks</code> rows sit like the default <code>tiles</code> rows (borders at y = (j + 0.5) / count[1]); <code>planks(direction="y")</code> is the same layout turned upright (boards down the tile, columns at x = (i + 0.5) / count[0]); <code>ashlar</code> courses start at the top edge</td>
+</tr>
+<tr>
+<td>Which cell is (column, row)</td>
+<td>ids are <code>1 + row x count[0] + column</code>, columns and rows counted from 0. Row 0 is the top row: with <code>align="edge"</code> it starts at the image's top edge, with the default alignment it straddles it (its top half wraps to the bottom). Column 0 starts at the left edge with <code>align="edge"</code>, and half a cell in from it with the default alignment (the last column then straddles the left edge). "Even rows" are 0, 2, 4, ...: a <code>row_offset</code> r moves them by -r/2 cells and the odd rows by +r/2. <code>planks</code>: column = board k of row j (board ends move per row); <code>planks(direction="y")</code> and <code>tiles(column_offset=)</code>: still <code>(column, row)</code>, row = the board or tile counted down the column. <code>ashlar</code>: rows are courses from the top edge. <code>t.cell(c, r)</code> and <code>t.pick(...)</code> check the cell is inside the grid (E205)</td>
+</tr>
+<tr>
+<td>Up-facing and down-facing parts of a height</td>
+<td><code>offset(shift=(0, -d))</code> reads the texel d below (content moves up), so <code>(h.offset(shift=(0, -d)) - h).levels(0, k)</code> is 1 where the height rises going down the picture: faces that look up (snow and dust on ledges, cookbook "snow on ledges"). <code>shift=(0, d)</code> gives the undersides (soot, drip lines). <code>d</code> of a few texels follows the fine relief; a larger <code>d</code> (0.01-0.02) follows whole blocks. <code>hole * (1 - hole.offset(shift=(0, -d)))</code> is the bottom edge of a mask (where water spills over)</td>
+</tr>
+<tr>
+<td>Top-to-bottom ramp</td>
+<td><code>pos = tiles(count=(1, 1), gap=0, bevel=0, align="edge").uv.y</code>: 0 at the top row, 1 at the bottom, rising evenly (<code>uv.x</code> likewise left to right). It jumps from 1 to 0 at the bottom edge, so in a tiling material use it for things that end before the edge, or make the recipe a strip (<code>material(tile="x")</code>). <code>gradient</code> cannot do this: it only rises and falls (a triangle or a sine)</td>
+</tr>
+<tr>
+<td><code>tiles(count=(1, N))</code></td>
+<td>with the default alignment still one end joint per row: the tile meets its own copy mid-tile. Rows without end joints: <code>t = tiles(count=(1, N))</code>, then <code>max(t.height, t.height.offset(shift=(0.5, 0)))</code> and <code>min(t.edge, t.edge.offset(shift=(0.5, 0)))</code>; <code>t.id</code> is already one id per row. <code>planks(count=(1, N))</code> likewise; boards without end joints are <code>planks(count=(1, N), joints=False)</code></td>
+</tr>
+<tr>
+<td>Same seed, same placement</td>
+<td><code>scatter</code>: stamp k's position and its size, angle and value draws depend only on the recipe seed, <code>seed</code>, <code>count</code> and <code>evenness</code>. Two scatters with those equal put the same stamps at the same spots with the same ids, whatever shape, size, profile, value range or stamp image (a vein stamp over a leaf stamp lines up); with the same <code>density</code> they keep the same stamps. Tested in <code>tests/test_a5_tooling.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="real-sizes-to-recipe-numbers">Real sizes to recipe numbers<a class="headerlink" href="#real-sizes-to-recipe-numbers" title="Permanent link">&para;</a></h3>
+<p>On a tile <code>T</code> metres across, a feature <code>L</code> metres long is <code>L / T</code> of the tile. Worked for a 2 m tile
+(<code>patina units --tile 2 ...</code> prints the same for any size):</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Recipe number</th>
+<th>Texels at 512 / 2048</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a 3 mm crack or joint</td>
+<td><code>width=0.0015</code> (<code>fractures</code>, <code>scratches</code>, <code>gap</code>)</td>
+<td>0.8 / 3.1: under 2 texels at 512, so <code>fractures</code> is dimmed there</td>
+</tr>
+<tr>
+<td>a 5 mm pebble (across)</td>
+<td><code>scatter(size=0.00125)</code> (<code>size</code> is a radius: half of <code>L / T</code>)</td>
+<td>1.3 / 5.1 across</td>
+</tr>
+<tr>
+<td>2 cm gravel</td>
+<td><code>scatter(size=0.005)</code></td>
+<td>5.1 / 20 across</td>
+</tr>
+<tr>
+<td>ripples every 10 cm</td>
+<td><code>waves(freq=(20, 0))</code> (<code>T / L</code>, a whole number)</td>
+<td></td>
+</tr>
+<tr>
+<td>30 cm boards</td>
+<td><code>tiles(count=(1, 7))</code> (<code>2 / 0.3</code> rounded)</td>
+<td></td>
+</tr>
+<tr>
+<td>a 1 cm soft edge</td>
+<td><code>blur(0.005)</code>, <code>smoothstep</code> band on a distance of 0.005</td>
+<td>2.6 / 10</td>
+</tr>
+</tbody>
+</table>
+<p>Frequencies have caps (fbm 256, perlin 256, ...): finer detail than <code>T / 64</code> comes from <code>octaves</code>.</p>
+<h2 id="seeds">Seeds<a class="headerlink" href="#seeds" title="Permanent link">&para;</a></h2>
+<p><code>seed = N</code> at the top level sets the recipe seed (a whole number from 0 to 4294967295, default 0). Each
+node with a <code>seed</code> parameter has its own stream on top of it: change <code>seed=</code> on one node to vary only
+that node; change the recipe <code>seed</code> to vary everything.</p>
+<p>Two calls with the same arguments make the same pattern: <code>perlin(freq=8)</code> written twice is one noise,
+not two, because both use the same <code>seed</code> (default 0). Give each its own <code>seed=</code> when you want different
+noise (patina warns with W270 otherwise), or name it once and reuse the name when you want the same one.</p>
+<h2 id="your-own-functions-def">Your own functions: <code>def</code><a class="headerlink" href="#your-own-functions-def" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">crisp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">lo</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">hi</span><span class="o">=</span><span class="mf">0.65</span><span class="p">):</span>
+    <span class="s2">"Narrow the value range of x."</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span>
+    <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">lo</span> <span class="o">+</span> <span class="n">width</span><span class="p">)</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">crisp</span><span class="p">(</span><span class="n">perlin</span><span class="p">())</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">perlin</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">crisp</span><span class="p">(</span><span class="n">lo</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>     <span class="c1"># method chains work on defs too</span>
+</code></pre></div>
+<ul>
+<li>A <code>def</code> expands inline where it is called; nothing is shared between calls.</li>
+<li>The body holds anything a recipe can hold: assignments, loops, <code>if</code>, several <code>return</code>s. No nested <code>def</code>, no <code>*args</code>.</li>
+<li>Parameters may have defaults. Call with positional or keyword arguments.</li>
+<li>A <code>def</code> can use top-level names assigned before the call. It cannot call itself.</li>
+<li><code>None</code> as a default means "not given"; passed to an optional input it leaves the input unconnected.</li>
+</ul>
+<h2 id="your-own-code-for-every-pixel-pixel">Your own code for every pixel: <code>@pixel</code><a class="headerlink" href="#your-own-code-for-every-pixel-pixel" title="Permanent link">&para;</a></h2>
+<p>Ready-made nodes come first: they are quick to write and hold a lot of detail. Where none gives the shape you
+want (measured pieces, fittings, unusual joints, paint edges), write a function that says what is at the place
+<code>x, y</code>. It is translated into a shader and runs on the graphics card. Its results are fields like those of any
+node, so <code>fine_detail</code>, <code>weather</code>, <code>palette</code> and layers work on top.</p>
+<div class="highlight"><pre><span></span><code><span class="n">slabs</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">118</span><span class="p">),</span> <span class="p">(</span><span class="mi">31</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">66</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">96</span><span class="p">)]</span>     <span class="c1"># measured pieces, in the pixels of the original: x0 y0 x1 y1 brightness</span>
+
+<span class="nd">@pixel</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"height id edge tone"</span><span class="p">)</span>             <span class="c1"># x and y run from 0 to 128; one name for each returned value</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">floor_slabs</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="n">edge</span><span class="p">,</span> <span class="n">me</span> <span class="o">=</span> <span class="o">-</span><span class="mi">9</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">slabs</span><span class="p">):</span>
+        <span class="n">side</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x0</span><span class="p">,</span> <span class="n">x1</span> <span class="o">-</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">y0</span><span class="p">,</span> <span class="n">y1</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span>       <span class="c1"># distance to the border, above 0 inside</span>
+        <span class="n">side</span> <span class="o">+=</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">fbm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>                 <span class="c1"># a straight edge with fine grit; slow noise here would make it wavy</span>
+        <span class="n">side</span> <span class="o">-=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">smoothstep</span><span class="p">(</span><span class="n">fbm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">20</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">)</span>      <span class="c1"># single pieces broken out, each slab its own</span>
+        <span class="k">if</span> <span class="n">side</span> <span class="o">&gt;</span> <span class="n">edge</span><span class="p">:</span>
+            <span class="n">edge</span><span class="p">,</span> <span class="n">me</span> <span class="o">=</span> <span class="n">side</span><span class="p">,</span> <span class="n">i</span>
+    <span class="k">if</span> <span class="n">edge</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>                                         <span class="c1"># the joint</span>
+        <span class="k">return</span> <span class="o">-</span><span class="mi">1</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">fbm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="mf">0.05</span>
+    <span class="n">tilt</span> <span class="o">=</span> <span class="p">(</span><span class="n">rnd</span><span class="p">(</span><span class="n">me</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.02</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">slabs</span><span class="p">[</span><span class="n">me</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">tilt</span> <span class="o">+</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">scoop</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">me</span><span class="p">),</span> <span class="n">me</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="p">(</span><span class="n">slabs</span><span class="p">[</span><span class="n">me</span><span class="p">][</span><span class="mi">4</span><span class="p">]</span> <span class="o">/</span> <span class="mi">255</span><span class="p">)</span> <span class="o">**</span> <span class="mf">2.2</span>
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">floor_slabs</span><span class="p">()</span>                                        <span class="c1"># s.height, s.id, s.edge, s.tone</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">fine_detail</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
+<span class="n">material</span><span class="p">(</span><span class="n">relief</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">128</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">tone</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">d</span><span class="o">.</span><span class="n">tone</span><span class="p">),</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.85</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">height</span> <span class="o">+</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">d</span><span class="o">.</span><span class="n">height</span><span class="p">))</span>
+</code></pre></div>
+<p><strong>The place.</strong> <code>x</code> runs to the right, <code>y</code> down, both from 0 to <code>units</code> (1 when not given). <code>texel</code> is the size of a
+pixel, <code>units</code> the width, <code>tall</code> the height of the picture.</p>
+<p><strong>Results.</strong> One to eight, named by <code>out="..."</code> in the order they are returned; without <code>out=</code> the returned names or the
+keys of a returned dictionary count. <code>id</code> (or <code>.._id</code>) is an id, 0 = no piece; <code>color</code> (or <code>.._color</code>) is given as
+<code>(red, green, blue)</code>, 0 to 255 as in a picture; <code>uv</code> as <code>(across, down)</code>; everything else is a number (three numbers
+under any other name are a colour too).</p>
+<p><strong>What it can use.</strong> Numbers, colours and lists of them from the recipe, and its fields at this pixel: <code>h</code>, <code>w.grime</code>,
+<code>t.uv.x</code>, <code>colour</code> (0 to 255). More arguments after <code>x, y</code> are handed in at the call: <code>floor_slabs(m=w.grime)</code>.</p>
+<p><strong>Colours, places, rows in one name.</strong> <code>col = (90, 80, 70)</code>, <code>col = "#5a5046"</code> and <code>col = rows[i]</code> hold several numbers. <code>+ - * /</code>,
+<code>mix</code>, <code>clamp</code>, <code>min</code>, <code>max</code>, <code>smoothstep</code> and the like go through them number by number, one number goes with all of them:
+<code>col = mix(col * (0.8 + 0.3 * tone), "#6b3a20", rust)</code>. Take one with <code>col[0]</code> or <code>col.r</code>, all with <code>r, g, b = col</code>; <code>length(p - q)</code> is the
+distance of two places, <code>sum(col)</code>, <code>max(col)</code> go over all numbers.</p>
+<p><strong>Lists.</strong> <code>for x0, y0, r in bolts</code>, <code>for i, (x0, y0, r) in enumerate(bolts)</code>, <code>for q in bolts</code> with <code>q[0]</code>, <code>bolts[i][2]</code>, <code>len(bolts)</code>, <code>zip(a, b)</code>, and a list
+written in place, <code>for t in (0.2, 0.5, x / 3)</code>. A list for each piece may have any length: <code>knots = [[(3, 40), (5, 90)], [], [(2, 12)]]</code>, then
+<code>for kx, ky in knots[me]</code>. Rows may hold colours and places: <code>for x0, y0, col in rows</code> with rows like <code>(0, 12, "#8a7f70")</code>,
+<code>for (x0, y0), (x1, y1) in segments</code>.</p>
+<p><strong>A field somewhere else.</strong> <code>h(x, y - 3)</code> is the field <code>h</code> three units further up, <code>r, g, b = colour(x + 2, y)</code> a colour.
+That is how something runs down from chips and bolts, casts dirt or gets pushed about:</p>
+<div class="highlight"><pre><span></span><code><span class="n">rust</span> <span class="o">=</span> <span class="n">colonies</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span><span class="o">.</span><span class="n">mask</span>
+
+<span class="nd">@pixel</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">runs</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="n">wet</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">24</span><span class="p">):</span>                                  <span class="c1"># what is further up, fading with the distance</span>
+        <span class="n">far</span> <span class="o">=</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">i</span>
+        <span class="n">wet</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">rust</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">noise</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">far</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">y</span> <span class="o">-</span> <span class="n">far</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">far</span> <span class="o">/</span> <span class="mf">19.2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">wet</span> <span class="o">*</span> <span class="n">smoothstep</span><span class="p">(</span><span class="n">noise</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noise(x, y, sx, sy, seed)</code></td>
+<td>-1 to 1, features about <code>sx</code> wide and <code>sy</code> tall, in units</td>
+</tr>
+<tr>
+<td><code>fbm(x, y, sx, sy, seed, octaves=5, gain=0.5)</code></td>
+<td>the same in several sizes, each half as large; more <code>gain</code>: rougher</td>
+</tr>
+<tr>
+<td><code>rnd(i, j, seed)</code></td>
+<td>a random number 0 to 1 for whole numbers <code>i, j</code>: a piece, a cell</td>
+</tr>
+<tr>
+<td><code>scoop(x, y, sx, sy, seed, tilt=2, bowl=0.6)</code></td>
+<td>broken rock: hollows that meet in sharp ridges, about 0 to 1</td>
+</tr>
+<tr>
+<td><code>cells(x, y, size, seed)</code></td>
+<td><code>d, who</code>: the distance to the <strong>border</strong> of an irregular cell (0 on the border, largest in its middle), and a random number of the cell</td>
+</tr>
+<tr>
+<td><code>box(px, py, w, h, corner=0)</code></td>
+<td>the distance to the edge of a box around 0, 0 with these half sizes, below 0 inside, above 0 outside</td>
+</tr>
+<tr>
+<td><code>line(x, y, x0, y0, x1, y1)</code></td>
+<td><code>d, t</code>: the distance to a line, and how far along it (0 to 1)</td>
+</tr>
+<tr>
+<td><code>min max abs floor ceil round sqrt sin cos tan atan2 exp log pow hypot sign</code></td>
+<td>as in Python; <code>clamp(x, lo, hi)</code>, <code>mix(a, b, t)</code>, <code>smoothstep(x, from, to)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>noise</code>, <code>fbm</code>, <code>scoop</code> and <code>cells</code> repeat with the picture in both directions and leave out what is finer than a
+  pixel. To stretch, tilt or push them, change the <code>x</code> and <code>y</code> you hand in: <code>fbm(x + 0.5 * y, y, 3, 1, 2)</code>.</li>
+<li>A piece that crosses the border: measure from its middle the short way round, <code>px = x - mid</code>,
+  <code>px -= 128 * round(px / 128)</code>.</li>
+<li><code>@helper</code> above a <code>def</code> makes a function that <code>@pixel</code> functions call. It takes numbers, colours, places, lists of the
+  recipe and fields (<code>f(x + 1, y)</code> inside it), and returns numbers and colours: <code>col, h = paint(x, y, col, bolts)</code>.</li>
+<li>Loops run up to 4096 rounds each, for every pixel: a few hundred pieces are quick, thousands are slow. First find
+  the row, then look at the pieces of that row.</li>
+<li>Noise in the function changes with the recipe's seed; <code>floor_slabs(seed=3)</code> gives another pattern.</li>
+<li>Heights may be in units of the picture: then <code>relief = 1 / units</code>.</li>
+</ul>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>A recipe is refused with E217 (never compiled slowly) when it is over one of these:</p>
+<ul>
+<li>more than 128 KiB of text;</li>
+<li>more than 10 000 nodes, or more than 10 000 <code>def</code> calls, once every <code>def</code> is expanded. A <code>def</code> that
+  calls another <code>def</code> twice doubles at each level, so ten such levels are already 1024 copies; save a
+  shared result in a name instead of calling the <code>def</code> again;</li>
+<li>an expression nested too deeply to parse (E100; split it into several lines).</li>
+</ul>
+<p>Whole numbers must stay within plus or minus 2^53 (9007199254740992, E205); a constant expression whose
+result grows past that is computed as a float, and past the float range it is E210.</p>
+<h2 id="materials">Materials<a class="headerlink" href="#materials" title="Permanent link">&para;</a></h2>
+<p>A recipe ends with one <code>material(...)</code>. It starts from a base surface and puts layers on top, one
+after the other. The full example is
+<a href="https://github.com/Kim2091/patina-toolset/blob/main/tests/data/painted_metal.pat"><code>tests/data/painted_metal.pat</code></a>: painted steel panels with worn edges,
+rust that spreads from the chips, a carved wave pattern and dirt in the cavities.</p>
+<div class="highlight"><pre><span></span><code><span class="n">steel</span> <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#8f9296"</span><span class="p">,</span> <span class="n">metallic</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">panels</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
+<span class="n">paint</span> <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#2f5d3a"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.42</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="n">worn</span>  <span class="o">=</span> <span class="n">edge_wear</span><span class="p">(</span><span class="n">below</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>            <span class="c1"># a def; below is the stack under the layer</span>
+<span class="n">material</span><span class="p">(</span>
+    <span class="n">relief</span> <span class="o">=</span> <span class="mf">0.012</span><span class="p">,</span>
+    <span class="n">base</span>   <span class="o">=</span> <span class="n">steel</span><span class="p">,</span>
+    <span class="n">layers</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">layer</span><span class="p">(</span><span class="s2">"paint"</span><span class="p">,</span> <span class="n">paint</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="mi">1</span> <span class="o">-</span> <span class="n">worn</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">add</span><span class="p">(</span><span class="n">thickness</span><span class="o">=</span><span class="mf">0.08</span><span class="p">)),</span>
+        <span class="n">layer</span><span class="p">(</span><span class="s2">"rust"</span><span class="p">,</span> <span class="n">rust</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">mask_of</span><span class="p">(</span><span class="s2">"paint"</span><span class="p">))</span><span class="o">.</span><span class="n">blur</span><span class="p">(</span><span class="mf">0.008</span><span class="p">),</span> <span class="n">height</span><span class="o">=</span><span class="n">subtract</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)),</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+</code></pre></div>
+<h3 id="surfaces">Surfaces<a class="headerlink" href="#surfaces" title="Permanent link">&para;</a></h3>
+<p><code>surface(...)</code> bundles channels: <code>albedo</code>, <code>roughness</code>, <code>metallic</code>, <code>height</code>, <code>emissive</code> and <code>opacity</code>.</p>
+<ul>
+<li>A layer changes only the channels its surface sets. <code>surface(height=waves(...))</code> changes only the
+  height.</li>
+<li><code>paint.roughness</code> reads a channel back.</li>
+<li>The base fills in what it leaves out: height 0, albedo mid grey (linear 0.5), roughness 0.5,
+  metallic 0, emissive 0, opacity 1.</li>
+</ul>
+<h3 id="layers">Layers<a class="headerlink" href="#layers" title="Permanent link">&para;</a></h3>
+<p><code>layer(name, surface, mask=1, height=keep(), opacity=1, blend_albedo="normal", small=False)</code> is one entry of
+<code>material(layers=[...])</code>.</p>
+<ul>
+<li><strong>Names.</strong> Each layer needs a name of its own, not empty and without <code>.</code> or <code>:</code> (output names
+  like <code>layer:rust.mask</code> are built from it; E204 otherwise).</li>
+<li><strong>Mask.</strong> The mask is clamped to 0..1 and multiplied by <code>opacity</code>. That gives <code>m</code>.</li>
+<li><strong>Coverage.</strong> The coverage <code>alpha</code> is where the layer shows. It equals <code>m</code>, except in the modes
+  that compare heights.</li>
+<li><strong>Channels.</strong> Every channel the surface sets moves towards the layer's value by <code>alpha</code>:
+  <code>new = old + alpha * (layer - old)</code>. Albedo is blended in linear RGB.</li>
+<li><strong><code>blend_albedo</code>.</strong> <code>"normal"</code> (the default) is the blend above. <code>"multiply"</code> darkens or tints
+  what is under the layer instead of covering it: the layer's albedo is multiplied with the albedo
+  below, <code>new = old + alpha * (old * layer - old)</code>. Use it for stains, dirt, water marks and tints;
+  a white layer albedo leaves the colour unchanged. It changes only albedo; the layer's other
+  channels blend normally.</li>
+<li>
+<p><strong>Multiply factors are linear.</strong> A hex colour is sRGB, converted to linear, so as a factor it is much
+  darker than it reads: <code>#808080</code> multiplies by 0.22, <code>#5a5a5a</code> by 0.10, <code>#4a4643</code> by 0.06 (near black).
+  Light tints are the usual values:</p>
+<table>
+<thead>
+<tr>
+<th>Tint</th>
+<th>Factor (linear luminance)</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#e7e7e7</code></td>
+<td>0.80</td>
+<td>a faint film, damp sheen</td>
+</tr>
+<tr>
+<td><code>#e0d8cc</code></td>
+<td>0.70</td>
+<td>damp, a dirt film over metal (keeps bare metal metal-bright)</td>
+</tr>
+<tr>
+<td><code>#cbc4b8</code></td>
+<td>0.56</td>
+<td>water stains, grime in creases</td>
+</tr>
+<tr>
+<td><code>#b0a89f</code></td>
+<td>0.39</td>
+<td>a strong stain</td>
+</tr>
+</tbody>
+</table>
+<p>W251 warns when a multiply layer darkens what is under it to less than a fifth on more than 2 % of the
+tile; its hint gives the linear factor and the hex that multiplies by the number your hex reads as.</p>
+<p><div class="highlight"><pre><span></span><code><span class="n">stain</span> <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#cbc4b8"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">layer</span><span class="p">(</span><span class="s2">"stain"</span><span class="p">,</span> <span class="n">stain</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">fbm</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="mf">0.55</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">),</span> <span class="n">blend_albedo</span><span class="o">=</span><span class="s2">"multiply"</span><span class="p">)</span>
+</code></pre></div>
+- <strong>Multiply or normal blend.</strong> Multiply keeps the grain and hue under it and only darkens.
+- A stain that darkens (water on wood, damp, a dirt film): multiply with a light tint (above), or a
+  normal blend of the stain colour at partial opacity (<code>opacity=0.3</code> to <code>0.6</code>, or a mask under 1),
+  which darkens and still lets the grain show.
+- A colour going grey (damp on green paint, sun-bleached paint): a normal blend of grey at partial
+  opacity. Multiply cannot remove a hue: a grey factor on green paint gives a darker green.
+- A deposit that hides the surface (soot, thick dirt, paint): a normal blend at full strength.
+- <strong><code>small=True</code>.</strong> The layer is meant to cover little: nails, hairline cracks, a few rust spots. W210
+is then reported only when it covers nothing at all (less than one texel's worth), or when it covers
+under 0.5 % and a stroke in its mask is too thin for the render size (it still says so). It changes
+nothing in the result; in the IR it appears only when <code>True</code>.</p>
+</li>
+</ul>
+<h3 id="height-modes">Height modes<a class="headerlink" href="#height-modes" title="Permanent link">&para;</a></h3>
+<p><code>height=</code> takes one of seven modes. <code>H</code> is the height under the layer, and <code>p</code> is the layer
+surface's own height (1 if it sets none).</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What it does</th>
+<th>New height</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add(thickness=1)</code></td>
+<td>deposits material: paint, dust, moss</td>
+<td><code>H + m * thickness * p</code></td>
+</tr>
+<tr>
+<td><code>subtract(depth=1)</code></td>
+<td>carves into whatever is there: rust pits, scratches, grooves</td>
+<td><code>H - m * depth * p</code></td>
+</tr>
+<tr>
+<td><code>height_max(level=0, scale=1, softness=0, follow=0, fillet=0, covers=0, ragged=0)</code></td>
+<td>two surfaces, the higher one shows: only where its own height <code>Hc = level + scale * p</code> is above <code>H</code>. Mortar, sand between cobbles, water, mud, snow</td>
+<td><code>H + alpha * (Hc - H)</code></td>
+</tr>
+<tr>
+<td><code>height_min(level=0, scale=1, softness=0, covers=0, ragged=0)</code></td>
+<td>the mirror image: stamps or presses a shape in</td>
+<td><code>H + alpha * (Hc - H)</code></td>
+</tr>
+<tr>
+<td><code>height_blend(level=0, scale=1, range=1, softness=0.1, follow=0, covers=0, ragged=0)</code></td>
+<td>the mask becomes an edge that follows the heights</td>
+<td><code>H + alpha * (Hc - H)</code></td>
+</tr>
+<tr>
+<td><code>replace(level=0, scale=1, follow=0)</code></td>
+<td>blends to its own height <code>Hc = level + scale * p</code>; with no surface height <code>p</code> is 1, so <code>replace(level=0.5)</code> is 1.5: use <code>scale=0</code> for a flat <code>level</code></td>
+<td><code>H + m * (Hc - H)</code></td>
+</tr>
+<tr>
+<td><code>keep()</code> (default)</td>
+<td>no height change</td>
+<td><code>H</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Material that lies on a surface</strong> (mortar, mud, snow, moss, thick paint) is a surface of its own, with its own
+  height, joined by <code>height_max</code>. <strong>Do not mask it to where it belongs</strong>: the heights decide that, and raising or
+  lowering <code>level</code> covers more or less, as a layer's height slider does in Quixel Mixer. A mask painted in instead
+  looks like spatter, and pieces that lie deeper stay bare. Put unevenness into the layer's own height.
+  <div class="highlight"><pre><span></span><code><span class="n">mortar</span> <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#857d72"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">fbm</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">octaves</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.12</span><span class="p">)</span>
+<span class="n">layer</span><span class="p">(</span><span class="s2">"mortar"</span><span class="p">,</span> <span class="n">mortar</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height_max</span><span class="p">(</span><span class="n">level</span><span class="o">=-</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">follow</span><span class="o">=</span><span class="mf">0.035</span><span class="p">,</span> <span class="n">fillet</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
+</code></pre></div></li>
+<li><strong><code>covers</code></strong> (0 to 1; <code>height_max</code>, <code>height_min</code>, <code>height_blend</code>): the share of the picture the layer hides. The level is
+  worked out from the real heights, so nothing has to be guessed or looked up: <code>height=height_max(covers=0.3)</code> lets soil
+  fill the gaps until 30 % is hidden. <code>level</code> then adds to it. The share is counted without the mask.</li>
+<li><strong><code>ragged</code></strong> (0 to 4): noise of several sizes at the border, as strong as the surface below is uneven. <code>covers</code> takes 0.3
+  by itself; <code>ragged=0</code> for water, which is flat (<code>covers=0.2, scale=0, ragged=0</code>).</li>
+<li><strong>Maps instead of numbers:</strong> <code>level</code>, <code>scale</code>, <code>thickness</code> and <code>depth</code> take a Gray field too. The layer then lies thicker
+  here and thinner there: a noise, <code>1 - path</code>, or brush strokes, <code>layout(parts="line 10 80 90 60 w=8", units=100).mask.blur(0.03)</code>.
+  With <code>covers</code> the map says where and <code>covers</code> how much.</li>
+<li><strong><code>follow</code></strong> (0 to 0.12, a radius as a fraction of the tile width; 0 = off): <code>level</code> no longer is a fixed height but
+  counts from the surface below, softened over that radius and held up by its high spots, so that narrow gaps do not
+  pull it down: <code>Hc = level + scale * p + soft(H)</code>. <code>level=0</code> lies level with the pieces around it, <code>0.05</code> lies 0.05
+  on top, <code>-0.05</code> a little back. Pieces that sit deeper than their neighbours get covered, proud ones stand clear.
+  Take a radius of about a third to a half of a piece (brick, cobble); larger follows only the broad shapes.</li>
+<li><strong><code>fillet</code></strong> (height units, 0 = off; <code>height_max</code> only): the layer banks up where it meets something higher, as mortar,
+  mud and snow do, and is thin at its edge instead of ending in a hard line. Within <code>fillet</code> of the contact
+  the new height is a smooth maximum, and the layer shows as far as it is thick: fully from <code>softness</code> on (with
+  <code>softness=0</code>: an eighth of the fillet), so thin skins let the piece show through.</li>
+<li><strong>A layer whose surface has a height but that names no mode</strong> uses <code>keep()</code>: that height is ignored (W236).</li>
+<li><strong>Naming a mode.</strong> A height mode is a value: <code>flush = replace(level=0.51, scale=0)</code>, then
+  <code>height=flush</code> in several layers (same IR as writing it out). It is not a field: arithmetic on it is
+  E204, passing it where a field goes is E214.</li>
+<li><strong>Flush pieces</strong> (inlays, terrazzo chips, a patch level with the surface): <code>keep()</code> (no height change),
+  or <code>replace(level=H, scale=0)</code> with <code>H</code> the height under the layer (<code>patina stats FILE
+  layer:NAME.height</code>); a slight lip: <code>add(thickness=0.01)</code>.</li>
+<li><strong>Filled seams</strong> (deck caulk, grout, sand in joints): <code>height_max(level=L, scale=0)</code> with <code>L</code> a little
+  under the faces around the seams: it fills every gap up to <code>L</code> and does not show where the surface is
+  higher (cookbook "Planks with filled seams").</li>
+<li><strong>A thick coat broken through</strong> (plaster or render over brick or block): <code>replace(level=L, scale=0)</code>,
+  or <code>scale=1</code> with the coat's own small texture as its surface height, with <code>L</code> above the brick: the
+  coat is flat whatever the joints under it do, and its broken edge is a real step down. <code>add</code> would
+  print the joints through the coat (cookbook "Plaster fallen off brick").</li>
+<li><strong>W233</strong> warns when the <code>scale * p</code> term (with <code>p</code> = 1 when the surface sets no height, or a surface
+  height added to a level that already says the same) puts a flat layer far above or below everything
+  under it, while the level alone would not. A flat level written with <code>scale=0</code> is never reported.</li>
+<li><strong>Ranges.</strong> <code>thickness</code>, <code>depth</code>, <code>range</code> and <code>softness</code> are 0 to 100; <code>level</code> and <code>scale</code> are
+  -100 to 100 (E205 at <code>check</code> time).</li>
+<li><strong><code>softness</code></strong> is in height units. With softness 0 the edge is hard; where the two heights are
+  equal (to a few float steps) the layer shows at half strength.</li>
+<li><strong><code>height_blend</code>, by mask value.</strong><ul>
+<li>At mask 0.5 the comparison is pure height.</li>
+<li>Towards 1 the layer wins even where it is up to <code>range</code> lower.</li>
+<li>Towards 0 it loses even where it is up to <code>range</code> higher.</li>
+<li>Mask 0 and mask 1 are exact.</li>
+<li><code>opacity</code> scales the result; it does not shift the comparison.</li>
+</ul>
+</li>
+<li><strong>Units.</strong> Heights are in "height units". <code>relief</code> sets how tall one unit is, as a fraction of the
+  tile width (0.012 = 1.2 %).
+  <code>level</code>, <code>scale</code>, <code>thickness</code>, <code>depth</code>, <code>range</code> and <code>softness</code> are all in these raw units: the
+  numbers of the surface heights fed in (<code>tiles.height</code>, <code>fbm</code> and most patterns give 0..1), plus what
+  the layers below added or carved. They are not the final 0..1 height map (that is stretched to the
+  material's own range afterwards) and not fractions of the tile. To pick a <code>level</code>, read the height
+  under the layer: the sheet readout prints the final raw range, and <code>patina stats FILE base.height
+  layer:NAME.height</code> gives it before and after each layer without rendering an image.</li>
+<li><strong><code>patina describe</code></strong> shows each mode (<code>describe height_max</code>, <code>describe add</code>; <code>add</code> is also the
+  math node, so both entries are shown) and <code>mask_of</code> / <code>alpha_of</code>, with an example.</li>
+</ul>
+<h3 id="reading-the-stack">Reading the stack<a class="headerlink" href="#reading-the-stack" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>below</code>.</strong> <code>below.height</code> is the stack under the current layer. So are <code>.albedo</code>, <code>.roughness</code>,
+  <code>.metallic</code>, <code>.emissive</code> and <code>.opacity</code>.<ul>
+<li><code>.normal</code>, <code>.curvature</code> and <code>.ao</code> are computed from that height.</li>
+<li>A value that reads <code>below</code> can be assigned at the top level (like <code>worn</code> above). It is then
+  computed separately for each layer that uses it, and named <code>worn@paint</code>, <code>worn@rust</code>, ... in the
+  IR's <code>names</code>: <code>patina stats FILE worn</code> and <code>inspect</code> show each, <code>worn@paint</code> picks one.</li>
+<li>Reading <code>below</code> anywhere else is E207.</li>
+</ul>
+</li>
+<li><strong>Earlier layers.</strong> <code>mask_of("paint")</code> is an earlier layer's <code>m</code>. <code>alpha_of("paint")</code> is its final
+  coverage.<ul>
+<li>They work only inside a later layer, and only for an earlier one (E208 otherwise).</li>
+<li>Rust that spreads from paint chips is <code>(1 - mask_of("paint")).blur(...)</code>.</li>
+</ul>
+</li>
+</ul>
+<h3 id="the-material">The material<a class="headerlink" href="#the-material" title="Permanent link">&para;</a></h3>
+<p><code>material(base, layers=[], relief=0.01, wrap=True, ao_radius=0.05, height_range=None, tile_size=None, tile="xy")</code> appears once
+per recipe, as a statement of its own. <code>tile_size</code> (metres, 0.001 to 1000, or <code>(across, down)</code> for a texture
+mapped to a non-square area, see "Strips") only feeds readouts in millimetres (see "Real sizes"); it is in the
+IR only when given. <code>tile="x"</code> makes a strip (see "Strips" below), <code>tile="none"</code> an atlas (see "Atlases"). It produces
+these channels:</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>albedo</code>, <code>emissive</code></td>
+<td>linear colour</td>
+</tr>
+<tr>
+<td><code>roughness</code>, <code>metallic</code>, <code>opacity</code></td>
+<td>as blended</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>the final height stretched to 0..1. The original range and the physical depth (<code>(hi - lo) * relief</code>) are kept for displacement.</td>
+</tr>
+<tr>
+<td><code>normal</code></td>
+<td>the tangent-space normal computed from the final height, DirectX convention (green points down the image). Normals are never blended.</td>
+</tr>
+<tr>
+<td><code>ao</code></td>
+<td>ambient occlusion from the final height, looking <code>ao_radius</code> (a fraction of the tile) around</td>
+</tr>
+</tbody>
+</table>
+<p><code>wrap=False</code> belongs to asset recipes (E302 in a <code>.pat</code>); for a picture that sits on an existing mesh use <code>tile="none"</code> (see "Atlases").</p>
+<h4 id="strips-tilex-walls-from-floor-to-ceiling-trims">Strips: <code>tile="x"</code> (walls from floor to ceiling, trims)<a class="headerlink" href="#strips-tilex-walls-from-floor-to-ceiling-trims" title="Permanent link">&para;</a></h4>
+<p>A material tied to an edge (rising damp from the floor, streaks from the top of a wall, rust along the
+bottom of a sheet) cannot repeat down: its bottom meets its own clean top. <code>material(..., tile="x")</code> makes a
+<strong>strip</strong> that repeats across but not down, the way a wall texture is mapped once from floor to ceiling (or a
+trim sheet row):</p>
+<ul>
+<li>Every filter clamps at the top and bottom edge instead of wrapping: <code>blur</code>, <code>warp</code>, <code>smear</code>, <code>seep</code>, <code>trickle</code>,
+  <code>slope_blur</code>, <code>directional_blur</code>, <code>dilate</code>/<code>erode</code>, <code>distance</code>, <code>bevel</code>, <code>curvature</code>, <code>cavity</code>, <code>edge_detect</code>,
+  <code>sharpen</code>, and the material's normals and AO. A stain at the bottom stays at the bottom, and there is no
+  normal line or AO band where the bottom row would meet the top row. Across (x) everything still wraps.</li>
+<li>Generators (<code>fbm</code>, <code>worley</code>, <code>tiles</code>, <code>colonies</code>, <code>fractures</code>, ...) stay periodic, so the pattern
+  simply continues past the edge, as a real wall does past the ceiling.</li>
+<li><code>scatter</code>, <code>plants</code> and <code>rocks</code> do the same, but what reaches in over the top or bottom edge obeys the <code>density</code> at
+  that edge: gravel that fills the strip has no bare rim, and grass that ends half way down does not show up at the bottom.</li>
+<li><code>offset</code> and <code>repeat</code> still wrap on both axes (they re-index a pattern; nothing spreads).</li>
+<li>The edge sources: <code>pos = tiles(count=(1, 1), gap=0, bevel=0, align="edge").uv.y</code> is 0 at the top and 1 at
+  the bottom; <code>pos.smoothstep(0.9, 0.97)</code> is a band along the floor, <code>(1 - pos).smoothstep(0.95, 0.99)</code> along
+  the top.</li>
+<li>The sheet's tiled view shows two copies side by side (no repeat down) and the readout says <code>strip</code>; the
+  export record (<code>export.json</code> <code>material.tile</code>) says <code>"x"</code>. Map the strip's height to the wall's height
+  (UV v 0..1 from top to floor) and repeat it along the wall.</li>
+<li>In the IR: <code>"tile": "x"</code> at the top of the document and in the material's params (only when <code>"x"</code>).
+  Not for asset materials (atlas materials never wrap anyway).</li>
+<li>A strip taller (or wider) than the tile is wide: <code>tile_size=(2.0, 2.5)</code> says the square texture is mapped
+  to 2 m across and 2.5 m down. The texture stays square (every output is N x N): it is stretched 1.25x down
+  where it is mapped, and patina does not undo that. The material's normals and AO follow the real shape: the
+  same groove is as steep and as dark across as down. The readouts give the texel size across and down
+  (<code>texel_mm</code>, <code>texel_mm_down</code>), and <code>patina units</code> each length as a fraction of the width and of the height. Lengths down (run lengths, band heights, <code>pos.smoothstep</code> edges) are fractions of the height:
+  a 50 cm damp band on a 2.5 m wall is <code>0.2</code>, not <code>0.25</code>. Counts down come from the height too (<code>tiles(count=(8,
+  25))</code> for 25 cm x 10 cm bricks on 2 m x 2.5 m). Round marks and isotropic noise come out 1.25x taller;
+  for a ratio near 1 that is usually fine, for a long strip (2 m x 6 m) render a squarer piece and repeat it.</li>
+</ul>
+<p>Cookbook: "rising damp on a wall strip", "streaks from the top edge".</p>
+<p><code>height_range=(lo, hi)</code> fixes the height's stretch to 0..1 in raw height units instead of using the
+height's own minimum and maximum: <code>lo</code> becomes 0, <code>hi</code> becomes 1, and anything outside is clipped
+(W231). Use it to keep several materials on one displacement scale; the exported Remix
+<code>displace_in</code> is then <code>(hi - lo) * relief</code> (docs/export.md).</p>
+<h4 id="atlases-tilenone-a-picture-that-sits-on-an-existing-mesh">Atlases: <code>tile="none"</code> (a picture that sits on an existing mesh)<a class="headerlink" href="#atlases-tilenone-a-picture-that-sits-on-an-existing-mesh" title="Permanent link">&para;</a></h4>
+<p><code>material(..., tile="none")</code> is for a texture whose places are fixed by a mesh that already exists: a girder with
+cut-outs, a panel, a trim sheet, a prop's atlas, any remake of an existing picture. All four borders clamp the way
+the top and bottom of a strip do: no filter, normal or AO reads from the opposite edge.</p>
+<ul>
+<li>Lay the parts with <code>layout(units=256, parts="""...""")</code>, in the pixels of the original (<code>units</code> = its width); its
+  <code>wrap="none"</code> (the default) cuts off what sticks out. <code>surface(opacity=g.mask)</code> makes the cut-outs.</li>
+<li>Generators stay periodic, as in a strip; stamps of <code>scatter</code>, <code>plants</code> and <code>rocks</code> that reach in over a border obey the
+  <code>density</code> there.</li>
+<li>The sheet shows one copy instead of the tiled view, and the readout says <code>atlas</code>.</li>
+<li>An <code>.asset</code> recipe does not need it: its materials follow the mesh's own islands.</li>
+</ul>
+<h3 id="checking-a-material">Checking a material<a class="headerlink" href="#checking-a-material" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>patina render painted_metal.pat --all
+patina render painted_metal.pat --output layer:rust.alpha
+</code></pre></div>
+<ul>
+<li><code>render --all</code> writes every channel. It also prints the height range and, for every layer, how
+  much of the tile it covers, how much it is on top (nothing later covers it; the base's and the
+  layers' shares add up to 100 %) and how much stays visible (not overwritten in the channels it sets).</li>
+<li>Warnings:<ul>
+<li>W210: a layer covers almost nothing. The hint names the likely cause, measured with one extra
+  evaluation of the values involved: a mask factor that is 0 (a product <code>a * b</code> is split into its
+  factors; a <code>threshold</code>, <code>smoothstep</code> or <code>levels</code> whose input never reaches its edge is named with
+  the numbers), a <code>scratches</code> or <code>scatter</code> stroke under one texel at this size (it renders faint and a
+  threshold removes it), or for <code>height_max</code>/<code>height_min</code>/<code>height_blend</code> the height below under the
+  mask against the layer's own height, with a <code>level</code> that would show it (as <code>scale=0</code> and a level
+  when the surface sets no height), or that the height is not the cause when the layer already wins the
+  comparison on most of its mask. Layers marked
+  <code>small=True</code> get W210 only when they cover nothing at all, and a layer whose mask is multiplied by a 0 of the recipe (<code>mask=m * lichen</code> with
+  <code>lichen = 0</code>) is turned off and gets none. A layer whose mask is <code>1 - x</code> (or
+  <code>invert(x)</code>) gets W210 when its holes <code>x</code> cover almost nothing (paint over <code>1 - chips</code> with the chips
+  nearly empty); the hint then explains <code>x</code>.</li>
+<li>W212: a layer is hidden by the layers above it. A later layer counts as hiding it only where
+  that one layer writes every channel this layer writes (<code>add</code> and <code>subtract</code> never hide height).
+  Two later layers that each cover part of the channels (one albedo, the other roughness) are not
+  combined, so a layer hidden that way still counts as visible and gets no W212.</li>
+<li>W214: a layer's colour is on top almost nowhere because a later layer covers it wherever it shows
+  (its <code>add</code> height may still show, so W212 is quiet): a primer under paint with the larger holes. The
+  readout's "on top 0.0 %" is the same fact; the message names the layer that covers it.</li>
+<li>W230: the height came out flat.</li>
+<li>W232: the height sits within 2 % of its top (or bottom) on most of the tile because a <code>smoothstep</code>,
+  <code>levels</code>, <code>clamp</code> or <code>curve</code> on a surface height flattened relief its input had.</li>
+<li>W233: a layer's <code>scale * p</code> term puts it far from everything under it (see Height modes).</li>
+<li>W234: an <code>add</code>/<code>subtract</code> layer's surface height <code>p</code> stays well under 1 under its mask, so its thickness
+  or depth (times <code>p</code>) moves the height far less than written; the message gives the real change (mm with
+  <code>tile_size</code>).</li>
+<li>W251: a multiply layer darkens what is under it to near black (see <code>blend_albedo</code>).</li>
+<li>W273: a threshold in a layer mask is crossed by the noise added to its input alone, away from
+  the main term (<code>(holes.blur(0.01) + 0.45 * (noise - 0.5)).smoothstep(0.1, 0.12)</code> makes spots
+  all over the tile): keep the noise under the edge there, or gate the sum near the main term.</li>
+<li>W235: filled joints (grout, mortar) of <code>tiles</code> at least about as deep as they are wide at the
+  <code>tile_size</code> (they read as black lines); the message gives depth and width in mm, the hint a fill level.</li>
+<li>W240 / W250 for dirt on bare metal: keep a multiply film light (factor 0.7 or more) and put thick
+  dirt in its own <code>metallic=0</code> layer with a hard mask; the guide has the worked example.</li>
+</ul>
+</li>
+<li><strong>One step at a time.</strong> <code>--output</code>, <code>inspect</code> and <code>stats</code> also take these names:<ul>
+<li><code>layer:&lt;name&gt;.mask</code> and <code>layer:&lt;name&gt;.alpha</code>;</li>
+<li><code>layer:&lt;name&gt;.&lt;channel&gt;</code>, the stack right after that layer (<code>height</code> is raw height units);</li>
+<li><code>base.&lt;channel&gt;</code>.</li>
+</ul>
+</li>
+</ul>
+<h2 id="scanned-surfaces">Scanned surfaces<a class="headerlink" href="#scanned-surfaces" title="Permanent link">&para;</a></h2>
+<p><code>scan(name, repeat=None, tile=None, rotate=0, offset=(0, 0), unit="cm", normal_y="gl")</code> loads a
+scanned surface set (a Megascans surface folder) so a recipe can build on it. It works in three ways:</p>
+<div class="highlight"><pre><span></span><code><span class="n">brick</span> <span class="o">=</span> <span class="n">scan</span><span class="p">(</span><span class="s2">"Brick_Modern_vhjmeaf"</span><span class="p">)</span>
+<span class="n">material</span><span class="p">(</span><span class="n">relief</span><span class="o">=</span><span class="n">brick</span><span class="o">.</span><span class="n">relief</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="n">brick</span><span class="p">)</span>                  <span class="c1"># the scan as it is</span>
+
+<span class="n">up</span>   <span class="o">=</span> <span class="mi">0</span> <span class="o">-</span> <span class="n">brick</span><span class="o">.</span><span class="n">normal_y</span>                                   <span class="c1"># &gt; 0 where the wall faces up</span>
+<span class="n">snow</span> <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#e8ecf2"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">material</span><span class="p">(</span><span class="n">relief</span><span class="o">=</span><span class="n">brick</span><span class="o">.</span><span class="n">relief</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="n">brick</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="p">[</span>
+    <span class="n">layer</span><span class="p">(</span><span class="s2">"snow"</span><span class="p">,</span> <span class="n">snow</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">up</span><span class="o">.</span><span class="n">smoothstep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">),</span> <span class="n">height</span><span class="o">=</span><span class="n">add</span><span class="p">(</span><span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)),</span>   <span class="c1"># 1 cm of snow</span>
+<span class="p">])</span>
+</code></pre></div>
+<ul>
+<li><strong>As a surface.</strong> <code>scan(...)</code> is a surface with albedo, roughness, metallic 0, height and <code>detail</code>
+  (below). Use it as <code>material(base=...)</code> or as a layer's surface (<code>layer("bricks", brick, mask=...)</code>).</li>
+<li><strong>As fields for masks.</strong> <code>.height</code> (in <code>unit</code>), <code>.albedo</code>, <code>.roughness</code>, <code>.ao</code>, <code>.normal</code> (Vec3,
+  DirectX convention like the material's normal), <code>.normal_x</code>, <code>.normal_y</code>, <code>.normal_z</code> (Gray) and
+  <code>.detail</code>. On a wall <code>-normal_y</code> is the part facing up (DirectX: +y points down the image).</li>
+<li><strong>Numbers.</strong> <code>.relief</code> is the material <code>relief</code> that gives real-size normals, <code>.tile</code> the metres
+  the tile covers (<code>(x, y)</code>), <code>.depth</code> the scan's height range in units.</li>
+</ul>
+<p><strong>Where scans come from.</strong> <code>name</code> is a folder under the scan root: <code>$PATINA_SCAN_ROOT</code>, the CLI's
+<code>--scan-root DIR</code>, or by default <code>reference/quixel</code> in the repository. <code>patina describe scan</code> lists the sets it finds. A name must be one plain folder name:
+absolute paths, <code>..</code>, and folders or files that are symlinks pointing outside the root are refused
+(E219). A set that is not there is E218, with the closest names. A folder needs <code>albedo.png</code>,
+<code>roughness.png</code>, <code>normal.png</code>, <code>displacement.png</code> (<code>ao.png</code> optional; 8 or 16 bit) and an
+<code>asset.json</code> with the physical size (<code>scanArea</code> like <code>"2x2 m"</code>) and a <code>height</code> in metres; anything
+missing or unreadable is E220. <code>scripts/import_megascans.py</code> writes all of it from the downloads and adds
+<code>height.png</code> (16 bit, from the set's EXR; the 8-bit displacement of a scan often has only 20 to 60 grey
+levels) and <code>height.json</code> (its depth), which are used instead when they are there.</p>
+<p><strong>How deep a scan is.</strong> The <code>height</code> in the metadata is not the depth of the displacement map: taken as
+that, it is from 1.5 times too deep to 20 times too flat. The set's own normal map holds the slopes as
+rise over run, so the depth is read from it: <code>depth_m</code> in <code>height.json</code>, the metres between the lowest and
+the highest point. A set without that file is measured when it is used, and the <code>height</code> metadata counts only
+when the normal map shows no relief, or another one than the height map. To set a depth by hand, write
+<code>{"depth_m": 0.03}</code> into <code>height.json</code>. <code>patina describe scan</code> lists every set's depth and where it is from.</p>
+<p>Scanned sets are licensed to whoever bought them. Renders, crops and test images made from them stay
+out of the repository (the <code>out/</code> and <code>reference/</code> folders are git-ignored).</p>
+<p><strong>Units.</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>height</td>
+<td>0 at the scan's lowest point, <code>.depth</code> at its highest: a 2.4 cm deep brick set is 0..2.4 in <code>unit="cm"</code>, 0..24 in <code>"mm"</code></td>
+</tr>
+<tr>
+<td>tile size</td>
+<td>the scan's <code>scanArea</code> times <code>repeat</code>; or <code>tile=</code> metres (must hold the scan a whole number of times, E205 otherwise)</td>
+</tr>
+<tr>
+<td><code>.relief</code></td>
+<td><code>unit_m / tile_width_m</code>: one height unit as a fraction of the tile width, so <code>material(relief=s.relief)</code> gives the scan's real slopes</td>
+</tr>
+</tbody>
+</table>
+<p>So procedural layers in the same unit combine correctly: with <code>unit="cm"</code>, <code>add(thickness=2)</code> is 2 cm
+of snow on top of the bricks, and <code>height_max(level=1.8, scale=0)</code> fills everything below 1.8 cm.</p>
+<p><strong>Repeat and placement.</strong> By default the scan is repeated the smallest whole number of times that
+keeps its aspect square on the tile: a 2 x 2 m set once, a 2 x 4 m set twice across (the tile is
+4 x 4 m). <code>repeat=(x, y)</code> sets it (a different aspect stretches the scan: W291). <code>rotate</code> turns the
+scan in clockwise quarter turns (its normal turns with it), and <code>offset</code> moves it in tile fractions,
+wrapped.</p>
+<p><strong>Sampling.</strong> The scan is resampled to the render size with wrap-around filtering: a mip pyramid
+made with an antialiased bicubic filter, then a bicubic resize from the level just above the target
+(at least 4x headroom). Large sources (8K) are never point sampled, and a pattern finer than the
+render size averages out instead of aliasing. Albedo is filtered in linear colour, normals as unit
+vectors (renormalised). A render size above the scan's own resolution is W290 (it would only be
+blurred up). Decoded pyramids and samples are cached in memory, up to <code>$PATINA_SCAN_CACHE_MB</code>
+(default 1024); a changed file (time or size) is read again. The same uploaded arrays go to the
+CPU and the GPU device, so both give the same result.</p>
+<p><strong>Normals and <code>detail</code>.</strong> A scan's normal map has much more fine detail than its displacement map
+(often 2 to 30 times steeper). <code>detail</code> is that difference: the normal map's slopes minus the slopes
+of the height, in height units per tile width. The material adds it when it builds the normal:
+<code>n = normalize(-relief * (N * dH/dx + detail.x), -relief * (N * dH/dy + detail.y), 1)</code>, so a
+pass-through material reproduces the scan's normal map (0.007 degrees mean at the scan's own size).
+Layers carry <code>detail</code> by coverage:</p>
+<ul>
+<li>a layer whose surface has <code>detail</code> (another scan): <code>detail = below + alpha * (own - below)</code>;</li>
+<li>a layer without it (snow, paint) fades the scan's detail out where it covers: <code>below * (1 - alpha)</code>;</li>
+<li><code>keep()</code> layers (colour-only stains) leave it as it is.</li>
+</ul>
+<p>The scan's normal map is read as OpenGL (green up), measured on every set imported here; <code>asset.json</code>
+files that say DirectX are wrong about it. <code>normal_y="dx"</code> reads a DirectX map. The material's output
+normal is DirectX, as always (docs/export.md).</p>
+<p><strong>Codes.</strong> E218 set not found, E219 name refused, E220 set unusable, W290 shown above its resolution,
+W291 stretched. Assets (<code>asset(...)</code> recipes) cannot use scans yet (E303).</p>
+<h2 id="errors-and-how-to-read-them">Errors and how to read them<a class="headerlink" href="#errors-and-how-to-read-them" title="Permanent link">&para;</a></h2>
+<p><code>patina check</code> runs three stages and reports every problem of a stage at once: syntax and the allowed
+subset (E1xx), then names, types and values (E2xx). Render-time warnings (W2xx) come later with the
+render statistics. Nothing is rendered while an error remains. <code>check</code> also warns about a name that is
+never used (W272) and about a layer mask or <code>mix</code> weight whose range, estimated from the recipe's own
+numbers and each node's declared range, is well outside 0..1 (W271); a render measures those weights in
+the same evaluation and reports W271 from the real values instead. It also reports a <code>worley</code> stretch
+that rounds its cell count (W277) and <code>tiles(...).parity</code> with an odd count on an axis that repeats (W278).</p>
+<div class="highlight"><pre><span></span><code>E202 painted_metal.pat:31:22  levels(): unknown parameter 'low'
+     did you mean 'in_lo'? signature: levels(x, in_lo=0, in_hi=1, gamma=1, out_lo=0, out_hi=1)
+E205 painted_metal.pat:40:5  levels(): in_hi = 1.2 is outside 0 to 1
+     use a value from 0 to 1
+     note: painted_metal.pat:12:25  inside def 'crisp'
+</code></pre></div>
+<ul>
+<li>First line: code, <code>file:line:column</code> (columns count characters), and one sentence naming the node
+  and parameter.</li>
+<li>The indented line is the fix: a close match, the signature, or what to write instead.</li>
+<li><code>note:</code> lines point into a <code>def</code> body when the problem happened inside a <code>def</code>; the main position is
+  the call that led there.</li>
+<li><code>patina check FILE --json</code> prints the same as one JSON object: <code>ok</code>, <code>ir_hash</code> (when it compiled) and
+  <code>diagnostics</code>, each with <code>code</code>, <code>severity</code>, <code>message</code>, <code>hint</code>, <code>file</code>, <code>span</code>
+  (<code>[line, col, end_line, end_col]</code>), <code>related</code> and <code>data</code> (for example <code>suggestions</code>).</li>
+<li>Exit codes: 0 fine, 1 recipe errors, 2 a bug in patina.</li>
+</ul>
+<p>Every code is listed in <a href="../diagnostics/">diagnostics.md</a>. The common ones:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Usual fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E100</td>
+<td>not valid Python syntax</td>
+<td>close brackets, add commas</td>
+</tr>
+<tr>
+<td>E101</td>
+<td>construct not allowed (loop, import, <code>if</code>, ...)</td>
+<td>the hint names the replacement</td>
+</tr>
+<tr>
+<td>E103</td>
+<td>bad <code>def</code></td>
+<td>one <code>return</code> as the last line</td>
+</tr>
+<tr>
+<td>E201</td>
+<td>unknown node or name</td>
+<td>take the suggested name; assign names before using them</td>
+</tr>
+<tr>
+<td>E202</td>
+<td>unknown parameter</td>
+<td>take the suggested parameter; see the signature</td>
+</tr>
+<tr>
+<td>E203</td>
+<td>missing input</td>
+<td>pass the field the node works on</td>
+</tr>
+<tr>
+<td>E204</td>
+<td>wrong type (Gray vs Color, field vs number, ...)</td>
+<td>follow the hint</td>
+</tr>
+<tr>
+<td>E205</td>
+<td>value out of range or not one of the choices</td>
+<td>use the range in the message</td>
+</tr>
+<tr>
+<td>E206</td>
+<td>not a whole number</td>
+<td>round it</td>
+</tr>
+<tr>
+<td>E207</td>
+<td><code>below</code> outside a layer</td>
+<td>use it only in a layer's mask or surface</td>
+</tr>
+<tr>
+<td>E208</td>
+<td><code>mask_of</code>/<code>alpha_of</code> names no earlier layer</td>
+<td>fix the name or the layer order</td>
+</tr>
+<tr>
+<td>E212</td>
+<td>node not available in this version yet</td>
+<td>the hint says which phase adds it</td>
+</tr>
+<tr>
+<td>E217</td>
+<td>recipe too large</td>
+<td>see <a href="#limits">Limits</a></td>
+</tr>
+<tr>
+<td>W210</td>
+<td>a layer covers almost nothing</td>
+<td>follow the hint (it names the cause); meant small: <code>small=True</code></td>
+</tr>
+<tr>
+<td>W212</td>
+<td>a layer is hidden by later layers</td>
+<td>lower the later layer's mask, or drop this one</td>
+</tr>
+<tr>
+<td>W214</td>
+<td>a layer's colour is covered by a later layer wherever it shows</td>
+<td>the hint names it; swap dilated <code>1 - holes</code> masks for a ring</td>
+</tr>
+<tr>
+<td>W230</td>
+<td>the height is flat</td>
+<td>give a surface a height profile</td>
+</tr>
+<tr>
+<td>W271</td>
+<td>a layer mask, <code>mix</code> weight or <code>blend</code> mask can leave 0..1</td>
+<td>the hint names the expression that pushes it out</td>
+</tr>
+<tr>
+<td>W272</td>
+<td>a name or <code>def</code> is assigned and never used (recipes with <code>material(...)</code>)</td>
+<td>remove it, use it, or start its name with <code>_</code></td>
+</tr>
+<tr>
+<td>W278</td>
+<td><code>tiles(...).parity</code> with an odd count on an axis that repeats</td>
+<td>an even count, or a texture twice as large (the hint gives both)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../nodes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Every tool, with pictures">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Every tool, with pictures
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../diagnostics/" class="md-footer__link md-footer__link--next" aria-label="Next: Errors and warnings">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Errors and warnings
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

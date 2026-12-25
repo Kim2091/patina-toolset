@@ -1,0 +1,4465 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/cookbook/">
+      
+      
+        <link rel="prev" href="../diagnostics/">
+      
+      
+        <link rel="next" href="../authoring/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Cookbook - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cookbook" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Cookbook
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#an-old-brick-wall-chipped-spotted-smeared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An old brick wall (chipped, spotted, smeared)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rough stone wall (broken stones that jut out of ragged mortar)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weathered-fence-boards-grain-figure-knots-silvered-nails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weathered fence boards (grain figure, knots, silvered, nails)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#driftwood-and-wood-chips-pieces-that-lie-on-each-other" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driftwood and wood chips (pieces that lie on each other)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#peeling-paint-on-wood-boards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Peeling paint on wood boards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#denim-twill-thread-by-thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Denim (twill, thread by thread)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jute-net-and-sacking-loose-yarn-stray-hairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jute net and sacking (loose yarn, stray hairs)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#buttoned-leather-seat-cord-between-the-buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttoned leather seat (cord between the buttons)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#soft-leather-folds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Soft leather folds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tarpaulin-folded-cloth-sewn-strips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tarpaulin (folded cloth, sewn strips)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layered-rock-ledges-silt-coarse-grain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layered rock (ledges, silt, coarse grain)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rocky-ground-with-weeds-and-grass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rocky ground with weeds and grass
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dried-mud-plates-each-tilted-and-shaded-its-own-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dried mud plates, each tilted and shaded its own way
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scaling-rust-crust-over-crust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scaling rust (crust over crust)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tread-plate-checker-plate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tread plate (checker plate)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hammered-copper-with-verdigris-in-the-dents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hammered copper with verdigris in the dents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fresh-snow-soft-with-frost-needles-and-glitter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fresh snow (soft, with frost needles and glitter)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stained-concrete-rain-from-the-top-edge-tie-holes-a-pour-joint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stained concrete (rain from the top edge, tie holes, a pour joint)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-old-asphalt-road-stones-cracks-worn-paint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An old asphalt road (stones, cracks, worn paint)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terrazzo-with-a-few-fixed-chip-colours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terrazzo with a few fixed chip colours
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#more-tricks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More tricks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="More tricks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rounded-cobblestones-with-soil-and-moss-in-the-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rounded cobblestones with soil and moss in the gaps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-lawn-blade-by-blade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A lawn, blade by blade
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grass-ending-over-gravel-a-border-between-two-grounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grass ending over gravel (a border between two grounds)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#riveted-girder-with-cut-outs-parts-at-exact-places" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Riveted girder with cut-outs (parts at exact places)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#split-slate-thin-sheets-rusty-films" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Split slate (thin sheets, rusty films)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#salvaged-bricks-chipped-folded-spalled-no-two-alike" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Salvaged bricks (chipped, folded, spalled, no two alike)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-sunk-into-a-wall-pillars-that-stand-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows sunk into a wall, pillars that stand out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#field-stones-packed-tight-small-ones-in-the-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field stones, packed tight, small ones in the gaps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setts-in-rough-rows-moss-in-the-joints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setts in rough rows, moss in the joints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setts-in-curving-rows-one-bend-for-every-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setts in curving rows (one bend for every field)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stones-under-snow-domes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stones under snow (domes)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chipped-paint-through-primer-to-steel-from-stamps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chipped paint through primer to steel, from stamps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wood-planks-with-per-board-grain-shift-and-a-walking-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wood planks with per-board grain shift and a walking path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#foot-traffic-on-a-tiling-floor-no-stripe-per-tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Foot traffic on a tiling floor (no stripe per tile)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#planks-with-filled-seams-deck-caulk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planks with filled seams (deck caulk)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rivets-aligned-to-corrugation-and-sheet-laps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rivets aligned to corrugation and sheet laps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#water-runs-from-the-top-that-tile-without-a-band" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Water runs from the top that tile without a band
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#streaks-from-the-top-edge-a-wall-strip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Streaks from the top edge (a wall strip)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rising-damp-on-a-wall-strip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rising damp on a wall strip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rust-runs-from-tie-holes-marks-at-chosen-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rust runs from tie holes (marks at chosen points)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#runs-from-joints-sparse-runs-from-bed-joints-runs-down-a-vertical-joint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runs from joints: sparse runs from bed joints, runs down a vertical joint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#leaves-resting-on-rough-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaves resting on rough ground
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chips-along-tile-edges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chips along tile edges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-a-network-dried-mud" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: a network (dried mud)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-one-long-fracture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: one long fracture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-one-crack-across-a-wall-not-wrapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: one crack across a wall, not wrapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tar-snakes-some-cracks-sealed-the-rest-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tar snakes: some cracks sealed, the rest open
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-confined-to-some-tiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: confined to some tiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bark-plates-long-ridges-and-deep-fissures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bark plates: long ridges and deep fissures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dirt-in-creases-not-in-noise-or-scratches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dirt in creases, not in noise or scratches
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crusty-lichen-on-granite-a-pale-crust-of-small-rosettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crusty lichen on granite: a pale crust of small rosettes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moss-cushions-in-hollows-and-on-a-shaded-bottom-edge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moss cushions in hollows and on a shaded bottom edge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#weathered-copper-roof-chalky-verdigris-washed-from-the-seams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weathered copper roof: chalky verdigris washed from the seams
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#efflorescence-rising-from-brick-joints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Efflorescence rising from brick joints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mould-in-shower-grout-a-limescale-film-below" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mould in shower grout, a limescale film below
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-dried-spill-on-floor-tiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One dried spill on floor tiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plaster-fallen-off-brick-a-thick-coat-broken-through" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plaster fallen off brick (a thick coat broken through)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#puddles-in-the-gaps-of-worn-paving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Puddles in the gaps of worn paving
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tarnish-and-dirt-on-bare-metal-without-w240-or-w250" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tarnish and dirt on bare metal, without W240 or W250
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overlapping-shingles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overlapping shingles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#speckled-granite-crystals-not-noise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speckled granite (crystals, not noise)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-missing-brick-a-real-recess-broken-edges-streaks-below" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One missing brick (a real recess, broken edges, streaks below)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-in-chosen-tiles-the-others-whole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks in chosen tiles, the others whole
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#standing-seam-copper-roof-raised-seams-staggered-laps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standing-seam copper roof (raised seams, staggered laps)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coursed-ashlar-wall-courses-of-different-heights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coursed ashlar wall (courses of different heights)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-irregular-dent-in-a-corrugated-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One irregular dent in a corrugated sheet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-irregular-stain-from-several-overlapping-domes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One irregular stain from several overlapping domes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rubber-scuffs-on-a-floor-varied-curved-marks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rubber scuffs on a floor (varied curved marks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-wandering-worn-path-inside-a-strip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A wandering worn path inside a strip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tyre-marks-that-do-not-stripe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tyre marks that do not stripe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moss-in-beds-clusters-of-cushions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moss in beds (clusters of cushions)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#up-facing-ledges-from-the-height-snow-on-a-rock-faced-wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Up-facing ledges from the height (snow on a rock-faced wall)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pale-deposit-on-a-white-surface-roughness-carries-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pale deposit on a white surface (roughness carries it)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cotton-linen-canvas-fine-plain-weave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cotton, linen, canvas (fine plain weave)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#burlap-sack-loose-jute-holes-stains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Burlap sack (loose jute, holes, stains)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#buttoned-sofa-striped-cloth-over-padding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttoned sofa (striped cloth over padding)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plush-carpet-cut-wool-pile-trodden" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plush carpet (cut wool pile, trodden)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#terry-towel-loops-of-spun-yarn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terry towel (loops of spun yarn)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING-NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#an-old-brick-wall-chipped-spotted-smeared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An old brick wall (chipped, spotted, smeared)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rough stone wall (broken stones that jut out of ragged mortar)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weathered-fence-boards-grain-figure-knots-silvered-nails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weathered fence boards (grain figure, knots, silvered, nails)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#driftwood-and-wood-chips-pieces-that-lie-on-each-other" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driftwood and wood chips (pieces that lie on each other)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#peeling-paint-on-wood-boards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Peeling paint on wood boards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#denim-twill-thread-by-thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Denim (twill, thread by thread)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jute-net-and-sacking-loose-yarn-stray-hairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jute net and sacking (loose yarn, stray hairs)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#buttoned-leather-seat-cord-between-the-buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttoned leather seat (cord between the buttons)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#soft-leather-folds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Soft leather folds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tarpaulin-folded-cloth-sewn-strips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tarpaulin (folded cloth, sewn strips)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layered-rock-ledges-silt-coarse-grain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layered rock (ledges, silt, coarse grain)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rocky-ground-with-weeds-and-grass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rocky ground with weeds and grass
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dried-mud-plates-each-tilted-and-shaded-its-own-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dried mud plates, each tilted and shaded its own way
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scaling-rust-crust-over-crust" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scaling rust (crust over crust)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tread-plate-checker-plate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tread plate (checker plate)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hammered-copper-with-verdigris-in-the-dents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hammered copper with verdigris in the dents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fresh-snow-soft-with-frost-needles-and-glitter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fresh snow (soft, with frost needles and glitter)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stained-concrete-rain-from-the-top-edge-tie-holes-a-pour-joint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stained concrete (rain from the top edge, tie holes, a pour joint)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-old-asphalt-road-stones-cracks-worn-paint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An old asphalt road (stones, cracks, worn paint)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terrazzo-with-a-few-fixed-chip-colours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terrazzo with a few fixed chip colours
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#more-tricks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More tricks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="More tricks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rounded-cobblestones-with-soil-and-moss-in-the-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rounded cobblestones with soil and moss in the gaps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-lawn-blade-by-blade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A lawn, blade by blade
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grass-ending-over-gravel-a-border-between-two-grounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grass ending over gravel (a border between two grounds)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#riveted-girder-with-cut-outs-parts-at-exact-places" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Riveted girder with cut-outs (parts at exact places)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#split-slate-thin-sheets-rusty-films" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Split slate (thin sheets, rusty films)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#salvaged-bricks-chipped-folded-spalled-no-two-alike" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Salvaged bricks (chipped, folded, spalled, no two alike)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#windows-sunk-into-a-wall-pillars-that-stand-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows sunk into a wall, pillars that stand out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#field-stones-packed-tight-small-ones-in-the-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field stones, packed tight, small ones in the gaps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setts-in-rough-rows-moss-in-the-joints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setts in rough rows, moss in the joints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setts-in-curving-rows-one-bend-for-every-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setts in curving rows (one bend for every field)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stones-under-snow-domes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stones under snow (domes)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chipped-paint-through-primer-to-steel-from-stamps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chipped paint through primer to steel, from stamps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wood-planks-with-per-board-grain-shift-and-a-walking-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wood planks with per-board grain shift and a walking path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#foot-traffic-on-a-tiling-floor-no-stripe-per-tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Foot traffic on a tiling floor (no stripe per tile)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#planks-with-filled-seams-deck-caulk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planks with filled seams (deck caulk)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rivets-aligned-to-corrugation-and-sheet-laps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rivets aligned to corrugation and sheet laps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#water-runs-from-the-top-that-tile-without-a-band" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Water runs from the top that tile without a band
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#streaks-from-the-top-edge-a-wall-strip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Streaks from the top edge (a wall strip)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rising-damp-on-a-wall-strip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rising damp on a wall strip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rust-runs-from-tie-holes-marks-at-chosen-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rust runs from tie holes (marks at chosen points)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#runs-from-joints-sparse-runs-from-bed-joints-runs-down-a-vertical-joint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runs from joints: sparse runs from bed joints, runs down a vertical joint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#leaves-resting-on-rough-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaves resting on rough ground
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chips-along-tile-edges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chips along tile edges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-a-network-dried-mud" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: a network (dried mud)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-one-long-fracture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: one long fracture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-one-crack-across-a-wall-not-wrapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: one crack across a wall, not wrapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tar-snakes-some-cracks-sealed-the-rest-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tar snakes: some cracks sealed, the rest open
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-confined-to-some-tiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks: confined to some tiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bark-plates-long-ridges-and-deep-fissures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bark plates: long ridges and deep fissures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dirt-in-creases-not-in-noise-or-scratches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dirt in creases, not in noise or scratches
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crusty-lichen-on-granite-a-pale-crust-of-small-rosettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Crusty lichen on granite: a pale crust of small rosettes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moss-cushions-in-hollows-and-on-a-shaded-bottom-edge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moss cushions in hollows and on a shaded bottom edge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#weathered-copper-roof-chalky-verdigris-washed-from-the-seams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weathered copper roof: chalky verdigris washed from the seams
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#efflorescence-rising-from-brick-joints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Efflorescence rising from brick joints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mould-in-shower-grout-a-limescale-film-below" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mould in shower grout, a limescale film below
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-dried-spill-on-floor-tiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One dried spill on floor tiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plaster-fallen-off-brick-a-thick-coat-broken-through" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plaster fallen off brick (a thick coat broken through)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#puddles-in-the-gaps-of-worn-paving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Puddles in the gaps of worn paving
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tarnish-and-dirt-on-bare-metal-without-w240-or-w250" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tarnish and dirt on bare metal, without W240 or W250
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overlapping-shingles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overlapping shingles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#speckled-granite-crystals-not-noise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speckled granite (crystals, not noise)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-missing-brick-a-real-recess-broken-edges-streaks-below" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One missing brick (a real recess, broken edges, streaks below)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks-in-chosen-tiles-the-others-whole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cracks in chosen tiles, the others whole
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#standing-seam-copper-roof-raised-seams-staggered-laps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standing-seam copper roof (raised seams, staggered laps)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#coursed-ashlar-wall-courses-of-different-heights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coursed ashlar wall (courses of different heights)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-irregular-dent-in-a-corrugated-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One irregular dent in a corrugated sheet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-irregular-stain-from-several-overlapping-domes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One irregular stain from several overlapping domes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rubber-scuffs-on-a-floor-varied-curved-marks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rubber scuffs on a floor (varied curved marks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-wandering-worn-path-inside-a-strip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A wandering worn path inside a strip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tyre-marks-that-do-not-stripe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tyre marks that do not stripe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moss-in-beds-clusters-of-cushions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moss in beds (clusters of cushions)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#up-facing-ledges-from-the-height-snow-on-a-rock-faced-wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Up-facing ledges from the height (snow on a rock-faced wall)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pale-deposit-on-a-white-surface-roughness-carries-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pale deposit on a white surface (roughness carries it)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cotton-linen-canvas-fine-plain-weave" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cotton, linen, canvas (fine plain weave)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#burlap-sack-loose-jute-holes-stains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Burlap sack (loose jute, holes, stains)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#buttoned-sofa-striped-cloth-over-padding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttoned sofa (striped cloth over padding)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plush-carpet-cut-wool-pile-trodden" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plush carpet (cut wool pile, trodden)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#terry-towel-loops-of-spun-yarn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terry towel (loops of spun yarn)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/cookbook.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="cookbook">Cookbook<a class="headerlink" href="#cookbook" title="Permanent link">&para;</a></h1>
+<p>The 20 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets/</a>: copy one and
+change it. Each picture shows raking light, a lit ball, the colour alone, and the material repeated.</p>
+<p>Below them, under <a href="#more-tricks">more tricks</a>, is what we learned from other materials.</p>
+<p>Every recipe checks and renders without a warning (<code>tests/test_cookbook.py</code>). After changing one, make its picture again:
+<code>PATINA_DEVICE=cpu python -m patina.cookbook_gen NAME</code>.</p>
+<ul>
+<li><a href="#an-old-brick-wall-chipped-spotted-smeared">An old brick wall (chipped, spotted, smeared)</a></li>
+<li><a href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar">A rough stone wall (broken stones that jut out of ragged mortar)</a></li>
+<li><a href="#weathered-fence-boards-grain-figure-knots-silvered-nails">Weathered fence boards (grain figure, knots, silvered, nails)</a></li>
+<li><a href="#driftwood-and-wood-chips-pieces-that-lie-on-each-other">Driftwood and wood chips (pieces that lie on each other)</a></li>
+<li><a href="#peeling-paint-on-wood-boards">Peeling paint on wood boards</a></li>
+<li><a href="#denim-twill-thread-by-thread">Denim (twill, thread by thread)</a></li>
+<li><a href="#jute-net-and-sacking-loose-yarn-stray-hairs">Jute net and sacking (loose yarn, stray hairs)</a></li>
+<li><a href="#buttoned-leather-seat-cord-between-the-buttons">Buttoned leather seat (cord between the buttons)</a></li>
+<li><a href="#soft-leather-folds">Soft leather folds</a></li>
+<li><a href="#tarpaulin-folded-cloth-sewn-strips">Tarpaulin (folded cloth, sewn strips)</a></li>
+<li><a href="#layered-rock-ledges-silt-coarse-grain">Layered rock (ledges, silt, coarse grain)</a></li>
+<li><a href="#rocky-ground-with-weeds-and-grass">Rocky ground with weeds and grass</a></li>
+<li><a href="#dried-mud-plates-each-tilted-and-shaded-its-own-way">Dried mud plates, each tilted and shaded its own way</a></li>
+<li><a href="#scaling-rust-crust-over-crust">Scaling rust (crust over crust)</a></li>
+<li><a href="#tread-plate-checker-plate">Tread plate (checker plate)</a></li>
+<li><a href="#hammered-copper-with-verdigris-in-the-dents">Hammered copper with verdigris in the dents</a></li>
+<li><a href="#fresh-snow-soft-with-frost-needles-and-glitter">Fresh snow (soft, with frost needles and glitter)</a></li>
+<li><a href="#stained-concrete-rain-from-the-top-edge-tie-holes-a-pour-joint">Stained concrete (rain from the top edge, tie holes, a pour joint)</a></li>
+<li><a href="#an-old-asphalt-road-stones-cracks-worn-paint">An old asphalt road (stones, cracks, worn paint)</a></li>
+<li><a href="#terrazzo-with-a-few-fixed-chip-colours">Terrazzo with a few fixed chip colours</a></li>
+</ul>
+<h2 id="an-old-brick-wall-chipped-spotted-smeared">An old brick wall (chipped, spotted, smeared)<a class="headerlink" href="#an-old-brick-wall-chipped-spotted-smeared" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/old_brick_wall.pat">presets/old_brick_wall.pat</a></p>
+<p><img alt="An old brick wall (chipped, spotted, smeared)" src="old_brick_wall.png" /></p>
+<p><strong>Trick.</strong> Plan, build, then let things come off. <code>ashlar</code> plans the courses with short bricks among the long ones; <code>masonry(id=...)</code> lays and wears every brick by itself. A brick's colour needs a cause: <code>peel_off</code> takes the fired skin off in torn patches (<code>skin.gone</code> shows the redder body), and a second one is the old mortar that still sticks to the faces. Its <code>density</code> keeps it round the rim and leaves some bricks almost covered. A third, tiny one is the crumbs. Each has a crisp torn border, its own roughness and a hair of height. <code>palette</code> only gives every brick its own firing. The close-up grain belongs into the <strong>height</strong>: <code>mix(0.07 * b.height, 0.10 * s.height, m.gap)</code>, bricks and mortar each with their own <code>fine_detail</code>.</p>
+<p><strong>Trap.</strong> Soft clouds of colour on a brick, grey ones above all: nothing in the relief explains them, so they look airbrushed. Mortar with blotches of its own colours looks like lichen. Film as thick as plaster (a big factor on <code>stuck</code> in the height) turns the wall to bark. <code>bricks</code> with a little noise on top: every edge stays ruled and the wall reads as brand new however much dirt is multiplied over it. Do not <code>warp</code> the wall either; that makes rubber.</p>
+<h2 id="a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar">A rough stone wall (broken stones that jut out of ragged mortar)<a class="headerlink" href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/rough_stone_wall.pat">presets/rough_stone_wall.pat</a></p>
+<p><img alt="A rough stone wall (broken stones that jut out of ragged mortar)" src="rough_stone_wall.png" /></p>
+<p><strong>Trick.</strong> Three steps: which stone lies where (<code>masonry(style="rubble").id</code>), what the stones look like (<code>stone_faces</code>), what fills the gaps (<code>fill_joints</code>). Stone and mortar are two rough surfaces and the higher one shows, so the border is ragged without being drawn, mortar climbs onto low edges, and high stones throw their shadow into the joint. One <code>size</code> for faces, mortar and <code>relief</code> keeps the depth true to scale. <code>s.piece</code> gives every stone its own colour, <code>j.film</code> leaves lime on the faces beside the joints. To rebuild a wall from a photo, draw its stones as polygons in a <code>layout</code> and give that id to <code>stone_faces</code>; a second layout with <code>h</code> per stone goes into <code>out</code> (how far it stands out) or <code>bedding</code> (how layered it is). Laid bricks: <code>masonry(count=(5, 14)).id</code>, <code>size=0.03, joint=0.009, broken=0.12, rough=0.2, layered=0, ragged=0.45</code>, <code>relief=0.03</code>.</p>
+<p><strong>Trap.</strong> A mask for the mortar with a soft or an even border: stones with an outline, lying in the wall instead of standing out of it. <code>relief</code> lower than <code>size</code> to calm a busy wall: lower <code>rough</code> and <code>broken</code> instead, or the stones stop jutting out. A second noise over everything makes stone and mortar the same material.</p>
+<h2 id="weathered-fence-boards-grain-figure-knots-silvered-nails">Weathered fence boards (grain figure, knots, silvered, nails)<a class="headerlink" href="#weathered-fence-boards-grain-figure-knots-silvered-nails" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/fence_boards.pat">presets/fence_boards.pat</a></p>
+<p><img alt="Weathered fence boards (grain figure, knots, silvered, nails)" src="fence_boards.png" /></p>
+<p><strong>Trick.</strong> The grain is rings of a log: <code>ring = sqrt(u*u + deep*deep)</code> with <code>u</code> across the board from a random pith and <code>deep</code> the depth of the cut, varying slowly along the board, and <code>fract(ring * 120)</code> the late wood. Where the cut dives through the rings they form the arches of a cathedral figure; scattered <code>dome</code> knots bend the rings around them and get a dark rim and paler heart. Silvered wood is grey, rough, with the eroded early wood lower and darker than the late wood. <code>points([...], repeat=(9, 1))</code> puts the same two nails on every board without listing 18 positions, and <code>trickle</code> runs rust from them.</p>
+<p><strong>Shorter today.</strong> <code>b = planks(count=(9, 1), direction="y", joints=False)</code> and <code>wood_grain(uv=b.uv, id=b.id)</code> draw these boards with arches, knots and splits, and tile both ways. This recipe shows the geometry behind it.</p>
+<p><strong>Trap.</strong> Straight <code>aniso_noise</code> stripes read as fabric, not wood; a brown-to-grey <code>mix</code> keeps the hue of fresh pine. <code>fract</code>, <code>mod</code> and <code>sin</code> work on fields, so <code>x % 1</code> in a recipe becomes <code>fract(x)</code>.</p>
+<h2 id="driftwood-and-wood-chips-pieces-that-lie-on-each-other">Driftwood and wood chips (pieces that lie on each other)<a class="headerlink" href="#driftwood-and-wood-chips-pieces-that-lie-on-each-other" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/driftwood.pat">presets/driftwood.pat</a></p>
+<p><img alt="Driftwood and wood chips (pieces that lie on each other)" src="driftwood.png" /></p>
+<p><strong>Trick.</strong> <code>debris</code> drops the litter first, then larger and larger pieces, then a few small ones on top; each rests on what is under it, so sticks bridge gaps and hide each other whole. <code>relief</code> equal to its <code>size</code> gives true thickness. The colour comes per piece (<code>palette(id=w.id, pieces=0.72)</code>: grey next to brown next to bleached), then times <code>w.grain</code>, the fibres that run along each piece. Forest floor: brown colours, <code>wide=0.04</code>, <code>chips=0.1</code>; bark mulch: <code>chips=0.9, wide=0.2</code>; washed up in one direction: <code>stray=0.2</code>.</p>
+<p><strong>Trap.</strong> Six <code>scatter</code> layers of lines, each blended by height: pieces that show through each other, and a grain that runs along the picture instead of along the stick. One colour for all the wood. Pieces of one size.</p>
+<h2 id="peeling-paint-on-wood-boards">Peeling paint on wood boards<a class="headerlink" href="#peeling-paint-on-wood-boards" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/peeling_paint.pat">presets/peeling_paint.pat</a></p>
+<p><img alt="Peeling paint on wood boards" src="peeling_paint.png" /></p>
+<p><strong>Trick.</strong> Tear the coat, do not grow it: <code>peel_off</code> takes flakes off along the grain (<code>stretch=6</code>), board edges first, and one mask (<code>gone</code>) switches colour, roughness and height at the same place. A second <code>peel_off</code> with the same <code>size</code> and <code>seed</code> and a smaller <code>amount</code> is the primer, so a pale rim shows round every loss. Paint fills the grain: the wood's own relief is only a third as deep below it.</p>
+<p><strong>Trap.</strong> Colour patches without a step in the height, or with a soft border, read as stains. Paint has a broken edge a hair thick, and it follows the grain.</p>
+<h2 id="denim-twill-thread-by-thread">Denim (twill, thread by thread)<a class="headerlink" href="#denim-twill-thread-by-thread" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/denim.pat">presets/denim.pat</a></p>
+<p><img alt="Denim (twill, thread by thread)" src="denim.png" /></p>
+<p><strong>Trick.</strong> Weave it as the mill does. <code>weave(pattern="twill", over=2)</code>: each blue thread passes over two white ones and under the next, one thread further in every row, which draws the diagonal. Real counts (21 threads per cm) and the real tile size give the right look at every distance. <code>width=1.8</code> crams the blue threads together until only small round dots of the white ones show (<code>across_width=0.75</code>; wide flat dots hide the diagonal); <code>w.across</code> tells the two apart for colour. Both yarns take their colour from the fibres: <code>mix(dark, light, w.tone)</code> draws a fine wobbly grain, down the blue threads and across the white ones, and low <code>twist</code> keeps it along the thread. Khaki, suits and tweed are the same with other colours or <code>pattern="herringbone"</code>.</p>
+<p><strong>Trap.</strong> A diagonal stripe pattern over a noise: from two steps away it is a barcode, close up there are no threads. One flat blue and one flat white: plastic. Plain weave in blue and white is chambray, not denim. Much relief: cloth is a tenth of a millimetre deep, and <code>relief</code> is a share of the tile's width (0.0006 of 25 cm = 0.15 mm).</p>
+<h2 id="jute-net-and-sacking-loose-yarn-stray-hairs">Jute net and sacking (loose yarn, stray hairs)<a class="headerlink" href="#jute-net-and-sacking-loose-yarn-stray-hairs" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/jute_net.pat">presets/jute_net.pat</a></p>
+<p><img alt="Jute net and sacking (loose yarn, stray hairs)" src="jute_net.png" /></p>
+<p><strong>Trick.</strong> Thin threads (<code>width=0.25</code>) at <code>rough=1</code> and <code>hairs=1</code>: they drift, swell and are bundles of loose fibres, sleek in one place and frayed in the next. The weave brings the fuzz along: wisps that split and kink at the sides of the yarn, and stray hairs over the holes (<code>w.hairs</code>, a layer of its own, since the yarn has the height and the hairs only colour). <code>w.fray</code> makes worn places dull and tight ones sleek. Enough <code>relief</code> (0.0032 of the tile, 0.8 mm) makes the yarn round. For sacking raise <code>width</code> to 0.8 and <code>count</code> to about 5 threads per cm.</p>
+<p><strong>Trap.</strong> Yarn with clean sides: it looks carved from wood. Hairs drawn as single clean lines look like scratches on glass; even a loose fibre is fuzzy. Too little relief: a flat print of a net.</p>
+<h2 id="buttoned-leather-seat-cord-between-the-buttons">Buttoned leather seat (cord between the buttons)<a class="headerlink" href="#buttoned-leather-seat-cord-between-the-buttons" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/tufted_leather.pat">presets/tufted_leather.pat</a></p>
+<p><img alt="Buttoned leather seat (cord between the buttons)" src="tufted_leather.png" /></p>
+<p><strong>Trick.</strong> The same tool with <code>pattern="square"</code> and a <code>cord</code>: straight rows, piping instead of tucks, shallow dents (<code>relief=0.045</code>) and buttons that stand out (<code>sunk=0</code>). The cord is sewn in as in a real seat: one panel lies higher with a dark slit beside it, the other lower, and the cord runs in thinner under the buttons; <code>t.cord</code> makes it a little shinier, it is what people touch. Leather is small soft pebbles, about 0.7 mm: <code>max(1 - f1 * f1, 0)</code> of a fine <code>worley</code> gives round tops, a second one five times as wide the network of lines between them. Both go through <code>warp(..., by=t.pull)</code>, so the grain stretches towards the buttons. The colour is almost flat black; what shows it is roughness (smooth tops, dull valleys) and dust and lint in the grooves.</p>
+<p><strong>Trap.</strong> <code>border</code> of a <code>worley</code> as thin dark lines: that is cracked mud. Grain as deep as the cord. Leather that is equally shiny everywhere.</p>
+<h2 id="soft-leather-folds">Soft leather folds<a class="headerlink" href="#soft-leather-folds" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/leather_folds.pat">presets/leather_folds.pat</a></p>
+<p><img alt="Soft leather folds" src="leather_folds.png" /></p>
+<p><strong>Trick.</strong> <code>scratches(profile="round")</code> with a wide <code>width</code> and some <code>curve</code> gives soft, round-bottomed folds instead of knife cuts; a second, finer set adds creases. A <code>worley</code> edge grain gives the pebbled skin.</p>
+<p><strong>Trap.</strong> The default V profile makes sharp cuts that look like knife scratches, not folds in a soft material.</p>
+<h2 id="tarpaulin-folded-cloth-sewn-strips">Tarpaulin (folded cloth, sewn strips)<a class="headerlink" href="#tarpaulin-folded-cloth-sewn-strips" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/tarpaulin.pat">presets/tarpaulin.pat</a></p>
+<p><img alt="Tarpaulin (folded cloth, sewn strips)" src="tarpaulin.png" /></p>
+<p><strong>Trick.</strong> Three things that happened to it, each with its own tool. <code>folded</code> lets a sheet settle after it was folded up: folds that run right across, later ones that turn over and shift in every strip, some faint or missing (<code>uneven</code>), and small sharp creases from handling (<code>crumple</code>). <code>sewn_seam(kind="lap")</code> lays one strip over the next with a turned-under hem and two rows of twisted stitches 2 to 3 mm long. <code>weave</code> at 10 threads per cm is the canvas; <code>max(w.height, 0.5)</code> fills its holes, as the waterproofing does. Colour hardly varies; what tells its age is where it was touched: pale on ridges and on the seam, lint and specks, a few chalky stains, brown along the hem.</p>
+<p><strong>Trap.</strong> Billows of <code>fbm</code> or a <code>warp</code>: cloth cannot stretch, so it folds in straight lines and flat faces, and noise makes it dough. Fold lines painted pale all along: a real one is worn in places only. Open weave with dark pinholes: that is sacking. A deep <code>relief</code>: spread on the ground, two metres of tarpaulin stand up two centimetres.</p>
+<h2 id="layered-rock-ledges-silt-coarse-grain">Layered rock (ledges, silt, coarse grain)<a class="headerlink" href="#layered-rock-ledges-silt-coarse-grain" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/layered_rock.pat">presets/layered_rock.pat</a></p>
+<p><img alt="Layered rock (ledges, silt, coarse grain)" src="layered_rock.png" /></p>
+<p><strong>Trick.</strong> <code>broken_plates</code> with long plates (<code>stretch=4</code>) that nearly all face one way: saw teeth in cross-section, a slow rise and a drop, as in a scanned rock face. A broad <code>fbm</code> makes the whole face bulge. The colour has causes of its own and only a little of the height: crystals (<code>tile_random</code> of two <code>worley</code>), pale skin, rust, spots; only the silt lies where the ledges hold it.</p>
+<p><strong>Trap.</strong> Steps cut out of <code>fbm</code>, or cells with a dark border: ledges with an outline all round, a drawing of rock. <code>small=1</code>: rubble everywhere, no calm face left to look at.</p>
+<h2 id="rocky-ground-with-weeds-and-grass">Rocky ground with weeds and grass<a class="headerlink" href="#rocky-ground-with-weeds-and-grass" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/rocky_ground.pat">presets/rocky_ground.pat</a></p>
+<p><img alt="Rocky ground with weeds and grass" src="rocky_ground.png" /></p>
+<p><strong>Trick.</strong> <code>rocks</code> lays broken stones of every size, lets them rest on each other and packs gravel into the gaps (<code>patchy</code> = heaps of stone beside pans of grit); <code>relief</code> equal to its <code>size</code> gives them their true height, and that depth makes the dark gaps, not paint. Every split face gets its own shade from <code>tile_random(r.face)</code> and every stone its own grain from <code>fine_detail(id=r.id)</code>. The weeds and the grass share one field (<code>grows</code>), so they come in patches, a third of the shoots is dead straw (<code>plant.dry</code>), and their layers follow a slightly blurred ground (<code>below.height.blur</code>), so leaves lie over the stones.</p>
+<p><strong>Trap.</strong> One leaf or tuft stamped many times with <code>scatter</code>: the eye finds the copies at once. Vivid greens: measured on a scan, weeds are about <code>#424d31</code> to <code>#57603d</code>. Raising <code>rough</code> to add detail: the faces of real stones are calm, the edges are steep.</p>
+<h2 id="dried-mud-plates-each-tilted-and-shaded-its-own-way">Dried mud plates, each tilted and shaded its own way<a class="headerlink" href="#dried-mud-plates-each-tilted-and-shaded-its-own-way" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/mud_plates_tilted.pat">presets/mud_plates_tilted.pat</a></p>
+<p><img alt="Dried mud plates, each tilted and shaded its own way" src="mud_plates_tilted.png" /></p>
+<p><strong>Trick.</strong> <code>fractures(...).id</code> is one id per plate, so <code>tile_random(c.id)</code> gives each plate its own shade. <code>c.uv</code> is the position inside the plate from its centre (about -0.7..0.7 plate widths), so <code>c.uv.x * a + c.uv.y * b</code> with <code>a</code>, <code>b</code> from two more <code>tile_random(c.id)</code> seeds is a plane per plate: one edge rises, the opposite edge sinks, as curled and settled plates do. <code>c.dist</code> still gives the lifted, paler rims.</p>
+<p><strong>Trap.</strong> A tilt from noise (<code>fbm</code>) runs straight across the cracks, so neighbouring plates share one slope and read as a single cracked sheet. Keep the tilt factor small (0.3 to 0.6 here): steep planes make every crack a step.</p>
+<h2 id="scaling-rust-crust-over-crust">Scaling rust (crust over crust)<a class="headerlink" href="#scaling-rust-crust-over-crust" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/scaling_rust.pat">presets/scaling_rust.pat</a></p>
+<p><img alt="Scaling rust (crust over crust)" src="scaling_rust.png" /></p>
+<p><strong>Trick.</strong> Round, ragged <code>broken_plates</code> nearly even in thickness (<code>stretch=1.3</code>, <code>tilt=0.25</code>, <code>ragged=0.8</code>) with many hollows. Fresh orange only in some of the hollows (<code>f.scar</code> times a broad <code>fbm</code>): the others came off long ago and are brown again.</p>
+<p><strong>Trap.</strong> Orange everywhere: rust that thick is dark brown, nearly black where the mill scale holds. Rust as a flat colour with noise: at this age it has a relief of millimetres.</p>
+<h2 id="tread-plate-checker-plate">Tread plate (checker plate)<a class="headerlink" href="#tread-plate-checker-plate" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/tread_plate.pat">presets/tread_plate.pat</a></p>
+<p><img alt="Tread plate (checker plate)" src="tread_plate.png" /></p>
+<p><strong>Trick.</strong> Draw one cell: a <code>shape("lozenge")</code> bar at the centre and a second one turned 90 degrees with <code>center=(0, 0)</code> on the cell corners, then <code>repeat(count=8)</code>. <code>(-sdf).smoothstep</code> gives the bars a rounded profile; the bar tops are polished where they are worn, and grime collects in the flats.</p>
+<p><strong>Trap.</strong> Rotating the whole pattern or using scatter puts the bars off the grid; one lozenge per cell gives parallel bars, not the crossed tread.</p>
+<h2 id="hammered-copper-with-verdigris-in-the-dents">Hammered copper with verdigris in the dents<a class="headerlink" href="#hammered-copper-with-verdigris-in-the-dents" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/hammered_copper.pat">presets/hammered_copper.pat</a></p>
+<p><img alt="Hammered copper with verdigris in the dents" src="hammered_copper.png" /></p>
+<p><strong>Trick.</strong> Two <code>scatter</code> sets of dome cups (many sizes, overlapping, <code>max</code> of both) tilted by <code>big.uv.x</code> so every blow looks struck at a slant. One field, <code>wet</code>, says where water stood: noise in many sizes, the dents a little sooner. Three steps of it follow each other the way copper really ages: brown tarnish reaches furthest, then a thin green film, and powder only in the middle. All three have torn edges, because fine noise is part of the field itself.</p>
+<p><strong>Trap.</strong> Same-sized, evenly spaced round cups read as a pattern, not hammer work. Verdigris that follows the dents too closely becomes round green dots, and one flat green reads as paint.</p>
+<h2 id="fresh-snow-soft-with-frost-needles-and-glitter">Fresh snow (soft, with frost needles and glitter)<a class="headerlink" href="#fresh-snow-soft-with-frost-needles-and-glitter" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/fresh_snow.pat">presets/fresh_snow.pat</a></p>
+<p><img alt="Fresh snow" src="fresh_snow.png" /></p>
+<p><strong>Trick.</strong> Three things at three sizes. From afar only broad, melted pillows and a few places where it sank in. Close up, loose clumps with ice needles lying across each other, each a little lighter or bluer. And the glitter: small flat flakes, almost mirror smooth, that hardly stand out in colour or height; <code>surface(detail=vec2(..))</code> only tilts their normal, each its own way, so with every step another few flash in the sun.</p>
+<p><strong>Trap.</strong> Bumps of middle size: they make old, trodden snow, or polystyrene. Flakes that lean too far show as dark specks. White dots painted in the colour do not glitter.</p>
+<h2 id="stained-concrete-rain-from-the-top-edge-tie-holes-a-pour-joint">Stained concrete (rain from the top edge, tie holes, a pour joint)<a class="headerlink" href="#stained-concrete-rain-from-the-top-edge-tie-holes-a-pour-joint" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/stained_concrete.pat">presets/stained_concrete.pat</a></p>
+<p><img alt="Stained concrete (rain from the top edge, tie holes, a pour joint)" src="stained_concrete.png" /></p>
+<p><strong>Trick.</strong> <code>cast_concrete</code> cuts the holes and the joint into the relief and keeps the skin calm; <code>water_stains</code> puts the dirt on it. The runs have every width, start dark at the edge and end at different heights, where they break up into specks. <code>surface=c.tone</code> lets the dirt settle in the pores, and multiplying by <code>c.tone</code> last keeps the grain of the concrete visible inside the stain. A second, small <code>water_stains(source=c.drips)</code> seeps out of the tie holes and the broken joint. From a photo: give the measured tie holes as <code>ties=[...]</code>, and the share of the wall that is dark as boxes in a <code>layout</code> to <code>amount</code> (measure it in linear light: <code>(v / 255) ** 2.2</code>); a coarse table is enough, about 32 boxes across.</p>
+<p><strong>Trap.</strong> Clouds or blotches of one size over the whole wall: that is the first thing one sees from a distance. Leave <code>cloudy</code> low and put large light and dark areas where the wall has them. Black stains: grime is a dark warm grey. Stains that fade out softly at the bottom look airbrushed: raise <code>grain</code>, not <code>strength</code>. For a tile that repeats up and down as well there is no top edge: use only <code>source=</code>.</p>
+<h2 id="an-old-asphalt-road-stones-cracks-worn-paint">An old asphalt road (stones, cracks, worn paint)<a class="headerlink" href="#an-old-asphalt-road-stones-cracks-worn-paint" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/old_asphalt_road.pat">presets/old_asphalt_road.pat</a></p>
+<p><img alt="An old asphalt road (stones, cracks, worn paint)" src="old_asphalt_road.png" /></p>
+<p><strong>Trick.</strong> Three nodes hand each other what they know. <code>crack_open</code> turns a few drawn curves into cracks with side cracks and hairlines; its <code>gone</code> goes to <code>aggregate</code>, which drops whole stones there, so the edge of a crack has the shape of the stones. <code>rub_off</code> takes the stones' <code>height</code>, <code>id</code> and <code>hole</code>: paint goes off the tops first, stone by stone and in patches, and there is none in a crack. One mask, <code>raw</code>, says where the road is weathered (stones stand out, pale) and where wheels have polished it (flat, a film of rubber over the stones). Your own cracks: change the curves, or let them grow: <code>drawn = fractures(scale=4, width=0.0015, branches=0, rough=0).depth</code>; no marking: leave out <code>p</code>, <code>dirt</code> and <code>paint</code> and use <code>road</code> and <code>a.height</code>; exposed aggregate concrete: a pale binder, <code>stones=0.012</code>, no <code>film</code>, <code>0.9 * a.hole</code>; terrazzo: <code>proud=0, rough=0</code>.</p>
+<p><strong>Trap.</strong> Noise for the stones: from near it is grey fog. A crack mask multiplied over the finished colour: it cuts stones in half and looks drawn on. Paint removed by a noise threshold: it goes in the hollows as well as on the tops.</p>
+<h2 id="terrazzo-with-a-few-fixed-chip-colours">Terrazzo with a few fixed chip colours<a class="headerlink" href="#terrazzo-with-a-few-fixed-chip-colours" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/terrazzo.pat">presets/terrazzo.pat</a></p>
+<p><img alt="Terrazzo with a few fixed chip colours" src="terrazzo.png" /></p>
+<p><strong>Trick.</strong> Chips are <code>worley</code> cells shrunk by a per-cell random amount (<code>border - 0.25 * random</code>), at two scales. Their colour is a weighted pick: <code>ramp(tile_random(id).value, [(position, colour), ...], interpolation="constant")</code>; the gaps between positions are the shares (45 % white, 20 % black, 20 % red, 15 % ochre here).</p>
+<p><strong>Trap.</strong> <code>mix</code> or a linear <code>ramp</code> blends between the palette colours and gives in-between chips that do not exist; evenly spread hex colours with <code>constant</code> give the last colour only at 1.</p>
+<h2 id="more-tricks">More tricks<a class="headerlink" href="#more-tricks" title="Permanent link">&para;</a></h2>
+<h3 id="rounded-cobblestones-with-soil-and-moss-in-the-gaps">Rounded cobblestones with soil and moss in the gaps<a class="headerlink" href="#rounded-cobblestones-with-soil-and-moss-in-the-gaps" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Stamp the stones with <code>scatter(shape="pebble", profile="dome")</code> so every stone is a rounded, slightly irregular blob, then fill the low ground between them with a <code>height_max</code> soil layer. Moss reads the result through <code>below.height</code>, so it only grows in the gaps.</p>
+<p><strong>Trap.</strong> <code>worley</code> cells give flat polygon plates with straight seams, not rounded stones; and a moss mask from noise alone climbs onto the stone tops.</p>
+<h3 id="a-lawn-blade-by-blade">A lawn, blade by blade<a class="headerlink" href="#a-lawn-blade-by-blade" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Real grass is thousands of small tufts with few, long, thin blades: <code>count=5000</code>, <code>fullness=0.1</code>, and <code>leaf</code> (the width) about 1/25 to 1/30 of <code>size</code>, at least 5 texels wide at the size you export. Two layers: a flat, dark undergrowth, then the blades. Every blade gets its own shade (<code>tile_random(blade)</code>, from a third to one and a half), dark at the root (<code>uv.x</code>), with a pale rib (<code>uv.y</code>).</p>
+<p><strong>Trap.</strong> Few tufts with many blades (<code>fullness=0.7</code>): stars. Blades under 3 texels wide: hair, or noise. One green for all blades: a carpet. Vivid green: measured on photos, grass is about <code>#33412a</code> to <code>#838a58</code>.</p>
+<h3 id="grass-ending-over-gravel-a-border-between-two-grounds">Grass ending over gravel (a border between two grounds)<a class="headerlink" href="#grass-ending-over-gravel-a-border-between-two-grounds" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> One ragged height, <code>line = y + 0.3 * (noise - 0.5)</code>, decides everything: grass above it, stones below it, and a narrow band on it holds the roots of a third layer whose blades all hang down over the stones (<code>lean=0.7, angle=270</code>). <code>density</code> cuts whole plants, so no blade is sliced by the border.</p>
+<p><strong>Trap.</strong> Blending the two grounds with a soft mask: a fade, not a border. Masking the blades themselves with the border: cut-off blades.</p>
+<h3 id="riveted-girder-with-cut-outs-parts-at-exact-places">Riveted girder with cut-outs (parts at exact places)<a class="headerlink" href="#riveted-girder-with-cut-outs-parts-at-exact-places" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>layout</code> takes a list of parts in the pixels of the original picture (<code>units=256</code>): boxes, bars, curves, polygons, rows of rivets, <code>cut</code> for holes. <code>g.mask</code> is the opacity, <code>g.edge</code> and <code>g.dots</code> say where paint gets knocked off, <code>g.id</code> gives every rivet its own fate. Rust is crumbly: its border comes from <code>fine_detail(specks=0.9, pits=0.5)</code> added to the mask before the threshold.</p>
+<p><strong>Trap.</strong> Building the same thing from dozens of <code>shape</code> and <code>gradient</code> calls: slow to write, and the positions drift. Smooth rust chips with a clean outline: stickers. Rust on every edge alike: multiply by a broad noise, so some places are bare and others whole.</p>
+<h3 id="split-slate-thin-sheets-rusty-films">Split slate (thin sheets, rusty films)<a class="headerlink" href="#split-slate-thin-sheets-rusty-films" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The same <code>broken_plates</code>, broken at any angle (<code>stray=1</code>), thinner at the back but not to nothing (<code>tilt=0.5</code>), crisp (<code>worn=0.05</code>). Every sheet has its own shade and gloss (<code>tile_random(f.id)</code>), and the rusty films stop at the edges of some sheets because that shade is mixed into their mask.</p>
+<p><strong>Trap.</strong> Too much relief: slate is a stack of sheets a millimetre or two thick. The same roughness everywhere: the sheets shine differently.</p>
+<h3 id="salvaged-bricks-chipped-folded-spalled-no-two-alike">Salvaged bricks (chipped, folded, spalled, no two alike)<a class="headerlink" href="#salvaged-bricks-chipped-folded-spalled-no-two-alike" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Three steps, as for the stone wall below: which brick lies where (<code>tiles</code>, <code>masonry</code> or a <code>layout</code> measured from a photo), what the bricks look like (<code>brick_faces</code>), what fills the joints (<code>fill_joints</code>). Every brick gets its own mix by chance: one is nearly whole, the next is folded, the third has lost its skin. <code>sag</code> lets the mortar hang between the bricks and climb onto their edges. The colour follows the relief: <code>b.chip</code> shows fresher clay where a piece is off, <code>b.holes</code> is darker, <code>j.film</code> is lime that still sticks to the faces, torn by the threshold and left out of the holes.</p>
+<p><strong>Trap.</strong> Turning every knob up: damage reads as damage only beside bricks that are nearly whole. Lime as a soft mask looks sprayed on: cut it with a narrow <code>smoothstep</code>. <code>relief</code> lower than <code>size</code> lays the bricks flat with the mortar.</p>
+<h3 id="windows-sunk-into-a-wall-pillars-that-stand-out">Windows sunk into a wall, pillars that stand out<a class="headerlink" href="#windows-sunk-into-a-wall-pillars-that-stand-out" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Plan first, then build. <code>plan</code> says which stone lies where: the courses of the wall, and over them the cut stones of the frames, which <code>recess(surround=..., sill=..., stones=0.05)</code> lays out as <code>win.block</code>: wedges round the arch, long and short ones up the sides and on round the corner into the opening. <code>masonry(id=plan)</code> then builds wall and frames in one go, so they share their mortar; <code>back</code> says how far each stone lies behind the front (the frames stand out), and the mortar slopes from one to the other. What lies at another depth is another wall: the stones that wall up the windows, and the pillars (<code>stones</code> without a surround is a stack of blocks; <code>raised=True</code>: chips come off the pillar) each have their own <code>masonry</code>. <code>lay(...)</code> joins the three with the masks of the openings, for the heights, the joints and the shade. With <code>relief=0.01 / tile_size</code> one height unit is a centimetre: <code>- 25 * win.depth</code> is 25 cm deep.</p>
+<p><strong>Trap.</strong> One wall pattern for everything, <code>m.height * 7 - 25 * win.depth</code>: the joints run on through the window and over the pillar, as if the wall were one deep block (W293). Frame and wall as two separate <code>masonry</code>: only half a joint is left between them, and every frame stone gets a black outline. Raising stones after the mortar was laid (<code>+ 1.5 * frame</code>): a small cliff round each of them; use <code>back</code>. A side wall steeper than about 73 degrees gives W280: widen <code>reveal</code>.</p>
+<h3 id="field-stones-packed-tight-small-ones-in-the-gaps">Field stones, packed tight, small ones in the gaps<a class="headerlink" href="#field-stones-packed-tight-small-ones-in-the-gaps" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>masonry(style="rubble")</code>: stones of every size (<code>length_var</code>), lumpy outlines (<code>uneven</code>), domed faces, and a second, finer layer that wedges small stones into the gaps, as a waller does. A few stones get another colour from <code>tile_random(m.id)</code>, and each has its own grain and stains from <code>fine_detail(id=m.id)</code>.</p>
+<p><strong>Trap.</strong> <code>scatter(shape="pebble")</code> in layers: cut-out ovals that overlap or float apart, with nothing between them. <code>worley</code> cells: flat plates with straight seams.</p>
+<h3 id="setts-in-rough-rows-moss-in-the-joints">Setts in rough rows, moss in the joints<a class="headerlink" href="#setts-in-rough-rows-moss-in-the-joints" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Plain <code>tiles</code> gives the rows; <code>row_jitter=0.6</code> shifts each row by its own random amount, <code>size_var</code> shrinks and moves each face inside its cell so the joints vary in width, and <code>corner</code> rounds the face corners. A crown from <code>t.uv</code> domes each stone. <code>colonies(density=t.edge, cover=0.5, form="cushion", texture="tufted")</code> puts domed moss cushions on half of the joint area: <code>cover</code> is that share even for a mask this thin, and <code>height</code> gives each cushion its own dome.</p>
+<p><strong>Trap.</strong> Superellipse blobs from <code>t.uv</code> plus a <code>warp</code> per row (the old workaround) blur the joints and move colour and height apart unless both get the same warp. Large <code>size_var</code> (above about 0.2 with 10 or more cells) opens joints wider than the stones read as laid.</p>
+<h3 id="setts-in-curving-rows-one-bend-for-every-field">Setts in curving rows (one bend for every field)<a class="headerlink" href="#setts-in-curving-rows-one-bend-for-every-field" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Write the bend once, <code>def bend(x): return x.warp(...)</code>, and pass every field that reads the tiles through it: the height, the <code>tile_random</code> tone, the edge mask. A low <code>freq</code> (1-3) and one octave bend whole courses into arcs; the stones keep their shape because everything moves together.</p>
+<p><strong>Trap.</strong> Warping only the height moves the stones away from their colour and joint dirt (colour from one place, relief from another); warping each field with its own seed or amount does the same. A high <code>freq</code> wobbles the joints instead of curving the rows.</p>
+<h3 id="stones-under-snow-domes">Stones under snow (domes)<a class="headerlink" href="#stones-under-snow-domes" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Domed <code>pebble</code> stamps under a <code>height_max</code> snow layer: the snow fills everything below its level, so only the stone tops poke through, each with a round outline. A <code>multiply</code> layer from <code>alpha_of("snow")</code> blurred minus itself darkens a wet rim around every stone.</p>
+<p><strong>Trap.</strong> Flat-topped cells (worley, tiles) poke through as hard polygons; a snow mask from noise ignores the stones and covers their tops.</p>
+<h3 id="chipped-paint-through-primer-to-steel-from-stamps">Chipped paint through primer to steel, from stamps<a class="headerlink" href="#chipped-paint-through-primer-to-steel-from-stamps" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Chips are stamped flakes (<code>scatter(shape="chip")</code>, cone profile), big and small, clustered by a low-frequency <code>density</code>. The paint goes where there is no chip at all; the primer goes where the chip is not yet deep, so every chip shows a primer ring around a ragged steel core.</p>
+<p><strong>Trap.</strong> Thresholded noise gives blobby, foggy chips of one size; and paint layers without <code>metallic=0</code> inherit the steel's metallic 1 (W250).</p>
+<h3 id="wood-planks-with-per-board-grain-shift-and-a-walking-path">Wood planks with per-board grain shift and a walking path<a class="headerlink" href="#wood-planks-with-per-board-grain-shift-and-a-walking-path" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Each board gets its own window into one grain field: <code>warp(grain, by=vec2(r1 - 0.5, r2 - 0.5), amount=0.5)</code> with two <code>tile_random</code> values of the board id. The worn path is a lane from <code>waves</code>, broken per board and blurred, carved a little with <code>subtract</code>.</p>
+<p><strong>Trap.</strong> A grain field shared by all boards runs straight across the joints; a path mask that ignores the boards wears every board in the lane the same. For the wood itself, <code>wood_grain(uv=b.uv, id=b.id)</code> gives every board its own rings, knots and splits without the shift; the shift shown here works for any other pattern.</p>
+<h3 id="foot-traffic-on-a-tiling-floor-no-stripe-per-tile">Foot traffic on a tiling floor (no stripe per tile)<a class="headerlink" href="#foot-traffic-on-a-tiling-floor-no-stripe-per-tile" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Traffic is a density, not a lane: a low-frequency <code>fbm</code> plus an <code>aniso_noise</code> with more cells across than along (<code>scale=(8, 2)</code>, blurred) gives long soft patches in several places, stretched along the walking direction (y). One <code>def</code> with two <code>warp</code>s bends every traffic mask the same way. The density then drives several thin effects: a polish (roughness down), a light multiply (dirt carried in), <code>scatter(shape="line", angle=90, density=traffic)</code> for rubber scuffs along the walking line, and paint worn through only where the busiest zones meet a streaky <code>aniso_noise</code> (<code>scale=(160, 24)</code>: bits stretched along the walk). Check the density's spread with <code>patina stats FILE traffic --above 0.5,0.8,0.9</code> and set the worn-through threshold from it.</p>
+<p><strong>Trap.</strong> A band (<code>gradient</code>, <code>tiles(...).uv.x</code> with <code>smoothstep</code>, or an <code>aniso_noise</code> with 1 cell along) is one lane at the same place in every copy: on a tiling floor it reads as a stripe per tile, however it wanders. One real corridor across a room is a strip (<code>material(..., tile="x")</code> along the corridor) or a one-off decal, not a tiling texture. A solid threshold of the density gives continents of bare floor; keep the bare share small (2-5 %).</p>
+<h3 id="planks-with-filled-seams-deck-caulk">Planks with filled seams (deck caulk)<a class="headerlink" href="#planks-with-filled-seams-deck-caulk" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The caulk is a <code>height_max(level=L, scale=0)</code> layer with <code>L</code> a little under the board faces: it fills every seam up to that flat level and does not show on the boards, which are higher. The water stains are a light <code>multiply</code> (a factor near 0.6): they darken the wood without hiding the grain.</p>
+<p><strong>Trap.</strong> <code>height_max(level=0.88)</code> without <code>scale=0</code> adds the caulk surface's own height (or 1 when it sets none), so the caulk stands far above the boards (W233). A dark hex as the multiply colour stains to near black (W251).</p>
+<h3 id="rivets-aligned-to-corrugation-and-sheet-laps">Rivets aligned to corrugation and sheet laps<a class="headerlink" href="#rivets-aligned-to-corrugation-and-sheet-laps" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> One <code>tiles</code> cell is one corrugation by one sheet, so <code>g.uv.x</code> and <code>g.uv.y</code> place a rivet exactly on every ridge, just below each lap. Some rivets weep rust, chosen per cell with <code>tile_random</code> and run down with <code>smear</code>.</p>
+<p><strong>Trap.</strong> A separate <code>scatter</code> of rivets drifts off the ridges and the laps; and rust from noise does not start at the rivets.</p>
+<h3 id="water-runs-from-the-top-that-tile-without-a-band">Water runs from the top that tile without a band<a class="headerlink" href="#water-runs-from-the-top-that-tile-without-a-band" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Runs start at small dirt spots scattered over the whole tile (where a low-frequency <code>spill</code> allows) and <code>trickle</code> draws a thin run out of each: narrow where it leaves the spot, widening over its first <code>fade_in</code> of its length (0.15: no visible start), then narrowing (<code>taper</code>) and fading to a point; every run has its own length, width and strength (<code>variation</code>), wanders a little (<code>meander</code>) and merges with a neighbour that drifts into it. The runs wrap, so one that leaves the bottom continues at the top. <code>runs.halo</code> is the same runs <code>halo</code> times as wide and soft (the washed stain around them); <code>out</code> and <code>halo</code> peak near 1, so no gain after a blur is needed. An <code>aniso_noise</code> with many cells across and few down (<code>scale=(300, 6)</code>) adds the fine vertical rivulets inside.</p>
+<p><strong>Trap.</strong> <code>smear</code> of round dots keeps each dot's width all the way down and starts blunt (parallel bars with flat tops); <code>seep</code> keeps its source's full width too. Starting the runs from a gradient at the top edge makes a band and a seam when the texture tiles vertically. When the runs really do start at the top edge (a wall under a coping, mapped once from top to floor), make the recipe a strip instead: see "Streaks from the top edge".</p>
+<h3 id="streaks-from-the-top-edge-a-wall-strip">Streaks from the top edge (a wall strip)<a class="headerlink" href="#streaks-from-the-top-edge-a-wall-strip" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>material(..., tile="x")</code> makes a strip that repeats across but not down: the texture is the wall from its top edge (y = 0) to the floor (y = 1), and the filters stop at both ends, so runs that start at the top never wrap round to the floor. <code>tiles(count=(1, 1), gap=0, bevel=0, align="edge").uv.y</code> is the height on the wall (0 at the top); the thin band at the top is the source, and <code>trickle</code> picks where water spills over it (<code>chance</code> of the lines <code>spacing</code> apart), with each run its own length, width and strength; in a strip runs going down never wrap from the floor back to the top (sources lower down the strip send runs as usual). <code>out</code> gives the darker rivulets, <code>halo</code> the soft stain beside them.</p>
+<p><strong>Trap.</strong> In a tiling material a band at the top meets the clean bottom of the next copy (a hard horizontal line), and a blur or the normals wrap the top stain onto the floor. <code>smear</code> of the band gives runs as wide as the noise that cut it, with flat tops; a high <code>chance</code> with a small <code>spacing</code> gives a curtain of even lines (keep <code>chance</code> near 0.35 and let <code>halo</code> carry the soft wash).</p>
+<h3 id="rising-damp-on-a-wall-strip">Rising damp on a wall strip<a class="headerlink" href="#rising-damp-on-a-wall-strip" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> A strip (<code>tile="x"</code>) from the top (y = 0) to the floor (y = 1). <code>seep</code> up from a thin band at the floor (<code>angle=-90</code>, wide <code>finger_width</code> for lobes rather than fingers) gives the damp zone and its tide line (<code>front</code>); one slow, large <code>warp</code> shared by both (a <code>def</code>, so the push is the same) makes the tide rise and fall along the wall. The damp is a normal blend to a greyer plaster (a multiply cannot grey a colour), the tide line a light brownish multiply, with salt crust and lost paint (<code>colonies</code>) gathered at the tide line.</p>
+<p><strong>Trap.</strong> In a tiling material the damp at the bottom meets the clean top of the next copy, and its blur, AO and normals bleed onto the top row. <code>seep(length_by=...)</code> scales the reach per texel and tears the damp into islands; vary the tide line with a <code>warp</code> instead.</p>
+<h3 id="rust-runs-from-tie-holes-marks-at-chosen-points">Rust runs from tie holes (marks at chosen points)<a class="headerlink" href="#rust-runs-from-tie-holes-marks-at-chosen-points" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>points([(x, y), ...])</code> draws a mark at each listed spot (tile fractions, +y down), so the tie holes sit on their 60 cm grid and a second <code>points</code> list names the three that leak. <code>trickle</code> with a <code>spacing</code> well under the hole's width sends several thin runs out of each leaking hole's lower edge; with <code>width</code> larger than <code>spacing</code> they overlap and merge into one granular streak with fingers of different lengths, narrowing downwards. A fine <code>value_noise</code> speckle multiplied in makes the rust granular, <code>halo</code> gives the soft stain beside it, and <code>ramp(runs.along, ...)</code> makes each run darker near the hole.</p>
+<p><strong>Trap.</strong> Drawing holes with disc maths on <code>tiles(...).uv</code> means working out where the cells sit. <code>seep</code> or <code>smear</code> from the whole hole gives a bar as wide as the hole (a barcode of straight columns); a <code>spacing</code> wider than the hole can miss it (no run). This material tiles both ways: keep the runs shorter than the gap to the next row of holes.</p>
+<h3 id="runs-from-joints-sparse-runs-from-bed-joints-runs-down-a-vertical-joint">Runs from joints: sparse runs from bed joints, runs down a vertical joint<a class="headerlink" href="#runs-from-joints-sparse-runs-from-bed-joints-runs-down-a-vertical-joint" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>trickle(..., start="along")</code> starts runs anywhere along a source, not only where the flow leaves it: each line (<code>spacing</code> apart) gets one possible start per stretch of about <code>length</code>, and <code>chance</code> keeps that share of them, so a bed joint sends a few runs at irregular places (a different set under every course), and a vertical joint, which the flow runs along, sends runs that start all the way down it. The bed-joint mask is the brick's <code>edge</code> where its own <code>uv.y</code> is near the top or bottom of the cell. For runs beside a vertical joint rather than on it, the source is a band a little wider than the joint; the sealant layer on top hides the runs on the joint itself. Lime runs are a normal blend of a pale colour (a multiply cannot lighten); dirt runs a light multiply.</p>
+<p><strong>Trap.</strong> With the default <code>start="edge"</code> a bed joint sends a run down every line that carries one, and the same lines carry runs under every course: an even comb. A vertical seam the whole tile tall has no lower edge, so it sends nothing (only lines that wander out of its side start runs, at random). <code>chance</code> with <code>start="edge"</code> picks dry lines, not dry starts.</p>
+<h3 id="leaves-resting-on-rough-ground">Leaves resting on rough ground<a class="headerlink" href="#leaves-resting-on-rough-ground" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The leaf layer's height is <code>below.height.blur(0.01)</code> plus a small thickness, set with <code>replace(level=0, scale=1)</code>: each leaf lies on the ground under it and bends with it, and the blur keeps the ground's small bumps from printing through. The stamp-local <code>lf.uv</code> draws a midrib and side veins.</p>
+<p><strong>Trap.</strong> <code>add(thickness=...)</code> puts the ground's fine grain on top of every leaf; a fixed leaf height floats the leaves above hollows and buries them under bumps.</p>
+<h3 id="chips-along-tile-edges">Chips along tile edges<a class="headerlink" href="#chips-along-tile-edges" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Chip stamps only land where <code>density</code> allows, and <code>t.edge.blur(0.003)</code> is a thin band on every tile edge, so each chip's centre sits on an edge and it bites into the tile. Fine noise is added before the threshold for ragged outlines.</p>
+<p><strong>Trap.</strong> Chips from noise land in the middle of tiles; chips masked by <code>t.edge</code> itself are cut to the bevel and never bite in.</p>
+<h3 id="cracks-a-network-dried-mud">Cracks: a network (dried mud)<a class="headerlink" href="#cracks-a-network-dried-mud" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>fractures()</code> in network mode gives connected plates with tapered secondary cracks. Its <code>dist</code> output (distance to the nearest crack, in tile widths) lifts the plate rims, so the plates curl.</p>
+<p><strong>Trap.</strong> <code>worley(...).edge</code> cracks are straight bisectors of the same width everywhere, with no secondaries; a crack mask thresholded from noise gives disconnected worms.</p>
+<h3 id="cracks-one-long-fracture">Cracks: one long fracture<a class="headerlink" href="#cracks-one-long-fracture" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>fractures(mode="lines", count=1)</code> draws one long wandering fracture that wraps across the tile, with short branches within <code>reach</code> of it. A faint dark lip from <code>dist</code> makes the crack read from a distance.</p>
+<p><strong>Trap.</strong> One straight <code>scratches</code> line looks drawn with a ruler; a crack that is not given a minimum width (fractures keeps it at one texel or more) flickers or vanishes at low resolutions.</p>
+<h3 id="cracks-one-crack-across-a-wall-not-wrapping">Cracks: one crack across a wall, not wrapping<a class="headerlink" href="#cracks-one-crack-across-a-wall-not-wrapping" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>crack_line(start=(x, y), end=(x, y))</code> draws one crack between two points you choose, in tile coordinates, with wiggle, width changes, ends that taper and a few side cracks (<code>branches</code>, <code>branch_length</code>). Its <code>dist</code> gives the dirty lip along it. On a strip (<code>material(tile="x")</code>) it only wraps across.</p>
+<p><strong>Trap.</strong> <code>fractures(mode="lines")</code> crosses the whole tile and wraps: a 45-degree fracture shows as two parallel passes, and masking it to a band still leaves the wrapped second piece. Use <code>crack_line</code> for a crack that starts and ends where you say.</p>
+<h3 id="tar-snakes-some-cracks-sealed-the-rest-open">Tar snakes: some cracks sealed, the rest open<a class="headerlink" href="#tar-snakes-some-cracks-sealed-the-rest-open" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>fractures(...).crack_id</code> is one id per crack segment, so <code>tile_random(c.crack_id).value.threshold(0.65)</code> picks whole cracks, about a third of them. A band from <code>c.dist</code> around the picked cracks is the tar, a <code>height_max</code> layer that fills the crack and sits flush with the asphalt; the open cracks are the crack mask without the picked ones.</p>
+<p><strong>Trap.</strong> With <code>branches</code> above 0 the short side cracks get their own ids and are picked too, so the tar shows as short dashes: keep <code>branches=0</code> for sealed roads, or add side cracks in a second <code>fractures</code>. A threshold on noise instead of <code>crack_id</code> seals half a crack and leaves the other half open.</p>
+<h3 id="cracks-confined-to-some-tiles">Cracks: confined to some tiles<a class="headerlink" href="#cracks-confined-to-some-tiles" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>crack_line(..., count=(4, 4), chance=0.25)</code> puts one crack in exactly 4 of the 16 cells, and the cells line up with <code>tiles(count=(4, 4))</code> (same <code>align</code>). Each crack is cut at its tile's border; <code>jitter</code> moves its ends per tile so the cracks differ. <code>dist</code> and <code>id</code> are only set in the cracked tiles.</p>
+<p><strong>Trap.</strong> <code>fractures(mode="lines", mask=...)</code> cracks only the tiles a line happens to cross, so the number of cracked tiles is hard to predict (a web in one tile, nothing in the next). Keep the crack out of the grout (<code>* inner</code>), or it darkens the joint.</p>
+<h3 id="bark-plates-long-ridges-and-deep-fissures">Bark plates: long ridges and deep fissures<a class="headerlink" href="#bark-plates-long-ridges-and-deep-fissures" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>worley(stretch=3, along="y")</code> makes cells three times longer down than across and still tiles (8 cells across, 3 down). Its <code>border</code> stays a true distance in widths across, so <code>border.smoothstep(...)</code> gives fissures as wide at the plate ends as along their sides; noise added before the smoothstep and a <code>warp</code> break the straight Voronoi edges into ragged, braided ridges. <code>tile_random(cells.id)</code> gives each plate its own tone.</p>
+<p><strong>Trap.</strong> Squashing a round <code>worley</code> with <code>warp</code> or a stretched copy does not tile, and <code>scatter(shape="line")</code> bars read as separate sticks laid on the bark, not plates split by fissures.</p>
+<h3 id="dirt-in-creases-not-in-noise-or-scratches">Dirt in creases, not in noise or scratches<a class="headerlink" href="#dirt-in-creases-not-in-noise-or-scratches" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Take <code>cavity</code> of a coarse height that holds only the shapes dirt should follow (the panels and their bevels), not of <code>below.height</code>. The grime mask also leaves out <code>mask_of("scratches")</code>, so fresh scratches stay bright.</p>
+<p><strong>Trap.</strong> <code>cavity(below.height)</code> finds every fine pit and scratch, so dirt speckles the whole surface; dirt multiplied over bright metal scratches turns them into dark metal (W250).</p>
+<h3 id="crusty-lichen-on-granite-a-pale-crust-of-small-rosettes">Crusty lichen on granite: a pale crust of small rosettes<a class="headerlink" href="#crusty-lichen-on-granite-a-pale-crust-of-small-rosettes" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Crustose lichen is a diffuse crust of many small rosettes, not a few big blobs: <code>colonies(form="rosette", size=0.022, cover=0.55)</code> over the exposed faces of the rock (its height, minus the deepest cracks), with a little <code>porosity</code> so the stone shows through. Keep the crust pale grey-green and close to the stone's value; <code>radial</code> darkens the old centres, <code>rim</code> lightens the growing margins, and a second, sparser species (small yellow rosettes inside the crust) adds colour. The granite under it is a speckle of crystals (<code>worley</code> cells mapped to sparse dark mica, a warm or grey matrix and pale quartz), not flat grey.</p>
+<p><strong>Trap.</strong> Few, large, saturated green colonies on flat grey read as stickers or confetti. A <code>grain</code> under about 2 texels at the render size cannot be drawn: the porous crust then turns into a flat, paler tone.</p>
+<h3 id="moss-cushions-in-hollows-and-on-a-shaded-bottom-edge">Moss cushions in hollows and on a shaded bottom edge<a class="headerlink" href="#moss-cushions-in-hollows-and-on-a-shaded-bottom-edge" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>colonies(form="cushion", texture="tufted")</code> makes every colony a dome of small tips with gaps between them; <code>cover=0.8</code> fills most of the <code>density</code> (here the rock's hollows plus the shaded bottom of a strip, <code>max</code> of both). <code>feather=0.4</code> thins the patches out towards their edges into ever smaller, separate cushions instead of a cut outline. Shade the green by <code>height</code> so dome tops catch the light, brighten the tips from <code>interior</code> and tint each cushion with <code>random</code>. A soft darker halo (<code>mask.blur</code>, multiply) is the damp rock around the moss.</p>
+<p><strong>Trap.</strong> <code>porosity</code> above about 0.2 breaks a cushion into separate pebbles: moss is a closed mat. Bright grass green reads as plastic; field moss is dark olive.</p>
+<h3 id="weathered-copper-roof-chalky-verdigris-washed-from-the-seams">Weathered copper roof: chalky verdigris washed from the seams<a class="headerlink" href="#weathered-copper-roof-chalky-verdigris-washed-from-the-seams" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Verdigris on a roof is washed down from the seams: the <code>density</code> is vertical rain runs (<code>aniso_noise</code> with a long y scale) times a slow zone <code>fbm</code>, plus a band beside every seam (<code>t.edge.blur(...)</code>), and <code>colonies(stretch=4, direction="y", feather=0.6)</code> draws the crust out along the runs with outlines that thin out instead of ending in a cut edge. The crust is chalky and pale (desaturated blue-green, matte, roughness 0.9), its colour mixed continuously by a hue <code>fbm</code>, <code>interior</code> and the wash; a soft thin-patina layer under it blends it into the oxide, which stays dark brown with a dull sheen (roughness 0.45; a hard-masked oxide over copper metal, since a metallic between 0.1 and 0.9 is W240).</p>
+<p><strong>Trap.</strong> A wash that ramps down each sheet (<code>1 - t.uv.y</code>) shows every lap as a hard colour step. Saturated teal patches on brown read as camouflage. Bright metallic copper showing everywhere reads as new metal; a weathered sheet is dark oxide with pale crust. (No copper scan was available; this is tuned against photos from memory.)</p>
+<h3 id="efflorescence-rising-from-brick-joints">Efflorescence rising from brick joints<a class="headerlink" href="#efflorescence-rising-from-brick-joints" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>seep</code> spreads the joints upward (<code>angle=-90</code>): a crisp, fingered front at the top and a tail that fades back to the source. Only part of the wall is damp: the source is the joints times the damp mask (<code>b.edge.threshold(0.5) * damp</code>), so dry joints send nothing, and <code>length_by=damp</code> shortens the reach where the wall is barely damp. <code>front</code> gives the tide line, and a small <code>colonies</code> crust following <code>seep.out</code> adds the crystals.</p>
+<p><strong>Trap.</strong> <code>blur</code> or <code>dilate</code> of the joints spreads salt evenly in every direction and fades out softly, which reads as frosting, not as salt carried up by water. <code>length_by</code> alone only scales the reach: the source itself stays in <code>mask</code> and <code>front</code> and at half strength or more in <code>out</code>, so every joint on the wall turns white.</p>
+<h3 id="mould-in-shower-grout-a-limescale-film-below">Mould in shower grout, a limescale film below<a class="headerlink" href="#mould-in-shower-grout-a-limescale-film-below" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Mould is a fine, porous <code>colonies</code> on the joints spread a hair onto the tile edges (<code>t.edge.blur</code>), times a damp ramp towards the floor with noise in it, so it creeps up unevenly joint by joint. A slight <code>mask.blur</code> gives the fuzzy fringes, and weighting by <code>joint</code> keeps it densest in the joint centre; a grey multiply film is the stained grout. Limescale is a thin chalky film, no colonies: low opacity, rougher than the glaze, thickest by the joints and under vertical water runs (<code>aniso_noise</code>).</p>
+<p><strong>Trap.</strong> A <code>grain</code> under about 2 texels gives square pixel noise, and a damp ramp without noise starts the mould on one hard joint row. White blotches with hard edges on the tiles read as peeled paint, not limescale.</p>
+<h3 id="one-dried-spill-on-floor-tiles">One dried spill on floor tiles<a class="headerlink" href="#one-dried-spill-on-floor-tiles" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> One large <code>colonies</code> on a single <code>points</code> dome gives one lobed body (<code>levels=3</code>, low <code>edge</code> for smooth liquid outlines); a second tiny one on a ring around it gives the secondary drops. The stain multiplies, uneven inside (<code>interior</code>) and heavier just inside the edge (<code>radial</code> near 1), with the <code>rim</code> as the darker tide line. The grout under the spill (<code>mask.blur * t.edge</code>) soaks up more and darkens past the edge.</p>
+<p><strong>Trap.</strong> A single disc or a thresholded noise blob reads as a cartoon puddle: no tide line, an even tint and dry grout.</p>
+<h3 id="plaster-fallen-off-brick-a-thick-coat-broken-through">Plaster fallen off brick (a thick coat broken through)<a class="headerlink" href="#plaster-fallen-off-brick-a-thick-coat-broken-through" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The coat is <code>replace(level=L, scale=1)</code> with <code>L</code> above the brick tops and the plaster's own small texture as its surface height: the coat is flat at <code>L</code> whatever the joints under it do, so the broken edge is a real step down to the brick. Paint is a thin <code>add</code> on the plaster that stops a little short of the loss. Damp greys the green paint with a normal blend of grey at partial opacity.</p>
+<p><strong>Trap.</strong> <code>add(thickness=...)</code> for the coat prints the brick joints through the plaster. A <code>multiply</code> damp layer only darkens: it cannot turn green paint grey.</p>
+<h3 id="puddles-in-the-gaps-of-worn-paving">Puddles in the gaps of worn paving<a class="headerlink" href="#puddles-in-the-gaps-of-worn-paving" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> A hard <code>colonies</code> mask decides <em>where</em> there is water and <code>height_max</code> with <code>softness</code> decides the shore inside it: water only shows where it is above the ground, so it fills the joints and sunken slabs and stops at higher ones. <code>pool.random</code> gives every puddle its own water level. Low roughness and a darker multiply make it read in lit views.</p>
+<p><strong>Trap.</strong> A blurred mask with a flat colour paints a dark cloud over stones and joints alike; water has a level, so its edge follows the ground, not the noise.</p>
+<h3 id="tarnish-and-dirt-on-bare-metal-without-w240-or-w250">Tarnish and dirt on bare metal, without W240 or W250<a class="headerlink" href="#tarnish-and-dirt-on-bare-metal-without-w240-or-w250" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Keep tarnish metal: a layer that sets no <code>metallic</code> stays metallic, so tarnish is a duller, slightly warmer albedo (still above sRGB 120) with more roughness. Dirt is its own <code>metallic=0</code> surface under a hard <code>colonies</code> mask in the dents, so metallic is 0 or 1 everywhere except on thin outlines.</p>
+<p><strong>Trap.</strong> Multiplying a dark stain onto metal makes dark metal (W250); fading a non-metal stain in with a soft mask leaves wide areas of in-between metallic (W240).</p>
+<h3 id="overlapping-shingles">Overlapping shingles<a class="headerlink" href="#overlapping-shingles" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Each course is a wedge: <code>tiles(row_offset=0.5)</code> with height <code>0.3 + 0.7 * t.uv.y</code>, so a shingle is thick at its exposed lower edge and thin where it tucks under the course above. The step at each course line casts the shadow that makes the overlap read; a multiply shade under the step deepens it.</p>
+<p><strong>Trap.</strong> Flat tiles with a gap all round read as a tiled wall, not as an overlapping roof.</p>
+<h3 id="speckled-granite-crystals-not-noise">Speckled granite (crystals, not noise)<a class="headerlink" href="#speckled-granite-crystals-not-noise" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Crystals are cells: <code>tile_random(worley(scale=N).id)</code> gives one flat value per grain, and thresholds on it pick the minerals (black specks, pink feldspar, grey quartz). A coarser second <code>worley</code> makes the pink come in clusters. The scale sets the grain size: 160 cells is about 3 texels per crystal at 512 px.</p>
+<p><strong>Trap.</strong> <code>value_noise</code> or <code>white_noise</code> at a high frequency reads as square pixels at 1:1, not crystals, and <code>fbm</code> thresholds give soft blobs; noise is for the stone's broad tone and height only.</p>
+<h3 id="one-missing-brick-a-real-recess-broken-edges-streaks-below">One missing brick (a real recess, broken edges, streaks below)<a class="headerlink" href="#one-missing-brick-a-real-recess-broken-edges-streaks-below" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>wall.cell(4, 12)</code> is a mask of exactly one brick: column 4, row 12, counted from 0 at the top-left with <code>align="edge"</code>. Blurred and pushed by a little noise before a hard <code>smoothstep</code>, its outline breaks into the mortar and the neighbours' arrises; the hole layer <code>replace</code>s the height with a deep, rough back (mortar bed and rubble). <code>hole * (1 - hole.offset(shift=(0, -d)))</code> is the hole's bottom lip (<code>offset(0, -d)</code> reads the texel <code>d</code> below), and <code>trickle</code> runs water stains down from it. The bricks follow the user's brick scans: per-brick tone from a <code>ramp</code> of desaturated reds (saturation about 0.43, not a pure red), and the mottle and wire-cut drag inside each brick as strong as the spread between bricks.</p>
+<p><strong>Trap.</strong> A flat, saturated brick colour per brick (<code>tile_random(...).color</code> or one hex each) with a smooth inside reads as plastic: measured scans spread as much inside a brick as between bricks. <code>id == 57</code> does not work; use <code>t.cell(column, row)</code> or <code>t.pick(...)</code>.</p>
+<h3 id="cracks-in-chosen-tiles-the-others-whole">Cracks in chosen tiles, the others whole<a class="headerlink" href="#cracks-in-chosen-tiles-the-others-whole" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>t.pick(cells=[(1, 0), (3, 1), (0, 3)])</code> is 1 in exactly those cells (column, row) and 0 elsewhere; with <code>count=N, seed=S</code> it picks N more at random. A <code>crack_line</code> on the same grid (same <code>count</code> and <code>align</code>) puts a crack in every cell, and multiplying by the pick keeps only the chosen ones. The same mask tilts the broken tiles down (<code>hit * (0.5 * t.uv.x + 0.15)</code>).</p>
+<p><strong>Trap.</strong> The cells of <code>tiles</code> and <code>crack_line</code> only line up when both use the same <code>count</code> and <code>align</code>. With the default <code>align="center"</code> row 0 straddles the top edge and column 0 starts half a cell in, so a cell you count from the top-left picture lands one off: use <code>align="edge"</code> when you pick by hand.</p>
+<h3 id="standing-seam-copper-roof-raised-seams-staggered-laps">Standing-seam copper roof (raised seams, staggered laps)<a class="headerlink" href="#standing-seam-copper-roof-raised-seams-staggered-laps" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The seams come from distance, not from tile edges: <code>off = abs(pans.uv.x - 0.5) * 2</code> is 0 mid-pan and 1 on a seam, so <code>off.smoothstep(0.93, 0.975)</code> is the folded rib and <code>1 - off.smoothstep(0.4, 0.95)</code> is how far water is from it. The cross laps are a second, staggered grid (<code>column_offset=0.5</code>) that only adds a small height step, never a per-sheet colour, so there is no colour jump at a lap. The verdigris is washed down along the seams (<code>colonies(..., direction="y", feather=0.6)</code>, its outline thinning out rather than ending in a cut edge), and the rib tops are rubbed back to metal in places.</p>
+<p><strong>Trap.</strong> A ramp or random tint per sheet shows every lap as a hard colour step. <code>tiles</code> edges with a bevel give a groove, not a standing seam: a raised rib is a height <em>added</em> near the seam line.</p>
+<h3 id="coursed-ashlar-wall-courses-of-different-heights">Coursed ashlar wall (courses of different heights)<a class="headerlink" href="#coursed-ashlar-wall-courses-of-different-heights" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>ashlar(course_var=0.55, length_var=0.6)</code> gives courses of different heights (each course one height across the tile, so the bed joints stay straight and tile) and blocks of different lengths. A rock-faced (pitched) front is a bulge inside a dressed margin: noise times <code>(1 - a.edge).smoothstep(...)</code>. Lime mortar fills the joints with <code>height_max</code>, and lime runs drip from the bed joints.</p>
+<p><strong>Trap.</strong> <code>bricks</code> with <code>height_var</code> makes every course the same height and every block the same length: a brick wall, not ashlar. Per-block weathering looks patchy; broad <code>fbm</code> weathering across blocks reads as rain and soot.</p>
+<h3 id="one-irregular-dent-in-a-corrugated-sheet">One irregular dent in a corrugated sheet<a class="headerlink" href="#one-irregular-dent-in-a-corrugated-sheet" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> A dent is several overlapping <code>points(..., profile="dome", combine="add")</code> domes, blurred and warped into one lobed blob. It does two things to the height: it flattens the corrugation inside (<code>ridge * (1 - 0.8 * flat)</code>) and pushes the sheet in (<code>- 0.9 * dent</code>). The fold is the band where the dent starts (<code>dent.smoothstep(a, b) - dent.smoothstep(c, d)</code>), and the paint cracks only in parts of it.</p>
+<p><strong>Trap.</strong> One dome is a perfect round crater. A dent added on top of the corrugation keeps the ribs running straight through it, which metal does not do.</p>
+<h3 id="one-irregular-stain-from-several-overlapping-domes">One irregular stain from several overlapping domes<a class="headerlink" href="#one-irregular-stain-from-several-overlapping-domes" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Several overlapping domes (<code>combine="add"</code>), warped, are the density for one <code>colonies</code> blob with <code>levels=2</code>: it gets a lobed, liquid outline and a few satellite drops. The darkness inside follows the domes (pooled deepest where they overlap) and the stain is glossier than the concrete. A <code>keep</code> mask from the same domes removes stray specks far away.</p>
+<p><strong>Trap.</strong> One dome gives a round stain; thresholded noise gives several unrelated stains. <code>levels=3</code> on a small blob adds square-looking specks at the rim.</p>
+<h3 id="rubber-scuffs-on-a-floor-varied-curved-marks">Rubber scuffs on a floor (varied curved marks)<a class="headerlink" href="#rubber-scuffs-on-a-floor-varied-curved-marks" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Two <code>scatter(shape="line")</code> sets, short heel taps (<code>profile="cone"</code>, soft ends) and long drag marks (<code>aspect=0.12</code>), each bent by two warps so no mark is straight, broken along their length by noise, thinned out by a slow busy-area mask and blurred a little: rubber smears, it never leaves a crisp line. At 1 m per tile a mark is 2 to 10 cm long and 3 to 10 texels wide.</p>
+<p><strong>Trap.</strong> One scatter of identical dashes reads as a pattern of scratches; marks thinner than two texels disappear at 512 px or read as hairs.</p>
+<h3 id="a-wandering-worn-path-inside-a-strip">A wandering worn path inside a strip<a class="headerlink" href="#a-wandering-worn-path-inside-a-strip" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The path's centre line is a sum of <code>sin</code> waves with whole periods across the tile (<code>0.1 * sin(x * 2 pi + a) + 0.03 * sin(x * 6 pi + b)</code>), so it wanders and still tiles; keep amplitude times frequency below about 0.6, or the path kinks into zigzags. Distance from the line plus noise gives a ragged width, a trampled band beside the bare one keeps the edge soft, and <code>tile="x"</code> makes it a strip.</p>
+<p><strong>Trap.</strong> <code>fbm</code> thresholds give patches, not a path; <code>aniso_noise</code> stretched along x gives a straight stripe.</p>
+<h3 id="tyre-marks-that-do-not-stripe">Tyre marks that do not stripe<a class="headerlink" href="#tyre-marks-that-do-not-stripe" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Each pass is two wheel paths around a <code>sin</code> centre line, pressed in with a broad profile, mud pushed up beside them (<code>ruts.blur - ruts</code>), a warped tread across the track and a slow <code>aniso_noise</code> that makes the pressure come and go. A second, older pass a little off the first breaks the parallel lines. The wet ruts are a normal blend of dark mud at partial strength, glossier than the field.</p>
+<p><strong>Trap.</strong> Two straight dark lines read as road markings. A <code>multiply</code> with a dark hex darkens far more than it reads (W251); use a normal blend at partial strength.</p>
+<h3 id="moss-in-beds-clusters-of-cushions">Moss in beds (clusters of cushions)<a class="headerlink" href="#moss-in-beds-clusters-of-cushions" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> A slow <code>fbm</code> (warped) decides where the moss took hold; <code>colonies(form="cushion", size=0.03, cover=0.9)</code> packs many small cushions inside those beds, each its own shade (<code>moss.random</code>), and <code>feather=0.4</code> thins out the beds' edges instead of cutting them. A damp multiply under the beds darkens the stone around them.</p>
+<p><strong>Trap.</strong> One big <code>colonies</code> mask with noise reads as green paint; uniform small cushions everywhere read as a speckle.</p>
+<h3 id="up-facing-ledges-from-the-height-snow-on-a-rock-faced-wall">Up-facing ledges from the height (snow on a rock-faced wall)<a class="headerlink" href="#up-facing-ledges-from-the-height-snow-on-a-rock-faced-wall" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>(h.offset(shift=(0, -d)) - h)</code> is how much the height rises from a texel to the one <code>d</code> below it: positive on faces that look up (towards the top of the picture), so <code>.levels(0, k)</code> is an up-facing mask straight from the procedural height. Blurred and broken with a little noise, it puts snow on the top of every block and on the upper sides of the bumps of the pitched faces. The same idiom gives dust on ledges, or (with <code>shift=(0, d)</code>) the down-facing undersides for soot and drip lines.</p>
+<p><strong>Trap.</strong> Snow from noise ignores the shape of the stone; <code>curvature</code> finds tops in every direction, not only the up-facing ones.</p>
+<h3 id="pale-deposit-on-a-white-surface-roughness-carries-it">Pale deposit on a white surface (roughness carries it)<a class="headerlink" href="#pale-deposit-on-a-white-surface-roughness-carries-it" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> On white glazed tiles the limescale is nearly the same colour, so it is carried by roughness (0.08 glaze, 0.65 deposit) and a little height: dried splash drops (<code>scatter</code>, <code>profile="dome"</code>) and the runs below them (<code>trickle</code>). The albedo differs by only a few percent.</p>
+<p><strong>Trap.</strong> A grey or yellow albedo for the deposit reads as dirt. A white surface has no room to get lighter: the contrast must come from the gloss.</p>
+<h3 id="cotton-linen-canvas-fine-plain-weave">Cotton, linen, canvas (fine plain weave)<a class="headerlink" href="#cotton-linen-canvas-fine-plain-weave" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The weave is almost too fine to see (24 threads per cm), so what one sees is the yarn: thick and thin places draw short faint lines each way. Two stretched noises along the threads (<code>down</code>, <code>over</code>), one short, one a hand long, a few percent of brightness each, the ones across weaker; <code>w.across</code> picks the one of the thread on top. Canvas: <code>count</code> 10 to 15 per cm and <code>relief</code> twice as much.</p>
+<p><strong>Trap.</strong> Lines as strong as they look close up on a scan: at 10 % the cloth turns into plaid, and separate pale strokes look like rain. One plain colour with a grid of noise is paper.</p>
+<h3 id="burlap-sack-loose-jute-holes-stains">Burlap sack (loose jute, holes, stains)<a class="headerlink" href="#burlap-sack-loose-jute-holes-stains" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>weave</code> at the real thread count (five to the centimetre: 120 on 25 cm), threads a little narrower than their space (<code>width=0.86</code>) so the holes show, <code>rough=1</code> for hand-spun yarn, thick and thin, <code>hairs=0.8</code>. <code>1 - w.height</code> is the hole: dark, it is the inside of the sack. Every thread its own shade (<code>tile_random(w.id)</code>), a damp stain and dust as large soft patches over all of it.</p>
+<p><strong>Trap.</strong> Threads exactly as wide as their space: canvas. Black holes with sharp edges: some fibres always cross them.</p>
+<h3 id="buttoned-sofa-striped-cloth-over-padding">Buttoned sofa (striped cloth over padding)<a class="headerlink" href="#buttoned-sofa-striped-cloth-over-padding" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> Shape first: <code>tufted</code> makes the padding, the buttons, the tucks between them and the creases that run out from each button. The cloth is made flat (<code>weave</code>, uneven stripes from a long thin <code>aniso_noise</code>, a few pale flecks) and then follows the shape: <code>warp(cloth, by=t.pull, amount=0.2)</code> draws the stripes in at the buttons, shifts them where a tuck swallows some, and turns the piece each button is covered with. <code>t.rub</code> is where the cloth is stretched tight: pale and duller there, mostly below the buttons.</p>
+<p><strong>Trap.</strong> Stripes that run straight through a dent: the seat then looks printed on. A dark ring around every button: the gap is seen by its shadow, so leave <code>t.line</code> faint. Flat <code>relief</code>: a deep sofa is a tenth of the tile here, 20 cm in two metres.</p>
+<h3 id="plush-carpet-cut-wool-pile-trodden">Plush carpet (cut wool pile, trodden)<a class="headerlink" href="#plush-carpet-cut-wool-pile-trodden" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> <code>pile</code> draws every tuft as a bundle of strands that leans, bends and hides the ones under it: 160 tufts on 25 cm, 64 strands each, opened up far (<code>splay=0.95</code>), nearly all lying one way (<code>angle</code>, little <code>stray</code>) with partings along it (<code>clump</code>). Wool is soft: its fibres are seen by their colour more than by their shadow, so the height is a mix of <code>p.height</code> and a slightly blurred copy, and <code>p.tone</code> carries the strands. On top what every old carpet has: hairs, lint, a slightly different gray in patches.</p>
+<p><strong>Trap.</strong> All of the height blurred: from afar the carpet turns into dimples. One flat gray with noise on it. Tufts upright and all alike: that is a new brush.</p>
+<h3 id="terry-towel-loops-of-spun-yarn">Terry towel (loops of spun yarn)<a class="headerlink" href="#terry-towel-loops-of-spun-yarn" title="Permanent link">&para;</a></h3>
+<p><strong>Trick.</strong> The same tool with <code>kind="loop"</code>: yarn goes up and comes down again, its 14 strands wind round each other (<code>twist=0.6</code>), and every loop lies its own way (<code>stray=1</code>). <code>p.gap</code> darkens the backing between the loops. Where the towel is worn it is a little flatter and grayer, by the same mask in height and colour.</p>
+<p><strong>Trap.</strong> Loops in rows, all the same: a towel out of the packet at best. Tight, smooth yarn (<code>splay=0</code>): plastic rope.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../diagnostics/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Errors and warnings">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Errors and warnings
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../authoring/" class="md-footer__link md-footer__link--next" aria-label="Next: From a reference to a material">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                From a reference to a material
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

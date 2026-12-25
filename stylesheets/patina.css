@@ -1,0 +1,15 @@
+:root { --md-primary-fg-color: #1d4f4a; --md-primary-fg-color--light: #2b6f67; --md-primary-fg-color--dark: #12332f; --md-accent-fg-color: #c98a2b; }
+[data-md-color-scheme="slate"] { --md-hue: 190; --md-primary-fg-color: #163b38; --md-typeset-a-color: #7cc5b8; --md-accent-fg-color: #e8bc5c; }
+[data-md-color-scheme="default"] { --md-typeset-a-color: #23756b; }
+.md-typeset img { border-radius: .3rem; }
+
+/* the request for support: right in the row of tabs, or a line on top where there are none */
+.support { white-space: nowrap; font-size: .68rem; }
+.support a { display: inline-block; margin-left: .3rem; padding: 0 .55rem; line-height: 1.15rem; border-radius: 1rem; background: #e8bc5c; color: #1c1605 !important; font-weight: 700; }
+.support a:hover { background: #f5d489; }
+.md-tabs__support { margin-left: auto; padding-right: .6rem; line-height: 2.4rem; opacity: 1; }
+.md-banner { background: var(--md-primary-fg-color--dark); }
+.support-line { text-align: right; }
+.support-line .support { white-space: normal; }
+@media screen and (min-width: 76.25em) { .md-banner { display: none; } }
+@media print { .support { display: none; } }

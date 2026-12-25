@@ -1,0 +1,5657 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/diagnostics/">
+      
+      
+        <link rel="prev" href="../language/">
+      
+      
+        <link rel="next" href="../cookbook/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Errors and warnings - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#diagnostic-codes" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Errors and warnings
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#e100-parse-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E100 parse error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e101-forbidden-construct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E101 forbidden construct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e102-forbidden-attribute-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E102 forbidden attribute access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e103-bad-def" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E103 bad def
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e104-reserved-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E104 reserved name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e105-bad-assignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E105 bad assignment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e106-unpacking-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E106 unpacking mismatch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e107-use-cannot-take-the-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E107 use(...) cannot take the file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e201-unknown-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E201 unknown name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e202-unknown-parameter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E202 unknown parameter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e203-missing-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E203 missing input
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e204-type-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E204 type mismatch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e205-value-out-of-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E205 value out of range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e206-not-a-whole-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E206 not a whole number
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e207-below-outside-a-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E207 below outside a layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e208-bad-mask_ofalpha_of" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E208 bad mask_of/alpha_of
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e209-missing-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E209 missing material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e210-nan-or-infinity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E210 NaN or infinity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e211-unknown-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E211 unknown output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e212-node-not-available-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E212 node not available yet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e213-bad-arguments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E213 bad arguments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e214-misplaced-material-construct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E214 misplaced material construct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e215-recursive-def" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E215 recursive def
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e216-ir-does-not-match-the-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E216 IR does not match the registry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e217-recipe-too-large" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E217 recipe too large
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e218-scan-set-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E218 scan set not found
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e219-scan-name-refused" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E219 scan name refused
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e220-scan-set-unusable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E220 scan set unusable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w205-value-adjusted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W205 value adjusted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w210-layer-covers-almost-nothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W210 layer covers almost nothing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w212-layer-hidden-by-later-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W212 layer hidden by later layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w213-layer-too-faint-to-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W213 layer too faint to see
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w214-layers-colour-hidden-by-a-later-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W214 layer's colour hidden by a later layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w230-height-is-flat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W230 height is flat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w220-clipped-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W220 clipped channel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w231-height-outside-height_range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W231 height outside height_range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w232-height-flattened-at-one-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W232 height flattened at one end
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w233-layer-pushed-far-from-the-height-under-it-by-its-scale-term" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W233 layer pushed far from the height under it by its scale term
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w234-add-or-subtract-scaled-down-by-a-low-surface-height" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W234 add or subtract scaled down by a low surface height
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w235-filled-joints-as-deep-as-they-are-wide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W235 filled joints as deep as they are wide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w236-a-layers-height-is-ignored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W236 a layer's height is ignored
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w240-metallic-in-between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W240 metallic in between
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w250-implausible-albedo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W250 implausible albedo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w251-multiply-layer-darkens-to-near-black" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W251 multiply layer darkens to near black
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w252-looks-like-plastic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W252 looks like plastic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w260-angle-snapped-to-a-tileable-direction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W260 angle snapped to a tileable direction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w270-same-pattern-twice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W270 same pattern twice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w271-mask-or-weight-leaves-01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W271 mask or weight leaves 0..1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w272-assigned-but-never-used" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W272 assigned but never used
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w273-threshold-passed-by-its-noise-term-alone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W273 threshold passed by its noise term alone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w274-white-noise-shows-as-square-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W274 white noise shows as square blocks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w275-remap-range-outside-what-its-input-reaches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W275 remap range outside what its input reaches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w276-worley-line-under-a-texel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W276 worley line under a texel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w277-worley-stretch-rounds-the-cell-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W277 worley stretch rounds the cell count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w278-tiles-parity-with-an-odd-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W278 tiles parity with an odd count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w280-normal-map-very-steep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W280 normal map very steep
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w281-normals-not-unit-length" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W281 normals not unit length
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w290-scan-shown-above-its-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W290 scan shown above its resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w291-scan-stretched" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W291 scan stretched
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w293-a-walls-pattern-runs-on-into-an-opening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W293 a wall's pattern runs on into an opening
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w292-fewer-plants-than-asked-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W292 fewer plants than asked for
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e301-relief-in-an-atlas-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E301 relief in an atlas material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e302-atlas-material-without-its-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E302 atlas material without its mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e303-node-not-available-in-atlas-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E303 node not available in atlas materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e304-triplanar-source-cannot-be-used" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E304 triplanar source cannot be used
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w311-3d-noise-finer-than-the-texels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W311 3D noise finer than the texels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w310-2d-generator-in-an-atlas-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W310 2D generator in an atlas material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w320-island-texel-density-off-nominal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W320 island texel density off nominal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w330-uv-island-narrower-than-the-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W330 UV island narrower than the filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w331-atlas-filter-radius-clipped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W331 atlas filter radius clipped
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w420-uv-overlap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W420 UV overlap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e430-malformed-frozen-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E430 malformed frozen mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e431-triangle-winding-against-the-normals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E431 triangle winding against the normals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w430-zero-area-triangles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W430 zero-area triangles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e432-uv-islands-do-not-fit-the-atlas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E432 UV islands do not fit the atlas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e433-bad-atlas-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E433 bad atlas settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e434-raster-size-out-of-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E434 raster size out of range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e435-mesh-has-no-atlas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E435 mesh has no atlas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e401-unknown-part-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E401 unknown part name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e402-boolean-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E402 boolean failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e403-unknown-material-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E403 unknown material name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e404-part-has-no-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E404 part has no name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e405-duplicate-part-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E405 duplicate part name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e406-bad-part-or-material-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E406 bad part or material name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e407-bad-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E407 bad profile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e408-transform-given-twice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E408 transform given twice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e409-bad-or-missing-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E409 bad or missing mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e410-unknown-or-missing-mesh-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E410 unknown or missing mesh map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e411-geometry-op-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E411 geometry op failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e412-wrong-blender-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E412 wrong Blender version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e413-blender-worker-cannot-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E413 Blender worker cannot start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w410-triangle-count-over-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W410 triangle count over budget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w411-mesh-not-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W411 mesh not closed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w412-triangles-without-area" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W412 triangles without area
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e414-capture-ghost-cannot-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E414 capture ghost cannot be read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e415-capture-or-align_to-given-twice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E415 capture or align_to given twice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e417-a-model-where-a-mesh-is-wanted-or-the-other-way-round" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E417 a model where a mesh is wanted, or the other way round
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e416-bake-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E416 bake failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w416-boolean-cutter-without-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W416 boolean cutter without a material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w417-a-parts-facets-count-as-sharp-edges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W417 a part's facets count as sharp edges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w418-material-rendered-below-the-atlas-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W418 material rendered below the atlas resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w413-mesh-and-capture-ghost-differ-in-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W413 mesh and capture ghost differ in size
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w414-capture-has-several-meshes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W414 capture has several meshes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w415-mesh-is-off-its-capture-ghost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W415 mesh is off its capture ghost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e501-naninf-in-a-node-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E501 NaN/Inf in a node output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e502-gpu-validation-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E502 GPU validation error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e503-no-matching-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E503 no matching device
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e504-blender-worker-crashed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E504 Blender worker crashed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e505-out-of-gpu-memory-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E505 out of GPU memory budget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e440-not-a-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E440 not a shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e441-a-shape-tool-refused-its-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E441 a shape tool refused its numbers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e442-a-shape-file-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E442 a shape file failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w440-a-back-side-can-be-seen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W440 a back side can be seen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w441-two-faces-in-the-same-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W441 two faces in the same place
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w442-faces-and-their-shading-disagree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W442 faces and their shading disagree
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w443-one-part-has-most-of-the-triangles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W443 one part has most of the triangles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w444-open-underneath" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W444 open underneath
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w445-a-piece-hangs-in-the-air" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W445 a piece hangs in the air
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w510-vram-guard-fell-back-to-lavapipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W510 VRAM guard fell back to lavapipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w511-free-vram-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W511 free VRAM unknown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w512-no-hardware-gpu-visible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W512 no hardware GPU visible
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e506-internal-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E506 internal error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w530-disk-cache-not-writable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W530 disk cache not writable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e609-export-not-available-in-this-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E609 export not available in this build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e601-output-path-not-writable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E601 output path not writable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e602-texture-encoder-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E602 texture encoder failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e603-bad-export-argument" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E603 bad export argument
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w610-displacement-above-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W610 displacement above 0.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w611-uncompressed-dds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W611 uncompressed DDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w612-displacement-clamped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W612 displacement clamped
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w613-placeholder-material-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W613 placeholder material key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w614-placeholder-mesh-hash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W614 placeholder mesh hash
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w615-interim-asset-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W615 interim asset material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w616-no-sbsar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W616 no .sbsar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retired-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retired codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING-NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#e100-parse-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E100 parse error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e101-forbidden-construct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E101 forbidden construct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e102-forbidden-attribute-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E102 forbidden attribute access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e103-bad-def" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E103 bad def
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e104-reserved-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E104 reserved name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e105-bad-assignment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E105 bad assignment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e106-unpacking-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E106 unpacking mismatch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e107-use-cannot-take-the-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E107 use(...) cannot take the file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e201-unknown-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E201 unknown name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e202-unknown-parameter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E202 unknown parameter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e203-missing-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E203 missing input
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e204-type-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E204 type mismatch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e205-value-out-of-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E205 value out of range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e206-not-a-whole-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E206 not a whole number
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e207-below-outside-a-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E207 below outside a layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e208-bad-mask_ofalpha_of" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E208 bad mask_of/alpha_of
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e209-missing-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E209 missing material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e210-nan-or-infinity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E210 NaN or infinity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e211-unknown-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E211 unknown output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e212-node-not-available-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E212 node not available yet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e213-bad-arguments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E213 bad arguments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e214-misplaced-material-construct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E214 misplaced material construct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e215-recursive-def" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E215 recursive def
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e216-ir-does-not-match-the-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E216 IR does not match the registry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e217-recipe-too-large" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E217 recipe too large
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e218-scan-set-not-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E218 scan set not found
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e219-scan-name-refused" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E219 scan name refused
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e220-scan-set-unusable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E220 scan set unusable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w205-value-adjusted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W205 value adjusted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w210-layer-covers-almost-nothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W210 layer covers almost nothing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w212-layer-hidden-by-later-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W212 layer hidden by later layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w213-layer-too-faint-to-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W213 layer too faint to see
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w214-layers-colour-hidden-by-a-later-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W214 layer's colour hidden by a later layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w230-height-is-flat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W230 height is flat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w220-clipped-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W220 clipped channel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w231-height-outside-height_range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W231 height outside height_range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w232-height-flattened-at-one-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W232 height flattened at one end
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w233-layer-pushed-far-from-the-height-under-it-by-its-scale-term" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W233 layer pushed far from the height under it by its scale term
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w234-add-or-subtract-scaled-down-by-a-low-surface-height" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W234 add or subtract scaled down by a low surface height
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w235-filled-joints-as-deep-as-they-are-wide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W235 filled joints as deep as they are wide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w236-a-layers-height-is-ignored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W236 a layer's height is ignored
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w240-metallic-in-between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W240 metallic in between
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w250-implausible-albedo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W250 implausible albedo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w251-multiply-layer-darkens-to-near-black" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W251 multiply layer darkens to near black
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w252-looks-like-plastic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W252 looks like plastic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w260-angle-snapped-to-a-tileable-direction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W260 angle snapped to a tileable direction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w270-same-pattern-twice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W270 same pattern twice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w271-mask-or-weight-leaves-01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W271 mask or weight leaves 0..1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w272-assigned-but-never-used" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W272 assigned but never used
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w273-threshold-passed-by-its-noise-term-alone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W273 threshold passed by its noise term alone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w274-white-noise-shows-as-square-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W274 white noise shows as square blocks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w275-remap-range-outside-what-its-input-reaches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W275 remap range outside what its input reaches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w276-worley-line-under-a-texel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W276 worley line under a texel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w277-worley-stretch-rounds-the-cell-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W277 worley stretch rounds the cell count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w278-tiles-parity-with-an-odd-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W278 tiles parity with an odd count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w280-normal-map-very-steep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W280 normal map very steep
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w281-normals-not-unit-length" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W281 normals not unit length
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w290-scan-shown-above-its-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W290 scan shown above its resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w291-scan-stretched" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W291 scan stretched
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w293-a-walls-pattern-runs-on-into-an-opening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W293 a wall's pattern runs on into an opening
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w292-fewer-plants-than-asked-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W292 fewer plants than asked for
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e301-relief-in-an-atlas-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E301 relief in an atlas material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e302-atlas-material-without-its-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E302 atlas material without its mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e303-node-not-available-in-atlas-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E303 node not available in atlas materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e304-triplanar-source-cannot-be-used" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E304 triplanar source cannot be used
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w311-3d-noise-finer-than-the-texels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W311 3D noise finer than the texels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w310-2d-generator-in-an-atlas-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W310 2D generator in an atlas material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w320-island-texel-density-off-nominal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W320 island texel density off nominal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w330-uv-island-narrower-than-the-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W330 UV island narrower than the filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w331-atlas-filter-radius-clipped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W331 atlas filter radius clipped
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w420-uv-overlap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W420 UV overlap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e430-malformed-frozen-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E430 malformed frozen mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e431-triangle-winding-against-the-normals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E431 triangle winding against the normals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w430-zero-area-triangles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W430 zero-area triangles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e432-uv-islands-do-not-fit-the-atlas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E432 UV islands do not fit the atlas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e433-bad-atlas-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E433 bad atlas settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e434-raster-size-out-of-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E434 raster size out of range
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e435-mesh-has-no-atlas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E435 mesh has no atlas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e401-unknown-part-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E401 unknown part name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e402-boolean-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E402 boolean failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e403-unknown-material-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E403 unknown material name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e404-part-has-no-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E404 part has no name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e405-duplicate-part-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E405 duplicate part name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e406-bad-part-or-material-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E406 bad part or material name
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e407-bad-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E407 bad profile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e408-transform-given-twice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E408 transform given twice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e409-bad-or-missing-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E409 bad or missing mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e410-unknown-or-missing-mesh-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E410 unknown or missing mesh map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e411-geometry-op-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E411 geometry op failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e412-wrong-blender-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E412 wrong Blender version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e413-blender-worker-cannot-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E413 Blender worker cannot start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w410-triangle-count-over-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W410 triangle count over budget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w411-mesh-not-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W411 mesh not closed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w412-triangles-without-area" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W412 triangles without area
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e414-capture-ghost-cannot-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E414 capture ghost cannot be read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e415-capture-or-align_to-given-twice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E415 capture or align_to given twice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e417-a-model-where-a-mesh-is-wanted-or-the-other-way-round" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E417 a model where a mesh is wanted, or the other way round
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e416-bake-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E416 bake failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w416-boolean-cutter-without-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W416 boolean cutter without a material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w417-a-parts-facets-count-as-sharp-edges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W417 a part's facets count as sharp edges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w418-material-rendered-below-the-atlas-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W418 material rendered below the atlas resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w413-mesh-and-capture-ghost-differ-in-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W413 mesh and capture ghost differ in size
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w414-capture-has-several-meshes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W414 capture has several meshes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w415-mesh-is-off-its-capture-ghost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W415 mesh is off its capture ghost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e501-naninf-in-a-node-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E501 NaN/Inf in a node output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e502-gpu-validation-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E502 GPU validation error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e503-no-matching-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E503 no matching device
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e504-blender-worker-crashed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E504 Blender worker crashed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e505-out-of-gpu-memory-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E505 out of GPU memory budget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e440-not-a-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E440 not a shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e441-a-shape-tool-refused-its-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E441 a shape tool refused its numbers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e442-a-shape-file-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E442 a shape file failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w440-a-back-side-can-be-seen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W440 a back side can be seen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w441-two-faces-in-the-same-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W441 two faces in the same place
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w442-faces-and-their-shading-disagree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W442 faces and their shading disagree
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w443-one-part-has-most-of-the-triangles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W443 one part has most of the triangles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w444-open-underneath" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W444 open underneath
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w445-a-piece-hangs-in-the-air" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W445 a piece hangs in the air
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w510-vram-guard-fell-back-to-lavapipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W510 VRAM guard fell back to lavapipe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w511-free-vram-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W511 free VRAM unknown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w512-no-hardware-gpu-visible" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W512 no hardware GPU visible
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e506-internal-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E506 internal error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w530-disk-cache-not-writable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W530 disk cache not writable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e609-export-not-available-in-this-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E609 export not available in this build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e601-output-path-not-writable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E601 output path not writable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e602-texture-encoder-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E602 texture encoder failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e603-bad-export-argument" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E603 bad export argument
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w610-displacement-above-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W610 displacement above 0.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w611-uncompressed-dds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W611 uncompressed DDS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w612-displacement-clamped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W612 displacement clamped
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w613-placeholder-material-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W613 placeholder material key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w614-placeholder-mesh-hash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W614 placeholder mesh hash
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w615-interim-asset-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W615 interim asset material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#w616-no-sbsar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W616 no .sbsar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retired-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retired codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/diagnostics.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="diagnostic-codes">Diagnostic codes<a class="headerlink" href="#diagnostic-codes" title="Permanent link">&para;</a></h1>
+<p>Generated from <code>patina/core/diagnostics.py</code> (<code>python -m patina.core.diagnostics</code>). Do not edit by hand.</p>
+<p>The letter is the severity: <code>E</code> error (nothing is rendered or written), <code>W</code> warning, <code>I</code> info.
+Code ranges: E1xx syntax, E2xx names/types/values, W2xx texture statistics, E3xx/W3xx atlas,
+E4xx/W4xx mesh, E5xx/W5xx device and runtime, E6xx/W6xx export.</p>
+<h2 id="e100-parse-error">E100 parse error<a class="headerlink" href="#e100-parse-error" title="Permanent link">&para;</a></h2>
+<p>The recipe is not valid Python syntax. The message is Python's own.</p>
+<h2 id="e101-forbidden-construct">E101 forbidden construct<a class="headerlink" href="#e101-forbidden-construct" title="Permanent link">&para;</a></h2>
+<p>In a recipe (<code>.pat</code>): classes, lambdas, <code>try</code>, <code>with</code>, imports other than <code>math</code> and <code>random</code>, and a line that does nothing. In an asset recipe (<code>.asset</code>) also loops, conditionals, comparisons, lists made in a loop, <code>+=</code> and <code>**</code>: there it stays with assignments and calls. The hint names what to use instead.</p>
+<h2 id="e102-forbidden-attribute-access">E102 forbidden attribute access<a class="headerlink" href="#e102-forbidden-attribute-access" title="Permanent link">&para;</a></h2>
+<p>Attribute access is only for named outputs (<code>panels.height</code>), stack channels (<code>below.height</code>) and method chains (<code>x.levels(0.2, 0.8)</code>). Attributes on numbers, strings, lists, macros and names starting with an underscore are not allowed.</p>
+<h2 id="e103-bad-def">E103 bad def<a class="headerlink" href="#e103-bad-def" title="Permanent link">&para;</a></h2>
+<p>A <code>def</code> ends with a <code>return</code>. No <code>*args</code>/<code>**kwargs</code>, no nested <code>def</code>, no decorators but <code>@pixel</code> and <code>@helper</code> (functions for every pixel, docs/language.md); in those the message says which line cannot be translated.</p>
+<h2 id="e104-reserved-name">E104 reserved name<a class="headerlink" href="#e104-reserved-name" title="Permanent link">&para;</a></h2>
+<p>Names with double underscores and Python built-ins that could run code (<code>eval</code>, <code>exec</code>, <code>open</code>, <code>__import__</code>, ...) cannot be used or assigned.</p>
+<h2 id="e105-bad-assignment">E105 bad assignment<a class="headerlink" href="#e105-bad-assignment" title="Permanent link">&para;</a></h2>
+<p>The name is a word of the language (<code>below</code>, <code>use</code>), or <code>seed</code> is set to something other than a whole number or inside a <code>def</code>. Names of nodes are free: after <code>erode = ...</code>, <code>x.erode(...)</code> still calls the node.</p>
+<h2 id="e106-unpacking-mismatch">E106 unpacking mismatch<a class="headerlink" href="#e106-unpacking-mismatch" title="Permanent link">&para;</a></h2>
+<p><code>a, b = ...</code> needs a tuple or list literal with the same number of items on the right.</p>
+<h2 id="e107-use-cannot-take-the-file">E107 use(...) cannot take the file<a class="headerlink" href="#e107-use-cannot-take-the-file" title="Permanent link">&para;</a></h2>
+<p><code>use("original.measured.pat")</code> takes over the names set in another .pat file of the recipe's own folder: the tables patina measure writes. The file must exist there and may only set names and hold defs.</p>
+<h2 id="e201-unknown-name">E201 unknown name<a class="headerlink" href="#e201-unknown-name" title="Permanent link">&para;</a></h2>
+<p>No node, macro or variable has this name. The hint suggests close matches.</p>
+<h2 id="e202-unknown-parameter">E202 unknown parameter<a class="headerlink" href="#e202-unknown-parameter" title="Permanent link">&para;</a></h2>
+<p>The node or macro has no parameter with this name; also an MCP tool called with an argument it does not take (the hint lists the ones it does).</p>
+<h2 id="e203-missing-input">E203 missing input<a class="headerlink" href="#e203-missing-input" title="Permanent link">&para;</a></h2>
+<p>A required field input or macro argument was not given.</p>
+<h2 id="e204-type-mismatch">E204 type mismatch<a class="headerlink" href="#e204-type-mismatch" title="Permanent link">&para;</a></h2>
+<p>A value of the wrong type was given: Gray where Color is expected (or the reverse), a field where a number is expected, a string where a field is expected, and so on.</p>
+<h2 id="e205-value-out-of-range">E205 value out of range<a class="headerlink" href="#e205-value-out-of-range" title="Permanent link">&para;</a></h2>
+<p>A number is outside the parameter's declared range, a choice is not one of the allowed names, a colour string is not <code>#rrggbb</code>, a constant mask is outside 0 to 1, or values that are each in range ask for too much together (<code>scratches</code> with <code>count * bundle_size</code> above 40000). With <code>material(tile_size=)</code> a length out of range also shows its real size and the allowed range in mm, and a noise frequency over its cap the cell size; an fbm frequency over 64 says how to get finer noise (octaves, value_noise, a second finer noise).</p>
+<h2 id="e206-not-a-whole-number">E206 not a whole number<a class="headerlink" href="#e206-not-a-whole-number" title="Permanent link">&para;</a></h2>
+<p>Integer parameters (frequencies, counts, seeds) need whole numbers, so patterns wrap.</p>
+<h2 id="e207-below-outside-a-layer">E207 below outside a layer<a class="headerlink" href="#e207-below-outside-a-layer" title="Permanent link">&para;</a></h2>
+<p><code>below</code> is the material stack under the current layer. It can only be read by a value that ends up inside a <code>layer(...)</code> of a <code>material(...)</code>.</p>
+<h2 id="e208-bad-mask_ofalpha_of">E208 bad mask_of/alpha_of<a class="headerlink" href="#e208-bad-mask_ofalpha_of" title="Permanent link">&para;</a></h2>
+<p><code>mask_of("name")</code> and <code>alpha_of("name")</code> read an earlier layer of the same material. The name must belong to a layer that comes before the current one.</p>
+<h2 id="e209-missing-material">E209 missing material<a class="headerlink" href="#e209-missing-material" title="Permanent link">&para;</a></h2>
+<p>This command needs a <code>material(...)</code> call (or an explicit <code>--output NAME</code>), and the recipe has none.</p>
+<h2 id="e210-nan-or-infinity">E210 NaN or infinity<a class="headerlink" href="#e210-nan-or-infinity" title="Permanent link">&para;</a></h2>
+<p>A literal or a constant expression is NaN or infinite (for example <code>1 / 0</code>).</p>
+<h2 id="e211-unknown-output">E211 unknown output<a class="headerlink" href="#e211-unknown-output" title="Permanent link">&para;</a></h2>
+<p>The node has no output with this name. The hint lists its outputs.</p>
+<h2 id="e212-node-not-available-yet">E212 node not available yet<a class="headerlink" href="#e212-node-not-available-yet" title="Permanent link">&para;</a></h2>
+<p>The language knows this node, but the registry of this patina version does not provide it yet.</p>
+<h2 id="e213-bad-arguments">E213 bad arguments<a class="headerlink" href="#e213-bad-arguments" title="Permanent link">&para;</a></h2>
+<p>Too many positional arguments, or the same argument given twice.</p>
+<h2 id="e214-misplaced-material-construct">E214 misplaced material construct<a class="headerlink" href="#e214-misplaced-material-construct" title="Permanent link">&para;</a></h2>
+<p><code>material(...)</code> appears more than once or is used as a value; <code>layer(...)</code> is used outside <code>material(layers=[...])</code>; a height mode is used as a field or in arithmetic (a height mode can be named, <code>flush = replace(level=0.5, scale=0)</code>, and passed as <code>layer(..., height=flush)</code>).</p>
+<h2 id="e215-recursive-def">E215 recursive def<a class="headerlink" href="#e215-recursive-def" title="Permanent link">&para;</a></h2>
+<p>A <code>def</code> calls itself, directly or through another <code>def</code>.</p>
+<h2 id="e216-ir-does-not-match-the-registry">E216 IR does not match the registry<a class="headerlink" href="#e216-ir-does-not-match-the-registry" title="Permanent link">&para;</a></h2>
+<p>An IR document (from <code>patina compile</code> or a <code>.json</code> file) names a node type this patina version does not have, a node version other than the registered one, an unsupported <code>patina_ir</code> version, a duplicate node id, or a reference to a missing or later node. Recompile the recipe with this patina version.</p>
+<h2 id="e217-recipe-too-large">E217 recipe too large<a class="headerlink" href="#e217-recipe-too-large" title="Permanent link">&para;</a></h2>
+<p>The recipe is over a compile limit: more than 128 KiB of text, more than 10 000 nodes or <code>def</code> calls after expansion, or an expression nested too deeply. The evaluator also refuses IR documents with more than 10 000 nodes. A <code>def</code> that calls another <code>def</code> twice doubles at each level; save shared results in a name instead.</p>
+<h2 id="e218-scan-set-not-found">E218 scan set not found<a class="headerlink" href="#e218-scan-set-not-found" title="Permanent link">&para;</a></h2>
+<p><code>scan("Name")</code> names no set under the scan root (<code>$PATINA_SCAN_ROOT</code>, <code>--scan-root</code>, default <code>reference/quixel</code>), or the root itself is missing. The hint gives the closest set names; <code>patina describe scan</code> lists every set with its size.</p>
+<h2 id="e219-scan-name-refused">E219 scan name refused<a class="headerlink" href="#e219-scan-name-refused" title="Permanent link">&para;</a></h2>
+<p>A scan name is a plain folder name under the scan root. Absolute paths, <code>/</code> or <code>\</code>, <code>..</code>, and sets or files whose real path (links followed) leaves the root are refused, so a recipe can only read scan sets, never other files.</p>
+<h2 id="e220-scan-set-unusable">E220 scan set unusable<a class="headerlink" href="#e220-scan-set-unusable" title="Permanent link">&para;</a></h2>
+<p>The set misses a map (<code>albedo.png</code>, <code>roughness.png</code>, <code>normal.png</code>, <code>displacement.png</code>, <code>ao.png</code>) or its <code>asset.json</code> (the Megascans metadata with <code>scanArea</code> and <code>height</code>), a file cannot be read, the maps differ in size, or <code>height.json</code> has no usable <code>depth_m</code>. <code>scripts/import_megascans.py</code> writes complete sets.</p>
+<h2 id="w205-value-adjusted">W205 value adjusted<a class="headerlink" href="#w205-value-adjusted" title="Permanent link">&para;</a></h2>
+<p>A number is outside the parameter's range, or not whole where only whole numbers work. The nearest value that works is used, the message names it, and the recipe renders. Look whether the picture is what you meant: a size far out of range is often a mix-up of units (sizes are shares of the tile width; <code>patina units</code> turns millimetres into them).</p>
+<h2 id="w210-layer-covers-almost-nothing">W210 layer covers almost nothing<a class="headerlink" href="#w210-layer-covers-almost-nothing" title="Permanent link">&para;</a></h2>
+<p>A layer's final coverage (its mask times opacity, and for height_max, height_min and height_blend also the height comparison) is under 0.5 % of the tile, so it barely shows. The hint names the likely cause, measured with one extra evaluation: a factor of the mask that is 0 (with the input of a threshold/smoothstep/levels that never reaches its edge), a <code>scratches</code> or <code>scatter</code> stroke under one texel at the render size, or for height_max/height_min/height_blend the height below against <code>level + scale * p</code>, with a level that would show the layer (written with <code>scale=0</code> when the surface sets no height, since <code>p</code> is then 1), or, when the layer's height already wins the comparison on most of the mask, that the mask and not the height is the cause. A layer meant to be small is marked <code>layer(..., small=True)</code>; it then gets W210 only when it covers nothing at all. The same code reports a layer whose mask is <code>1 - x</code> (or <code>invert(x)</code>) with holes <code>x</code> under 0.5 % of the tile (paint with <code>1 - chips</code>, the chips nearly empty): the layer is nearly whole and what should show through its holes barely does; the hint then explains the holes <code>x</code> the same way. <code>small=True</code> silences that one too.</p>
+<h2 id="w212-layer-hidden-by-later-layers">W212 layer hidden by later layers<a class="headerlink" href="#w212-layer-hidden-by-later-layers" title="Permanent link">&para;</a></h2>
+<p>A layer covers part of the tile, but layers above it overwrite every channel it sets almost everywhere it shows: under 0.5 % of the tile stays visible and at least 60 % of the layer is overwritten. Lower the later layer's mask or opacity, or remove the hidden layer. <code>add</code> and <code>subtract</code> above it do not hide its height. A small layer that is mostly visible but hard to see is not hidden: that is W213 (too faint).</p>
+<h2 id="w213-layer-too-faint-to-see">W213 layer too faint to see<a class="headerlink" href="#w213-layer-too-faint-to-see" title="Permanent link">&para;</a></h2>
+<p>A layer shows (it is not hidden), but where it shows it changes the albedo by less than about 10/255 in sRGB and the roughness by less than 0.08 (95th percentile over the texels it touches), and it sets no relief: its mask is weak (a soft mask or a low opacity) or its colour is close to the colour under it. Measured with one extra evaluation, only for small layers (visible on under 0.5 % of the tile: scuffs, stains, marks; large subtle films are usually meant). The hint gives the mask's strength and the typical colours of the layer and of what is under it. Raise the mask (<code>levels</code>, a larger factor) or the opacity, or pick a colour further from the one below; a roughness-only layer needs a roughness difference of 0.1 or more to read in raking light.</p>
+<h2 id="w214-layers-colour-hidden-by-a-later-layer">W214 layer's colour hidden by a later layer<a class="headerlink" href="#w214-layers-colour-hidden-by-a-later-layer" title="Permanent link">&para;</a></h2>
+<p>A layer that sets a colour covers at least 1 % of the tile, but its colour is on top on under 1 % of its coverage (and under 0.1 % of the tile): a later layer that replaces the colour (normal blend) covers it wherever it shows. W212 misses this when the layer's <code>add</code>/<code>subtract</code> height still shows (a primer coat under paint). The message names the later layer; when both masks are <code>1 - holes</code> and this layer has the dilated holes, the hint says to swap them (the layer under shows as a ring only where the layer above has the bigger holes).</p>
+<h2 id="w230-height-is-flat">W230 height is flat<a class="headerlink" href="#w230-height-is-flat" title="Permanent link">&para;</a></h2>
+<p>The base or a layer sets a height, but the final height is the same everywhere, so the normal map is flat and ao is 1. Give a surface a height profile, or use add()/subtract() with a mask that varies.</p>
+<h2 id="w220-clipped-channel">W220 clipped channel<a class="headerlink" href="#w220-clipped-channel" title="Permanent link">&para;</a></h2>
+<p>A material channel sits at exactly 0 or 1 over a large part of the surface: albedo clipped to pure black or white on more than 25% of the texels, or roughness stuck at 0 or 1 on more than half. The detail that was there is lost. Keep the values inside the range (levels <code>out_lo</code>/<code>out_hi</code>, darker or lighter ramp stops).</p>
+<h2 id="w231-height-outside-height_range">W231 height outside height_range<a class="headerlink" href="#w231-height-outside-height_range" title="Permanent link">&para;</a></h2>
+<p><code>material(height_range=(lo, hi))</code> fixes the height normalisation, but the material's height goes below <code>lo</code> or above <code>hi</code>; those parts are clipped flat in the exported height map. Widen the range, or leave it out to normalise to the height's own range.</p>
+<h2 id="w232-height-flattened-at-one-end">W232 height flattened at one end<a class="headerlink" href="#w232-height-flattened-at-one-end" title="Permanent link">&para;</a></h2>
+<p>The final height is within 2% of its top (or bottom) on more than half of the tile, and a <code>smoothstep</code>, <code>levels</code>, <code>clamp</code> or <code>curve</code> on a surface's height (the base's or a layer's) sits at its end there: it clipped the shape flat, so the relief is lost (a weave's over/under, a rounded profile). Widen the clamp's input range, or shape the height with <code>levels(gamma=...)</code> or <code>curve(...)</code>, which keep it. Plateaus that come from the pattern itself (tile tops, flat paint) are not reported.</p>
+<h2 id="w233-layer-pushed-far-from-the-height-under-it-by-its-scale-term">W233 layer pushed far from the height under it by its scale term<a class="headerlink" href="#w233-layer-pushed-far-from-the-height-under-it-by-its-scale-term" title="Permanent link">&para;</a></h2>
+<p>A <code>replace</code>, <code>height_max</code>, <code>height_min</code> or <code>height_blend</code> layer has a flat own height (<code>level + scale * p</code>) that ends far above everything under it on the tile (or below it): at least 0.25 raw height units and a quarter of that height range outside it, while its <code>level</code> alone would not be. <code>p</code> is the layer surface's height, or 1 when the surface sets none, so <code>replace(level=0.5)</code> is 1.5 and <code>height_max(level=0.82)</code> on a surface of height 0.82 is 1.64: the level is counted twice. Write <code>scale=0</code> for a flat level. A flat level written on purpose (<code>scale=0</code>) is never reported, however high: a thick coat over brick is <code>replace(level=&lt;above the brick&gt;, scale=0)</code>, filled seams are <code>height_max(level=&lt;just under the faces&gt;, scale=0)</code>, flush pieces <code>keep()</code> or <code>replace(level=&lt;height below&gt;, scale=0)</code>. The hint gives the heights and these modes.</p>
+<h2 id="w234-add-or-subtract-scaled-down-by-a-low-surface-height">W234 add or subtract scaled down by a low surface height<a class="headerlink" href="#w234-add-or-subtract-scaled-down-by-a-low-surface-height" title="Permanent link">&para;</a></h2>
+<p>An <code>add(thickness=t)</code> or <code>subtract(depth=d)</code> layer changes the height by <code>m * t * p</code> (or <code>m * d * p</code>), <code>p</code> the layer surface's own height. When <code>p</code> stays well under 1 where the mask is on (all of it under 0.5), the height moves far less than the number written: <code>subtract(depth=0.7)</code> on a surface of height <code>0.4 * noise</code> lowers it by about 0.14. The message gives the real change in raw units (and in mm with <code>tile_size</code>); the hint the fix: stretch the surface height to reach about 1 (<code>levels</code>, <code>auto_levels</code>), or the thickness or depth that gives the change meant. A surface height used as a shape that reaches 1 somewhere (a gouge, scratches, with no mask) is not reported, nor a surface without a height (p = 1).</p>
+<h2 id="w235-filled-joints-as-deep-as-they-are-wide">W235 filled joints as deep as they are wide<a class="headerlink" href="#w235-filled-joints-as-deep-as-they-are-wide" title="Permanent link">&para;</a></h2>
+<p>With <code>tile_size</code> given, the joints of a <code>tiles</code> pattern that shapes the height, filled by a <code>height_max</code>/<code>replace</code>/<code>height_blend</code> layer (grout, mortar), sit at least 0.9 times their width below the faces (median heights of the joints and of the faces, times <code>relief</code>): in raking light and AO such joints read as black lines. The message gives depth and width in mm; the hint the raw heights, a fill level for a joint about 40 % of its width deep, and the relief in mm per raw unit. Open gaps (no fill layer: setts in sand, panel grooves) are not reported; a recessed joint meant to look dark can ignore it.</p>
+<h2 id="w236-a-layers-height-is-ignored">W236 a layer's height is ignored<a class="headerlink" href="#w236-a-layers-height-is-ignored" title="Permanent link">&para;</a></h2>
+<p>The layer's surface sets a height, but the layer has no <code>height=</code>, so the default <code>keep()</code> applies: only colour, roughness and metallic change, and the layer looks painted on however thick it is meant to be. Mortar, mud, snow, moss and thick paint lie on the surface: <code>height_max(level=0, follow=0.03, fillet=0.05)</code> lets the higher of the two surfaces show, so low pieces get covered and high ones stand clear; <code>add(thickness=...)</code> is an even coat. For a stain, write <code>height=keep()</code> or leave the height out of its surface.</p>
+<h2 id="w240-metallic-in-between">W240 metallic in between<a class="headerlink" href="#w240-metallic-in-between" title="Permanent link">&para;</a></h2>
+<p>Metallic is between 0.1 and 0.9 on more than 20% of the surface. Real surfaces are metal (1) or not (0); in-between values only belong on thin transitions. Blend a metal and a non-metal surface with a mask instead.</p>
+<h2 id="w250-implausible-albedo">W250 implausible albedo<a class="headerlink" href="#w250-implausible-albedo" title="Permanent link">&para;</a></h2>
+<p>More than 10% of the non-metal area has an albedo darker than charcoal or brighter than snow (linear luminance outside about 0.012 to 0.9, sRGB 30 to 240), or more than 10% of the metal area (metallic 0.9 or more) is darker than about sRGB 120. Lighting will look wrong in the game. The message says how much is too dark and how much too bright; the hint names the layers on top where it happens (the base if none) with their typical colour, and for metal, layers that set no metallic (so the metal below stays metallic under them). Weathered copper, bronze and brass: the brown (cuprite) and green (verdigris) are oxide films, not metal, so author them as a non-metal layer (metallic 0, the film's own dark brown or green) over bright metal (copper about sRGB (250, 208, 192) at metallic 1); only fresh or polished spots stay metal. A dark brown at metallic 1 is what W250 reports: no bare metal is that dark.</p>
+<h2 id="w251-multiply-layer-darkens-to-near-black">W251 multiply layer darkens to near black<a class="headerlink" href="#w251-multiply-layer-darkens-to-near-black" title="Permanent link">&para;</a></h2>
+<p>A <code>blend_albedo="multiply"</code> layer multiplies the albedo under it by less than 0.2 on more than 2% of the tile. Hex colours are sRGB but the multiply factor is the linear value, so dark hex colours multiply by far less than they read: <code>#4a4643</code> is about 0.06, <code>#808080</code> 0.22. Light tints (factors 0.6 to 0.8, <code>#cbcbcb</code> to <code>#e7e7e7</code>) are the usual damp, stain and dirt-film values. A stain meant to be that dark is a normal blend of its colour at partial opacity (<code>opacity=0.3</code> to <code>0.6</code>); a colour turning grey (damp on green paint) is a normal blend of grey at partial opacity, since multiply cannot remove a hue. The hint gives the linear factor, the hex that multiplies by the number the original hex shows, and the opacity route.</p>
+<h2 id="w252-looks-like-plastic">W252 looks like plastic<a class="headerlink" href="#w252-looks-like-plastic" title="Permanent link">&para;</a></h2>
+<p>The roughness has the same value everywhere (its spread is under 0.0015; real surfaces have 0.006 and more) and the relief has no detail finer than 1/32 of the tile. Such a surface shines evenly like moulded plastic, whatever its colour. Let the things that change the colour (wear, dirt, damp, grain) change the roughness too, and add fine detail to the height. Reported from 256 px up. A mirror or a sheet of new plastic is meant to look so: then ignore it.</p>
+<h2 id="w260-angle-snapped-to-a-tileable-direction">W260 angle snapped to a tileable direction<a class="headerlink" href="#w260-angle-snapped-to-a-tileable-direction" title="Permanent link">&para;</a></h2>
+<p>A node was given an angle and a cycle count (for example <code>waves(angle=30, cycles=10)</code>). Only integer wave vectors tile, so the direction was snapped to the nearest one; the message names it. Write that vector (<code>freq=(kx, ky)</code>) to get the same result without the warning.</p>
+<h2 id="w270-same-pattern-twice">W270 same pattern twice<a class="headerlink" href="#w270-same-pattern-twice" title="Permanent link">&para;</a></h2>
+<p>Two generators with the same type, parameters and seed make exactly the same pattern, because every node's random stream comes from its own <code>seed=</code> and the recipe seed. Pass <code>seed=N</code> to one of them, or name the first one and reuse the name.</p>
+<h2 id="w271-mask-or-weight-leaves-01">W271 mask or weight leaves 0..1<a class="headerlink" href="#w271-mask-or-weight-leaves-01" title="Permanent link">&para;</a></h2>
+<p>A layer mask, a <code>mix</code> weight <code>t</code> or a <code>blend</code> mask can go outside 0..1. A mask is clamped to 0..1 by the stack, so the part above 1 is flat and a threshold, smoothstep or levels there changes nothing (a sum like <code>gap * (0.3 + 1.3 * patch)</code> is the usual cause); a <code>mix</code> weight outside 0..1 extrapolates past both values. <code>check</code> reports it from a static estimate of the range (the recipe's numbers and each node's declared range), only when that is more than 0.25 outside; a render measures the real values in the same evaluation and reports it when more than 1% of the tile is outside, replacing the estimate. The hint names the expression where the value first leaves 0..1.</p>
+<h2 id="w272-assigned-but-never-used">W272 assigned but never used<a class="headerlink" href="#w272-assigned-but-never-used" title="Permanent link">&para;</a></h2>
+<p>A top-level name is assigned, or a <code>def</code> is defined, and nothing in the recipe reads it. Often a leftover from an edit, or a typo in the name where it was meant to be used. Only recipes with <code>material(...)</code> are checked (a recipe of loose values is there to be inspected). Names starting with <code>_</code> are not reported (for values kept only to look at with <code>inspect</code> or <code>stats</code>).</p>
+<h2 id="w273-threshold-passed-by-its-noise-term-alone">W273 threshold passed by its noise term alone<a class="headerlink" href="#w273-threshold-passed-by-its-noise-term-alone" title="Permanent link">&para;</a></h2>
+<p>A <code>threshold</code>, <code>smoothstep</code> or <code>levels</code> in a layer mask takes a sum, <code>main + noise</code> (noise added before the threshold to break up an edge), and the smaller terms alone cross its edge where the main term (the one with the largest range, added, not subtracted) is off: on more than 2% of the tile and at least a quarter of everywhere it is passed, after any product the threshold ends up in (a gate like <code>ring * near</code> counts). The mask then shows spots all over the tile, away from what it was built around. Measured in the same evaluation as the channels. Keep the noise under the edge away from the main term (a smaller factor, or centre it: <code>0.3 * (noise - 0.5)</code>), or gate the sum near the main term. The hint names the terms and what they add up to.</p>
+<h2 id="w274-white-noise-shows-as-square-blocks">W274 white noise shows as square blocks<a class="headerlink" href="#w274-white-noise-shows-as-square-blocks" title="Permanent link">&para;</a></h2>
+<p>A <code>white_noise(cells=N)</code> is rendered with each cell 2 to 16 texels wide (render size over <code>cells</code>) and is read somewhere without a <code>blur</code> after it, so grain meant as fine speckle shows as hard square blocks (granite specks, sand, salt). Set <code>cells</code> to the render size for one value per texel, or follow it with <code>.blur(...)</code> of about half a cell for soft, larger grain (<code>value_noise(freq=N)</code> is the smooth form). Cells over 16 texels wide count as deliberate blocks (per-panel values, dithering) and are not reported. Render-time warning; the hint gives the numbers for this size.</p>
+<h2 id="w275-remap-range-outside-what-its-input-reaches">W275 remap range outside what its input reaches<a class="headerlink" href="#w275-remap-range-outside-what-its-input-reaches" title="Permanent link">&para;</a></h2>
+<p>A <code>levels</code>, <code>smoothstep</code> or <code>threshold</code> that shapes a mask or a density (a layer mask, <code>density=</code>, <code>source</code>, <code>length_by</code>) has its range (or edge) where its input never goes: the input's maximum stays below the middle of the range (the output stays under about half: a nearly empty mask or density), or its minimum is at or above the top of the range (the output is its high value everywhere). Measured in the same evaluation as the channels, for up to 32 such nodes. The usual cause is an input that was already scaled down earlier (<code>a.levels(...) * 0.6 + b * 0.4</code> reaches only about 0.66), so every later cut starting at 0.3 is weak. The hint gives the input's real span; move the range into it, or stretch the input first (<code>.auto_levels()</code>). A constant input, a full-range curve (<code>levels(0, 1)</code>) and colour or height curves are not reported.</p>
+<h2 id="w276-worley-line-under-a-texel">W276 worley line under a texel<a class="headerlink" href="#w276-worley-line-under-a-texel" title="Permanent link">&para;</a></h2>
+<p>A <code>threshold</code>, <code>smoothstep</code> or <code>levels</code> cuts a <code>worley(...).border</code> (or <code>.edge</code>, also after a <code>warp</code>) into a line narrower than about half a texel (0.45) at this render size. The line is where the input is under the cut's middle m: <code>border</code> is a distance to the outline on both sides, so the line is 2 m / scale of the tile wide (<code>edge</code> grows twice as fast: m / scale). <code>border.smoothstep(0, 0.06)</code> at scale 90 is 0.06 / 90 of the tile, 0.34 texel at 512 px: the line breaks into dots or disappears. Cut higher, use fewer cells, or render larger. Render-time warning from 512 px up (smaller previews are expected to lose fine lines), for cells at least 4 texels wide (smaller cells are grit); the hint gives the cut that makes a one-texel line at this size.</p>
+<h2 id="w277-worley-stretch-rounds-the-cell-count">W277 worley stretch rounds the cell count<a class="headerlink" href="#w277-worley-stretch-rounds-the-cell-count" title="Permanent link">&para;</a></h2>
+<p><code>worley(scale=s, stretch=k)</code> has s cells across and s / k, rounded to a whole number (at least 1), along the stretch, so it still tiles. When s is not a multiple of k the cells come out longer or shorter than asked (more than 10% off), and with only one or two cells along the stretch the repeat shows as a lattice in a tiled view (<code>scale=7, stretch=3</code> gives 2 rows, cells 3.5 times longer). <code>check</code> reports it; pick a scale that the stretch divides with at least 3 cells along (the hint suggests one).</p>
+<h2 id="w278-tiles-parity-with-an-odd-count">W278 tiles parity with an odd count<a class="headerlink" href="#w278-tiles-parity-with-an-odd-count" title="Permanent link">&para;</a></h2>
+<p><code>tiles(...).parity</code> is (column + row) mod 2. With an odd count along an axis that repeats, the last column and the first column of the next repeat get the same value, so the chessboard breaks there: one doubled column (or row) per repeat, seen only in the tiled view. <code>check</code> reports it. Use an even count on that axis (60 cm tiles on a 3 m tile: a 6 m tile with 10 tiles, or accept the doubled joint); a strip (<code>tile="x"</code>) does not repeat down, so only the count across matters there.</p>
+<h2 id="w280-normal-map-very-steep">W280 normal map very steep<a class="headerlink" href="#w280-normal-map-very-steep" title="Permanent link">&para;</a></h2>
+<p>More than 2% of the surface slopes more than about 73 degrees in the normal map. Usually the material's <code>relief</code> is too high for the height detail, or the height has hard steps. Lower <code>relief</code> or soften the steps (blur, bevel).</p>
+<h2 id="w281-normals-not-unit-length">W281 normals not unit length<a class="headerlink" href="#w281-normals-not-unit-length" title="Permanent link">&para;</a></h2>
+<p>The normal channel has vectors whose length is off by more than 0.05. Normals made by <code>material(...)</code> are always unit length, so this is a patina bug; please report it.</p>
+<h2 id="w290-scan-shown-above-its-resolution">W290 scan shown above its resolution<a class="headerlink" href="#w290-scan-shown-above-its-resolution" title="Permanent link">&para;</a></h2>
+<p>A <code>scan(...)</code> is rendered with more than 1.5 render texels per scan texel (render size over repeat times the set's pixels), so it is magnified and looks soft. Render smaller, raise <code>repeat</code>, or import the set at a higher resolution (<code>scripts/import_megascans.py --res 4096</code>).</p>
+<h2 id="w291-scan-stretched">W291 scan stretched<a class="headerlink" href="#w291-scan-stretched" title="Permanent link">&para;</a></h2>
+<p><code>scan(..., repeat=(x, y))</code> makes the tile a different number of metres wide than tall, so the scan is stretched (a 2 x 4 m set with repeat (1, 1)). Leave <code>repeat</code> out to keep the set's aspect, or give <code>tile=</code> in metres. Compile-time warning.</p>
+<h2 id="w293-a-walls-pattern-runs-on-into-an-opening">W293 a wall's pattern runs on into an opening<a class="headerlink" href="#w293-a-walls-pattern-runs-on-into-an-opening" title="Permanent link">&para;</a></h2>
+<p>A <code>recess</code> sinks (or raises) the surface, and the bricks, stones or boards of the wall keep their joints in there, as if the wall were one deep block. What lies at another depth is another surface: give it a pattern of its own and join the two with the opening's mask: <code>mix(wall.height * 7, infill.height * 7 - 25 * w.depth, w.mask)</code>, <code>mix_id(wall.id, infill.id, w.mask)</code>. A plain back (boards, glass, darkness) is <code>mix(wall.height * 7, -25 * w.depth, w.mask)</code>. Checked by comparing the height inside the opening with the pattern; carved relief on one stone is the case to ignore it.</p>
+<h2 id="w292-fewer-plants-than-asked-for">W292 fewer plants than asked for<a class="headerlink" href="#w292-fewer-plants-than-asked-for" title="Permanent link">&para;</a></h2>
+<p><code>plants</code> grows at most 400000 leaves and stems per tile and stopped there, so fewer than <code>count</code> plants were grown (spread evenly, only sparser). Lower <code>count</code> or <code>fullness</code>, or raise <code>leaf</code>: tiny leaves on large plants are the costly case.</p>
+<h2 id="e301-relief-in-an-atlas-material">E301 relief in an atlas material<a class="headerlink" href="#e301-relief-in-an-atlas-material" title="Permanent link">&para;</a></h2>
+<p><code>material(wrap=False, relief=...)</code>: atlas heights are metres on the mesh, so there is no relief to scale them. Leave <code>relief</code> out; set heights in metres (<code>subtract(depth=0.0003)</code>).</p>
+<h2 id="e302-atlas-material-without-its-mesh">E302 atlas material without its mesh<a class="headerlink" href="#e302-atlas-material-without-its-mesh" title="Permanent link">&para;</a></h2>
+<p><code>wrap=False</code> (an atlas material) needs the mesh's atlas maps: it only renders from an asset recipe (<code>patina render FILE.asset</code>, <code>patina sheet FILE.asset --mode material</code>). In an asset, the material is always an atlas material: <code>wrap=True</code> there is this error too.</p>
+<h2 id="e303-node-not-available-in-atlas-materials">E303 node not available in atlas materials<a class="headerlink" href="#e303-node-not-available-in-atlas-materials" title="Permanent link">&para;</a></h2>
+<p>The node only makes sense on a tiling square (<code>mirror</code>, <code>rotate90</code>, <code>repeat</code>, <code>offset</code>), or needs a tangent frame it does not have (<code>normal_from_height</code>: the atlas material's normal channel uses the mesh's frame). The hint says what to use instead.</p>
+<h2 id="e304-triplanar-source-cannot-be-used">E304 triplanar source cannot be used<a class="headerlink" href="#e304-triplanar-source-cannot-be-used" title="Permanent link">&para;</a></h2>
+<p>The tiling recipe given to <code>triplanar(...)</code> is missing, or it does not compile to a material. Paths are relative to the asset recipe's folder. <code>check</code> / <code>check_asset</code> compile the tile and quote its first errors (recipe text without a folder is checked at the first render).</p>
+<h2 id="w311-3d-noise-finer-than-the-texels">W311 3D noise finer than the texels<a class="headerlink" href="#w311-3d-noise-finer-than-the-texels" title="Permanent link">&para;</a></h2>
+<p>An <code>fbm3d</code> or <code>worley3d</code> in an atlas material whose largest feature (one cycle of the first octave, one cell) is under about 2 texels at the render size (4 for the thin crests of <code>mode="ridged"</code> / <code>"turbulence"</code>) averages to a flat value: grain lines or speckle that cannot show. The message gives the feature in mm and texels at the atlas's texels per metre; the hint the atlas size from which it shows, or the largest <code>scale</code> for this size. Octaves finer than 2 texels are listed as notes by <code>stats</code> (they add nothing at that size).</p>
+<h2 id="w310-2d-generator-in-an-atlas-material">W310 2D generator in an atlas material<a class="headerlink" href="#w310-2d-generator-in-an-atlas-material" title="Permanent link">&para;</a></h2>
+<p>A 2D pattern or noise (perlin, fbm, tiles, ...) laid over a mesh atlas follows the UV islands: it shows seams at every UV cut and its scale changes from island to island. Use <code>fbm3d(prop.position, ...)</code>, <code>worley3d(...)</code> or <code>triplanar(...)</code> for patterns that run continuously over the mesh.</p>
+<h2 id="w320-island-texel-density-off-nominal">W320 island texel density off nominal<a class="headerlink" href="#w320-island-texel-density-off-nominal" title="Permanent link">&para;</a></h2>
+<p>A UV island of a mesh atlas has a texel density more than 20% above or below the atlas's nominal density, so texture detail looks larger or smaller there. Usually a stretched chart. Islands smaller than 64 texels are not checked: xatlas gives every chart a minimum size.</p>
+<h2 id="w330-uv-island-narrower-than-the-filter">W330 UV island narrower than the filter<a class="headerlink" href="#w330-uv-island-narrower-than-the-filter" title="Permanent link">&para;</a></h2>
+<p>An atlas filter's radius (blur, morphology, warp, ao, ...) is wider than some UV islands, measured in texels at the render size. Filters never read across islands, so on those islands (typically bevel strips) the filter only sees the narrow strip. Fine for bevels; for wide effects prefer 3D noise or a smaller length.</p>
+<h2 id="w331-atlas-filter-radius-clipped">W331 atlas filter radius clipped<a class="headerlink" href="#w331-atlas-filter-radius-clipped" title="Permanent link">&para;</a></h2>
+<p>An atlas filter's radius is more than 96 texels at the render size; the island-aware kernels read every tap directly, so it is clipped to 96. Use a shorter length (metres) or render at a smaller size.</p>
+<h2 id="w420-uv-overlap">W420 UV overlap<a class="headerlink" href="#w420-uv-overlap" title="Permanent link">&para;</a></h2>
+<p>Texel centres of the atlas are covered by more than one triangle. At the pack resolution a packed atlas has none (a patina bug if it happens); when the atlas is rendered smaller than it was packed, islands closer than the shrunken padding can share texels.</p>
+<h2 id="e430-malformed-frozen-mesh">E430 malformed frozen mesh<a class="headerlink" href="#e430-malformed-frozen-mesh" title="Permanent link">&para;</a></h2>
+<p>A frozen mesh (internals 6) is missing an array, has a wrong dtype or shape, indices past the vertex count, NaN/Inf values, non-unit normals, ids past the part or material names, or a header that is not metres, +Z up, right-handed, counter-clockwise. The message names the array and the first bad rows.</p>
+<h2 id="e431-triangle-winding-against-the-normals">E431 triangle winding against the normals<a class="headerlink" href="#e431-triangle-winding-against-the-normals" title="Permanent link">&para;</a></h2>
+<p>Triangles must be counter-clockwise seen from outside, so the geometric normal agrees with the corner normals. The message counts the triangles that do not and lists the first ones.</p>
+<h2 id="w430-zero-area-triangles">W430 zero-area triangles<a class="headerlink" href="#w430-zero-area-triangles" title="Permanent link">&para;</a></h2>
+<p>Some triangles of the frozen mesh have (almost) no area. They get no UV space and no texels (island 0), and do not affect anything else.</p>
+<h2 id="e432-uv-islands-do-not-fit-the-atlas">E432 UV islands do not fit the atlas<a class="headerlink" href="#e432-uv-islands-do-not-fit-the-atlas" title="Permanent link">&para;</a></h2>
+<p>At the requested texel density the UV islands do not fit one atlas square at the requested resolution. The hint gives the largest density that fits; lower the density, raise the resolution, or leave the density out so the largest fitting one is used.</p>
+<h2 id="e433-bad-atlas-settings">E433 bad atlas settings<a class="headerlink" href="#e433-bad-atlas-settings" title="Permanent link">&para;</a></h2>
+<p>The atlas resolution must be a power of two from 64 to 8192, the padding a whole number of texels from 0 to 64, and the texel density a positive number of texels per metre. A mesh that already has UVs cannot be packed again.</p>
+<h2 id="e434-raster-size-out-of-range">E434 raster size out of range<a class="headerlink" href="#e434-raster-size-out-of-range" title="Permanent link">&para;</a></h2>
+<p>The UV-space raster runs from 16 to 4096 texels a side (it keeps two 4-byte buffers per texel, and lavapipe binds at most 128 MiB).</p>
+<h2 id="e435-mesh-has-no-atlas">E435 mesh has no atlas<a class="headerlink" href="#e435-mesh-has-no-atlas" title="Permanent link">&para;</a></h2>
+<p>The UV-space raster needs a packed mesh (with <code>uv</code> and <code>tri_island</code>). Pack the frozen mesh first.</p>
+<h2 id="e401-unknown-part-name">E401 unknown part name<a class="headerlink" href="#e401-unknown-part-name" title="Permanent link">&para;</a></h2>
+<p><code>prop.part_mask("name")</code> names a part the mesh does not have. The hint lists the parts. Part names come from <code>name="..."</code>, else from the variable listed in <code>mesh(parts=[...])</code>.</p>
+<h2 id="e402-boolean-failed">E402 boolean failed<a class="headerlink" href="#e402-boolean-failed" title="Permanent link">&para;</a></h2>
+<p><code>boolean(a, b, ...)</code> left no geometry: the shapes do not overlap (intersect), the cutter covers everything (difference), or a shape is not closed (the Manifold solver needs closed shapes).</p>
+<h2 id="e403-unknown-material-name">E403 unknown material name<a class="headerlink" href="#e403-unknown-material-name" title="Permanent link">&para;</a></h2>
+<p><code>prop.material_mask("name")</code> names a material slot no part uses. The hint lists the slots (<code>material="..."</code> on the primitives; parts without one use "default").</p>
+<h2 id="e404-part-has-no-name">E404 part has no name<a class="headerlink" href="#e404-part-has-no-name" title="Permanent link">&para;</a></h2>
+<p>An item of <code>mesh(parts=[...])</code> is neither a plain variable nor a shape with <code>name="..."</code>, so it has no name. Assign it to a variable first, or give it <code>name=</code>.</p>
+<h2 id="e405-duplicate-part-name">E405 duplicate part name<a class="headerlink" href="#e405-duplicate-part-name" title="Permanent link">&para;</a></h2>
+<p>Two items of <code>mesh(parts=[...])</code> have the same name; part names are unique.</p>
+<h2 id="e406-bad-part-or-material-name">E406 bad part or material name<a class="headerlink" href="#e406-bad-part-or-material-name" title="Permanent link">&para;</a></h2>
+<p>Part and material names are 1 to 64 letters, digits and <code>_</code> (materials may also use <code>-</code>), and do not start with a digit.</p>
+<h2 id="e407-bad-profile">E407 bad profile<a class="headerlink" href="#e407-bad-profile" title="Permanent link">&para;</a></h2>
+<p>A 2D profile cannot be used here: <code>extrude</code> and <code>sweep</code> need a closed profile (<code>polyline</code> is open), a profile encloses no area, it has fewer than 3 distinct points, or a <code>lathe</code> profile has a negative radius (x). Lathe profiles are (radius, height) points; x = 0 lies on the axis.</p>
+<h2 id="e408-transform-given-twice">E408 transform given twice<a class="headerlink" href="#e408-transform-given-twice" title="Permanent link">&para;</a></h2>
+<p><code>.at</code>, <code>.rotate</code> and <code>.scale</code> set one transform about the part's anchor, so each may appear once per part. <code>.array</code> and <code>.mirror</code> can repeat; they apply after it, in call order.</p>
+<h2 id="e409-bad-or-missing-mesh">E409 bad or missing mesh<a class="headerlink" href="#e409-bad-or-missing-mesh" title="Permanent link">&para;</a></h2>
+<p>An asset needs exactly one <code>mesh(parts=[...])</code> or one <code>model([...])</code> at the top level, with at least one part, and <code>parts</code> must be a list.</p>
+<h2 id="e410-unknown-or-missing-mesh-map">E410 unknown or missing mesh map<a class="headerlink" href="#e410-unknown-or-missing-mesh-map" title="Permanent link">&para;</a></h2>
+<p><code>mesh(bake=[...])</code> lists a map that is not a bake (<code>ao</code>, <code>edge_convex</code>, <code>edge_concave</code>), or a recipe reads a bake map (<code>prop.ao</code>) that the mesh does not list in <code>bake</code>, or a map name that does not exist.</p>
+<h2 id="e411-geometry-op-failed">E411 geometry op failed<a class="headerlink" href="#e411-geometry-op-failed" title="Permanent link">&para;</a></h2>
+<p>The Blender worker refused a shape (an argument out of its range) or the shape came out empty. The message names the part.</p>
+<h2 id="e412-wrong-blender-version">E412 wrong Blender version<a class="headerlink" href="#e412-wrong-blender-version" title="Permanent link">&para;</a></h2>
+<p>The Blender found is not the pinned 5.2 LTS. Fetch the pinned one (<code>scripts/fetch_toolchain.sh blender</code>) or pass <code>--allow-blender-version</code>; the version is part of every mesh cache key.</p>
+<h2 id="e413-blender-worker-cannot-start">E413 Blender worker cannot start<a class="headerlink" href="#e413-blender-worker-cannot-start" title="Permanent link">&para;</a></h2>
+<p>The pinned Blender was not found (set <code>PATINA_BLENDER</code> or run <code>scripts/fetch_toolchain.sh blender</code>), or <code>$XDG_RUNTIME_DIR</code> is missing (the worker socket lives there, never in /tmp).</p>
+<h2 id="w410-triangle-count-over-budget">W410 triangle count over budget<a class="headerlink" href="#w410-triangle-count-over-budget" title="Permanent link">&para;</a></h2>
+<p>The mesh has more than 50 000 triangles (the default budget for a prop). Lower segment counts or subdivision levels.</p>
+<h2 id="w411-mesh-not-closed">W411 mesh not closed<a class="headerlink" href="#w411-mesh-not-closed" title="Permanent link">&para;</a></h2>
+<p>Some edges have one triangle (open) or more than two (non-manifold). Fine for a plane or an open lathe; AO bakes and booleans expect closed parts. A lathe with angle below 360 leaves both cut ends open; closed segments (staves, sectors) are a full lathe intersected with extruded wedges.</p>
+<h2 id="w412-triangles-without-area">W412 triangles without area<a class="headerlink" href="#w412-triangles-without-area" title="Permanent link">&para;</a></h2>
+<p>Some triangles have zero area: a zero-size shape or coinciding profile points.</p>
+<h2 id="e414-capture-ghost-cannot-be-read">E414 capture ghost cannot be read<a class="headerlink" href="#e414-capture-ghost-cannot-be-read" title="Permanent link">&para;</a></h2>
+<p><code>capture(path, prim=..., profile=...)</code> names a file that does not exist, is not USD (<code>.usd</code>, <code>.usda</code>, <code>.usdc</code>), has no mesh prim, or has no prim at the given path (the hint lists the mesh prims). Paths are relative to the recipe's folder.</p>
+<h2 id="e415-capture-or-align_to-given-twice">E415 capture or align_to given twice<a class="headerlink" href="#e415-capture-or-align_to-given-twice" title="Permanent link">&para;</a></h2>
+<p>An asset has at most one <code>capture(...)</code> (the game mesh it replaces) and at most one <code>align_to(...)</code>, at the top level.</p>
+<h2 id="e417-a-model-where-a-mesh-is-wanted-or-the-other-way-round">E417 a model where a mesh is wanted, or the other way round<a class="headerlink" href="#e417-a-model-where-a-mesh-is-wanted-or-the-other-way-round" title="Permanent link">&para;</a></h2>
+<p><code>chain_link(...)</code> and its kind are finished models with their own textures: they go into <code>model([...])</code> and are only moved and copied. <code>box(...)</code>, <code>lathe(...)</code> and the other shapes go into <code>mesh(parts=[...])</code> and get a <code>material(...)</code>. A recipe has one or the other.</p>
+<h2 id="e416-bake-failed">E416 bake failed<a class="headerlink" href="#e416-bake-failed" title="Permanent link">&para;</a></h2>
+<p>A bake (Cycles AO in the Blender worker, or the edge-distance pass) could not run: bad settings or a worker error. The message says which.</p>
+<h2 id="w416-boolean-cutter-without-a-material">W416 boolean cutter without a material<a class="headerlink" href="#w416-boolean-cutter-without-a-material" title="Permanent link">&para;</a></h2>
+<p>A <code>boolean(a, b)</code> difference or intersect leaves faces from the cutter <code>b</code> (the walls of a hole). A cutter with no <code>material=</code> takes the material of <code>a</code> when <code>a</code> has one slot; when <code>a</code> has several, the cut faces go to the slot 'default' and W416 names them. Give the cutter a material.</p>
+<h2 id="w417-a-parts-facets-count-as-sharp-edges">W417 a part's facets count as sharp edges<a class="headerlink" href="#w417-a-parts-facets-count-as-sharp-edges" title="Permanent link">&para;</a></h2>
+<p>Most of a part's surface sits on edges whose faces turn more than <code>mesh(edge_angle=...)</code> (default 20 degrees) but less than 40: the facets of a curve with too few segments (a 12-segment tube turns 30 degrees per facet). Every facet edge is then a sharp convex edge, so normals split there (the part looks faceted) and <code>prop.edge_convex</code> is near 0 over the whole part (edge wear covers it). Use more segments (the hint gives a count) or a larger <code>edge_angle</code>.</p>
+<h2 id="w418-material-rendered-below-the-atlas-resolution">W418 material rendered below the atlas resolution<a class="headerlink" href="#w418-material-rendered-below-the-atlas-resolution" title="Permanent link">&para;</a></h2>
+<p>A sheet or render without <code>size=</code> uses the atlas resolution; when that needs more than the texture budget (E505) the material is rendered at half the size (down to 1024) instead, and W418 says so. The readout's memory line gives the largest size that fits: the largest single step must fit, and that grows with the texel count, so a sheet, <code>stats</code> or <code>render_asset</code> at any size gives the same answer. Pass <code>size=</code> to choose; the budget scales with the size (2 GiB up to 2048, 4 GiB at 4096, 8 GiB at 8192) and <code>PATINA_POOL_MIB</code> sets the base.</p>
+<h2 id="w413-mesh-and-capture-ghost-differ-in-size">W413 mesh and capture ghost differ in size<a class="headerlink" href="#w413-mesh-and-capture-ghost-differ-in-size" title="Permanent link">&para;</a></h2>
+<p>The mesh's bounding box differs from the capture ghost's by more than 10% on some axis. A replacement usually matches the original's size; check the units (<code>profile=</code>) and the dimensions.</p>
+<h2 id="w414-capture-has-several-meshes">W414 capture has several meshes<a class="headerlink" href="#w414-capture-has-several-meshes" title="Permanent link">&para;</a></h2>
+<p>The capture file has more than one mesh prim and <code>capture(...)</code> gave no <code>prim=</code>; the first one is used. The hint lists them.</p>
+<h2 id="w415-mesh-is-off-its-capture-ghost">W415 mesh is off its capture ghost<a class="headerlink" href="#w415-mesh-is-off-its-capture-ghost" title="Permanent link">&para;</a></h2>
+<p>Without <code>align_to(...)</code>, the mesh's bounding box sits away from the capture ghost's (the pivots differ). The game places the replacement at the original's pivot, so it would appear shifted. <code>align_to(ghost)</code> moves the mesh onto the ghost; the message gives the offset.</p>
+<h2 id="e501-naninf-in-a-node-output">E501 NaN/Inf in a node output<a class="headerlink" href="#e501-naninf-in-a-node-output" title="Permanent link">&para;</a></h2>
+<p>A node produced NaN or infinite values. The message names the node, or the material channel when the preview's check finds them in a channel.</p>
+<h2 id="e502-gpu-validation-error">E502 GPU validation error<a class="headerlink" href="#e502-gpu-validation-error" title="Permanent link">&para;</a></h2>
+<p>wgpu rejected a shader, pipeline or command. This is a patina bug.</p>
+<h2 id="e503-no-matching-device">E503 no matching device<a class="headerlink" href="#e503-no-matching-device" title="Permanent link">&para;</a></h2>
+<p><code>PATINA_DEVICE</code> / <code>--device</code> matches no adapter (<code>gpu</code> with no hardware adapter, or a named adapter that is not present).</p>
+<h2 id="e504-blender-worker-crashed">E504 Blender worker crashed<a class="headerlink" href="#e504-blender-worker-crashed" title="Permanent link">&para;</a></h2>
+<p>The Blender worker died, closed its socket or did not answer in time. The call fails; the next call starts a fresh worker. The worker log is under the patina cache folder (v1/logs/).</p>
+<h2 id="e505-out-of-gpu-memory-budget">E505 out of GPU memory budget<a class="headerlink" href="#e505-out-of-gpu-memory-budget" title="Permanent link">&para;</a></h2>
+<p>The textures a single step reads and writes do not fit the budget, or the fields that wait do not fit the free main memory. This is worked out before anything is rendered, and the message says what is needed and which size fits (each halving needs a quarter). A recipe with many layers is not the cause: fields that wait for a later step are moved to main memory, which costs time and changes no value. The budget is 2 GiB up to 2048, 4 GiB at 4096 and 8 GiB at 8192; <code>PATINA_POOL_MIB</code> (MiB) in the environment of the patina command or MCP server sets the first number; an MCP client cannot change it. When another program has taken the card's memory the render goes on in half the budget. A sheet or render of an asset without <code>size=</code> falls back to a size that fits (W418).</p>
+<h2 id="e440-not-a-shape">E440 not a shape<a class="headerlink" href="#e440-not-a-shape" title="Permanent link">&para;</a></h2>
+<p>A shape file (.py) needs a function <code>build()</code> that gives back a <code>Model</code> with at least one part (<code>patina guide shape</code>).</p>
+<h2 id="e441-a-shape-tool-refused-its-numbers">E441 a shape tool refused its numbers<a class="headerlink" href="#e441-a-shape-tool-refused-its-numbers" title="Permanent link">&para;</a></h2>
+<p>One of the tools of <code>patina.shape</code> cannot do what it was asked for. The message says what is wrong and in which line of the file; <code>patina shape NAME</code> explains the tool's settings.</p>
+<h2 id="e442-a-shape-file-failed">E442 a shape file failed<a class="headerlink" href="#e442-a-shape-file-failed" title="Permanent link">&para;</a></h2>
+<p>Python stopped in the shape file. The message has the line and Python's own words, and the last calls are printed below it.</p>
+<h2 id="w440-a-back-side-can-be-seen">W440 a back side can be seen<a class="headerlink" href="#w440-a-back-side-can-be-seen" title="Permanent link">&para;</a></h2>
+<p>Looking at the shape from 25 directions, one sees faces from behind: through an opening with nothing behind it, or because a part is inside out. Games draw such faces black or not at all. Put a <code>dark_room</code> behind openings, give bare sheets a thickness with <code>thick</code>, turn a part with <code>.flip()</code>; or say <code>two_sided=True</code> for the stuff of a single sheet that is meant to be seen from both sides. <code>patina sheet FILE.py --mode clay</code> shows them in pink.</p>
+<h2 id="w441-two-faces-in-the-same-place">W441 two faces in the same place<a class="headerlink" href="#w441-two-faces-in-the-same-place" title="Permanent link">&para;</a></h2>
+<p>Two faces that look the same way lie on top of each other (nearer than a 50000th of the shape's size). Which one is seen changes from picture to picture: they flicker. Move one a millimetre out, or sink it in.</p>
+<h2 id="w442-faces-and-their-shading-disagree">W442 faces and their shading disagree<a class="headerlink" href="#w442-faces-and-their-shading-disagree" title="Permanent link">&para;</a></h2>
+<p>The corners of these triangles say that the surface looks one way, their order says the other. Lit wrongly from outside. Usually a part of your own (<code>Net</code>, <code>Soup</code>) is inside out: <code>.flip()</code>, or <code>.smooth()</code> to work the shading out anew.</p>
+<h2 id="w443-one-part-has-most-of-the-triangles">W443 one part has most of the triangles<a class="headerlink" href="#w443-one-part-has-most-of-the-triangles" title="Permanent link">&para;</a></h2>
+<p>Nearly half of a heavy model's triangles are in one part that makes up little of its surface. Coarser: a larger <code>detail()</code>, fewer copies, <code>lighter(part)</code>.</p>
+<h2 id="w444-open-underneath">W444 open underneath<a class="headerlink" href="#w444-open-underneath" title="Permanent link">&para;</a></h2>
+<p>These parts have no underside, or one sees into them from below. Right for a thing that always stands on the ground or lies on another part; close it (<code>plate(..., back="flat")</code>) when it can be picked up, hangs, or is seen from below.</p>
+<h2 id="w445-a-piece-hangs-in-the-air">W445 a piece hangs in the air<a class="headerlink" href="#w445-a-piece-hangs-in-the-air" title="Permanent link">&para;</a></h2>
+<p>This piece touches nothing: there is a gap between it and everything else, and it does not stand on the ground. The message says how wide the gap is at its narrowest. Sink the piece a little into what it is fixed to, or set it there by a ray (<code>land</code>, <code>nearest</code>, a place on a <code>ground</code>) instead of a guessed height. Pieces that only stand on the ground side by side are not named.</p>
+<h2 id="w510-vram-guard-fell-back-to-lavapipe">W510 VRAM guard fell back to lavapipe<a class="headerlink" href="#w510-vram-guard-fell-back-to-lavapipe" title="Permanent link">&para;</a></h2>
+<p>The NVIDIA GPU had too little free memory; the CPU renderer was used.</p>
+<h2 id="w511-free-vram-unknown">W511 free VRAM unknown<a class="headerlink" href="#w511-free-vram-unknown" title="Permanent link">&para;</a></h2>
+<p><code>nvidia-smi</code> was unavailable or failed, so free video memory is unknown.</p>
+<h2 id="w512-no-hardware-gpu-visible">W512 no hardware GPU visible<a class="headerlink" href="#w512-no-hardware-gpu-visible" title="Permanent link">&para;</a></h2>
+<p><code>PATINA_DEVICE</code> is unset and no hardware GPU is visible (for example inside a sandbox); the CPU renderer was used. Set <code>PATINA_DEVICE=cpu</code> to silence this.</p>
+<h2 id="e506-internal-error">E506 internal error<a class="headerlink" href="#e506-internal-error" title="Permanent link">&para;</a></h2>
+<p>Something failed inside patina, not in the recipe (a patina bug). The MCP server reports it as this diagnostic instead of a traceback; the traceback goes to the server's log (stderr). A folder patina cannot write (read-only file system, a sandbox, no permission, a full disk) is not a bug: that is E601, naming the folder and the setting that moves it.</p>
+<h2 id="w530-disk-cache-not-writable">W530 disk cache not writable<a class="headerlink" href="#w530-disk-cache-not-writable" title="Permanent link">&para;</a></h2>
+<p>The patina cache folder (<code>$PATINA_CACHE_DIR</code>, default <code>$XDG_CACHE_HOME/patina</code>) cannot be written, so mesh builds are not cached and run every time. Point <code>PATINA_CACHE_DIR</code> at a writable folder.</p>
+<h2 id="e609-export-not-available-in-this-build">E609 export not available in this build<a class="headerlink" href="#e609-export-not-available-in-this-build" title="Permanent link">&para;</a></h2>
+<p>The exporter (<code>patina.export</code>) is not installed in this build of patina. Render the channels with <code>render</code> / <code>patina render --all</code> instead, or update patina.</p>
+<h2 id="e601-output-path-not-writable">E601 output path not writable<a class="headerlink" href="#e601-output-path-not-writable" title="Permanent link">&para;</a></h2>
+<p>The output file could not be written, or the input file does not exist. The hint says when the folder is read-only (a read-only file system, or a sandbox that blocks writes there) or not writable for lack of permission; then choosing another file name in the same folder does not help: write to a writable folder, or allow writing to this one. For an input file that does not exist, the hint says when its folder cannot be written (a recipe written there just before did not arrive: the write failed), when the folder itself is missing, or the close file names it has. When the folder is one of patina's own (the cache with the Blender worker's logs and jobs, the MCP output folder, the worker socket's runtime folder), the hint names it and the setting that moves it (<code>PATINA_CACHE_DIR</code>, <code>--out</code> / <code>PATINA_MCP_OUT</code>, <code>XDG_RUNTIME_DIR</code>).</p>
+<h2 id="e602-texture-encoder-failed">E602 texture encoder failed<a class="headerlink" href="#e602-texture-encoder-failed" title="Permanent link">&para;</a></h2>
+<p><code>bc7enc</code> (the BC4/BC5/BC7 encoder in <code>toolchain/bin</code>) exited with an error or wrote a file patina could not read. The message has the encoder's output.</p>
+<h2 id="e603-bad-export-argument">E603 bad export argument<a class="headerlink" href="#e603-bad-export-argument" title="Permanent link">&para;</a></h2>
+<p>An export argument is out of range: the size (a power of two from 16 to 8192), the profile (<code>png</code>, <code>remix</code>, <code>remix-png</code>; for assets <code>remix:fallout4</code>, <code>remix:metres</code>), the key (16 hex digits), the normal convention (<code>dx</code>, <code>gl</code>, <code>octa</code>), or an asset's <code>replaces</code> (<code>mesh_</code> and 16 hex digits), <code>format</code> (<code>usda</code>, <code>glb</code>, <code>usda+glb</code>), <code>textures</code> (<code>dds</code>) or <code>subsets</code> (<code>none</code>, <code>parts</code>, <code>materials</code>).</p>
+<h2 id="w610-displacement-above-02">W610 displacement above 0.2<a class="headerlink" href="#w610-displacement-above-02" title="Permanent link">&para;</a></h2>
+<p><code>displace_in</code> (the height range times <code>relief</code>) is above 0.2, the upper end of the range the Remix material annotates. The runtime accepts it, but parallax that deep usually shows artefacts. Lower <code>relief</code>, or export with clamping.</p>
+<h2 id="w611-uncompressed-dds">W611 uncompressed DDS<a class="headerlink" href="#w611-uncompressed-dds" title="Permanent link">&para;</a></h2>
+<p><code>bc7enc</code> was not found, so the DDS files are uncompressed (RGBA8, RG8 or R8 with the full mip chain). They load, but use 4 to 8 times the memory. Build the encoder with <code>scripts/fetch_toolchain.sh bc7enc</code>.</p>
+<h2 id="w612-displacement-clamped">W612 displacement clamped<a class="headerlink" href="#w612-displacement-clamped" title="Permanent link">&para;</a></h2>
+<p><code>displace_in</code> was clamped to 0.2 because clamping was asked for; the parallax is shallower than the recipe's relief says.</p>
+<h2 id="w613-placeholder-material-key">W613 placeholder material key<a class="headerlink" href="#w613-placeholder-material-key" title="Permanent link">&para;</a></h2>
+<p>No <code>--key</code> was given, so <code>mod.usda</code> replaces <code>mat_&lt;placeholder&gt;</code>, which matches no game material. Export again with the key of the game material to replace (the Remix menu logs it).</p>
+<h2 id="w614-placeholder-mesh-hash">W614 placeholder mesh hash<a class="headerlink" href="#w614-placeholder-mesh-hash" title="Permanent link">&para;</a></h2>
+<p>An asset export without <code>export(replaces=...)</code> or <code>--replaces</code> writes <code>mod.usda</code> for <code>mesh_&lt;placeholder&gt;</code>, which matches no game mesh. Export again with the hash of the captured mesh the asset replaces (<code>mesh_</code> and 16 hex digits, the name of the mesh in a Remix capture).</p>
+<h2 id="w615-interim-asset-material">W615 interim asset material<a class="headerlink" href="#w615-interim-asset-material" title="Permanent link">&para;</a></h2>
+<p>The asset was exported with a tiling preset laid on its atlas as one image, because this build has no atlas texturing or one was asked for. The texture is not world-aligned and shows seams at UV cuts; it is meant for checking the mesh, UVs and mod layout only.</p>
+<h2 id="w616-no-sbsar">W616 no .sbsar<a class="headerlink" href="#w616-no-sbsar" title="Permanent link">&para;</a></h2>
+<p>The Substance export wrote the <code>.sbs</code> source file only: <code>sbscooker</code> (part of Adobe Substance 3D Designer or the Automation Toolkit) was not found, or it failed. Open the <code>.sbs</code> in Substance Designer and publish it from there, or install <code>sbscooker</code> and export again. All other files are complete.</p>
+<h2 id="retired-codes">Retired codes<a class="headerlink" href="#retired-codes" title="Permanent link">&para;</a></h2>
+<p>Never emitted and never reused.</p>
+<ul>
+<li>W211: mask nearly full. Never emitted; retired (a full layer is usually intended, and the harmful case is W212 on the layer under it).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../language/" class="md-footer__link md-footer__link--prev" aria-label="Previous: The recipe language">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                The recipe language
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../cookbook/" class="md-footer__link md-footer__link--next" aria-label="Next: Cookbook">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Cookbook
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

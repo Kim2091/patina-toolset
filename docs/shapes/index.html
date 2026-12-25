@@ -1,0 +1,6092 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Patina makes game textures and detailed meshes from short text recipes, for RTX Remix and any other engine">
+      
+      
+      
+        <link rel="canonical" href="https://kim2091.github.io/patina-toolset/docs/shapes/">
+      
+      
+        <link rel="prev" href="../mcp/">
+      
+      
+        <link rel="next" href="../models/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Shapes - Patina</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/patina.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#shapes-every-tool" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <div class="support-line"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></div>
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Patina" class="md-header__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Patina
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Shapes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Installation/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Showcase/" class="md-tabs__link">
+          
+  
+  
+  Materials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Detailed-Meshes/" class="md-tabs__link">
+          
+  
+  
+  Meshes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Exporting/" class="md-tabs__link">
+          
+  
+  
+  Export and help
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../Command-Reference/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+      <li class="md-tabs__support"><span class="support">Patina is free. Please support it: <a href="https://ko-fi.com/kim20913944" rel="noopener">Ko-fi</a> <a href="https://www.patreon.com/c/sparkles1/membership" rel="noopener">Patreon</a></span></li>
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Patina" class="md-nav__button md-logo" aria-label="Patina" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16a2 2 0 0 0 2 2h16c1.11 0 2-.89 2-2V4a2 2 0 0 0-2-2M4 6l2-2h4.9L4 10.9zm0 7.7L13.7 4h4.9L4 18.6zM20 18l-2 2h-4.9l6.9-6.9zm0-7.7L10.3 20H5.4L20 5.4z"/></svg>
+
+    </a>
+    Patina
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Kim2091/patina-toolset" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Kim2091/patina-toolset
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Quick-Start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../The-Patina-Page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Patina page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Working-with-an-AI-Agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with an AI agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Recipe-Basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recipe basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Layers-and-Wear/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers and wear
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Remaking-a-Texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remaking a texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Included-Materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Included materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Detailed-Meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detailed meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Models-and-Props/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export and help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Export and help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions and answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Command-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Every tool, with pictures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The recipe language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From a reference to a material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preview sheets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The live page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Meshes and props
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Meshes and props
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#worn-stuffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worn stuffs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-exported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is exported
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelstuffname-colournone-rough05-metal00-coat00-clear00-glow00-picturenone-size10-two_sidedfalse-wornnone-dirtnone-dustnone-rustnone-undernone-skinnone-pixelnone-seed0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelwearworn04-dirtnone-dustnone-rust00-seed0-pixelnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelwantsname" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.wants(name)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modeladdname-part-stuffnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.add(name, part, stuff=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modeloriginalpart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.original(part)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#readfile-scale10-upnone-turn00-primnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read(file, scale=1.0, up=None, turn=0.0, prim=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detailtol00003" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        detail(tol=0.0003)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flat-drawings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flat drawings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flat drawings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rectw-h-r00-at00-00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rect(w, h, r=0.0, at=(0.0, 0.0))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#circler-at00-00-nnone-first00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        circle(r, at=(0.0, 0.0), n=None, first=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ellipsea-b-at00-00-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ellipse(a, b, at=(0.0, 0.0), n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ngonn-r-corner00-at00-00-first00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ngon(n, r, corner=0.0, at=(0.0, 0.0), first=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slotlength-w-at00-00-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        slot(length, w, at=(0.0, 0.0), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#arcr-start-end-at00-00-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        arc(r, start, end, at=(0.0, 0.0), n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outlinepoints-r00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        outline(points, r=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mirroredhalf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mirrored(half)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roundedpoints-r-closedtrue-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rounded(points, r, closed=True, n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curvepoints-closedfalse-nnone-stepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        curve(points, closed=False, n=None, step=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grownp-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grown(P, d)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evenlyline-stepnone-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evenly(line, step=None, n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#finerp-step-closedtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        finer(P, step, closed=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lengthline-closedfalse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        length(line, closed=False)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#area2p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        area2(P)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#insidepoints-ring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inside(points, ring)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#helixr-pitch-turns-r_endnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        helix(r, pitch, turns, r_end=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hanginga-b-sag-n16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hanging(a, b, sag, n=16)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fillring-holes-stepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fill(ring, holes=(), step=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#solids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solids
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Solids">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#plateoutline-thick-roundnone-holes-backflat-stepnone-dome00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plate(outline, thick, round=None, holes=(), back='flat', step=None, dome=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boxw-d-h-roundnone-cornernone-backround" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        box(w, d, h, round=None, corner=None, back='round')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#turnedprofile-round00-nnone-span3600-insidefalse-squash10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        turned(profile, round=0.0, n=None, span=360.0, inside=False, squash=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ballr-squash10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ball(r, squash=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tubepath-r-inner00-bend00-endsflat-closedfalse-nnone-smoothfalse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tube(path, r, inner=0.0, bend=0.0, ends='flat', closed=False, n=None, smooth=False)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sweepsection-path-upnone-closedfalse-bend00-scale10-twist00-endstrue-linefalse-angle400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sweep(section, path, up=None, closed=False, bend=0.0, scale=1.0, twist=0.0, ends=True, line=False, angle=40.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loftrows-closedtrue-smoothtrue-endstrue-crisp-nnone-angle400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loft(rows, closed=True, smooth=True, ends=True, crisp=(), n=None, angle=40.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#springr-wire-pitch-turns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spring(r, wire, pitch, turns)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bellowspath-r-deep-pitch-endsflat-smoothtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bellows(path, r, deep, pitch, ends='flat', smooth=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropepath-r-strands3-laynone-smoothtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rope(path, r, strands=3, lay=None, smooth=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chainpath-long-wire-widenone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        chain(path, long, wire, wide=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#smooth-bodies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Smooth bodies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Smooth bodies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ringw-d-z00-square32-n20-at00-00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ring(w, d, z=0.0, square=3.2, n=20, at=(0.0, 0.0))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ringspath-wide-high-square20-n12-upnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rings(path, wide, high, square=2.0, n=12, up=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagefacepoints-stuff-flatfalse-uvnone-looknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.face(points, stuff='', flat=False, uv=None, look=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagerowsrows-stuff-closedfalse-flipfalse-flatfalse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.rows(rows, stuff='', closed=False, flip=False, flat=False)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagecapline-stuff-flipfalse-flattrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.cap(line, stuff='', flip=False, flat=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cageedgepoints-roundnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.edge(points, round=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagesoftpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.soft(points)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagemirroredaxisx-at00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.mirrored(axis='x', at=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagewheretest-stuffnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.where(test, stuff=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cageofpart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.of(part)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sheetcage-sharp500-roundnone-hemnone-corner400-loosenone-tolnone-turn150-fine10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sheet(cage, sharp=50.0, round=None, hem=None, corner=40.0, loose=None, tol=None, turn=15.0, fine=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#working-on-a-surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working on a surface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Working on a surface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#groundpart-look0--1-0-atnone-up0-0-1-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ground(part, look=(0, -1, 0), at=None, up=(0, 0, 1), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#landpart-at-towards0-1-0-up0-0-1-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        land(part, at, towards=(0, 1, 0), up=(0, 0, 1), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nearestpart-at-up0-0-1-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nearest(part, at, up=(0, 0, 1), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#alongpart-line-nnone-stepnone-looknone-upnone-inset00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        along(part, line, n=None, step=None, look=None, up=None, inset=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aroundpart-at0-0-0-out0-0-1-nearnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        around(part, at=(0, 0, 0), out=(0, 0, 1), near=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#placeat0-0-0-out0-0-1-up0-0-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        place(at=(0, 0, 0), out=(0, 0, 1), up=(0, 0, 1))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presspart-line-profile-endsnone-roundnone-stuffnone-innernone-reachnone-looknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        press(part, line, profile, ends=None, round=None, stuff=None, inner=None, reach=None, look=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groovewide-deep-floor00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        groove(wide, deep, floor=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#beadwide-high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bead(wide, high)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cresthigh-left-right" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        crest(high, left, right)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stephigh-wide00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        step(high, wide=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seampart-line-wide0004-deepnone-roundnone-stuffnone-more" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seam(part, line, wide=0.004, deep=None, round=None, stuff=None, **more)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cutpart-line-reachnone-looknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cut(part, line, reach=None, look=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#punchpart-g-outline-deepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        punch(part, g, outline, deep=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rimspart-nearnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rims(part, near=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#thickpart-t-roundtrue-innernone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thick(part, t, round=True, inner=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#movepart-to-tolnone-turn90-rounds12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        move(part, to, tol=None, turn=9.0, rounds=12)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overpart-g-tolnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        over(part, g, tol=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrappedpart-r-axisy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wrapped(part, r, axis='y')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lighterpart-tolnone-turn20-farnone-rounds40-oldnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lighter(part, tol=None, turn=2.0, far=None, rounds=40, old=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ready-made-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ready-made details
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Ready-made details">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#boltd-kindhex-highnone-washerfalse-turn170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bolt(d, kind='hex', high=None, washer=False, turn=17.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#buttonoutline-high0004-gap00008-domenone-stuffplastic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        button(outline, high=0.004, gap=0.0008, dome=None, stuff='plastic')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cellsoutline-step-wire-kindhex-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cells(outline, step, wire, kind='hex', turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clampr-wide-thicknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clamp(r, wide, thick=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cushionoutline-high-piping00-seams-stepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cushion(outline, high, piping=0.0, seams=(), step=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dark_roomg-outline-deep005-stuffdark-grow0002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dark_room(g, outline, deep=0.05, stuff='dark', grow=0.002)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fanr-blades5-hub025-pitch280-deepnone-thicknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fan(r, blades=5, hub=0.25, pitch=28.0, deep=None, thick=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#finsw-d-high-n-thicknone-basenone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fins(w, d, high, n, thick=None, base=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flanger-thick-bolts6-bore00-dnone-share078" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        flange(r, thick, bolts=6, bore=0.0, d=None, share=0.78)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frameoutline-wide-high-roundnone-inwardsfalse-lip00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        frame(outline, wide, high, round=None, inwards=False, lip=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gauger-ticks11-span2700-value035-highnone-facepaint_white-marksplastic-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gauge(r, ticks=11, span=270.0, value=0.35, high=None, face='paint_white', marks='plastic', numbers=())
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gearteeth-r-thick-borenone-spokes0-hubnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gear(teeth, r, thick, bore=None, spokes=0, hub=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grilleoutline-step-wire-thick-kindhex-bordernone-turn00-roundnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grille(outline, step, wire, thick, kind='hex', border=None, turn=0.0, round=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handlelong-high-r-feetnone-screwstrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        handle(long, high, r, feet=None, screws=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hingelong-r-leaf00-parts3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hinge(long, r, leaf=0.0, parts=3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#knobr-high-ribs0-pointerfalse-skirt00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        knob(r, high, ribs=0, pointer=False, skirt=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lampr-deepnone-lenslens_clear-ribs7-bezelchrome-bulblit-domenone-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lamp(r, deep=None, lens='lens_clear', ribs=7, bezel='chrome', bulb='lit', dome=None, shell='')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#letterstext-high-thick-weight017-roundnone-space10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        letters(text, high, thick, weight=0.17, round=None, space=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nutd-highnone-turn110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nut(d, high=None, turn=11.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rivetd-highnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rivet(d, high=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slatsoutline-step-thick-wide-lean300-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        slats(outline, step, thick, wide, lean=30.0, turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stitchesplaces-long-rnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stitches(places, long, r=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switchlong003-uptrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        switch(long=0.03, up=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#threadd-long-pitchnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thread(d, long, pitch=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tyrer-wide-rim-treadroad-blocks44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tyre(r, wide, rim, tread='road', blocks=44)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valve_wheelr-spokes5-barnone-highnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        valve_wheel(r, spokes=5, bar=None, high=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#washerd-hole-thicknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        washer(d, hole, thick=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wheelr-wide-rimnone-spokes5-kindcast-treadroad-nuts5-stuffaluminium" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wheel(r, wide, rim=None, spokes=5, kind='cast', tread='road', nuts=5, stuff='aluminium')
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-parts-own-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A part's own methods
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A part&#39;s own methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partpickstuffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.pick(*stuffs)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partwheretest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.where(test)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partofstuff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.of(stuff)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parttintcolour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.tint(colour)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partpictureturn00-shift00-00-scale10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.picture(turn=0.0, shift=(0.0, 0.0), scale=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partputm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.put(M)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partmovex00-y00-z00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.move(x=0.0, y=0.0, z=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partturndeg-axisz-about0-0-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.turn(deg, axis='z', about=(0, 0, 0))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partmirroraxisx-at00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.mirror(axis='x', at=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partbothaxisx-at00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.both(axis='x', at=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partonwhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.on(where)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partrown-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.row(n, step)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partroundn-axisz-about0-0-0-first00-span3600" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.round(n, axis='z', about=(0, 0, 0), first=0.0, span=360.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partflip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.flip()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partsmoothangle400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.smooth(angle=40.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.one()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partoverpart-g-tolnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.over(part, g, tol=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partwrappedpart-r-axisy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.wrapped(part, r, axis='y')
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#for-tools-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For tools of your own
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="For tools of your own">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#netp-n-t-uvnone-stuff-cnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Net(P, N, T, UV=None, stuff='', C=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#soup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Soup()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#surfacepart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Surface(part)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#joinparts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        join(*parts)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unita-axis-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unit(a, axis=-1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ready-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ready materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fences, nets and gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop building steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-uv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UV layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh-bake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asset-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prop export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_8" id="__nav_6_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides for agents
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides for agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Textures on one page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Props
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taking part
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Taking part
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING-NODES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How Patina works inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#worn-stuffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worn stuffs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-exported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is exported
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelstuffname-colournone-rough05-metal00-coat00-clear00-glow00-picturenone-size10-two_sidedfalse-wornnone-dirtnone-dustnone-rustnone-undernone-skinnone-pixelnone-seed0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelwearworn04-dirtnone-dustnone-rust00-seed0-pixelnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modelwantsname" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.wants(name)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modeladdname-part-stuffnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.add(name, part, stuff=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modeloriginalpart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.original(part)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#readfile-scale10-upnone-turn00-primnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        read(file, scale=1.0, up=None, turn=0.0, prim=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detailtol00003" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        detail(tol=0.0003)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flat-drawings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flat drawings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flat drawings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rectw-h-r00-at00-00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rect(w, h, r=0.0, at=(0.0, 0.0))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#circler-at00-00-nnone-first00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        circle(r, at=(0.0, 0.0), n=None, first=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ellipsea-b-at00-00-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ellipse(a, b, at=(0.0, 0.0), n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ngonn-r-corner00-at00-00-first00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ngon(n, r, corner=0.0, at=(0.0, 0.0), first=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slotlength-w-at00-00-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        slot(length, w, at=(0.0, 0.0), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#arcr-start-end-at00-00-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        arc(r, start, end, at=(0.0, 0.0), n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outlinepoints-r00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        outline(points, r=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mirroredhalf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mirrored(half)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roundedpoints-r-closedtrue-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rounded(points, r, closed=True, n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#curvepoints-closedfalse-nnone-stepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        curve(points, closed=False, n=None, step=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grownp-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grown(P, d)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evenlyline-stepnone-nnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evenly(line, step=None, n=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#finerp-step-closedtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        finer(P, step, closed=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lengthline-closedfalse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        length(line, closed=False)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#area2p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        area2(P)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#insidepoints-ring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        inside(points, ring)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#helixr-pitch-turns-r_endnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        helix(r, pitch, turns, r_end=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hanginga-b-sag-n16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hanging(a, b, sag, n=16)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fillring-holes-stepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fill(ring, holes=(), step=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#solids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solids
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Solids">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#plateoutline-thick-roundnone-holes-backflat-stepnone-dome00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plate(outline, thick, round=None, holes=(), back='flat', step=None, dome=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boxw-d-h-roundnone-cornernone-backround" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        box(w, d, h, round=None, corner=None, back='round')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#turnedprofile-round00-nnone-span3600-insidefalse-squash10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        turned(profile, round=0.0, n=None, span=360.0, inside=False, squash=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ballr-squash10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ball(r, squash=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tubepath-r-inner00-bend00-endsflat-closedfalse-nnone-smoothfalse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tube(path, r, inner=0.0, bend=0.0, ends='flat', closed=False, n=None, smooth=False)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sweepsection-path-upnone-closedfalse-bend00-scale10-twist00-endstrue-linefalse-angle400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sweep(section, path, up=None, closed=False, bend=0.0, scale=1.0, twist=0.0, ends=True, line=False, angle=40.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#loftrows-closedtrue-smoothtrue-endstrue-crisp-nnone-angle400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        loft(rows, closed=True, smooth=True, ends=True, crisp=(), n=None, angle=40.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#springr-wire-pitch-turns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spring(r, wire, pitch, turns)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bellowspath-r-deep-pitch-endsflat-smoothtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bellows(path, r, deep, pitch, ends='flat', smooth=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ropepath-r-strands3-laynone-smoothtrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rope(path, r, strands=3, lay=None, smooth=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chainpath-long-wire-widenone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        chain(path, long, wire, wide=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#smooth-bodies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Smooth bodies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Smooth bodies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ringw-d-z00-square32-n20-at00-00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ring(w, d, z=0.0, square=3.2, n=20, at=(0.0, 0.0))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ringspath-wide-high-square20-n12-upnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rings(path, wide, high, square=2.0, n=12, up=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagefacepoints-stuff-flatfalse-uvnone-looknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.face(points, stuff='', flat=False, uv=None, look=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagerowsrows-stuff-closedfalse-flipfalse-flatfalse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.rows(rows, stuff='', closed=False, flip=False, flat=False)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagecapline-stuff-flipfalse-flattrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.cap(line, stuff='', flip=False, flat=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cageedgepoints-roundnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.edge(points, round=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagesoftpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.soft(points)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagemirroredaxisx-at00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.mirrored(axis='x', at=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cagewheretest-stuffnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.where(test, stuff=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cageofpart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cage.of(part)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sheetcage-sharp500-roundnone-hemnone-corner400-loosenone-tolnone-turn150-fine10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sheet(cage, sharp=50.0, round=None, hem=None, corner=40.0, loose=None, tol=None, turn=15.0, fine=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#working-on-a-surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working on a surface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Working on a surface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#groundpart-look0--1-0-atnone-up0-0-1-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ground(part, look=(0, -1, 0), at=None, up=(0, 0, 1), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#landpart-at-towards0-1-0-up0-0-1-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        land(part, at, towards=(0, 1, 0), up=(0, 0, 1), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nearestpart-at-up0-0-1-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nearest(part, at, up=(0, 0, 1), turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#alongpart-line-nnone-stepnone-looknone-upnone-inset00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        along(part, line, n=None, step=None, look=None, up=None, inset=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aroundpart-at0-0-0-out0-0-1-nearnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        around(part, at=(0, 0, 0), out=(0, 0, 1), near=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#placeat0-0-0-out0-0-1-up0-0-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        place(at=(0, 0, 0), out=(0, 0, 1), up=(0, 0, 1))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presspart-line-profile-endsnone-roundnone-stuffnone-innernone-reachnone-looknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        press(part, line, profile, ends=None, round=None, stuff=None, inner=None, reach=None, look=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groovewide-deep-floor00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        groove(wide, deep, floor=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#beadwide-high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bead(wide, high)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cresthigh-left-right" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        crest(high, left, right)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stephigh-wide00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        step(high, wide=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seampart-line-wide0004-deepnone-roundnone-stuffnone-more" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        seam(part, line, wide=0.004, deep=None, round=None, stuff=None, **more)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cutpart-line-reachnone-looknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cut(part, line, reach=None, look=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#punchpart-g-outline-deepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        punch(part, g, outline, deep=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rimspart-nearnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rims(part, near=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#thickpart-t-roundtrue-innernone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thick(part, t, round=True, inner=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#movepart-to-tolnone-turn90-rounds12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        move(part, to, tol=None, turn=9.0, rounds=12)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overpart-g-tolnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        over(part, g, tol=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrappedpart-r-axisy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wrapped(part, r, axis='y')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lighterpart-tolnone-turn20-farnone-rounds40-oldnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lighter(part, tol=None, turn=2.0, far=None, rounds=40, old=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ready-made-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ready-made details
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Ready-made details">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#boltd-kindhex-highnone-washerfalse-turn170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bolt(d, kind='hex', high=None, washer=False, turn=17.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#buttonoutline-high0004-gap00008-domenone-stuffplastic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        button(outline, high=0.004, gap=0.0008, dome=None, stuff='plastic')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cellsoutline-step-wire-kindhex-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cells(outline, step, wire, kind='hex', turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clampr-wide-thicknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clamp(r, wide, thick=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cushionoutline-high-piping00-seams-stepnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cushion(outline, high, piping=0.0, seams=(), step=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dark_roomg-outline-deep005-stuffdark-grow0002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dark_room(g, outline, deep=0.05, stuff='dark', grow=0.002)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fanr-blades5-hub025-pitch280-deepnone-thicknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fan(r, blades=5, hub=0.25, pitch=28.0, deep=None, thick=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#finsw-d-high-n-thicknone-basenone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fins(w, d, high, n, thick=None, base=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flanger-thick-bolts6-bore00-dnone-share078" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        flange(r, thick, bolts=6, bore=0.0, d=None, share=0.78)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#frameoutline-wide-high-roundnone-inwardsfalse-lip00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        frame(outline, wide, high, round=None, inwards=False, lip=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gauger-ticks11-span2700-value035-highnone-facepaint_white-marksplastic-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gauge(r, ticks=11, span=270.0, value=0.35, high=None, face='paint_white', marks='plastic', numbers=())
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gearteeth-r-thick-borenone-spokes0-hubnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gear(teeth, r, thick, bore=None, spokes=0, hub=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grilleoutline-step-wire-thick-kindhex-bordernone-turn00-roundnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        grille(outline, step, wire, thick, kind='hex', border=None, turn=0.0, round=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#handlelong-high-r-feetnone-screwstrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        handle(long, high, r, feet=None, screws=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hingelong-r-leaf00-parts3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hinge(long, r, leaf=0.0, parts=3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#knobr-high-ribs0-pointerfalse-skirt00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        knob(r, high, ribs=0, pointer=False, skirt=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lampr-deepnone-lenslens_clear-ribs7-bezelchrome-bulblit-domenone-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lamp(r, deep=None, lens='lens_clear', ribs=7, bezel='chrome', bulb='lit', dome=None, shell='')
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#letterstext-high-thick-weight017-roundnone-space10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        letters(text, high, thick, weight=0.17, round=None, space=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nutd-highnone-turn110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nut(d, high=None, turn=11.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rivetd-highnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rivet(d, high=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slatsoutline-step-thick-wide-lean300-turn00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        slats(outline, step, thick, wide, lean=30.0, turn=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stitchesplaces-long-rnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stitches(places, long, r=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switchlong003-uptrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        switch(long=0.03, up=True)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#threadd-long-pitchnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        thread(d, long, pitch=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tyrer-wide-rim-treadroad-blocks44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tyre(r, wide, rim, tread='road', blocks=44)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valve_wheelr-spokes5-barnone-highnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        valve_wheel(r, spokes=5, bar=None, high=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#washerd-hole-thicknone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        washer(d, hole, thick=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wheelr-wide-rimnone-spokes5-kindcast-treadroad-nuts5-stuffaluminium" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wheel(r, wide, rim=None, spokes=5, kind='cast', tread='road', nuts=5, stuff='aluminium')
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-parts-own-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A part's own methods
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A part&#39;s own methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partpickstuffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.pick(*stuffs)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partwheretest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.where(test)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partofstuff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.of(stuff)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parttintcolour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.tint(colour)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partpictureturn00-shift00-00-scale10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.picture(turn=0.0, shift=(0.0, 0.0), scale=1.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partputm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.put(M)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partmovex00-y00-z00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.move(x=0.0, y=0.0, z=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partturndeg-axisz-about0-0-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.turn(deg, axis='z', about=(0, 0, 0))
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partmirroraxisx-at00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.mirror(axis='x', at=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partbothaxisx-at00" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.both(axis='x', at=0.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partonwhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.on(where)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partrown-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.row(n, step)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partroundn-axisz-about0-0-0-first00-span3600" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.round(n, axis='z', about=(0, 0, 0), first=0.0, span=360.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partflip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.flip()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partsmoothangle400" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.smooth(angle=40.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.one()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partoverpart-g-tolnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.over(part, g, tol=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#partwrappedpart-r-axisy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part.wrapped(part, r, axis='y')
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#for-tools-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For tools of your own
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="For tools of your own">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#netp-n-t-uvnone-stuff-cnone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Net(P, N, T, UV=None, stuff='', C=None)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#soup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Soup()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#surfacepart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Surface(part)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#joinparts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        join(*parts)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unita-axis-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        unit(a, axis=-1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ready-materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ready materials
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Kim2091/patina-toolset/edit/main/docs/shapes.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<!-- generated by python -m patina.shape.docs; do not edit -->
+<h1 id="shapes-every-tool">Shapes: every tool<a class="headerlink" href="#shapes-every-tool" title="Permanent link">&para;</a></h1>
+<p>Detailed meshes, written as a Python file with a <code>build()</code>. <strong>How to go about it is on the page <code>patina guide shape</code></strong> (<a href="../../patina/guide_shape/">guide_shape.md</a>); this is the reference.
+On the command line: <code>patina shape</code> (one line each), <code>patina shape NAME</code> (one in full). Lengths are metres, angles degrees, z is up, the front looks to -y.
+Examples: <a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/toaster.py">toaster.py</a>, <a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/fuel_pump.py">fuel_pump.py</a>.</p>
+<h2 id="worn-stuffs">Worn stuffs<a class="headerlink" href="#worn-stuffs" title="Permanent link">&para;</a></h2>
+<p><code>m.wear(0.4)</code> for the whole model, <code>m.stuff(..., worn=, dirt=, dust=, rust=, under=)</code> for one stuff. Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
+is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: <code>painted</code> (a <code>coat</code>, or something <code>under</code> it), <code>bare</code> (metal), <code>solid</code> (everything else).
+<code>patina shape painted --new FILE.pat</code> writes one to change; <code>m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)</code> uses it. It is written like an <code>.asset</code> recipe (<a href="../asset-ops/">asset-ops.md</a>): <code>fbm3d</code>, <code>worley3d</code>, <code>scratches3d</code>
+and <code>triplanar</code> run over the shape without seams, and <code>thing</code> knows:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thing.position</code>, <code>thing.normal_ws</code></td>
+<td>metres, and the way the surface looks; +z up</td>
+</tr>
+<tr>
+<td><code>thing.edges</code></td>
+<td>0 on a face, about 0.7 along an edge, 1 at a corner; round edges count when they are small against the thing</td>
+</tr>
+<tr>
+<td><code>thing.hollows</code></td>
+<td>1 at the foot of a wall, round a bolt, in a groove</td>
+</tr>
+<tr>
+<td><code>thing.corners</code></td>
+<td>like edges, in the large: what sticks out and is knocked first</td>
+</tr>
+<tr>
+<td><code>thing.drips</code></td>
+<td>on a wall, 1 right below a hollow that holds water or dirt, fading further down</td>
+</tr>
+<tr>
+<td><code>thing.ao</code></td>
+<td>1 open, 0 in the dark</td>
+</tr>
+<tr>
+<td><code>thing.sky</code></td>
+<td>1 where nothing is above it, 0 where nothing falls on it</td>
+</tr>
+<tr>
+<td><code>thing.part_mask("lid")</code>, <code>thing.piece_id</code></td>
+<td>one part; a number for each loose piece</td>
+</tr>
+</tbody>
+</table>
+<p>The lines <code>base under worn dirt dust rust chip big s</code> at its top (those that are there) are filled in with what <code>stuff()</code> was told (<code>chip</code>: a typical chip, <code>big</code>: the size of the thing, both metres). A value named <code>coat</code> says where the clear coat still is.
+Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; <code>pixel=0.0002</code> (metres) asks for finer ones. An export makes it at most <code>--size</code> large; <code>--size 4096</code> takes 4 GB on the graphics card for each stuff, more than 9 GB of memory on the processor. Pictures use 2048 at most.</p>
+<h2 id="the-commands">The commands<a class="headerlink" href="#the-commands" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patina shape --new FILE.py</code></td>
+<td>writes a small shape to start from</td>
+</tr>
+<tr>
+<td><code>patina shape painted --new FILE.pat</code></td>
+<td>writes the recipe of a worn stuff, to change; also <code>bare</code>, <code>solid</code></td>
+</tr>
+<tr>
+<td><code>patina check FILE.py</code></td>
+<td>runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air</td>
+</tr>
+<tr>
+<td><code>patina mesh FILE.py [--only PART,PART] [-o FILE.npz]</code></td>
+<td>triangles, place and building time of every part; <code>-o</code>: the raw arrays</td>
+</tr>
+<tr>
+<td><code>patina sheet FILE.py</code></td>
+<td>pictures. <code>--mode material, clay, stripes, wire, all</code>; <code>--view</code> a side or <code>DEGREES_ROUND,DEGREES_ABOVE</code>; <code>--focus</code> a part or a box; <code>--only</code>; <code>--quick</code>; <code>--width</code>; <code>--each</code>; <code>--against FILE</code> or <code>original</code></td>
+</tr>
+<tr>
+<td><code>patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH]</code></td>
+<td>glTF and RTX Remix files</td>
+</tr>
+</tbody>
+</table>
+<p>All of them take <code>--json</code>. A shape file is a program and runs with your rights. <code>patina gui</code> and the MCP server do not run it.</p>
+<h2 id="what-is-exported">What is exported<a class="headerlink" href="#what-is-exported" title="Permanent link">&para;</a></h2>
+<p>One mesh and one material for each stuff. The glTF file is in metres, y up. The USD file is made for <strong>Fallout 4</strong> unless you say otherwise: 70 units per metre, z up.
+For another game say <code>--profile remix:metres</code> (1 unit per metre, z up).</p>
+<ul>
+<li><strong>glTF</strong>: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (<code>KHR_materials_transmission</code>, <code>_clearcoat</code>, <code>_emissive_strength</code>).</li>
+<li><strong>RTX Remix (USD)</strong>: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.</li>
+<li>A plain colour is written as a small picture. A <code>picture=</code> recipe is rendered at <code>--size</code> and repeats over the mesh. A worn stuff has textures that fit only this mesh; the clear coat has a map too (glTF), and is glossy only where it is left (Remix).</li>
+</ul>
+<h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
+<h3 id="model"><code>Model</code><a class="headerlink" href="#model" title="Permanent link">&para;</a></h3>
+<p>Collects the parts. Triangles, checks, pictures and files are made from it by <code>patina check | mesh | sheet | export FILE.py</code>.</p>
+<h3 id="modelstuffname-colournone-rough05-metal00-coat00-clear00-glow00-picturenone-size10-two_sidedfalse-wornnone-dirtnone-dustnone-rustnone-undernone-skinnone-pixelnone-seed0"><code>Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0)</code><a class="headerlink" href="#modelstuffname-colournone-rough05-metal00-coat00-clear00-glow00-picturenone-size10-two_sidedfalse-wornnone-dirtnone-dustnone-rustnone-undernone-skinnone-pixelnone-seed0" title="Permanent link">&para;</a></h3>
+<p>Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint with a coat has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape (<code>patina shape painted --new my.pat</code> writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places.</p>
+<h3 id="modelwearworn04-dirtnone-dustnone-rust00-seed0-pixelnone"><code>Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)</code><a class="headerlink" href="#modelwearworn04-dirtnone-dustnone-rust00-seed0-pixelnone" title="Permanent link">&para;</a></h3>
+<p>Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are.</p>
+<h3 id="modelwantsname"><code>Model.wants(name)</code><a class="headerlink" href="#modelwantsname" title="Permanent link">&para;</a></h3>
+<p>Is this part to be built? No, when <code>--only</code> asks for others: a way round slow steps.</p>
+<h3 id="modeladdname-part-stuffnone"><code>Model.add(name, part, stuff=None)</code><a class="headerlink" href="#modeladdname-part-stuffnone" title="Permanent link">&para;</a></h3>
+<p>Adds a part under a name. part: a Part, a list of them, or a function that makes one (it is only called when the part is wanted, and its time is measured). stuff: for everything in it that has none yet. Gives the part back.</p>
+<h3 id="modeloriginalpart"><code>Model.original(part)</code><a class="headerlink" href="#modeloriginalpart" title="Permanent link">&para;</a></h3>
+<p>The old mesh that this one replaces: it is not part of the model, but <code>--against original</code> shows and measures both.</p>
+<h3 id="readfile-scale10-upnone-turn00-primnone"><code>read(file, scale=1.0, up=None, turn=0.0, prim=None)</code><a class="headerlink" href="#readfile-scale10-upnone-turn00-primnone" title="Permanent link">&para;</a></h3>
+<p>A mesh from a .glb, .gltf, .obj, .npz, .usd, .usda or .usdc, in metres with z up. scale: metres in one unit of the file (Fallout 4: 1 / 70, centimetres: 0.01). up: which axis points up in the file, "y" or "z" (None: y for glTF and OBJ, what the file says for USD, z for npz). turn: degrees round z, until its front looks to -y. prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ).</p>
+<h3 id="detailtol00003"><code>detail(tol=0.0003)</code><a class="headerlink" href="#detailtol00003" title="Permanent link">&para;</a></h3>
+<p>How finely round things are made from here on: metres that they may stray from the true curve. 0.0003 suits things of 0.3 to 5 m that are looked at closely; 0.0001 a pistol or a watch, 0.002 a house. Call it first in build().</p>
+<h2 id="flat-drawings">Flat drawings<a class="headerlink" href="#flat-drawings" title="Permanent link">&para;</a></h2>
+<h3 id="rectw-h-r00-at00-00"><code>rect(w, h, r=0.0, at=(0.0, 0.0))</code><a class="headerlink" href="#rectw-h-r00-at00-00" title="Permanent link">&para;</a></h3>
+<p>w wide, h high, round its middle. r: radius of the corners, one or four (lower left, lower right, upper right, upper left).</p>
+<h3 id="circler-at00-00-nnone-first00"><code>circle(r, at=(0.0, 0.0), n=None, first=0.0)</code><a class="headerlink" href="#circler-at00-00-nnone-first00" title="Permanent link">&para;</a></h3>
+<p>A circle; n: with so many corners (else as many as it needs), first: where the first one lies, degrees.</p>
+<h3 id="ellipsea-b-at00-00-nnone"><code>ellipse(a, b, at=(0.0, 0.0), n=None)</code><a class="headerlink" href="#ellipsea-b-at00-00-nnone" title="Permanent link">&para;</a></h3>
+<p>An ellipse; a, b: half its width and half its height.</p>
+<h3 id="ngonn-r-corner00-at00-00-first00"><code>ngon(n, r, corner=0.0, at=(0.0, 0.0), first=0.0)</code><a class="headerlink" href="#ngonn-r-corner00-at00-00-first00" title="Permanent link">&para;</a></h3>
+<p>A regular polygon; r reaches to its corners.</p>
+<h3 id="slotlength-w-at00-00-turn00"><code>slot(length, w, at=(0.0, 0.0), turn=0.0)</code><a class="headerlink" href="#slotlength-w-at00-00-turn00" title="Permanent link">&para;</a></h3>
+<p>A long hole with round ends, <code>length</code> over all.</p>
+<h3 id="arcr-start-end-at00-00-nnone"><code>arc(r, start, end, at=(0.0, 0.0), n=None)</code><a class="headerlink" href="#arcr-start-end-at00-00-nnone" title="Permanent link">&para;</a></h3>
+<p>A line along a circle, from one angle to another (degrees, 0 = to the right, 90 = up).</p>
+<h3 id="outlinepoints-r00"><code>outline(points, r=0.0)</code><a class="headerlink" href="#outlinepoints-r00" title="Permanent link">&para;</a></h3>
+<p>A closed outline through these corners, whichever way they run. r: radius of its corners, one for all or one for each.</p>
+<h3 id="mirroredhalf"><code>mirrored(half)</code><a class="headerlink" href="#mirroredhalf" title="Permanent link">&para;</a></h3>
+<p>A closed outline from its right half: a line from the lowest point on the middle line (x = 0) up to the highest.</p>
+<h3 id="roundedpoints-r-closedtrue-nnone"><code>rounded(points, r, closed=True, n=None)</code><a class="headerlink" href="#roundedpoints-r-closedtrue-nnone" title="Permanent link">&para;</a></h3>
+<p>Round corners: r one radius, or one for each point. Works for closed outlines and for open lines, flat or in space.</p>
+<h3 id="curvepoints-closedfalse-nnone-stepnone"><code>curve(points, closed=False, n=None, step=None)</code><a class="headerlink" href="#curvepoints-closedfalse-nnone-stepnone" title="Permanent link">&para;</a></h3>
+<p>A smooth line through all the points, flat or in space. It has as many points as its bends need; n or step (metres) set the number by hand.</p>
+<h3 id="grownp-d"><code>grown(P, d)</code><a class="headerlink" href="#grownp-d" title="Permanent link">&para;</a></h3>
+<p>The outline moved outwards by d metres, inwards when d is negative; corners stay sharp. It keeps its number of points: where the inside gets too narrow for a rounding, several points fall together.</p>
+<h3 id="evenlyline-stepnone-nnone"><code>evenly(line, step=None, n=None)</code><a class="headerlink" href="#evenlyline-stepnone-nnone" title="Permanent link">&para;</a></h3>
+<p>Points along a line at even distances, both ends kept: n of them, or <code>step</code> metres apart (or a little less).</p>
+<h3 id="finerp-step-closedtrue"><code>finer(P, step, closed=True)</code><a class="headerlink" href="#finerp-step-closedtrue" title="Permanent link">&para;</a></h3>
+<p>The same outline with a point at least every <code>step</code> metres; all its own points stay.</p>
+<h3 id="lengthline-closedfalse"><code>length(line, closed=False)</code><a class="headerlink" href="#lengthline-closedfalse" title="Permanent link">&para;</a></h3>
+<p>How long a line is, metres.</p>
+<h3 id="area2p"><code>area2(P)</code><a class="headerlink" href="#area2p" title="Permanent link">&para;</a></h3>
+<p>Area of an outline; negative when it runs clockwise.</p>
+<h3 id="insidepoints-ring"><code>inside(points, ring)</code><a class="headerlink" href="#insidepoints-ring" title="Permanent link">&para;</a></h3>
+<p>Which of the points lie inside a closed outline.</p>
+<h3 id="helixr-pitch-turns-r_endnone"><code>helix(r, pitch, turns, r_end=None)</code><a class="headerlink" href="#helixr-pitch-turns-r_endnone" title="Permanent link">&para;</a></h3>
+<p>A line that winds up round z from z = 0: springs, coiled leads, threads.</p>
+<h3 id="hanginga-b-sag-n16"><code>hanging(a, b, sag, n=16)</code><a class="headerlink" href="#hanginga-b-sag-n16" title="Permanent link">&para;</a></h3>
+<p>A cable between two places that hangs down <code>sag</code> metres in its middle.</p>
+<h3 id="fillring-holes-stepnone"><code>fill(ring, holes=(), step=None)</code><a class="headerlink" href="#fillring-holes-stepnone" title="Permanent link">&para;</a></h3>
+<p>The area inside an outline and outside the holes: (points, triangles). The points are those of the ring, then those of the holes, in their order; with <code>step</code> more follow inside, about that far apart, so that the area can be bent.</p>
+<h2 id="solids">Solids<a class="headerlink" href="#solids" title="Permanent link">&para;</a></h2>
+<h3 id="plateoutline-thick-roundnone-holes-backflat-stepnone-dome00"><code>plate(outline, thick, round=None, holes=(), back='flat', step=None, dome=0.0)</code><a class="headerlink" href="#plateoutline-thick-roundnone-holes-backflat-stepnone-dome00" title="Permanent link">&para;</a></h3>
+<p>A flat piece of any outline with real holes, from z = 0 to z = thick. round: radius of the edge round its top (and round the holes there), less where the holes leave no room for it. back: "flat" a sharp lower edge, "round" rounded like the top, "open" no lower side (it lies on something). step: how fine its flat sides are, for a plate that is to be bent afterwards. dome: how far the middle of its top bulges (lenses, cushions, buttons).</p>
+<h3 id="boxw-d-h-roundnone-cornernone-backround"><code>box(w, d, h, round=None, corner=None, back='round')</code><a class="headerlink" href="#boxw-d-h-roundnone-cornernone-backround" title="Permanent link">&para;</a></h3>
+<p>A box w wide (x), d deep (y) and h high that stands on z = 0. round: radius of its edges; corner: of its four upright edges, if they are to be rounder. back: "round" also its lower edges, "flat" they are sharp, "open" no lower side.</p>
+<h3 id="turnedprofile-round00-nnone-span3600-insidefalse-squash10"><code>turned(profile, round=0.0, n=None, span=360.0, inside=False, squash=1.0)</code><a class="headerlink" href="#turnedprofile-round00-nnone-span3600-insidefalse-squash10" title="Permanent link">&para;</a></h3>
+<p>A profile [(radius, height), ...] turned round the z axis: knobs, pots, wheels, lamps, bottles. round: radius of the profile's corners, one or one for each point. It is solid when the profile starts and ends on the axis or closes in itself. An open one is a skin that looks to the right of the way it is drawn: drawn upwards it looks outwards, drawn towards the axis it looks up, drawn downwards it looks at the axis; inside=True turns it round. n: number of sides (else as many as the largest radius needs). span: degrees, less than 360 for a part of the round. squash: how deep (y) it is for its width.</p>
+<h3 id="ballr-squash10"><code>ball(r, squash=1.0)</code><a class="headerlink" href="#ballr-squash10" title="Permanent link">&para;</a></h3>
+<p>A ball round the origin; squash: its height for its width.</p>
+<h3 id="tubepath-r-inner00-bend00-endsflat-closedfalse-nnone-smoothfalse"><code>tube(path, r, inner=0.0, bend=0.0, ends='flat', closed=False, n=None, smooth=False)</code><a class="headerlink" href="#tubepath-r-inner00-bend00-endsflat-closedfalse-nnone-smoothfalse" title="Permanent link">&para;</a></h3>
+<p>A round bar or pipe along a line in space. r: its radius, one number, one for each point of the path or a function of 0..1 along it. inner: radius of the hole, for a pipe one can look into. bend: rounds the path's corners by this radius; smooth=True: a soft line through the points. ends: "flat", "round" or "open".</p>
+<h3 id="sweepsection-path-upnone-closedfalse-bend00-scale10-twist00-endstrue-linefalse-angle400"><code>sweep(section, path, up=None, closed=False, bend=0.0, scale=1.0, twist=0.0, ends=True, line=False, angle=40.0)</code><a class="headerlink" href="#sweepsection-path-upnone-closedfalse-bend00-scale10-twist00-endstrue-linefalse-angle400" title="Permanent link">&para;</a></h3>
+<p>A section carried along a line in space: rails, frames, mouldings, seals, cables of any shape. section: a closed outline (x to the right when you walk along the line, y up); line=True: it is an open line and makes a strip that looks up when it is drawn from left to right. up: a direction that stays up; without it the section turns as little as it can. closed: the line runs back to its start. bend: rounds the line's corners by this radius; without it they are mitred. scale: one factor for each point of the path, or a function of 0..1 along it. twist: degrees it turns on the way.</p>
+<h3 id="loftrows-closedtrue-smoothtrue-endstrue-crisp-nnone-angle400"><code>loft(rows, closed=True, smooth=True, ends=True, crisp=(), n=None, angle=40.0)</code><a class="headerlink" href="#loftrows-closedtrue-smoothtrue-endstrue-crisp-nnone-angle400" title="Permanent link">&para;</a></h3>
+<p>A skin through a row of outlines in space: hulls, casings, limbs, handles, blades. rows: each an outline (k, 3), drawn the same way round and starting at the same side; different numbers of points are evened out. closed: the outlines close (a body); False: they are open lines (a sheet, seen from outside when the lines run to the right and the rows upwards). smooth: rounds from row to row; crisp: numbers of the rows where it has an edge instead. ends: closes the first and the last. n: rows between two of yours (else as many as the bends need).</p>
+<h3 id="springr-wire-pitch-turns"><code>spring(r, wire, pitch, turns)</code><a class="headerlink" href="#springr-wire-pitch-turns" title="Permanent link">&para;</a></h3>
+<p>A coil spring that stands on z = 0. r: radius of the coil (middle of the wire), wire: radius of the wire, pitch: height of one turn.</p>
+<h3 id="bellowspath-r-deep-pitch-endsflat-smoothtrue"><code>bellows(path, r, deep, pitch, ends='flat', smooth=True)</code><a class="headerlink" href="#bellowspath-r-deep-pitch-endsflat-smoothtrue" title="Permanent link">&para;</a></h3>
+<p>A ribbed hose or rubber boot along a line. r: outer radius, deep: how deep the folds go, pitch: from fold to fold.</p>
+<h3 id="ropepath-r-strands3-laynone-smoothtrue"><code>rope(path, r, strands=3, lay=None, smooth=True)</code><a class="headerlink" href="#ropepath-r-strands3-laynone-smoothtrue" title="Permanent link">&para;</a></h3>
+<p>Strands twisted round each other along a line: rope, steel cable, twisted wires. r: radius over all; lay: length of one full twist.</p>
+<h3 id="chainpath-long-wire-widenone"><code>chain(path, long, wire, wide=None)</code><a class="headerlink" href="#chainpath-long-wire-widenone" title="Permanent link">&para;</a></h3>
+<p>Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width.</p>
+<h2 id="smooth-bodies">Smooth bodies<a class="headerlink" href="#smooth-bodies" title="Permanent link">&para;</a></h2>
+<h3 id="ringw-d-z00-square32-n20-at00-00"><code>ring(w, d, z=0.0, square=3.2, n=20, at=(0.0, 0.0))</code><a class="headerlink" href="#ringw-d-z00-square32-n20-at00-00" title="Permanent link">&para;</a></h3>
+<p>A line of a sketch: n places round a body at height z, w wide and d deep, for Cage().rows([...], closed=True). square: 2 = an ellipse, 3.2 = a loaf, 5 = a box with round corners, 8 = nearly sharp corners. It starts in the middle of the front (-y) and runs to the right as seen from outside. The places lie closer together where it bends, and rings of the same n fit onto each other: that keeps the sheet calm. n: a multiple of 4.</p>
+<h3 id="ringspath-wide-high-square20-n12-upnone"><code>rings(path, wide, high, square=2.0, n=12, up=None)</code><a class="headerlink" href="#ringspath-wide-high-square20-n12-upnone" title="Permanent link">&para;</a></h3>
+<p>ring()s set across a line in space, one at each of its points, for Cage().rows(rings(...), closed=True): limbs, grips, horns, tanks, hoods, noses. wide, high: across the line and upwards; one number, one for each point, or a function of 0..1 along it. square: 2 = an ellipse, 5 = a box with round corners. up: the direction in which <code>high</code> is measured (None: it turns as little as it can). Close the ends with cap(r[0], flip=True) and cap(r[-1]); a last small ring makes a round end.</p>
+<h3 id="cage"><code>Cage</code><a class="headerlink" href="#cage" title="Permanent link">&para;</a></h3>
+<p>The sketch: places and the faces between them.</p>
+<h3 id="cagefacepoints-stuff-flatfalse-uvnone-looknone"><code>Cage.face(points, stuff='', flat=False, uv=None, look=None)</code><a class="headerlink" href="#cagefacepoints-stuff-flatfalse-uvnone-looknone" title="Permanent link">&para;</a></h3>
+<p>One face with three or more corners, counter-clockwise seen from outside. flat: it stays a plane also where the sheet runs on round beside it.</p>
+<h3 id="cagerowsrows-stuff-closedfalse-flipfalse-flatfalse"><code>Cage.rows(rows, stuff='', closed=False, flip=False, flat=False)</code><a class="headerlink" href="#cagerowsrows-stuff-closedfalse-flipfalse-flatfalse" title="Permanent link">&para;</a></h3>
+<p>Faces between lines of places, each with the same number of points. Seen from outside the lines run to the right and follow each other upwards; if it is the other way round, say flip=True. closed: each line runs back to its start (hulls, limbs). stuff: one, or one for each gap between two lines. Points of a line that fall together make triangles.</p>
+<h3 id="cagecapline-stuff-flipfalse-flattrue"><code>Cage.cap(line, stuff='', flip=False, flat=True)</code><a class="headerlink" href="#cagecapline-stuff-flipfalse-flattrue" title="Permanent link">&para;</a></h3>
+<p>Closes a ring of places with one face.</p>
+<h3 id="cageedgepoints-roundnone"><code>Cage.edge(points, round=None)</code><a class="headerlink" href="#cageedgepoints-roundnone" title="Permanent link">&para;</a></h3>
+<p>The faces' edges along these cage points are crisp. round: radius of their rounding (None: the sheet's own).</p>
+<h3 id="cagesoftpoints"><code>Cage.soft(points)</code><a class="headerlink" href="#cagesoftpoints" title="Permanent link">&para;</a></h3>
+<p>The edges along these cage points stay smooth, however much the faces turn there.</p>
+<h3 id="cagemirroredaxisx-at00"><code>Cage.mirrored(axis='x', at=0.0)</code><a class="headerlink" href="#cagemirroredaxisx-at00" title="Permanent link">&para;</a></h3>
+<p>The sketch and its mirror image. Points on the mirror are shared, and the sheet runs across it without a seam.</p>
+<h3 id="cagewheretest-stuffnone"><code>Cage.where(test, stuff=None)</code><a class="headerlink" href="#cagewheretest-stuffnone" title="Permanent link">&para;</a></h3>
+<p>Changes the stuff of the faces for whose middles test(places) says True; without a stuff only these faces stay.</p>
+<h3 id="cageofpart"><code>Cage.of(part)</code><a class="headerlink" href="#cageofpart" title="Permanent link">&para;</a></h3>
+<p>An original's mesh as a sketch. Its own shading says where it has edges: where its corners' directions break, the new sheet has an edge too.</p>
+<h3 id="sheetcage-sharp500-roundnone-hemnone-corner400-loosenone-tolnone-turn150-fine10"><code>sheet(cage, sharp=50.0, round=None, hem=None, corner=40.0, loose=None, tol=None, turn=15.0, fine=1.0)</code><a class="headerlink" href="#sheetcage-sharp500-roundnone-hemnone-corner400-loosenone-tolnone-turn150-fine10" title="Permanent link">&para;</a></h3>
+<p>The smooth skin over a cage. sharp: faces that meet at more than this angle (degrees) make a crisp edge; edges marked in the cage always do. round: radius of the crisp edges (None: a 1500th of the thing's size). hem: how deep open borders turn in (None: 4 times round; 0: they stay a bare border, for parts that are cut and thickened later). corner: lines that turn by more than this at a cage point have a corner there, below they run through it as a curve. loose: how far the sheet may pass a cage point to stay calm, metres (None: a 4000th of its size; 0: exactly through each). tol: how far the triangles may be off the true sheet, metres. turn: how much it may bend from one to the next, degrees; 8 gives calmer reflections on polished show pieces, for more triangles. fine: 2 = solved on a net twice as fine, for cages with small detail.</p>
+<h2 id="working-on-a-surface">Working on a surface<a class="headerlink" href="#working-on-a-surface" title="Permanent link">&para;</a></h2>
+<h3 id="groundpart-look0--1-0-atnone-up0-0-1-turn00"><code>ground(part, look=(0, -1, 0), at=None, up=(0, 0, 1), turn=0.0)</code><a class="headerlink" href="#groundpart-look0--1-0-atnone-up0-0-1-turn00" title="Permanent link">&para;</a></h3>
+<p>A drawing board on the side of the part that looks towards <code>look</code> ((0, -1, 0) its front, (1, 0, 0) its +x side, (0, 0, 1) its top). at: the place in space whose picture on the board is (0, 0), else the middle of that side. Draw on it flat and small; the board does not stretch what it lays onto steep places.</p>
+<h3 id="landpart-at-towards0-1-0-up0-0-1-turn00"><code>land(part, at, towards=(0, 1, 0), up=(0, 0, 1), turn=0.0)</code><a class="headerlink" href="#landpart-at-towards0-1-0-up0-0-1-turn00" title="Permanent link">&para;</a></h3>
+<p>The place where a ray from <code>at</code> along <code>towards</code> first meets the part. The place's z looks out of the surface, its y goes <code>up</code>.</p>
+<h3 id="nearestpart-at-up0-0-1-turn00"><code>nearest(part, at, up=(0, 0, 1), turn=0.0)</code><a class="headerlink" href="#nearestpart-at-up0-0-1-turn00" title="Permanent link">&para;</a></h3>
+<p>The place on the part that is nearest to <code>at</code>.</p>
+<h3 id="alongpart-line-nnone-stepnone-looknone-upnone-inset00"><code>along(part, line, n=None, step=None, look=None, up=None, inset=0.0)</code><a class="headerlink" href="#alongpart-line-nnone-stepnone-looknone-upnone-inset00" title="Permanent link">&para;</a></h3>
+<p>Places at even distances along a line on (or near) the surface: rows of rivets, stitches, studs. The y of each place runs along the line, unless <code>up</code> is given. n places, or one about every <code>step</code> metres; inset: how far the first and the last stand from the line's ends.</p>
+<h3 id="aroundpart-at0-0-0-out0-0-1-nearnone"><code>around(part, at=(0, 0, 0), out=(0, 0, 1), near=None)</code><a class="headerlink" href="#aroundpart-at0-0-0-out0-0-1-nearnone" title="Permanent link">&para;</a></h3>
+<p>The line where a flat plane cuts the surface: all the way round a body for a belt, a seam, a groove, a row of rivets. The plane runs through <code>at</code> and looks along <code>out</code>: around(body, (0, 0, 0.2)) is the line at height 0.2. The longest one, or the one closest to the place <code>near</code>. It runs counter-clockwise seen from the tip of <code>out</code>; closed ones end where they start.</p>
+<h3 id="placeat0-0-0-out0-0-1-up0-0-1"><code>place(at=(0, 0, 0), out=(0, 0, 1), up=(0, 0, 1))</code><a class="headerlink" href="#placeat0-0-0-out0-0-1-up0-0-1" title="Permanent link">&para;</a></h3>
+<p>A place in space: <code>out</code> is where the part's z goes, <code>up</code> where its y goes as far as it can (a lamp on a wall: out=(0, -1, 0)).</p>
+<h3 id="presspart-line-profile-endsnone-roundnone-stuffnone-innernone-reachnone-looknone"><code>press(part, line, profile, ends=None, round=None, stuff=None, inner=None, reach=None, look=None)</code><a class="headerlink" href="#presspart-line-profile-endsnone-roundnone-stuffnone-innernone-reachnone-looknone" title="Permanent link">&para;</a></h3>
+<p>Presses a profile along a line into (or out of) the surface. line: places on or near it; when the last is the first, the line is closed. profile: (distance to the left of the line, height) from right to left: groove(), bead(), crest(), step(), or your own points. Beyond its last point everything on that side keeps the last height: a closed line drawn counter-clockwise with step(-0.004) is a sunk panel. ends: an open line runs out over this length; None: it stops round, like a milled slot (or simply runs over the border of the part). round: radius of the profile's corners (None: a small one, 0: sharp). stuff: what the pressed band is made of, or (name, from distance, to distance); inner: what everything beyond the profile is made of. reach: how far from the surface the line may lie, and how thick the thing must be for its other side to be left alone. look: only sides that face this way.</p>
+<h3 id="groovewide-deep-floor00"><code>groove(wide, deep, floor=0.0)</code><a class="headerlink" href="#groovewide-deep-floor00" title="Permanent link">&para;</a></h3>
+<p>A pressed line: V-shaped, or with a flat floor (floor: its width).</p>
+<h3 id="beadwide-high"><code>bead(wide, high)</code><a class="headerlink" href="#beadwide-high" title="Permanent link">&para;</a></h3>
+<p>A raised half-round line: stiffening ribs, piping, weld seams.</p>
+<h3 id="cresthigh-left-right"><code>crest(high, left, right)</code><a class="headerlink" href="#cresthigh-left-right" title="Permanent link">&para;</a></h3>
+<p>A crisp character line: the surface rises softly from both sides towards the line and turns sharply on it.</p>
+<h3 id="stephigh-wide00"><code>step(high, wide=0.0)</code><a class="headerlink" href="#stephigh-wide00" title="Permanent link">&para;</a></h3>
+<p>What lies left of the line (inside a closed one, drawn counter-clockwise) stands <code>high</code> metres higher, or lower when it is negative. wide: width of the slope.</p>
+<h3 id="seampart-line-wide0004-deepnone-roundnone-stuffnone-more"><code>seam(part, line, wide=0.004, deep=None, round=None, stuff=None, **more)</code><a class="headerlink" href="#seampart-line-wide0004-deepnone-roundnone-stuffnone-more" title="Permanent link">&para;</a></h3>
+<p>A real gap along a line: round a door, a lid, a hatch, between two plates. deep: how far down one can look into it (else three times its width).</p>
+<h3 id="cutpart-line-reachnone-looknone"><code>cut(part, line, reach=None, look=None)</code><a class="headerlink" href="#cutpart-line-reachnone-looknone" title="Permanent link">&para;</a></h3>
+<p>Cuts a part along a closed line, or a line from border to border. Gives (what lies outside or to the right of the line, what lies inside or to its left). The first is a sheet with an opening; the second the piece that was in it, to be sunk, hinged, or left away.</p>
+<h3 id="punchpart-g-outline-deepnone"><code>punch(part, g, outline, deep=None)</code><a class="headerlink" href="#punchpart-g-outline-deepnone" title="Permanent link">&para;</a></h3>
+<p>Cuts straight in, like a cookie cutter: outline is a flat drawing on the ground g, and everything in it is cut out, over steps, ribs and pressed panels, down to <code>deep</code> metres below the lowest place of the surface there. Gives (what lies outside, what lay inside), as cut() does.</p>
+<h3 id="rimspart-nearnone"><code>rims(part, near=None)</code><a class="headerlink" href="#rimspart-nearnone" title="Permanent link">&para;</a></h3>
+<p>The borders of a part, the longest first; near: only the one closest to this place.</p>
+<h3 id="thickpart-t-roundtrue-innernone"><code>thick(part, t, round=True, inner=None)</code><a class="headerlink" href="#thickpart-t-roundtrue-innernone" title="Permanent link">&para;</a></h3>
+<p>Gives a sheet its thickness inwards: the back, and a (rounded) border all round. inner: what the back is made of, if not the same.</p>
+<h3 id="movepart-to-tolnone-turn90-rounds12"><code>move(part, to, tol=None, turn=9.0, rounds=12)</code><a class="headerlink" href="#movepart-to-tolnone-turn90-rounds12" title="Permanent link">&para;</a></h3>
+<p>Moves every place of a part: <code>to(places)</code> gives the new ones, (n, 3) for (n, 3). Triangles are divided where the new shape is round, and the surface looks the right way afterwards. For bends, twists, bulges, tapers of your own.</p>
+<h3 id="overpart-g-tolnone"><code>over(part, g, tol=None)</code><a class="headerlink" href="#overpart-g-tolnone" title="Permanent link">&para;</a></h3>
+<p>Lays a flat-built part onto a ground: its x and y are places on the drawing board, its z is the height above the surface.</p>
+<h3 id="wrappedpart-r-axisy"><code>wrapped(part, r, axis='y')</code><a class="headerlink" href="#wrappedpart-r-axisy" title="Permanent link">&para;</a></h3>
+<p>Bends a flat-built part (z up) round a cylinder of radius r, so that it lies on its outside: labels on a bottle, plates on a barrel. axis: the direction that stays straight, "y" or "x". Lengths along the bend stay true. The origin stays where it is; the middle of the cylinder lies at z = -r.</p>
+<h3 id="lighterpart-tolnone-turn20-farnone-rounds40-oldnone"><code>lighter(part, tol=None, turn=2.0, far=None, rounds=40, old=None)</code><a class="headerlink" href="#lighterpart-tolnone-turn20-farnone-rounds40-oldnone" title="Permanent link">&para;</a></h3>
+<p>The same part with the triangles it needs. A corner goes when the surface stays within <code>tol</code> metres of it (None: a quarter of detail()) and its direction within <code>turn</code> degrees. Corners on an edge, a border or a change of material go only along that line and only where it is straight; both sides go together, so nothing opens. far: no side gets longer than this. old: places (n, 3) that must stay.</p>
+<h2 id="ready-made-details">Ready-made details<a class="headerlink" href="#ready-made-details" title="Permanent link">&para;</a></h2>
+<h3 id="boltd-kindhex-highnone-washerfalse-turn170"><code>bolt(d, kind='hex', high=None, washer=False, turn=17.0)</code><a class="headerlink" href="#boltd-kindhex-highnone-washerfalse-turn170" title="Permanent link">&para;</a></h3>
+<p>The head of a screw or bolt; d: width of the head. kind: "hex", "socket" (hexagon hole), "cross" (Phillips), "slot", "dome" (a plain round head), "square". high: of the head. washer: with one under it. turn: degrees it is turned; a row of screws looks real when each stands differently.</p>
+<h3 id="buttonoutline-high0004-gap00008-domenone-stuffplastic"><code>button(outline, high=0.004, gap=0.0008, dome=None, stuff='plastic')</code><a class="headerlink" href="#buttonoutline-high0004-gap00008-domenone-stuffplastic" title="Permanent link">&para;</a></h3>
+<p>A push button of any outline in its sunk ring. high: how far it stands out.</p>
+<h3 id="cellsoutline-step-wire-kindhex-turn00"><code>cells(outline, step, wire, kind='hex', turn=0.0)</code><a class="headerlink" href="#cellsoutline-step-wire-kindhex-turn00" title="Permanent link">&para;</a></h3>
+<p>The holes of a pattern that fills an outline: "hex" (honeycomb), "square", "diamond", "round", "bricks" (long slots). step: from hole to hole, wire: what stays between them.</p>
+<h3 id="clampr-wide-thicknone"><code>clamp(r, wide, thick=None)</code><a class="headerlink" href="#clampr-wide-thicknone" title="Permanent link">&para;</a></h3>
+<p>A pipe clip round a pipe of radius r that runs along x on the surface z = 0: a band with two screwed feet.</p>
+<h3 id="cushionoutline-high-piping00-seams-stepnone"><code>cushion(outline, high, piping=0.0, seams=(), step=None)</code><a class="headerlink" href="#cushionoutline-high-piping00-seams-stepnone" title="Permanent link">&para;</a></h3>
+<p>An upholstered pad that bulges in its middle. piping: radius of the cord round its edge. seams: flat lines over it [(x, y), ...] that pull it in.</p>
+<h3 id="dark_roomg-outline-deep005-stuffdark-grow0002"><code>dark_room(g, outline, deep=0.05, stuff='dark', grow=0.002)</code><a class="headerlink" href="#dark_roomg-outline-deep005-stuffdark-grow0002" title="Permanent link">&para;</a></h3>
+<p>The closed inside behind an opening that was cut into a surface with <code>outline</code> on the ground g: walls that go straight in, and a floor. Every opening needs one, or one looks through the back of the thing.</p>
+<h3 id="fanr-blades5-hub025-pitch280-deepnone-thicknone"><code>fan(r, blades=5, hub=0.25, pitch=28.0, deep=None, thick=None)</code><a class="headerlink" href="#fanr-blades5-hub025-pitch280-deepnone-thicknone" title="Permanent link">&para;</a></h3>
+<p>Fan or propeller blades round a hub. hub: its radius as a share of r. pitch: degrees the blades are turned at their tips (steeper towards the hub).</p>
+<h3 id="finsw-d-high-n-thicknone-basenone"><code>fins(w, d, high, n, thick=None, base=None)</code><a class="headerlink" href="#finsw-d-high-n-thicknone-basenone" title="Permanent link">&para;</a></h3>
+<p>A finned block (coolers, motors): n upright fins along y on a plate w x d.</p>
+<h3 id="flanger-thick-bolts6-bore00-dnone-share078"><code>flange(r, thick, bolts=6, bore=0.0, d=None, share=0.78)</code><a class="headerlink" href="#flanger-thick-bolts6-bore00-dnone-share078" title="Permanent link">&para;</a></h3>
+<p>A round plate with a ring of bolts: pipe ends, covers, bearings. d: width of the bolt heads; share: how far out they stand.</p>
+<h3 id="frameoutline-wide-high-roundnone-inwardsfalse-lip00"><code>frame(outline, wide, high, round=None, inwards=False, lip=0.0)</code><a class="headerlink" href="#frameoutline-wide-high-roundnone-inwardsfalse-lip00" title="Permanent link">&para;</a></h3>
+<p>A raised border round an outline: window frames, bezels, seals, trims. It lies outside the outline, or inside it with inwards=True. round: radius of its two upper edges. lip: an inner step this wide, half as high, that a pane lies on.</p>
+<h3 id="gauger-ticks11-span2700-value035-highnone-facepaint_white-marksplastic-numbers"><code>gauge(r, ticks=11, span=270.0, value=0.35, high=None, face='paint_white', marks='plastic', numbers=())</code><a class="headerlink" href="#gauger-ticks11-span2700-value035-highnone-facepaint_white-marksplastic-numbers" title="Permanent link">&para;</a></h3>
+<p>A round dial: rim, face, raised ticks, a needle and glass over it. value: where the needle stands, 0 to 1. numbers: words for the large ticks, such as (0, 2, 4, 6).</p>
+<h3 id="gearteeth-r-thick-borenone-spokes0-hubnone"><code>gear(teeth, r, thick, bore=None, spokes=0, hub=None)</code><a class="headerlink" href="#gearteeth-r-thick-borenone-spokes0-hubnone" title="Permanent link">&para;</a></h3>
+<p>A spur gear; r: radius at the middle of the teeth. spokes: with openings between so many arms. bore: radius of the hole, hub: of the raised boss round it.</p>
+<h3 id="grilleoutline-step-wire-thick-kindhex-bordernone-turn00-roundnone"><code>grille(outline, step, wire, thick, kind='hex', border=None, turn=0.0, round=None)</code><a class="headerlink" href="#grilleoutline-step-wire-thick-kindhex-bordernone-turn00-roundnone" title="Permanent link">&para;</a></h3>
+<p>A flat piece with a pattern of real holes up to its edge: "hex" (honeycomb), "square", "diamond", "round" (perforated sheet), "bricks". step: from hole to hole, wire: what stays between them, border: width of the solid edge.</p>
+<h3 id="handlelong-high-r-feetnone-screwstrue"><code>handle(long, high, r, feet=None, screws=True)</code><a class="headerlink" href="#handlelong-high-r-feetnone-screwstrue" title="Permanent link">&para;</a></h3>
+<p>A bow handle along x: a round bar that stands <code>high</code> over the surface, on two round feet. r: radius of the bar.</p>
+<h3 id="hingelong-r-leaf00-parts3"><code>hinge(long, r, leaf=0.0, parts=3)</code><a class="headerlink" href="#hingelong-r-leaf00-parts3" title="Permanent link">&para;</a></h3>
+<p>A hinge along x: its pin with the knuckles; leaf: width of the two plates with their screws (0: none). r: radius of the knuckles.</p>
+<h3 id="knobr-high-ribs0-pointerfalse-skirt00"><code>knob(r, high, ribs=0, pointer=False, skirt=0.0)</code><a class="headerlink" href="#knobr-high-ribs0-pointerfalse-skirt00" title="Permanent link">&para;</a></h3>
+<p>A turning knob. ribs: how many grips it has round it (0: smooth). pointer: with a white line that shows where it stands. skirt: width of the thin disc under it.</p>
+<h3 id="lampr-deepnone-lenslens_clear-ribs7-bezelchrome-bulblit-domenone-shell"><code>lamp(r, deep=None, lens='lens_clear', ribs=7, bezel='chrome', bulb='lit', dome=None, shell='')</code><a class="headerlink" href="#lampr-deepnone-lenslens_clear-ribs7-bezelchrome-bulblit-domenone-shell" title="Permanent link">&para;</a></h3>
+<p>A round lamp with its inside: rim, mirror bowl, bulb and a ribbed glass over it. It reaches <code>deep</code> metres below the surface: cut an opening of radius r first. lens: "lens_clear", "lens_amber", "lens_red" or your own; bulb: "lit" or "glass"; ribs: on the back of the glass. shell: a stuff for a closed housing behind it, for a lamp that stands free.</p>
+<h3 id="letterstext-high-thick-weight017-roundnone-space10"><code>letters(text, high, thick, weight=0.17, round=None, space=1.0)</code><a class="headerlink" href="#letterstext-high-thick-weight017-roundnone-space10" title="Permanent link">&para;</a></h3>
+<p>Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + &amp; ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high.</p>
+<h3 id="nutd-highnone-turn110"><code>nut(d, high=None, turn=11.0)</code><a class="headerlink" href="#nutd-highnone-turn110" title="Permanent link">&para;</a></h3>
+<p>A hexagon nut on the end of its thread; d: width over the flats.</p>
+<h3 id="rivetd-highnone"><code>rivet(d, high=None)</code><a class="headerlink" href="#rivetd-highnone" title="Permanent link">&para;</a></h3>
+<p>The round head of a rivet, light: rows of hundreds are fine.</p>
+<h3 id="slatsoutline-step-thick-wide-lean300-turn00"><code>slats(outline, step, thick, wide, lean=30.0, turn=0.0)</code><a class="headerlink" href="#slatsoutline-step-thick-wide-lean300-turn00" title="Permanent link">&para;</a></h3>
+<p>Louvres that fill an outline from edge to edge, level ones or turned by <code>turn</code> degrees. step: from slat to slat; thick, wide: of one slat; lean: degrees it is tilted, so that one looks onto it and not between them (90 = flat like a shutter). They stand on z = 0; put a frame() round them and a dark_room behind.</p>
+<h3 id="stitchesplaces-long-rnone"><code>stitches(places, long, r=None)</code><a class="headerlink" href="#stitchesplaces-long-rnone" title="Permanent link">&para;</a></h3>
+<p>One short thread on each place, along its y: seams on leather, canvas, sails. Get the places with along(part, line, step=...).</p>
+<h3 id="switchlong003-uptrue"><code>switch(long=0.03, up=True)</code><a class="headerlink" href="#switchlong003-uptrue" title="Permanent link">&para;</a></h3>
+<p>A toggle switch: nut, collar and a lever that points up (or down).</p>
+<h3 id="threadd-long-pitchnone"><code>thread(d, long, pitch=None)</code><a class="headerlink" href="#threadd-long-pitchnone" title="Permanent link">&para;</a></h3>
+<p>A threaded rod.</p>
+<h3 id="tyrer-wide-rim-treadroad-blocks44"><code>tyre(r, wide, rim, tread='road', blocks=44)</code><a class="headerlink" href="#tyrer-wide-rim-treadroad-blocks44" title="Permanent link">&para;</a></h3>
+<p>A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about and slits at the shoulders), "blocks" (off-road, tractor), "slick".</p>
+<h3 id="valve_wheelr-spokes5-barnone-highnone"><code>valve_wheel(r, spokes=5, bar=None, high=None)</code><a class="headerlink" href="#valve_wheelr-spokes5-barnone-highnone" title="Permanent link">&para;</a></h3>
+<p>A hand wheel on its spindle.</p>
+<h3 id="washerd-hole-thicknone"><code>washer(d, hole, thick=None)</code><a class="headerlink" href="#washerd-hole-thicknone" title="Permanent link">&para;</a></h3>
+<p>A flat ring. d: outer, hole: inner diameter.</p>
+<h3 id="wheelr-wide-rimnone-spokes5-kindcast-treadroad-nuts5-stuffaluminium"><code>wheel(r, wide, rim=None, spokes=5, kind='cast', tread='road', nuts=5, stuff='aluminium')</code><a class="headerlink" href="#wheelr-wide-rimnone-spokes5-kindcast-treadroad-nuts5-stuffaluminium" title="Permanent link">&para;</a></h3>
+<p>A whole wheel round the z axis, its outer side at +z, its middle at z = 0. rim: radius of the metal wheel. kind: "cast" (spokes of one piece), "steel" (a pressed disc with round holes), "wire" (bicycle, old cars), "wood" (a cart: no tyre but an iron band). Onto the axle of a car: .turn(90, "y") makes its outer side look to +x.</p>
+<h2 id="a-parts-own-methods">A part's own methods<a class="headerlink" href="#a-parts-own-methods" title="Permanent link">&para;</a></h2>
+<h3 id="part"><code>Part</code><a class="headerlink" href="#part" title="Permanent link">&para;</a></h3>
+<p>A piece of a mesh, made of one or more stuffs. Every method gives a new part and leaves this one as it is; a + b is both. part.lo, part.hi, part.size, part.middle: its box; part.triangles: how many.</p>
+<h3 id="partpickstuffs"><code>Part.pick(*stuffs)</code><a class="headerlink" href="#partpickstuffs" title="Permanent link">&para;</a></h3>
+<p>Only what is made of these.</p>
+<h3 id="partwheretest"><code>Part.where(test)</code><a class="headerlink" href="#partwheretest" title="Permanent link">&para;</a></h3>
+<p>Only the triangles for whose middles test(places) says True: where(lambda p: p[:, 2] &gt; 0.1)</p>
+<h3 id="partofstuff"><code>Part.of(stuff)</code><a class="headerlink" href="#partofstuff" title="Permanent link">&para;</a></h3>
+<p>Says what it is made of. A name is for everything that has none yet; {"steel": "brass"} changes one into another.</p>
+<h3 id="parttintcolour"><code>Part.tint(colour)</code><a class="headerlink" href="#parttintcolour" title="Permanent link">&para;</a></h3>
+<p>Multiplies the colour: one (r, g, b), or a function of the places that gives one for each (dirt towards the ground).</p>
+<h3 id="partpictureturn00-shift00-00-scale10"><code>Part.picture(turn=0.0, shift=(0.0, 0.0), scale=1.0)</code><a class="headerlink" href="#partpictureturn00-shift00-00-scale10" title="Permanent link">&para;</a></h3>
+<p>Turns (degrees), shifts (metres) and scales the picture on it: wood that runs the other way, two planks that do not look the same.</p>
+<h3 id="partputm"><code>Part.put(M)</code><a class="headerlink" href="#partputm" title="Permanent link">&para;</a></h3>
+<p>Moved by a 4 x 4 (or 3 x 4) matrix.</p>
+<h3 id="partmovex00-y00-z00"><code>Part.move(x=0.0, y=0.0, z=0.0)</code><a class="headerlink" href="#partmovex00-y00-z00" title="Permanent link">&para;</a></h3>
+<p>move(x, y, z), move(z=0.2) or move((x, y, z))</p>
+<h3 id="partturndeg-axisz-about0-0-0"><code>Part.turn(deg, axis='z', about=(0, 0, 0))</code><a class="headerlink" href="#partturndeg-axisz-about0-0-0" title="Permanent link">&para;</a></h3>
+<p>Turned round an axis ('x', 'y', 'z' or a direction) that runs through <code>about</code>.</p>
+<h3 id="partmirroraxisx-at00"><code>Part.mirror(axis='x', at=0.0)</code><a class="headerlink" href="#partmirroraxisx-at00" title="Permanent link">&para;</a></h3>
+<p>The mirror image alone; <code>at</code>: where the mirror stands.</p>
+<h3 id="partbothaxisx-at00"><code>Part.both(axis='x', at=0.0)</code><a class="headerlink" href="#partbothaxisx-at00" title="Permanent link">&para;</a></h3>
+<p>This and its mirror image.</p>
+<h3 id="partonwhere"><code>Part.on(where)</code><a class="headerlink" href="#partonwhere" title="Permanent link">&para;</a></h3>
+<p>Set onto a place, or one copy onto each place of a list: its own z points out of the surface.</p>
+<h3 id="partrown-step"><code>Part.row(n, step)</code><a class="headerlink" href="#partrown-step" title="Permanent link">&para;</a></h3>
+<p>n copies, each one <code>step</code> = (x, y, z) further.</p>
+<h3 id="partroundn-axisz-about0-0-0-first00-span3600"><code>Part.round(n, axis='z', about=(0, 0, 0), first=0.0, span=360.0)</code><a class="headerlink" href="#partroundn-axisz-about0-0-0-first00-span3600" title="Permanent link">&para;</a></h3>
+<p>n copies round an axis, spread over <code>span</code> degrees (less than 360: the last one stands at its end).</p>
+<h3 id="partflip"><code>Part.flip()</code><a class="headerlink" href="#partflip" title="Permanent link">&para;</a></h3>
+<p>Turned inside out.</p>
+<h3 id="partsmoothangle400"><code>Part.smooth(angle=40.0)</code><a class="headerlink" href="#partsmoothangle400" title="Permanent link">&para;</a></h3>
+<p>Works out anew which way the surface looks: round over every edge that turns less than <code>angle</code> degrees, crisp over the others.</p>
+<h3 id="partone"><code>Part.one()</code><a class="headerlink" href="#partone" title="Permanent link">&para;</a></h3>
+<p>One net for each stuff.</p>
+<h3 id="partoverpart-g-tolnone"><code>Part.over(part, g, tol=None)</code><a class="headerlink" href="#partoverpart-g-tolnone" title="Permanent link">&para;</a></h3>
+<p>Lays a flat-built part onto a ground: its x and y are places on the drawing board, its z is the height above the surface.</p>
+<h3 id="partwrappedpart-r-axisy"><code>Part.wrapped(part, r, axis='y')</code><a class="headerlink" href="#partwrappedpart-r-axisy" title="Permanent link">&para;</a></h3>
+<p>Bends a flat-built part (z up) round a cylinder of radius r, so that it lies on its outside: labels on a bottle, plates on a barrel. axis: the direction that stays straight, "y" or "x". Lengths along the bend stay true. The origin stays where it is; the middle of the cylinder lies at z = -r.</p>
+<h2 id="for-tools-of-your-own">For tools of your own<a class="headerlink" href="#for-tools-of-your-own" title="Permanent link">&para;</a></h2>
+<h3 id="netp-n-t-uvnone-stuff-cnone"><code>Net(P, N, T, UV=None, stuff='', C=None)</code><a class="headerlink" href="#netp-n-t-uvnone-stuff-cnone" title="Permanent link">&para;</a></h3>
+<p>The triangles of one stuff as arrays: P places, N which way the surface looks, T corners of the triangles (counter-clockwise from outside), UV metres on the picture, C tint.</p>
+<h3 id="soup"><code>Soup()</code><a class="headerlink" href="#soup" title="Permanent link">&para;</a></h3>
+<p>Loose triangles, to be finished into a part: the inside of the tools, and of tools of your own.</p>
+<h3 id="surfacepart"><code>Surface(part)</code><a class="headerlink" href="#surfacepart" title="Permanent link">&para;</a></h3>
+<p>All triangles of a part, ready to be asked.</p>
+<h3 id="joinparts"><code>join(*parts)</code><a class="headerlink" href="#joinparts" title="Permanent link">&para;</a></h3>
+<p>All of them as one part; lists are fine too.</p>
+<h3 id="unita-axis-1"><code>unit(a, axis=-1)</code><a class="headerlink" href="#unita-axis-1" title="Permanent link">&para;</a></h3>
+<p>The same directions, each 1 long.</p>
+<h2 id="ready-materials">Ready materials<a class="headerlink" href="#ready-materials" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+<th>Colour (linear)</th>
+<th>Roughness</th>
+<th>Metal</th>
+<th>Coat</th>
+<th>Clear</th>
+<th>Glow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grey</code></td>
+<td>plain grey, for what has no material yet</td>
+<td>0.26, 0.26, 0.25</td>
+<td>0.55</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>paint</code></td>
+<td>red paint under a clear coat</td>
+<td>0.27, 0.016, 0.0097</td>
+<td>0.38</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>paint_white</code></td>
+<td>white paint under a clear coat</td>
+<td>0.69, 0.69, 0.64</td>
+<td>0.4</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>paint_dark</code></td>
+<td>nearly black paint under a clear coat</td>
+<td>0.017, 0.02, 0.024</td>
+<td>0.4</td>
+<td>0</td>
+<td>0.8</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>enamel</code></td>
+<td>dull green machine paint</td>
+<td>0.11, 0.15, 0.076</td>
+<td>0.55</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>steel</code></td>
+<td>bare brushed steel</td>
+<td>0.38, 0.38, 0.39</td>
+<td>0.34</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>cast</code></td>
+<td>rough cast iron or aluminium</td>
+<td>0.21, 0.21, 0.22</td>
+<td>0.6</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>dark_steel</code></td>
+<td>blackened steel, screws</td>
+<td>0.098, 0.1, 0.11</td>
+<td>0.4</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>chrome</code></td>
+<td>polished chrome</td>
+<td>0.67, 0.68, 0.69</td>
+<td>0.06</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>aluminium</code></td>
+<td>light metal, wheels, frames</td>
+<td>0.58, 0.59, 0.6</td>
+<td>0.3</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>brass</code></td>
+<td>brass</td>
+<td>0.58, 0.35, 0.076</td>
+<td>0.28</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>copper</code></td>
+<td>copper</td>
+<td>0.48, 0.16, 0.078</td>
+<td>0.3</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gold</code></td>
+<td>gold</td>
+<td>0.76, 0.45, 0.05</td>
+<td>0.2</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>plastic</code></td>
+<td>black plastic</td>
+<td>0.014, 0.014, 0.016</td>
+<td>0.5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>plastic_grey</code></td>
+<td>grey plastic</td>
+<td>0.15, 0.16, 0.17</td>
+<td>0.5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>rubber</code></td>
+<td>black rubber: tyres, seals, hoses</td>
+<td>0.008, 0.008, 0.008</td>
+<td>0.85</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>leather</code></td>
+<td>brown leather</td>
+<td>0.044, 0.023, 0.014</td>
+<td>0.6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>cloth</code></td>
+<td>dark cloth</td>
+<td>0.047, 0.051, 0.061</td>
+<td>0.95</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>wood</code></td>
+<td>plain wood</td>
+<td>0.19, 0.089, 0.033</td>
+<td>0.6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>glass</code></td>
+<td>clear glass</td>
+<td>0.0037, 0.0056, 0.006</td>
+<td>0.02</td>
+<td>0</td>
+<td>0</td>
+<td>0.85</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>glass_dark</code></td>
+<td>dark window glass</td>
+<td>0.0015, 0.0018, 0.0021</td>
+<td>0.02</td>
+<td>0</td>
+<td>0</td>
+<td>0.45</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>lens_red</code></td>
+<td>red lamp glass</td>
+<td>0.39, 0.004, 0.0024</td>
+<td>0.05</td>
+<td>0</td>
+<td>0</td>
+<td>0.35</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>lens_amber</code></td>
+<td>orange lamp glass</td>
+<td>0.64, 0.13, 0.003</td>
+<td>0.05</td>
+<td>0</td>
+<td>0</td>
+<td>0.35</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>lens_clear</code></td>
+<td>clear lamp glass</td>
+<td>0.62, 0.67, 0.7</td>
+<td>0.03</td>
+<td>0</td>
+<td>0</td>
+<td>0.8</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td>a mirror; the bowl of a lamp</td>
+<td>0.79, 0.8, 0.81</td>
+<td>0.02</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>lit</code></td>
+<td>a lamp that is on</td>
+<td>1, 0.87, 0.63</td>
+<td>0.5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>dark</code></td>
+<td>the inside of dark rooms behind openings</td>
+<td>0.0018, 0.0018, 0.0018</td>
+<td>0.95</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../mcp/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MCP server">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                MCP server
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../models/" class="md-footer__link md-footer__link--next" aria-label="Next: Fences, nets and gratings">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Fences, nets and gratings
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Patina by Kim2091 (Sparkles), under the Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/Kim2091/patina-toolset/releases" target="_blank" rel="noopener" title="Releases" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://ko-fi.com/kim20913944" target="_blank" rel="noopener" title="Support Patina on Ko-fi" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.patreon.com/c/sparkles1/membership" target="_blank" rel="noopener" title="Support Patina on Patreon" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.kim2091.art/" target="_blank" rel="noopener" title="Website of Kim2091" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
