@@ -2404,6 +2404,9 @@ is reused at every render size; <code>layout.density_at(size)</code> is the nomi
 <li><strong>xatlas</strong> is the <code>xatlas</code> package 0.0.11 from PyPI (Python bindings by Markus Worchel around
   Jonathan Young's xatlas), MIT licence for both, so it fits the Apache-2.0 main package. Wheels exist up to
   CPython 3.13, the project's pinned Python.</li>
+<li><strong>Units.</strong> xatlas ignores triangles under about 1.2e-7 square units. It is given millimetres, so that this is far
+  below anything visible (in metres it was 0.12 mm², and small bolts lost their texture). Triangles without any area
+  still get no place: <code>tri_island</code> 0.</li>
 <li><strong>Boundaries.</strong> Before xatlas sees the mesh, triangles are split into face groups: two triangles stay
   together only if they share an edge by vertex index (split vertices already differ across a sharp edge),
   have the same part and material, and the edge is not on the sharp-edge list. Each group goes to xatlas
@@ -2424,7 +2427,8 @@ is reused at every render size; <code>layout.density_at(size)</code> is the nomi
   <code>2 * padding + 1</code> gutter texels apart (measured on every test mesh; a test pins it).</li>
 <li><strong>Texel density</strong> is texels per metre at the pack resolution. Given, every chart is scaled to it, and
   if the islands do not fit one atlas square the pack fails with E432, whose hint names the largest
-  density that fits. Left out, the largest density that fits is found by bisection over the stage 2
+  density that fits. xatlas shrinks an island larger than the square without a word, so the packed edges are
+  measured: a shrunken island does not fit. Left out, the largest density that fits is found by bisection over the stage 2
   pack. Each island's own density, <code>sqrt(uv_area_texels / area_m2)</code>, is reported with its ratio to the
   nominal one; an island more than 20% off is W320 (islands under 64 texels are not checked, because
   xatlas gives every chart a minimum size).</li>
