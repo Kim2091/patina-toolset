@@ -16,6 +16,7 @@ every render (``EvalResult.adapter``). The ``nvidia-smi`` VRAM guard
 
 Only the Vulkan backend is enumerated (`set_instance_extras(backends=["Vulkan"])`),
 which also hides the llvmpipe OpenGL adapter that would otherwise appear twice.
+On macOS only Metal is enumerated instead; there is no CPU adapter there.
 
 When ``cpu`` is requested we also set ``VK_LOADER_DRIVERS_SELECT=*lvp*`` before
 the Vulkan instance exists, so the NVIDIA driver is never loaded at all. That keeps
@@ -32,6 +33,7 @@ explicitly so a change in wgpu-py cannot lower them silently.
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 
 ENV_VAR = "PATINA_DEVICE"
@@ -101,7 +103,7 @@ def _configure_instance(spec: str) -> None:
         os.environ["VK_LOADER_DRIVERS_SELECT"] = "*lvp*"
     from wgpu.backends.wgpu_native.extras import set_instance_extras
 
-    set_instance_extras(backends=["Vulkan"])
+    set_instance_extras(backends=["Metal" if sys.platform == "darwin" else "Vulkan"])
     _instance_configured = True
 
 
