@@ -1389,6 +1389,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-clean-red-brick-wall-two-firings-thin-joints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A clean red brick wall (two firings, thin joints)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-rustic-brick-wall-torn-skin-iron-spots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rustic brick wall (torn skin, iron spots)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1658,17 +1680,6 @@
     <span class="md-ellipsis">
       
         Split slate (thin sheets, rusty films)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#salvaged-bricks-chipped-folded-spalled-no-two-alike" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Salvaged bricks (chipped, folded, spalled, no two alike)
       
     </span>
   </a>
@@ -3119,6 +3130,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-clean-red-brick-wall-two-firings-thin-joints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A clean red brick wall (two firings, thin joints)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-rustic-brick-wall-torn-skin-iron-spots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A rustic brick wall (torn skin, iron spots)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3388,17 +3421,6 @@
     <span class="md-ellipsis">
       
         Split slate (thin sheets, rusty films)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#salvaged-bricks-chipped-folded-spalled-no-two-alike" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Salvaged bricks (chipped, folded, spalled, no two alike)
       
     </span>
   </a>
@@ -4008,13 +4030,15 @@
 
 
 <h1 id="cookbook">Cookbook<a class="headerlink" href="#cookbook" title="Permanent link">&para;</a></h1>
-<p>The 20 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets/</a>: copy one and
+<p>The 22 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets/</a>: copy one and
 change it. Each picture shows raking light, a lit ball, the colour alone, and the material repeated.</p>
 <p>Below them, under <a href="#more-tricks">more tricks</a>, is what we learned from other materials.</p>
 <p>Every recipe checks and renders without a warning (<code>tests/test_cookbook.py</code>). After changing one, make its picture again:
 <code>PATINA_DEVICE=cpu python -m patina.cookbook_gen NAME</code>.</p>
 <ul>
 <li><a href="#an-old-brick-wall-chipped-spotted-smeared">An old brick wall (chipped, spotted, smeared)</a></li>
+<li><a href="#a-clean-red-brick-wall-two-firings-thin-joints">A clean red brick wall (two firings, thin joints)</a></li>
+<li><a href="#a-rustic-brick-wall-torn-skin-iron-spots">A rustic brick wall (torn skin, iron spots)</a></li>
 <li><a href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar">A rough stone wall (broken stones that jut out of ragged mortar)</a></li>
 <li><a href="#weathered-fence-boards-grain-figure-knots-silvered-nails">Weathered fence boards (grain figure, knots, silvered, nails)</a></li>
 <li><a href="#driftwood-and-wood-chips-pieces-that-lie-on-each-other">Driftwood and wood chips (pieces that lie on each other)</a></li>
@@ -4038,8 +4062,18 @@ change it. Each picture shows raking light, a lit ball, the colour alone, and th
 <h2 id="an-old-brick-wall-chipped-spotted-smeared">An old brick wall (chipped, spotted, smeared)<a class="headerlink" href="#an-old-brick-wall-chipped-spotted-smeared" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/old_brick_wall.pat">presets/old_brick_wall.pat</a></p>
 <p><img alt="An old brick wall (chipped, spotted, smeared)" src="old_brick_wall.png" /></p>
-<p><strong>Trick.</strong> Plan, build, then let things come off. <code>ashlar</code> plans the courses with short bricks among the long ones; <code>masonry(id=...)</code> lays and wears every brick by itself. A brick's colour needs a cause: <code>peel_off</code> takes the fired skin off in torn patches (<code>skin.gone</code> shows the redder body), and a second one is the old mortar that still sticks to the faces. Its <code>density</code> keeps it round the rim and leaves some bricks almost covered. A third, tiny one is the crumbs. Each has a crisp torn border, its own roughness and a hair of height. <code>palette</code> only gives every brick its own firing. The close-up grain belongs into the <strong>height</strong>: <code>mix(0.07 * b.height, 0.10 * s.height, m.gap)</code>, bricks and mortar each with their own <code>fine_detail</code>.</p>
-<p><strong>Trap.</strong> Soft clouds of colour on a brick, grey ones above all: nothing in the relief explains them, so they look airbrushed. Mortar with blotches of its own colours looks like lichen. Film as thick as plaster (a big factor on <code>stuck</code> in the height) turns the wall to bark. <code>bricks</code> with a little noise on top: every edge stays ruled and the wall reads as brand new however much dirt is multiplied over it. Do not <code>warp</code> the wall either; that makes rubber.</p>
+<p><strong>Trick.</strong> <code>bricks</code> lays the wall and its mortar in one; <code>variety=1</code> makes salvaged bricks from many houses, <code>smear</code> leaves mortar on their faces. The recipe only gives colours to its masks: smoke in <code>core</code>, pale stripes in <code>band</code>, melted iron in <code>spots</code>, fresh clay in <code>chip</code>, old mortar in <code>film</code>. <code>tile_random(b.piece)</code> gives each brick a number, and the <code>ramp</code> over it is flat in the middle and steep at both ends: most bricks are alike and one in twenty is burnt or pale. Soot and lime bloom come last and run over bricks and joints alike.</p>
+<p><strong>Trap.</strong> The same amount of difference from every brick to the next: real walls have many ordinary bricks and a few odd ones. Odd ones that are too bright: the eye finds them again in every repeat of the texture. Soot that stops at the border of a brick.</p>
+<h2 id="a-clean-red-brick-wall-two-firings-thin-joints">A clean red brick wall (two firings, thin joints)<a class="headerlink" href="#a-clean-red-brick-wall-two-firings-thin-joints" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/red_brick_wall.pat">presets/red_brick_wall.pat</a></p>
+<p><img alt="A clean red brick wall (two firings, thin joints)" src="red_brick_wall.png" /></p>
+<p><strong>Trick.</strong> The same recipe with little of everything: <code>variety=0.5</code>, hardly any <code>smear</code>, a narrow joint, struck a little hollow. Two factors that average 1, <code>mix(dark, pale, b.mottle)</code> and the same with <code>b.speck</code>, keep the clay from being one flat colour: patches of a few centimetres and single grains.</p>
+<p><strong>Trap.</strong> A new wall without any difference between its bricks: it reads as a plastic sheet. Even the cleanest scan has a few pale and overburnt ones.</p>
+<h2 id="a-rustic-brick-wall-torn-skin-iron-spots">A rustic brick wall (torn skin, iron spots)<a class="headerlink" href="#a-rustic-brick-wall-torn-skin-iron-spots" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/rustic_brick_wall.pat">presets/rustic_brick_wall.pat</a></p>
+<p><img alt="A rustic brick wall (torn skin, iron spots)" src="rustic_brick_wall.png" /></p>
+<p><strong>Trick.</strong> <code>torn=0.85</code> is the drag-faced brick: a wire pulled over the wet clay lifts its skin in scabs. <code>spots</code> are iron that melted in the kiln, most of them in the smoky middle, so the same places are darker in <code>core</code> and in <code>spots</code>. The joints lie back (<code>recess=0.55</code>) and keep their shadow.</p>
+<p><strong>Trap.</strong> Spots of one size, spread evenly: they come in groups, with ragged rims, many small and few large.</p>
 <h2 id="a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar">A rough stone wall (broken stones that jut out of ragged mortar)<a class="headerlink" href="#a-rough-stone-wall-broken-stones-that-jut-out-of-ragged-mortar" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/rough_stone_wall.pat">presets/rough_stone_wall.pat</a></p>
 <p><img alt="A rough stone wall (broken stones that jut out of ragged mortar)" src="rough_stone_wall.png" /></p>
@@ -4152,9 +4186,6 @@ change it. Each picture shows raking light, a lit ball, the colour alone, and th
 <h3 id="split-slate-thin-sheets-rusty-films">Split slate (thin sheets, rusty films)<a class="headerlink" href="#split-slate-thin-sheets-rusty-films" title="Permanent link">&para;</a></h3>
 <p><strong>Trick.</strong> The same <code>broken_plates</code>, broken at any angle (<code>stray=1</code>), thinner at the back but not to nothing (<code>tilt=0.5</code>), crisp (<code>worn=0.05</code>). Every sheet has its own shade and gloss (<code>tile_random(f.id)</code>), and the rusty films stop at the edges of some sheets because that shade is mixed into their mask.</p>
 <p><strong>Trap.</strong> Too much relief: slate is a stack of sheets a millimetre or two thick. The same roughness everywhere: the sheets shine differently.</p>
-<h3 id="salvaged-bricks-chipped-folded-spalled-no-two-alike">Salvaged bricks (chipped, folded, spalled, no two alike)<a class="headerlink" href="#salvaged-bricks-chipped-folded-spalled-no-two-alike" title="Permanent link">&para;</a></h3>
-<p><strong>Trick.</strong> Three steps, as for the stone wall below: which brick lies where (<code>tiles</code>, <code>masonry</code> or a <code>layout</code> measured from a photo), what the bricks look like (<code>brick_faces</code>), what fills the joints (<code>fill_joints</code>). Every brick gets its own mix by chance: one is nearly whole, the next is folded, the third has lost its skin. <code>sag</code> lets the mortar hang between the bricks and climb onto their edges. The colour follows the relief: <code>b.chip</code> shows fresher clay where a piece is off, <code>b.holes</code> is darker, <code>j.film</code> is lime that still sticks to the faces, torn by the threshold and left out of the holes.</p>
-<p><strong>Trap.</strong> Turning every knob up: damage reads as damage only beside bricks that are nearly whole. Lime as a soft mask looks sprayed on: cut it with a narrow <code>smoothstep</code>. <code>relief</code> lower than <code>size</code> lays the bricks flat with the mortar.</p>
 <h3 id="windows-sunk-into-a-wall-pillars-that-stand-out">Windows sunk into a wall, pillars that stand out<a class="headerlink" href="#windows-sunk-into-a-wall-pillars-that-stand-out" title="Permanent link">&para;</a></h3>
 <p><strong>Trick.</strong> Plan first, then build. <code>plan</code> says which stone lies where: the courses of the wall, and over them the cut stones of the frames, which <code>recess(surround=..., sill=..., stones=0.05)</code> lays out as <code>win.block</code>: wedges round the arch, long and short ones up the sides and on round the corner into the opening. <code>masonry(id=plan)</code> then builds wall and frames in one go, so they share their mortar; <code>back</code> says how far each stone lies behind the front (the frames stand out), and the mortar slopes from one to the other. What lies at another depth is another wall: the stones that wall up the windows, and the pillars (<code>stones</code> without a surround is a stack of blocks; <code>raised=True</code>: chips come off the pillar) each have their own <code>masonry</code>. <code>lay(...)</code> joins the three with the masks of the openings, for the heights, the joints and the shade. With <code>relief=0.01 / tile_size</code> one height unit is a centimetre: <code>- 25 * win.depth</code> is 25 cm deep.</p>
 <p><strong>Trap.</strong> One wall pattern for everything, <code>m.height * 7 - 25 * win.depth</code>: the joints run on through the window and over the pillar, as if the wall were one deep block (W293). Frame and wall as two separate <code>masonry</code>: only half a joint is left between them, and every frame stone gets a black outline. Raising stones after the mortar was laid (<code>+ 1.5 * frame</code>): a small cliff round each of them; use <code>back</code>. A side wall steeper than about 73 degrees gives W280: widen <code>reveal</code>.</p>

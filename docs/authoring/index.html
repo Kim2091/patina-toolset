@@ -2541,6 +2541,11 @@ read and correct; the picture beside it shows everything that was found, drawn o
 <td>also <code>m_boxes</code> = <code>(left, top, right, bottom, red, green, blue)</code> for each, <code>m_cells</code> = the same with the joints shared out</td>
 </tr>
 <tr>
+<td><code>--rows bricks</code></td>
+<td>a brick wall: finds the joints by itself, light, dark or painted over, long and short bricks in every bond; takes light that was photographed into the bricks out of their colours. <code>bricks,light</code>, <code>bricks,dark</code> or <code>"bricks,#rrggbb"</code> say how the joints look if it goes wrong</td>
+<td>also <code>m_course</code>, <code>m_patch m_tint m_grain m_sand</code> (how the colour wanders), <code>m_burnt</code>, <code>m_burnt_share</code>, <code>m_smeared</code></td>
+</tr>
+<tr>
 <td><code>--spots light</code> / <code>dark</code></td>
 <td>bolts, rivets, holes, with <code>--radius LO,HI</code></td>
 <td><code>m_spots m_spot_at m_spot_size</code></td>
@@ -2599,7 +2604,7 @@ micro-detail is never penalized against a 256px source):</p>
   gives a rubber weld in a wide rusty smear. The nodes know the anatomy (cathedral arches, knots the
   grain flows round, splits; overlapping puddles, undercut toes, a thin ragged halo) and tile. See the
   table under "Nodes for wear".
-- <strong>Walls that are not brand new: <code>masonry</code>, not <code>tiles</code> plus noise.</strong> It lays every unit a little off, tears
+- <strong>Brick walls: <code>bricks</code>. Block and stone walls that are not brand new: <code>masonry</code>, not <code>tiles</code> plus noise.</strong> It lays every unit a little off, tears
   its edges, dents and spots its face, and its mortar is a sandy surface of its own that sags between the units and is
   smeared over a few (<code>wear</code>, <code>mortar</code>, <code>uneven</code>; <code>style="rubble"</code> for field stones, <code>course_var</code> and <code>length_var</code>
   for ashlar). <code>tiles</code> and <code>ashlar</code> are
@@ -2951,12 +2956,12 @@ chipped paint, concrete or damp plaster.</p>
 <td><code>w = weld_seam(start=(0, 0.5), end=(1, 0.5))</code>, or <code>panels=(nx, ny)</code> on the borders of <code>tiles(count=(nx, ny))</code>: <code>plate + (w.height - 0.25) * 0.4</code>, bare metal on <code>w.bead</code>, dirt on <code>w.toe</code>, rust or soot on <code>w.halo</code>; by hand (<code>rough=0.5</code>, default), TIG (<code>rough=0.2, spatter=0</code>), dirty repair (<code>rough=1, spatter=0.7</code>)</td>
 </tr>
 <tr>
-<td>old brick, block, ashlar or field-stone walls</td>
+<td>old block, ashlar or field-stone walls</td>
 <td><code>m = masonry(count=(8, 20), wear=0.6)</code>; <code>style="rubble"</code>; masks <code>gap</code>, <code>film</code>, <code>pits</code>, <code>damage</code>, <code>tone</code>, <code>id</code>; <code>relief</code> about <code>0.4 / courses</code> (cookbook "An old brick wall", "Field stones")</td>
 </tr>
 <tr>
-<td>fired bricks seen close up: chips, folds, pits, lost skin; a brick wall rebuilt from a photo</td>
-<td><code>patina start bricks PHOTO -o FOLDER</code>, or by hand <code>b = brick_faces(id=..., size=0.07)</code> on <code>tiles</code>, <code>masonry</code> or <code>layout</code> ids, <code>size</code> = height of a brick, then <code>j = fill_joints(b.height, id=b.id, size=0.07, sag=0.5)</code>, <code>relief</code> = <code>size</code> (cookbook "Salvaged bricks")</td>
+<td>brick walls of every kind, new or old, also close up; a brick wall rebuilt from a photo</td>
+<td><code>patina start bricks PHOTO -o FOLDER</code>, or by hand <code>b = bricks(count=(8, 24), torn=0, creased=0, smear=0.1)</code>: height with its mortar, masks <code>brick tone core band spots chip film mottle speck</code> for the colours, <code>piece</code> for one colour per brick; <code>relief</code> = <code>1 / courses</code> (copy <code>presets/red_brick_wall.pat</code>)</td>
 </tr>
 <tr>
 <td>rough stone walls whose stones jut out, field stones, setts, rock-faced blocks, a wall rebuilt from a photo</td>

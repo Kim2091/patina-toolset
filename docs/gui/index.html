@@ -1550,6 +1550,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#new-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#good-to-know" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2420,6 +2431,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#new-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#good-to-know" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2459,7 +2481,7 @@
 <p>A page in your browser that shows the material while the recipe is being written, by you or by your AI agent. You can watch, compare, go back, change
 values yourself, and point at a spot to tell the agent about it. What you change is written into the recipe, so the agent works on with it. The agent
 sees the same page: <a href="#for-the-agent-patina-look">below</a>.</p>
-<p><img alt="The page with an old brick wall: the agent has answered a note, and a click on a spot shows what lies there" src="../gui.png" /></p>
+<p><img alt="The page with a brick wall: the agent has answered a note, the values are on the right and the versions below" src="../gui.png" /></p>
 <div class="highlight"><pre><span></span><code>patina gui                                       # this folder: shows the recipe that was changed last, and jumps to the next one
 patina gui out/wall/recipe.pat                   # one recipe
 patina gui out/wall/recipe.pat --original old_wall.png
@@ -2584,11 +2606,15 @@ notes and in two close-ups.</p>
 <p>Without a page the same command makes the same picture by itself and says so. The MCP server has it as the tool <code>look</code> (<a href="../mcp/">mcp.md</a>).</p>
 <p>What the person wrote stands on lines of its own, below <code>THE PERSON WROTE</code>, each beginning with <code>&gt;</code>. Everything that comes out of a recipe (names, comments, mistakes) is put
 on one line first, so a recipe from somewhere else cannot pose as the person. Notes are kept in Patina's cache folder, not beside the recipe, for the same reason.</p>
+<h2 id="new-versions">New versions<a class="headerlink" href="#new-versions" title="Permanent link">&para;</a></h2>
+<p>When there is a newer Patina, a window says so when the page opens, with what is new in it. <strong>Remind me tomorrow</strong> closes it for a day, <strong>Skip this version</strong> until the next one
+comes, and <strong>Don't notify me again</strong> switches the check off. <strong>What's new</strong> at the top right shows the changes of every version at any time, and has the switch to turn the check on again.</p>
+<p>For this Patina asks GitHub for the list of versions, at most once a day, while the page is in use. Nothing about you or your work is sent. Setting <code>PATINA_NO_UPDATE_CHECK=1</code> switches it off as well.</p>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>--size 2048</code> makes the finished picture sharper, <code>--size 512</code> faster. <code>--device cpu</code> needs no graphics card.</li>
 <li><code>--stay</code> keeps the page on one recipe, <code>--no-browser</code> only prints the address, <code>--port</code> takes another port.</li>
-<li>Only your own computer can open the page, and only with the key at the end of the address. It loads nothing from the internet. <code>patina look</code> finds an open page by a
+<li>Only your own computer can open the page, and only with the key at the end of the address. It loads nothing from the internet, except the news about new versions (below). <code>patina look</code> finds an open page by a
   small file in Patina's cache folder that only you can read, and sends the key only to 127.0.0.1, after the page has proved that it knows the key itself.</li>
 <li>The browser needs WebGL 2 (every current one has it). Where it draws slowly, without a graphics card for example, pictures are left out while a slider moves; the last one
   always comes. Without WebGL the values, versions and notes work all the same.</li>

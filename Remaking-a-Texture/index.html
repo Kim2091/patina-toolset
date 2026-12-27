@@ -2509,15 +2509,15 @@ patina compare wall/recipe.pat old_brick.png        # after every change
 </ul>
 <p><strong>Do not rely on <code>compare</code> for this.</strong> It compares colours and brightness, and can say "the numbers fit" while the layout is wrong. Your eyes on the boxes are the check.</p>
 <p>When the boxes are wrong, run <code>start</code> again into the same folder with <code>--force</code> (it replaces <code>recipe.pat</code>, so your edits are lost):</p>
-<div class="highlight"><pre><span></span><code>patina start bricks old_brick.png -o wall --force --rows dark          # the joints are darker than the bricks
-patina start bricks old_brick.png -o wall --force --rows "#6d6964"     # or give the joint's own colour, picked from your picture
+<div class="highlight"><pre><span></span><code>patina start bricks old_brick.png -o wall --force --rows bricks,dark          # the joints are darker than the bricks
+patina start bricks old_brick.png -o wall --force --rows "bricks,#6d6964"     # or give the joint's own colour, picked from your picture
 </code></pre></div>
-<p>For this example none of this is needed: the light joints are found by the default. Use these when your boxes are off.</p>
-<p>Be aware that a picture whose joints you can hardly see (mortar about as bright as the bricks, very small bricks) may not be read well at all. Then measure or draw the layout by hand, with the <code>layout</code> node or your own function. See <a href="../docs/authoring/">docs/authoring.md</a>.</p>
+<p>For this example none of this is needed: Patina finds out by itself whether the joints are light or dark. Use these when your boxes are off.</p>
+<p>Be aware that a picture whose joints you can hardly see (painted over, or bricks only a few pixels high) may not be read well at all. Then measure or draw the layout by hand, with the <code>layout</code> node or your own function. See <a href="../docs/authoring/">docs/authoring.md</a>.</p>
 <h3 id="change-and-compare">Change and compare<a class="headerlink" href="#change-and-compare" title="Permanent link">&para;</a></h3>
-<p>The recipe starts with named values. Here the wall is made older and dirtier by changing two lines in <code>wall/recipe.pat</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">worn</span>    <span class="o">=</span> <span class="mf">0.4</span>
-<span class="n">soot</span>    <span class="o">=</span> <span class="mf">0.4</span>
+<p>The recipe starts with named values. Here the wall is made older by changing two lines in <code>wall/recipe.pat</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">worn</span>    <span class="o">=</span> <span class="mf">0.4</span>        <span class="c1"># rounded edges: a century of weather</span>
+<span class="n">aged</span>    <span class="o">=</span> <span class="mf">0.8</span>        <span class="c1"># mortar washed out and holed</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>patina compare wall/recipe.pat old_brick.png --at 0.3,0.7     # --at moves the full-size cut
 patina compare wall/recipe.pat old_brick.png --final          # smoother edges, for the last look

@@ -1687,6 +1687,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#modelsee_throughnames" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.see_through(*names)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#modelwantsname" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3833,6 +3844,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#modelsee_throughnames" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model.see_through(*names)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#modelwantsname" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5374,7 +5396,7 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; <
 </tr>
 <tr>
 <td><code>patina check FILE.py</code></td>
-<td>runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air</td>
+<td>runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through</td>
 </tr>
 <tr>
 <td><code>patina mesh FILE.py [--only PART,PART] [-o FILE.npz]</code></td>
@@ -5394,6 +5416,8 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; <
 <h2 id="what-is-exported">What is exported<a class="headerlink" href="#what-is-exported" title="Permanent link">&para;</a></h2>
 <p>One mesh and one material for each stuff. The glTF file is in metres, y up. The USD file is made for <strong>Fallout 4</strong> unless you say otherwise: 70 units per metre, z up.
 For another game say <code>--profile remix:metres</code> (1 unit per metre, z up).</p>
+<p>The parts of one stuff become one mesh, which is what games want. <strong>Which triangle came from which part</strong> is in <code>export.json</code> under <code>parts</code>: <code>{"name": "lid", "mesh": 0, "material": "toaster_shell", "first_triangle": 1200, "triangles": 340}</code>.
+<code>mesh</code> counts the primitives of the glTF file and the meshes of <code>asset.usda</code> from 0; the triangles are in the file's own order. A part of two stuffs has a line for each.</p>
 <ul>
 <li><strong>glTF</strong>: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (<code>KHR_materials_transmission</code>, <code>_clearcoat</code>, <code>_emissive_strength</code>).</li>
 <li><strong>RTX Remix (USD)</strong>: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.</li>
@@ -5406,6 +5430,8 @@ For another game say <code>--profile remix:metres</code> (1 unit per metre, z up
 <p>Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint with a coat has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape (<code>patina shape painted --new my.pat</code> writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places.</p>
 <h3 id="modelwearworn04-dirtnone-dustnone-rust00-seed0-pixelnone"><code>Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)</code><a class="headerlink" href="#modelwearworn04-dirtnone-dustnone-rust00-seed0-pixelnone" title="Permanent link">&para;</a></h3>
 <p>Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are.</p>
+<h3 id="modelsee_throughnames"><code>Model.see_through(*names)</code><a class="headerlink" href="#modelsee_throughnames" title="Permanent link">&para;</a></h3>
+<p>Says that one may look through the narrow gaps at these parts (vents, slats, a loose lid), so that <code>patina check</code> does not name them (W446). A name also stands for all that begin with it: <code>lamp</code> for <code>lamp_rim</code>. After the parts were added.</p>
 <h3 id="modelwantsname"><code>Model.wants(name)</code><a class="headerlink" href="#modelwantsname" title="Permanent link">&para;</a></h3>
 <p>Is this part to be built? No, when <code>--only</code> asks for others: a way round slow steps.</p>
 <h3 id="modeladdname-part-stuffnone"><code>Model.add(name, part, stuff=None)</code><a class="headerlink" href="#modeladdname-part-stuffnone" title="Permanent link">&para;</a></h3>

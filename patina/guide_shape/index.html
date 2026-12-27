@@ -2462,7 +2462,7 @@ parts together. It needs no Blender. The file is a program and runs with your ri
 patina<span class="w"> </span>shape<span class="w"> </span>press<span class="w">                    </span><span class="c1"># one tool in full: what every setting means</span>
 patina<span class="w"> </span>shape<span class="w"> </span>--new<span class="w"> </span>thing.py<span class="w">           </span><span class="c1"># a small wall lamp to start from</span>
 patina<span class="w"> </span>sheet<span class="w"> </span>thing.py<span class="w">                 </span><span class="c1"># pictures: corner, far corner, two close-ups. Do this after every change, and open the picture</span>
-patina<span class="w"> </span>check<span class="w"> </span>thing.py<span class="w">                 </span><span class="c1"># what pictures hide: holes, faces that are inside out or flicker, pieces that hang in the air</span>
+patina<span class="w"> </span>check<span class="w"> </span>thing.py<span class="w">                 </span><span class="c1"># what pictures hide: holes, faces that are inside out or flicker, pieces that hang in the air, slits one sees through</span>
 patina<span class="w"> </span>mesh<span class="w"> </span>thing.py<span class="w">                  </span><span class="c1"># triangles, place and building time of every part</span>
 patina<span class="w"> </span><span class="nb">export</span><span class="w"> </span>thing.py<span class="w"> </span>-o<span class="w"> </span>out/thing<span class="w">   </span><span class="c1"># glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres</span>
 </code></pre></div>
@@ -2475,7 +2475,7 @@ Worked example, read it next to this page: <code>examples/shapes/toaster.py</cod
 <li><strong>Sheets are smooth, things are crisp.</strong> A body panel is one smooth skin from few sketch points; do not add points to force it. Lamps, handles, bolts, pipes are built on their own and set on.</li>
 <li><strong>No large face without a line.</strong> Real things have seams, folds, ribs, welts, trims, vents, plates, screws. An empty face as large as a hand looks like a toy.</li>
 <li><strong>Every edge is round</strong>, if only by half a millimetre: that is what catches the light. Blades and lips end blunt, not as a knife.</li>
-<li><strong>Openings are real</strong>: cut out, with an inside. Gaps between panels are real gaps. Nothing is painted on.</li>
+<li><strong>Openings are real</strong>: cut out, with an inside. Gaps between panels are real gaps, <strong>with something behind them</strong>: a frame, a lip, a dark inside; else one sees daylight through the thing. Nothing is painted on.</li>
 <li><strong>Everything is fixed to something</strong>: feet, brackets, screws, cable glands. Set parts a millimetre or two into the surface, never exactly on it.</li>
 <li><strong>Look, do not believe.</strong> After every change open the picture, whole and close up. Say what is wrong before you say what is good, fix the worst thing, look again.</li>
 </ol>
@@ -2575,6 +2575,11 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 <td>one looks into a hollow body</td>
 <td>an opening without an inside (W440)</td>
 <td><code>dark_room</code>, <code>thick</code>, a back wall</td>
+</tr>
+<tr>
+<td>daylight between two parts</td>
+<td>nothing lies behind the gap (W446)</td>
+<td>a strip or frame behind it, or let one part reach under the other; a vent is meant to be open: <code>m.see_through("vent")</code></td>
 </tr>
 <tr>
 <td>shimmering spots</td>

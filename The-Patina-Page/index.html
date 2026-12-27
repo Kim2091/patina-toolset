@@ -741,6 +741,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#new-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#keyboard-keys" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2505,6 +2516,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#new-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#keyboard-keys" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2652,8 +2674,8 @@ uv run patina gui out/wall/recipe.pat --original old_wall.png
 <em>The strip of versions.</em></p>
 <h2 id="recipe-text">Recipe text<a class="headerlink" href="#recipe-text" title="Permanent link">&para;</a></h2>
 <p>The <strong>Recipe text</strong> tab shows the file. Green lines are new in this version, red shows what stood there before. To edit the text, use your editor or ask the agent.</p>
-<p><img alt="The recipe text with the old soot value in red and the new one in green" src="../images/gui-recipe-text.png" />
-<em>What changed: the soot value.</em></p>
+<p><img alt="The recipe text with the old value of worn in red and the new one in green" src="../images/gui-recipe-text.png" />
+<em>What changed: the value <code>worn</code>.</em></p>
 <h2 id="mistakes">Mistakes<a class="headerlink" href="#mistakes" title="Permanent link">&para;</a></h2>
 <p>A mistake in the recipe is shown with its line, and <strong>Show it</strong> jumps there. The picture stays at the last good version, and one button goes back to that version.</p>
 <p><img alt="A mistake shown with its line number" src="../images/gui-mistake.png" />
@@ -2665,6 +2687,16 @@ uv run patina gui out/wall/recipe.pat --original old_wall.png
 <em>A torn chain-link fence.</em></p>
 <h2 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h2>
 <p><strong>Export ...</strong> asks for the size (1K, 2K, 4K or 8K), the kind, the normal map direction (for PNG) and the folder. For RTX Remix it also asks which material of the game to replace: see <a href="../Exporting/">Exporting</a>.</p>
+<h2 id="new-versions">New versions<a class="headerlink" href="#new-versions" title="Permanent link">&para;</a></h2>
+<p>When there is a newer Patina, a window shows what is new in it when the page opens:</p>
+<p><img alt="A window that says a new version is here, with what changed and three buttons" src="../images/gui-new-version.png" />
+<em>A new version, and what it brings.</em></p>
+<ul>
+<li><strong>Remind me tomorrow</strong> closes it for a day.</li>
+<li><strong>Skip this version</strong> stays quiet until the version after it.</li>
+<li><strong>Don't notify me again</strong> switches it off. You can switch it on again under <strong>What's new</strong> at the top right, which also shows the changes of every version.</li>
+</ul>
+<p>Patina asks GitHub for the list of versions at most once a day. Nothing about you or your work is sent.</p>
 <h2 id="keyboard-keys">Keyboard keys<a class="headerlink" href="#keyboard-keys" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

@@ -1409,6 +1409,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#bricks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bricks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#broken_plates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3883,6 +3894,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#bricks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bricks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#broken_plates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5297,6 +5319,11 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <td>Turns flat pieces into fired bricks that stand out of their joints: common brick, clinker, old salvaged brick, blocks, brick floors. Give it the id of any layout: the bricks patina measure --rows found, masonry(...).id, tiles, hex. Every brick gets a face of its own: tilt and gentle dips, drag marks of the clay lengthwise, folds, pits, a sharp crumbled arris; some are nearly whole, others have lost a corner, a piece of an edge or their fired skin. Follow it with fill_joints(b.height, id=b.id, size=the same, sag=0.5) for the mortar. height: 0 = plane of the joints, relief = size is true to scale. id: 0 outside of the crumbled outline; piece: the same without the 0 (tile_random, palette(id=): each brick its own colour). tone: colour * (0.5 + b.tone), firing clouds, grain, dark hollows. chip: broken places, which show paler clay: mix(skin, fresh, 0.5 * b.chip). holes: pits and folds (dirt). edge: 1 on the outline. A piece narrower than a third of size is left to the mortar. For large blocks give the size of a common brick beside them, or the damage grows with them; for broken stone take stone_faces.</td>
 </tr>
 <tr>
+<td><a href="#bricks"><code>bricks</code></a></td>
+<td>pattern</td>
+<td>A brick wall, brick by brick: modern, rustic, hand-made, salvaged. Laid in a bond, or on the bricks patina measure --rows bricks found in a picture (id=, size= the height of a course). Most bricks are ordinary and a few are not: rough, chipped, overburnt. Mortar clings to them, sandy where its skin has washed off, and fills what broke off. height / 7 = 1 cm on a wall of ordinary bricks: relief = size, or 1 / courses. The colours are yours, the masks say where: clay * 2 * mix(dark, pale, b.mottle), the same with b.speck; mix(clay, smoke, b.core), b.band (where other bricks lay across in the kiln), b.spots (melted iron, nearly black), b.chip (fresh clay), b.film (mortar left on the brick: mix(clay, mortar, 0.5 * b.film)); then both times 0.5 + b.tone, and mix(mortar, clay, b.brick). piece is the number of the brick, also in the joint beside it: tile_random(b.piece) gives each its own colour. patina start bricks PICTURE does all of this from a photo.</td>
+</tr>
+<tr>
 <td><a href="#broken_plates"><code>broken_plates</code></a></td>
 <td>pattern</td>
 <td>Broken plates that lie over each other, from large to small: a layered rock face, slate, shale, bark, scaling rust, old coats of paint, plaster that comes off in sheets. Each is thick where it broke off and runs out into the surface behind it, so there are ledges with a light and a dark side and no outlines. height: relief = size / 4 for rock, size / 10 for slate, rust and paint; add a broad fbm (the face bulges) and fine_detail (the grain), both are missing here. id: one per plate, 0 = the surface under all of them (tile_random: every sheet its own shade). lip: 1 on the broken faces: paler, fresher, rougher. scar: 1 where a flake came off and left a hollow: fresh colour. gap: the dark slit under a crisp edge. Dust and silt lie on the ledges: weather, or a mask from height - blur. For stones that lie loose take rocks, for skins torn off one body peel_off.</td>
@@ -5329,7 +5356,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <tr>
 <td><a href="#fill_joints"><code>fill_joints</code></a></td>
 <td>pattern</td>
-<td>Mortar between stones or bricks that already have a height: stone_faces, brick_faces, or any units that stand out of a gap (id 0 = the gap). It is a rough surface of its own and whichever is higher shows, so the border is ragged as in a real wall: it climbs onto the edges here, shrank away with a dark gap there, low corners drown in it. height: both together, for the material, in the unit of the height given; size: the size of stone_faces or brick_faces (otherwise the relief of the material). stone: 1 where the stone shows: mix(lime, rock, j.stone). tone: the shade of the mortar: lime_colour * (0.5 + j.tone). film: lime left on the faces near the joints: mix(rock, lime, 0.6 * j.film). holes: cracks and pits of the mortar (dirt). fill: the surface of the mortar alone. masonry has mortar of its own; this one is for stones.</td>
+<td>Mortar between stones or bricks that already have a height: stone_faces, or any units that stand out of a gap (id 0 = the gap). It is a rough surface of its own and whichever is higher shows, so the border is ragged as in a real wall: it climbs onto the edges here, shrank away with a dark gap there, low corners drown in it. height: both together, for the material, in the unit of the height given; size: the size of stone_faces (otherwise the relief of the material). stone: 1 where the stone shows: mix(lime, rock, j.stone). tone: the shade of the mortar: lime_colour * (0.5 + j.tone). film: lime left on the faces near the joints: mix(rock, lime, 0.6 * j.film). holes: cracks and pits of the mortar (dirt). fill: the surface of the mortar alone. masonry has mortar of its own; this one is for stones.</td>
 </tr>
 <tr>
 <td><a href="#folded"><code>folded</code></a></td>
@@ -5359,7 +5386,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <tr>
 <td><a href="#masonry"><code>masonry</code></a></td>
 <td>pattern</td>
-<td>An old wall, unit by unit: use it for any brick, block or stone wall that is not brand new. Every unit is laid a little off, stiff and with straight edges that are broken in single places, with its own chips, dips, pits and dark blisters; the mortar is a second, sandy surface that sags between the units, is smeared over a few of them and has come away from others in narrow, really deep gaps, so no two joints are alike. height: both together (relief of about 0.4 / courses fits; units, mortar: each surface alone). gap: mask of the mortar. film: dirt and lime on the faces, a rim round every unit and patches: a dull layer, mask film * 0.7. pits: holes, blisters and cracks: darken them. damage: broken places (fresh, paler or darker) and worn mortar. tone: 0..1 for the colour ramp (own shade of each unit, drift over the wall, blotches inside). id, uv as tiles: vary the hue as well with tile_random(m.id), and give each unit its own fine_detail(id=m.id). id=: any pieces that another node laid out (the cut stones of recess, hex, worley or tiles ids, a pick of them) instead of courses; they get the same joints, broken edges and faces, count then says how many such pieces would fill the tile, 0 is no piece. Join plans with mix_id: pieces in one plane belong in one masonry, or the joint between them is cut in half. back=: how far a piece lies behind the front, in units of height (0.2 = 1/5 of its range); the mortar slopes from one to the next. For new, regular work (tiled bathrooms) take tiles. Do not warp it: units stay straight, their edges have their chips already.</td>
+<td>An old wall, unit by unit: use it for any block or stone wall that is not brand new; brick walls are bricks. Every unit is laid a little off, stiff and with straight edges that are broken in single places, with its own chips, dips, pits and dark blisters; the mortar is a second, sandy surface that sags between the units, is smeared over a few of them and has come away from others in narrow, really deep gaps, so no two joints are alike. height: both together (relief of about 0.4 / courses fits; units, mortar: each surface alone). gap: mask of the mortar. film: dirt and lime on the faces, a rim round every unit and patches: a dull layer, mask film * 0.7. pits: holes, blisters and cracks: darken them. damage: broken places (fresh, paler or darker) and worn mortar. tone: 0..1 for the colour ramp (own shade of each unit, drift over the wall, blotches inside). id, uv as tiles: vary the hue as well with tile_random(m.id), and give each unit its own fine_detail(id=m.id). id=: any pieces that another node laid out (the cut stones of recess, hex, worley or tiles ids, a pick of them) instead of courses; they get the same joints, broken edges and faces, count then says how many such pieces would fill the tile, 0 is no piece. Join plans with mix_id: pieces in one plane belong in one masonry, or the joint between them is cut in half. back=: how far a piece lies behind the front, in units of height (0.2 = 1/5 of its range); the mortar slopes from one to the next. For new, regular work (tiled bathrooms) take tiles. Do not warp it: units stay straight, their edges have their chips already.</td>
 </tr>
 <tr>
 <td><a href="#pile"><code>pile</code></a></td>
@@ -5419,7 +5446,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <tr>
 <td><a href="#stone_faces"><code>stone_faces</code></a></td>
 <td>pattern</td>
-<td>Turns flat pieces into broken stones that jut out: field stones, ashlar, slate, granite setts. Give it the id of any layout: masonry(style="rubble").id, layout pieces drawn where the stones of a photo sit, hex, recess. Every piece gets a face of its own: broken planes at three sizes that meet in steps, a tilt, an outline that broke off along those planes; some stones split along beds, others blocky, some pitted. Follow it with fill_joints(s.height, id=s.id, size=the same) for the mortar. height: 0 = plane of the joints, relief = size is true to scale. id: 0 outside of the broken outline; piece: the same without the 0 (tile_random, palette(id=): each stone its own colour). tone: colour * (0.5 + s.tone), light and dark of planes, beds and grain. holes: cracks, pits, open beds (dirt). edge: 1 on the outline. bedding: 0..1, how layered here, instead of the share. out: 0..1, how far each stone stands out, instead of the random (0.5 = middling). For one large rock face take broken_plates, for loose stones rocks. For fired bricks take brick_faces.</td>
+<td>Turns flat pieces into broken stones that jut out: field stones, ashlar, slate, granite setts. Give it the id of any layout: masonry(style="rubble").id, layout pieces drawn where the stones of a photo sit, hex, recess. Every piece gets a face of its own: broken planes at three sizes that meet in steps, a tilt, an outline that broke off along those planes; some stones split along beds, others blocky, some pitted. Follow it with fill_joints(s.height, id=s.id, size=the same) for the mortar. height: 0 = plane of the joints, relief = size is true to scale. id: 0 outside of the broken outline; piece: the same without the 0 (tile_random, palette(id=): each stone its own colour). tone: colour * (0.5 + s.tone), light and dark of planes, beds and grain. holes: cracks, pits, open beds (dirt). edge: 1 on the outline. bedding: 0..1, how layered here, instead of the share. out: 0..1, how far each stone stands out, instead of the random (0.5 = middling). For one large rock face take broken_plates, for loose stones rocks. For fired bricks take bricks.</td>
 </tr>
 <tr>
 <td><a href="#tiles"><code>tiles</code></a></td>
@@ -6015,7 +6042,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
   inputs:   id: Id
   outputs:  height: Gray (default), id: Id, tone: Gray, holes: Gray, edge: Gray, piece: Id, chip: Gray
   params:
-    size     Length 0.005 to 0.5, default 0.1  (height of a brick (the shorter side of its face), fraction of the tile width. Chips, folds and grain follow from it; relief = size is true to scale)
+    size     Length 0.005 to 0.5, default 0.1  (Gone in the next version: take bricks. height of a brick (the shorter side of its face), fraction of the tile width. Chips, folds and grain follow from it; relief = size is true to scale)
     proud    Float 0 to 1, default 0.5  (how far the bricks stand out of the joints: 0 = flush, 0.5 = 1 cm on a common brick, 1 = far out)
     uneven   Float 0 to 1, default 0.5  (how much one stands out more than another, leans and lies askew: 0 = laid by a machine, 0.5 = by hand)
     chips    Float 0 to 1, default 0.5  (nicks along the edges and knocked-off corners: 0 = none, 0.5 = most bricks a little and a few badly, 1 = salvaged bricks)
@@ -6024,6 +6051,34 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
     rough    Float 0 to 1, default 0.5  (drag marks, dents, pits and grain: 0 = pressed smooth (clinker), 0.5 = common brick, 1 = moulded by hand)
     worn     Float 0 to 1, default 0  (0 = sharp edges, 0.4 = weathered for a century, 1 = rounded off)
     joint    Length 0 to 0.1, default 0  (width taken off between bricks that touch (tiles, layout: ids without gaps), fraction of the tile width)
+    seed     Seed 0 to 4294967295, default 0  (random stream of this node)
+  tileable: yes   same look at every size: yes
+</code></pre></div>
+<h3 id="bricks">bricks<a class="headerlink" href="#bricks" title="Permanent link">&para;</a></h3>
+<p><img alt="bricks" src="img/bricks.png" /></p>
+<p><code>x = bricks(count=(3, 8), joint=0.018, variety=0.8, chips=0.4)</code></p>
+<div class="highlight"><pre><span></span><code>bricks  (pattern, version 1)
+  A brick wall, brick by brick: modern, rustic, hand-made, salvaged. Laid in a bond, or on the bricks patina measure --rows bricks found in a picture (id=, size= the height of a course). Most bricks are ordinary and a few are not: rough, chipped, overburnt. Mortar clings to them, sandy where its skin has washed off, and fills what broke off. height / 7 = 1 cm on a wall of ordinary bricks: relief = size, or 1 / courses. The colours are yours, the masks say where: clay * 2 * mix(dark, pale, b.mottle), the same with b.speck; mix(clay, smoke, b.core), b.band (where other bricks lay across in the kiln), b.spots (melted iron, nearly black), b.chip (fresh clay), b.film (mortar left on the brick: mix(clay, mortar, 0.5 * b.film)); then both times 0.5 + b.tone, and mix(mortar, clay, b.brick). piece is the number of the brick, also in the joint beside it: tile_random(b.piece) gives each its own colour. patina start bricks PICTURE does all of this from a photo.
+  signature: bricks(id=None, count=(8, 24), bond="running", size=0.06, joint=0.006, variety=0.6, chips=0.35, torn=0, creased=0, pits=0.3, spots=0, spalled=0, worn=0.05, recess=0.35, hollow=0.4, smear=0.1, aged=0.3, seed=0)
+  inputs:   id: Id (optional)
+  outputs:  height: Gray (default), id: Id, piece: Id, brick: Gray, tone: Gray, core: Gray, band: Gray, spots: Gray, holes: Gray, chip: Gray, film: Gray, mottle: Gray, speck: Gray
+  params:
+    count    IntVec2Param 1 to 64, default (8, 24)  (bricks per course and courses per tile; flemish and wild: pairs of a long and a short one. Not used with id=)
+    bond     Enum one of "running", "third", "flemish", "english", "stack", "common", "wild", default "running"  (how they are laid)
+    size     Length 0.005 to 0.5, default 0.06  (only with id=: height of a course (brick and joint), fraction of the tile width)
+    joint    Length 0 to 0.1, default 0.006  (width of the joints, fraction of the tile width (12 mm on a 2 m tile = 0.006). With id= pieces that leave gaps: 0)
+    variety  Float 0 to 1, default 0.6  (how much one brick differs from the next, in everything: 0 = one mould, 0.5 = factory bricks, 1 = salvaged from many houses)
+    chips    Float 0 to 1, default 0.35  (pieces off edges and corners: a few on some bricks)
+    torn     Float 0 to 1, default 0  (drag-faced (rustic, wire-cut) bricks: skin lifted in scabs)
+    creased  Float 0 to 1, default 0  (hand-moulded bricks: folds of the clay)
+    pits     Float 0 to 1, default 0.3  (small holes, many on a few bricks)
+    spots    Float 0 to 1, default 0  (iron that melted in the kiln: dark ragged blots, most of them in the smoky middle)
+    spalled  Float 0 to 1, default 0  (share of the bricks that lost their skin to frost)
+    worn     Float 0 to 1, default 0.05  (rounded edges and corners: 0.4 = a century of weather)
+    recess   Float -0.5 to 2, default 0.35  (how far the mortar lies behind the bricks, about cm)
+    hollow   Float 0 to 1, default 0.4  (how hollow the joint was struck: 0 = flat)
+    smear    Float 0 to 1, default 0.1  (mortar left on the bricks: 0 = clean, 0.5 = sloppy, 1 = daubed over)
+    aged     Float 0 to 1, default 0.3  (mortar washed out and holed)
     seed     Seed 0 to 4294967295, default 0  (random stream of this node)
   tileable: yes   same look at every size: yes
 </code></pre></div>
@@ -6179,7 +6234,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <p><img alt="fill_joints" src="img/fill_joints.png" /></p>
 <p><code>x = fill_joints(stone_faces(id=masonry(style="rubble", count=(3, 4)).id, size=0.13, joint=0.03).height, id=stone_faces(id=masonry(style="rubble", count=(3, 4)).id, size=0.13, joint=0.03).id, size=0.13)</code></p>
 <div class="highlight"><pre><span></span><code>fill_joints  (pattern, version 1)
-  Mortar between stones or bricks that already have a height: stone_faces, brick_faces, or any units that stand out of a gap (id 0 = the gap). It is a rough surface of its own and whichever is higher shows, so the border is ragged as in a real wall: it climbs onto the edges here, shrank away with a dark gap there, low corners drown in it. height: both together, for the material, in the unit of the height given; size: the size of stone_faces or brick_faces (otherwise the relief of the material). stone: 1 where the stone shows: mix(lime, rock, j.stone). tone: the shade of the mortar: lime_colour * (0.5 + j.tone). film: lime left on the faces near the joints: mix(rock, lime, 0.6 * j.film). holes: cracks and pits of the mortar (dirt). fill: the surface of the mortar alone. masonry has mortar of its own; this one is for stones.
+  Mortar between stones or bricks that already have a height: stone_faces, or any units that stand out of a gap (id 0 = the gap). It is a rough surface of its own and whichever is higher shows, so the border is ragged as in a real wall: it climbs onto the edges here, shrank away with a dark gap there, low corners drown in it. height: both together, for the material, in the unit of the height given; size: the size of stone_faces (otherwise the relief of the material). stone: 1 where the stone shows: mix(lime, rock, j.stone). tone: the shade of the mortar: lime_colour * (0.5 + j.tone). film: lime left on the faces near the joints: mix(rock, lime, 0.6 * j.film). holes: cracks and pits of the mortar (dirt). fill: the surface of the mortar alone. masonry has mortar of its own; this one is for stones.
   signature: fill_joints(height, id, size=0.085, fill=0.5, smear=0.4, shrunk=0.3, sandy=0.5, grain=0.003, cracks=0.4, film=0.5, sag=0, seed=0)
   inputs:   height: Gray, id: Id
   outputs:  height: Gray (default), stone: Gray, tone: Gray, film: Gray, holes: Gray, fill: Gray
@@ -6310,7 +6365,7 @@ cut disc 144 64 r=6"  (text in triple quotes, one part per line, later ones lie 
 <p><img alt="masonry" src="img/masonry.png" /></p>
 <p><code>x = masonry(count=(3, 6), gap=0.02)</code></p>
 <div class="highlight"><pre><span></span><code>masonry  (pattern, version 8)
-  An old wall, unit by unit: use it for any brick, block or stone wall that is not brand new. Every unit is laid a little off, stiff and with straight edges that are broken in single places, with its own chips, dips, pits and dark blisters; the mortar is a second, sandy surface that sags between the units, is smeared over a few of them and has come away from others in narrow, really deep gaps, so no two joints are alike. height: both together (relief of about 0.4 / courses fits; units, mortar: each surface alone). gap: mask of the mortar. film: dirt and lime on the faces, a rim round every unit and patches: a dull layer, mask film * 0.7. pits: holes, blisters and cracks: darken them. damage: broken places (fresh, paler or darker) and worn mortar. tone: 0..1 for the colour ramp (own shade of each unit, drift over the wall, blotches inside). id, uv as tiles: vary the hue as well with tile_random(m.id), and give each unit its own fine_detail(id=m.id). id=: any pieces that another node laid out (the cut stones of recess, hex, worley or tiles ids, a pick of them) instead of courses; they get the same joints, broken edges and faces, count then says how many such pieces would fill the tile, 0 is no piece. Join plans with mix_id: pieces in one plane belong in one masonry, or the joint between them is cut in half. back=: how far a piece lies behind the front, in units of height (0.2 = 1/5 of its range); the mortar slopes from one to the next. For new, regular work (tiled bathrooms) take tiles. Do not warp it: units stay straight, their edges have their chips already.
+  An old wall, unit by unit: use it for any block or stone wall that is not brand new; brick walls are bricks. Every unit is laid a little off, stiff and with straight edges that are broken in single places, with its own chips, dips, pits and dark blisters; the mortar is a second, sandy surface that sags between the units, is smeared over a few of them and has come away from others in narrow, really deep gaps, so no two joints are alike. height: both together (relief of about 0.4 / courses fits; units, mortar: each surface alone). gap: mask of the mortar. film: dirt and lime on the faces, a rim round every unit and patches: a dull layer, mask film * 0.7. pits: holes, blisters and cracks: darken them. damage: broken places (fresh, paler or darker) and worn mortar. tone: 0..1 for the colour ramp (own shade of each unit, drift over the wall, blotches inside). id, uv as tiles: vary the hue as well with tile_random(m.id), and give each unit its own fine_detail(id=m.id). id=: any pieces that another node laid out (the cut stones of recess, hex, worley or tiles ids, a pick of them) instead of courses; they get the same joints, broken edges and faces, count then says how many such pieces would fill the tile, 0 is no piece. Join plans with mix_id: pieces in one plane belong in one masonry, or the joint between them is cut in half. back=: how far a piece lies behind the front, in units of height (0.2 = 1/5 of its range); the mortar slopes from one to the next. For new, regular work (tiled bathrooms) take tiles. Do not warp it: units stay straight, their edges have their chips already.
   signature: masonry(id=None, back=None, count=(6, 14), style="coursed", wear=0.45, mortar=0.55, uneven=0.4, gap=0.008, rounding=0.002, course_var=0, length_var=0.08, row_offset=0.5, height_var=0.3, align="center", seed=0)
   inputs:   id: Id (optional), back: Gray (optional)
   outputs:  height: Gray (default), id: Id, gap: Gray, damage: Gray, film: Gray, tone: Gray, uv: Vec2, units: Gray, mortar: Gray, pits: Gray
@@ -6582,7 +6637,7 @@ cut disc 144 64 r=6"  (text in triple quotes, one part per line, later ones lie 
 <p><img alt="stone_faces" src="img/stone_faces.png" /></p>
 <p><code>x = stone_faces(id=masonry(style="rubble", count=(3, 4)).id, size=0.13, joint=0.03)</code></p>
 <div class="highlight"><pre><span></span><code>stone_faces  (pattern, version 1)
-  Turns flat pieces into broken stones that jut out: field stones, ashlar, slate, granite setts. Give it the id of any layout: masonry(style="rubble").id, layout pieces drawn where the stones of a photo sit, hex, recess. Every piece gets a face of its own: broken planes at three sizes that meet in steps, a tilt, an outline that broke off along those planes; some stones split along beds, others blocky, some pitted. Follow it with fill_joints(s.height, id=s.id, size=the same) for the mortar. height: 0 = plane of the joints, relief = size is true to scale. id: 0 outside of the broken outline; piece: the same without the 0 (tile_random, palette(id=): each stone its own colour). tone: colour * (0.5 + s.tone), light and dark of planes, beds and grain. holes: cracks, pits, open beds (dirt). edge: 1 on the outline. bedding: 0..1, how layered here, instead of the share. out: 0..1, how far each stone stands out, instead of the random (0.5 = middling). For one large rock face take broken_plates, for loose stones rocks. For fired bricks take brick_faces.
+  Turns flat pieces into broken stones that jut out: field stones, ashlar, slate, granite setts. Give it the id of any layout: masonry(style="rubble").id, layout pieces drawn where the stones of a photo sit, hex, recess. Every piece gets a face of its own: broken planes at three sizes that meet in steps, a tilt, an outline that broke off along those planes; some stones split along beds, others blocky, some pitted. Follow it with fill_joints(s.height, id=s.id, size=the same) for the mortar. height: 0 = plane of the joints, relief = size is true to scale. id: 0 outside of the broken outline; piece: the same without the 0 (tile_random, palette(id=): each stone its own colour). tone: colour * (0.5 + s.tone), light and dark of planes, beds and grain. holes: cracks, pits, open beds (dirt). edge: 1 on the outline. bedding: 0..1, how layered here, instead of the share. out: 0..1, how far each stone stands out, instead of the random (0.5 = middling). For one large rock face take broken_plates, for loose stones rocks. For fired bricks take bricks.
   signature: stone_faces(id, bedding=None, out=None, size=0.085, proud=0.5, uneven=0.5, broken=0.6, rough=0.5, layered=0.3, pitted=0.3, ragged=1, worn=0, cracks=0.3, joint=0, seed=0)
   inputs:   id: Id, bedding: Gray (optional), out: Gray (optional)
   outputs:  height: Gray (default), id: Id, tone: Gray, holes: Gray, edge: Gray, piece: Id

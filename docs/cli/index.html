@@ -2236,6 +2236,7 @@ patina describe NAME... [--json]        # parameters, ranges, defaults, inputs, 
 patina mesh FILE.asset [--json] [-o out.npz] [--no-cache] [--allow-blender-version]
 patina bake FILE.asset [--size N] [--maps ao,edge_convex,edge_concave] [-o DIR] [--json] [--no-cache]
 patina export FILE.asset -o DIR [--replaces mesh_&lt;HEX16&gt;] [--format usda|glb|usda+glb] [--profile remix:fallout4]
+patina sheet FILE --mode relief [--size 1024] [--crop X,Y,W]                 # deep relief from a low angle, steep places marked
 patina sheet FILE.asset [--mode clay|wire|normals|uv_checker|parts|textured|uv_layout|ghost|all]
              [--texture ao|edge_convex|edge_concave|IMAGE] [--figure] [-o out.png] [--json]
 patina ops [--group G] [--json]         # the asset language: parts, profiles, methods, maps, units
@@ -2269,7 +2270,7 @@ patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_&lt;H
   them off a photo.</li>
 <li>Ground: <code>rocks</code> (scree, gravel, slabs, river pebbles, every stone its own broken solid) and <code>plants</code> (grass, creepers and
   rosettes grown leaf by leaf).</li>
-<li>Old walls: <code>masonry</code> (worn brick, block, ashlar, field stones, in mortar that sags between them), <code>recess</code> (windows, arches,
+<li>Brick walls: <code>bricks</code>. Old walls: <code>masonry</code> (block, ashlar, field stones, in mortar that sags between them), <code>recess</code> (windows, arches,
   pillars with real depth, frames of cut stones) and <code>weather</code> (soot, rain runs and rubbed edges read from any height); <code>fine_detail</code> gives any
   surface close-up detail that holds up at one pixel; recipes in <a href="../cookbook/">cookbook.md</a>.</li>
 <li><code>patina study SCAN</code> reads a scan's maps the way a texture artist does: its parts, the cross-section over their border, what high and low

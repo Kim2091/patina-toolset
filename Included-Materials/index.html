@@ -859,6 +859,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#red_brick_wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        red_brick_wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rustic_brick_wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rustic_brick_wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rough_stone_wall" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2541,6 +2563,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#red_brick_wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        red_brick_wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rustic_brick_wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rustic_brick_wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rough_stone_wall" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2842,7 +2886,7 @@
 
 
 <h1 id="included-materials">Included materials<a class="headerlink" href="#included-materials" title="Permanent link">&para;</a></h1>
-<p>The folder <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets</a> holds 20 finished recipes. Copy one, change it, and keep the original:</p>
+<p>The folder <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets</a> holds 22 finished recipes. Copy one, change it, and keep the original:</p>
 <div class="highlight"><pre><span></span><code>cp presets/old_brick_wall.pat my_wall.pat
 patina gui my_wall.pat                 # change it and watch
 patina sheet my_wall.pat               # or draw it once
@@ -2852,8 +2896,16 @@ patina sheet my_wall.pat               # or draw it once
 <h2 id="walls-rock-and-ground">Walls, rock and ground<a class="headerlink" href="#walls-rock-and-ground" title="Permanent link">&para;</a></h2>
 <h3 id="old_brick_wall">old_brick_wall<a class="headerlink" href="#old_brick_wall" title="Permanent link">&para;</a></h3>
 <p><img alt="old brick wall" src="../docs/cookbook/old_brick_wall.png" /></p>
-<p>An old wall, 2 m across, with bricks from several firings in sagging lime mortar, soot and lime bloom.
-Turn first: <code>count=(8, 20)</code> (bricks across and up, on both the <code>ashlar</code> and <code>masonry</code> lines), <code>wear=0.45</code> and <code>mortar=0.69</code> in <code>masonry</code>.</p>
+<p>An old wall, 2 m across, of salvaged bricks from many houses in thick smeared mortar, with soot and lime bloom.
+Turn first: <code>variety</code> (how much one brick differs from the next), <code>smear</code> (mortar on the bricks), <code>spalled</code> (bricks that lost their skin) and <code>rows</code> (courses).</p>
+<h3 id="red_brick_wall">red_brick_wall<a class="headerlink" href="#red_brick_wall" title="Permanent link">&para;</a></h3>
+<p><img alt="red brick wall" src="../docs/cookbook/red_brick_wall.png" /></p>
+<p>A clean wall of factory bricks, 2 m across, with a few pale and overburnt ones.
+Turn first: <code>rows</code>, the clay colours in <code>ramp</code>, <code>chips</code>, and <code>bond</code> in <code>bricks</code> (running, flemish, english, stack and others).</p>
+<h3 id="rustic_brick_wall">rustic_brick_wall<a class="headerlink" href="#rustic_brick_wall" title="Permanent link">&para;</a></h3>
+<p><img alt="rustic brick wall" src="../docs/cookbook/rustic_brick_wall.png" /></p>
+<p>Drag-faced buff bricks with torn skin, smoky middles and spots of melted iron; the joints lie back.
+Turn first: <code>torn</code>, <code>spots</code>, <code>recess</code> (how far the mortar lies back) and the clay colours in <code>ramp</code>.</p>
 <h3 id="rough_stone_wall">rough_stone_wall<a class="headerlink" href="#rough_stone_wall" title="Permanent link">&para;</a></h3>
 <p><img alt="rough stone wall" src="../docs/cookbook/rough_stone_wall.png" /></p>
 <p>Broken field stones in lime mortar, 2 m across.

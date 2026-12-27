@@ -2428,7 +2428,7 @@ patina compare FOLDER/recipe.pat ORIGINAL.png        # after every change; --at 
 </tr>
 <tr>
 <td><code>--rows dark</code>, <code>--pieces light</code></td>
-<td>bricks, boards, shingles; stones, slabs (the colour of the joints)</td>
+<td>boards, shingles, bricks (<code>--rows bricks</code> finds a wall by itself); stones, slabs (the colour of the joints)</td>
 <td><code>m_pieces m_piece_color m_joint_color m_piece_size</code>, <code>m_boxes</code> = one <code>(x0, y0, x1, y1, r, g, b)</code> for each</td>
 </tr>
 <tr>
@@ -2516,7 +2516,7 @@ comment at the top (<code>wear = 0.45  # chipped edges</code>): they become slid
 </tr>
 <tr>
 <td>rows of units</td>
-<td><code>masonry(count, style, wear)</code>: height id gap tone; <code>stone_faces(id)</code>, <code>brick_faces(id)</code>, <code>fill_joints(height, id)</code>; <code>planks(count, direction)</code>: height id edge gap uv; <code>tiles</code></td>
+<td><code>masonry(count, style, wear)</code>: height id gap tone; <code>bricks(count, torn, creased, smear)</code>: walls with their mortar; <code>stone_faces(id)</code>, <code>fill_joints(height, id)</code>; <code>planks(count, direction)</code>: height id edge gap uv; <code>tiles</code></td>
 </tr>
 <tr>
 <td>concrete, asphalt, gravel</td>

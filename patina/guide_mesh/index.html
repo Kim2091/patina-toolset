@@ -2407,6 +2407,11 @@ either <code>model([...])</code> or <code>mesh([...])</code>. Another texture fo
 <td><code>export_asset(recipe, out_dir, format="usda+glb")</code> (<code>patina export</code>)</td>
 <td>the file list; <code>replaces</code> = the captured <code>mesh_&lt;16 hex&gt;</code></td>
 </tr>
+<tr>
+<td>7b</td>
+<td><code>patina check FOLDER</code></td>
+<td>only for USD files you write yourself (a room of several exports): Remix reads hex digits after <code>mat_</code> as an ID, so <code>mat_dyno_floor</code> and <code>mat_dyno_wall</code> become one material; begin with a letter after F: <code>mat_room_dyno_floor</code></td>
+</tr>
 </tbody>
 </table>
 <ul>

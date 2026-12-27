@@ -1612,6 +1612,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#w208-tool-has-a-successor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W208 tool has a successor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#w210-layer-covers-almost-nothing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2591,6 +2602,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#w446-one-sees-through-a-slit-between-two-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W446 one sees through a slit between two parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#w510-vram-guard-fell-back-to-lavapipe" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2683,6 +2705,17 @@
     <span class="md-ellipsis">
       
         E603 bad export argument
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e620-material-name-read-as-a-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E620 material name read as a number
       
     </span>
   </a>
@@ -4035,6 +4068,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#w208-tool-has-a-successor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W208 tool has a successor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#w210-layer-covers-almost-nothing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5014,6 +5058,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#w446-one-sees-through-a-slit-between-two-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        W446 one sees through a slit between two parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#w510-vram-guard-fell-back-to-lavapipe" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5106,6 +5161,17 @@
     <span class="md-ellipsis">
       
         E603 bad export argument
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e620-material-name-read-as-a-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E620 material name read as a number
       
     </span>
   </a>
@@ -5288,6 +5354,8 @@ E4xx/W4xx mesh, E5xx/W5xx device and runtime, E6xx/W6xx export.</p>
 <p>The set misses a map (<code>albedo.png</code>, <code>roughness.png</code>, <code>normal.png</code>, <code>displacement.png</code>, <code>ao.png</code>) or its <code>asset.json</code> (the Megascans metadata with <code>scanArea</code> and <code>height</code>), a file cannot be read, the maps differ in size, or <code>height.json</code> has no usable <code>depth_m</code>. <code>scripts/import_megascans.py</code> writes complete sets.</p>
 <h2 id="w205-value-adjusted">W205 value adjusted<a class="headerlink" href="#w205-value-adjusted" title="Permanent link">&para;</a></h2>
 <p>A number is outside the parameter's range, or not whole where only whole numbers work. The nearest value that works is used, the message names it, and the recipe renders. Look whether the picture is what you meant: a size far out of range is often a mix-up of units (sizes are shares of the tile width; <code>patina units</code> turns millimetres into them).</p>
+<h2 id="w208-tool-has-a-successor">W208 tool has a successor<a class="headerlink" href="#w208-tool-has-a-successor" title="Permanent link">&para;</a></h2>
+<p>The recipe uses a tool that a better one has replaced. It still renders as before in this version and is taken out in the next one. The hint says what to use instead.</p>
 <h2 id="w210-layer-covers-almost-nothing">W210 layer covers almost nothing<a class="headerlink" href="#w210-layer-covers-almost-nothing" title="Permanent link">&para;</a></h2>
 <p>A layer's final coverage (its mask times opacity, and for height_max, height_min and height_blend also the height comparison) is under 0.5 % of the tile, so it barely shows. The hint names the likely cause, measured with one extra evaluation: a factor of the mask that is 0 (with the input of a threshold/smoothstep/levels that never reaches its edge), a <code>scratches</code> or <code>scatter</code> stroke under one texel at the render size, or for height_max/height_min/height_blend the height below against <code>level + scale * p</code>, with a level that would show the layer (written with <code>scale=0</code> when the surface sets no height, since <code>p</code> is then 1), or, when the layer's height already wins the comparison on most of the mask, that the mask and not the height is the cause. A layer meant to be small is marked <code>layer(..., small=True)</code>; it then gets W210 only when it covers nothing at all. The same code reports a layer whose mask is <code>1 - x</code> (or <code>invert(x)</code>) with holes <code>x</code> under 0.5 % of the tile (paint with <code>1 - chips</code>, the chips nearly empty): the layer is nearly whole and what should show through its holes barely does; the hint then explains the holes <code>x</code> the same way. <code>small=True</code> silences that one too.</p>
 <h2 id="w212-layer-hidden-by-later-layers">W212 layer hidden by later layers<a class="headerlink" href="#w212-layer-hidden-by-later-layers" title="Permanent link">&para;</a></h2>
@@ -5466,6 +5534,8 @@ E4xx/W4xx mesh, E5xx/W5xx device and runtime, E6xx/W6xx export.</p>
 <p>These parts have no underside, or one sees into them from below. Right for a thing that always stands on the ground or lies on another part; close it (<code>plate(..., back="flat")</code>) when it can be picked up, hangs, or is seen from below.</p>
 <h2 id="w445-a-piece-hangs-in-the-air">W445 a piece hangs in the air<a class="headerlink" href="#w445-a-piece-hangs-in-the-air" title="Permanent link">&para;</a></h2>
 <p>This piece touches nothing: there is a gap between it and everything else, and it does not stand on the ground. The message says how wide the gap is at its narrowest. Sink the piece a little into what it is fixed to, or set it there by a ray (<code>land</code>, <code>nearest</code>, a place on a <code>ground</code>) instead of a guessed height. Pieces that only stand on the ground side by side are not named.</p>
+<h2 id="w446-one-sees-through-a-slit-between-two-parts">W446 one sees through a slit between two parts<a class="headerlink" href="#w446-one-sees-through-a-slit-between-two-parts" title="Permanent link">&para;</a></h2>
+<p>From the front, the side or above, a narrow slit between two parts (under 3 mm wide, and at least five times as long) shows what is behind the whole thing. Real panels have something behind their gaps: a frame, a lip, a dark inside. Put a part behind it, or let one part reach under the other. Slits that are meant, as in a vent: <code>m.see_through("NAME")</code>. Not found: slits that run out into the open at an end, that show only from an angle, or that are narrower than about a 1600th of a large thing. Not looked for with <code>--only</code>.</p>
 <h2 id="w510-vram-guard-fell-back-to-lavapipe">W510 VRAM guard fell back to lavapipe<a class="headerlink" href="#w510-vram-guard-fell-back-to-lavapipe" title="Permanent link">&para;</a></h2>
 <p>The NVIDIA GPU had too little free memory; the CPU renderer was used.</p>
 <h2 id="w511-free-vram-unknown">W511 free VRAM unknown<a class="headerlink" href="#w511-free-vram-unknown" title="Permanent link">&para;</a></h2>
@@ -5484,6 +5554,8 @@ E4xx/W4xx mesh, E5xx/W5xx device and runtime, E6xx/W6xx export.</p>
 <p><code>bc7enc</code> (the BC4/BC5/BC7 encoder in <code>toolchain/bin</code>) exited with an error or wrote a file patina could not read. The message has the encoder's output.</p>
 <h2 id="e603-bad-export-argument">E603 bad export argument<a class="headerlink" href="#e603-bad-export-argument" title="Permanent link">&para;</a></h2>
 <p>An export argument is out of range: the size (a power of two from 16 to 8192), the profile (<code>png</code>, <code>remix</code>, <code>remix-png</code>; for assets <code>remix:fallout4</code>, <code>remix:metres</code>), the key (16 hex digits), the normal convention (<code>dx</code>, <code>gl</code>, <code>octa</code>), or an asset's <code>replaces</code> (<code>mesh_</code> and 16 hex digits), <code>format</code> (<code>usda</code>, <code>glb</code>, <code>usda+glb</code>), <code>textures</code> (<code>dds</code>) or <code>subsets</code> (<code>none</code>, <code>parts</code>, <code>materials</code>).</p>
+<h2 id="e620-material-name-read-as-a-number">E620 material name read as a number<a class="headerlink" href="#e620-material-name-read-as-a-number" title="Permanent link">&para;</a></h2>
+<p>RTX Remix reads the hex digits (0 to 9, A to F) that follow <code>mat_</code> in a material's name as its ID. <code>mat_dyno_floor</code> and <code>mat_dyno_siding</code> are both number D, so one of them shows on everything. Blender and other viewers do not do this. Begin the name with another letter: <code>mat_room_dyno_floor</code>. Patina's own exports do it by themselves (<code>mat_patina_dyno_floor</code>); <code>patina check FOLDER</code> finds such names in USD files written by hand or by another program. <code>mat_</code> with exactly 16 digits is right: it replaces that material of the game.</p>
 <h2 id="w610-displacement-above-02">W610 displacement above 0.2<a class="headerlink" href="#w610-displacement-above-02" title="Permanent link">&para;</a></h2>
 <p><code>displace_in</code> (the height range times <code>relief</code>) is above 0.2, the upper end of the range the Remix material annotates. The runtime accepts it, but parallax that deep usually shows artefacts. Lower <code>relief</code>, or export with clamping.</p>
 <h2 id="w611-uncompressed-dds">W611 uncompressed DDS<a class="headerlink" href="#w611-uncompressed-dds" title="Permanent link">&para;</a></h2>

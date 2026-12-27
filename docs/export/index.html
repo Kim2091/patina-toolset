@@ -1546,6 +1546,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#material-names-in-usd-files-you-write-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Material names in USD files you write yourself
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sbs-and-package" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2416,6 +2427,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#material-names-in-usd-files-you-write-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Material names in USD files you write yourself
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sbs-and-package" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2643,6 +2665,10 @@ Toolkit texture type of each file (<code>DIFFUSE</code>, <code>NORMAL_OTH</code>
 <code>METALLIC</code>, <code>HEIGHT</code>, <code>EMISSIVE</code>), the shader inputs (<code>encoding</code>, <code>displace_in</code>, <code>displace_out</code>,
 emission) and, with <code>--key</code>, the material it replaces. For users who prefer the Toolkit's own
 ingest, which makes the DDS files itself.</p>
+<h3 id="material-names-in-usd-files-you-write-yourself">Material names in USD files you write yourself<a class="headerlink" href="#material-names-in-usd-files-you-write-yourself" title="Permanent link">&para;</a></h3>
+<p>Remix reads the hex digits (0 to 9, A to F) right after <code>mat_</code> as the ID of the material. <code>mat_dyno_floor</code> and <code>mat_dyno_siding</code> are both number D to it, so one of
+them shows on everything, while Blender shows them right. Patina's exports avoid such names (<code>mat_patina_dyno_floor</code>). When you put a scene together by hand or with a
+script of your own, begin the name with a letter after F, for example <code>mat_room_dyno_floor</code>, and check the result: <code>patina check FOLDER</code> reads every <code>.usda</code> file in it.</p>
 <h3 id="sbs-and-package"><code>sbs</code> and <code>package</code><a class="headerlink" href="#sbs-and-package" title="Permanent link">&para;</a></h3>
 <p><code>sbs</code>: <code>&lt;name&gt;.sbs</code>, a file for Substance 3D Designer that uses the PNG maps written beside it, and a finished <code>.sbsar</code> when Adobe's <code>sbscooker</code> is
 installed (W616 says when it is not). <code>package</code>: the Remix files, the PNG maps, the Substance file and a <code>preview.png</code> in one folder.</p>

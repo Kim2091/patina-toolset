@@ -1500,6 +1500,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#deep-relief---mode-relief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deep relief: --mode relief
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2437,6 +2448,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#deep-relief---mode-relief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deep relief: --mode relief
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2549,6 +2571,7 @@ the PNGs you ask for.</p>
 <div class="highlight"><pre><span></span><code>patina sheet FILE [--size 512] [--supersample 1] [--width 1536 | --one-to-one] [-o out.png] [--profile] [--json]
 patina sheet FILE --against OTHER [...]          # A/B
 patina sheet FILE --size 1024 [--panels KEYS] [--crop X,Y,W[,H]]   # chosen panels at 1:1, cropped
+patina sheet FILE --mode relief [--size 1024] [--crop X,Y,W]          # deep relief from a low angle
 patina sheet FILE --map height=NAME --map albedo=NAME ...   # no material(...) yet
 </code></pre></div>
 <table>
@@ -2733,7 +2756,7 @@ to judge shapes, contrast and roughness differences, and check the final look in
 </tr>
 <tr>
 <td>W280</td>
-<td>more than 2% of the surface slopes over about 73 degrees in the normal map</td>
+<td>more than 2% of the surface slopes over about 73 degrees in the normal map; <code>--mode relief</code> shows where</td>
 </tr>
 <tr>
 <td>W281</td>
@@ -2764,6 +2787,12 @@ The readout lists, per channel, the mean and largest difference and the share of
 by more than 1/255 (0.5 degrees for normals), then for A and for B the layer coverage line and the
 warnings (or "no warnings"). JSON: <code>deltas</code>, <code>layers_a</code>, <code>layers_b</code>, <code>diagnostics_a</code>, <code>diagnostics_b</code>.
 Both sides are evaluated at the same <code>--size</code>. Two field recipes are compared field against field.</p>
+<h3 id="deep-relief---mode-relief">Deep relief: <code>--mode relief</code><a class="headerlink" href="#deep-relief---mode-relief" title="Permanent link">&para;</a></h3>
+<p>A normal map does not show what a displaced surface does: high parts hide what lies behind them, and on steep sides the texture is stretched. <code>patina sheet FILE --mode relief</code> writes <code>FILE.relief.png</code>, six pictures of
+the same place: from 30 degrees above the surface with its true depth, the same in grey (the relief alone), and with everything steeper than 60 degrees in orange; below them the colour without light, the height, and
+the grey relief from above in the same light. So one sees whether something is not carved, or carved and only lost in the colour. Light and shadow are found by rays through the height field.
+Where it is orange, the texture is stretched to twice its length and more: lean the sides, lower <code>relief=</code>, or keep their colour free of fine grain. <code>--crop X,Y,W</code> shows a square of the texture; the text says how
+deep the relief is in millimetres (with <code>tile_size=</code>) and how much of the tile is steep.</p>
 <h2 id="patina-video-spinning-sphere-and-moving-light-plane"><code>patina video</code>: spinning sphere and moving-light plane<a class="headerlink" href="#patina-video-spinning-sphere-and-moving-light-plane" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>patina video FILE [--mode both|sphere|plane] [--size 512] [--px 512] [--frames 240] [--fps 30] [-o PATH]
 </code></pre></div>
