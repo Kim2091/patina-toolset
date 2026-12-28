@@ -66,7 +66,7 @@ You do not have to be a programmer. Ask an AI agent for the texture you want, or
 
 </div>
 
-Patina runs on Linux and Windows, not on macOS. It is free and open source, made by [Kim2091](https://github.com/Kim2091).
+Patina runs on Linux, Windows and Macs with Apple silicon. It is free and open source, made by [Kim2091](https://github.com/Kim2091).
 
 ## Please support Patina
 

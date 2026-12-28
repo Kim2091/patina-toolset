@@ -24,8 +24,8 @@ Each texture is made from scratch, procedurally, like you would do in InstaMAT o
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/) and a graphics card with a Vulkan driver. Without a graphics card it also runs on the processor
-(Mesa lavapipe on Linux), only slower.
+You need [uv](https://docs.astral.sh/uv/) and a graphics card with a Vulkan driver, or a Mac with Apple silicon (Patina uses Metal there). Without a
+graphics card it also runs on the processor (Mesa lavapipe on Linux), only slower.
 
 ```
 git clone https://github.com/Kim2091/patina-toolset
@@ -36,15 +36,15 @@ uv run patina sheet presets/old_brick_wall.pat -o brick.png
 
 The last line renders one of the included materials: open `brick.png`.
 
-| | Linux | Windows |
-|---|---|---|
-| Textures (`.pat`), PNG, DDS and RTX Remix export | yes | yes |
-| Compressed DDS (without it they are four to eight times as large) | `bash scripts/fetch_toolchain.sh bc7enc` once | build [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) and put `bc7enc.exe` on the PATH |
-| Detailed meshes (`.py`) | yes | yes |
-| Lighter meshes: a third to a half fewer triangles | `bash scripts/fetch_toolchain.sh meshoptimizer` once | not yet; meshes work without it, only heavier |
-| Props with a baked atlas (`.asset`) | `bash scripts/fetch_toolchain.sh blender` once | not yet |
+| | Linux | Windows | macOS (Apple silicon) |
+|---|---|---|---|
+| Textures (`.pat`), PNG, DDS and RTX Remix export | yes | yes | yes |
+| Compressed DDS (without it they are four to eight times as large) | `bash scripts/fetch_toolchain.sh bc7enc` once | build [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) and put `bc7enc.exe` on the PATH | not tested |
+| Detailed meshes (`.py`) | yes | yes | yes |
+| Lighter meshes: a third to a half fewer triangles | `bash scripts/fetch_toolchain.sh meshoptimizer` once | not yet; meshes work without it, only heavier | the same command as on Linux, not tested |
+| Props with a baked atlas (`.asset`) | `bash scripts/fetch_toolchain.sh blender` once | not yet | not yet |
 
-macOS is not supported: Patina uses Vulkan only.
+On macOS there is no processor-only mode: `--device cpu` finds no adapter.
 
 ## Use it with an AI agent
 

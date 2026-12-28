@@ -2,8 +2,8 @@
 
 ## What you need
 
-- **Linux or Windows.** macOS is not supported, because Patina draws with Vulkan (a standard way for programs to use a graphics card).
-- **A graphics card with a Vulkan driver.** On Linux it also runs without one, only slower (see below).
+- **Linux, Windows, or a Mac with Apple silicon.**
+- **A graphics card with a Vulkan driver** (a standard way for programs to use a graphics card). A Mac needs nothing extra: Patina uses Metal there. On Linux it also runs without one, only slower (see below).
 - **[uv](https://docs.astral.sh/uv/)**, a small tool that sets up Python and everything Patina needs. Patina uses Python 3.13.
 - **git**, to download Patina.
 - A current web browser for the page (it uses WebGL 2, which every current browser has).
@@ -43,6 +43,8 @@ bash scripts/fetch_toolchain.sh bc7enc
 It downloads and builds the encoder into the `toolchain` folder. You do this once.
 
 **Windows**: build [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) yourself and put `bc7enc.exe` somewhere on your PATH.
+
+**macOS**: not tested. A `bc7enc` on your PATH is used if there is one.
 
 ## Optional: lighter meshes
 

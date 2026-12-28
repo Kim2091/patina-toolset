@@ -8,7 +8,7 @@ First step for any recipe problem: `uv run patina check FILE`. It lists every mi
 Cause: it is installed inside the Patina folder. Fix: go into that folder and use `uv run patina ...`.
 
 **No graphics adapter is found, or a message about `PATINA_DEVICE` matching no adapter.**
-Cause: no Vulkan driver, or you asked for a card that is not there. Fix: install your graphics driver. On Linux without a card, install lavapipe ([Installation](Installation.md)) and use `--device cpu`.
+Cause: no Vulkan driver, or you asked for a card that is not there. Fix: install your graphics driver. On Linux without a card, install lavapipe ([Installation](Installation.md)) and use `--device cpu`. A Mac has no `cpu` device: leave the option out.
 
 **A warning that no graphics card is visible and it renders on the processor.**
 Cause: often a locked-down shell (a sandbox) or a missing driver. It works, only slower.

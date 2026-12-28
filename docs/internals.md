@@ -351,7 +351,7 @@ Probe facts behind the rules (lavapipe, wgpu-native 29.0.1.1):
 ### 3.5 Device and errors (runner rules)
 
 - Adapter: `patina.core.device.select_adapter()` with `PATINA_DEVICE=cpu|gpu|<name substring>`; only the
-  Vulkan backend is enumerated. Unset or `gpu`: DiscreteGPU, else IntegratedGPU, never lavapipe; `gpu` or a
+  Vulkan backend is enumerated (on macOS only Metal, which has no `cpu` adapter). Unset or `gpu`: DiscreteGPU, else IntegratedGPU, never lavapipe; `gpu` or a
   name with no match is E503. Unset with no hardware adapter at all uses lavapipe with W512. The
   `nvidia-smi` VRAM guard (W510/W511) runs whenever the chosen adapter is NVIDIA, also when it was named
   explicitly. `cpu` also sets `VK_LOADER_DRIVERS_SELECT=*lvp*` before the Vulkan instance

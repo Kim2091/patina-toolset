@@ -16,15 +16,15 @@ That says nothing about other people's material. If you remake a game's texture 
 
 ### Do I need a graphics card?
 
-It is much faster with one that has a Vulkan driver. Without it, Patina also runs on the processor (on Linux through Mesa lavapipe), only slower. Choose with `--device cpu` or `PATINA_DEVICE=cpu`.
+It is much faster with one that has a Vulkan driver. A Mac with Apple silicon has what it needs built in. Without a card, Patina also runs on the processor (on Linux through Mesa lavapipe), only slower. Choose with `--device cpu` or `PATINA_DEVICE=cpu`.
 
 ### Does it run on macOS?
 
-No. Patina uses Vulkan only. Linux and Windows are supported.
+Yes, on Macs with Apple silicon, where it draws with Metal. Textures and detailed meshes work. Props built with Blender (`.asset` files with a mesh) are not supported there yet, and there is no processor-only mode (`--device cpu`).
 
-### Do things work the same on Linux and Windows?
+### Do things work the same on every system?
 
-Textures and detailed meshes work on both. Props built with Blender (`.asset` files with a mesh) are Linux only for now. Compressed DDS files need the `bc7enc` tool once; see [Installation](Installation.md).
+Textures and detailed meshes work on all of them. Props built with Blender (`.asset` files with a mesh) are Linux only for now. Compressed DDS files need the `bc7enc` tool once; see [Installation](Installation.md).
 
 ### Which game engines can use the output?
 
