@@ -9,6 +9,7 @@ import secrets
 import select
 import signal
 import socket
+import socketserver
 import sys
 import threading
 import webbrowser
@@ -247,6 +248,11 @@ class Server(ThreadingHTTPServer):
                     raise
         self.url = f"http://127.0.0.1:{self.server_address[1]}/?key={self.key}"
         self.entry = pages.Entry(self.server_address[1], session.root)          # so that `patina look` finds this page
+
+    def server_bind(self) -> None:
+        """Without the name lookup of HTTPServer: on macOS it can take half a minute, and nothing here needs the name."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def service_actions(self) -> None:
         self.entry.alive()
