@@ -55,9 +55,11 @@ speck  = worley3d(p, scale=4.5 / chip, seed=s + 30)
 pins   = max((1 - (prick.f1 + (fine - 0.5) * 0.15).smoothstep(0.08, 0.22)) * (near - prick.id).smoothstep(0, 0.12), (1 - speck.f1.smoothstep(0.12, 0.30)) * (near * 1.25 - speck.id).smoothstep(0, 0.12)) * rust.smoothstep(0, 0.1)
 blush  = age.smoothstep(-2.6, 0.1) * rust.smoothstep(0, 0.1) * (0.35 + 0.65 * fine)          # the metal round it goes brown and dull
 # old rust is a crust in thin plates; where a plate has broken off lies a fresh, lower place
-plate  = worley3d(vec3(P.x + (cloud(chip * 1.1, 3, 5, 0.6) - 0.5) * chip * 1.5, P.y + (cloud(chip * 1.1, 4, 5, 0.6) - 0.5) * chip * 1.5, P.z + (cloud(chip * 1.1, 5, 5, 0.6) - 0.5) * chip * 1.5), scale=0.45 / chip, seed=s + 28)
+plate  = worley3d(vec3(P.x + (cloud(chip * 1.1, 3, 5, 0.6) - 0.5) * chip * 1.5, P.y + (cloud(chip * 1.1, 4, 5, 0.6) - 0.5) * chip * 1.5, P.z + (cloud(chip * 1.1, 5, 5, 0.6) - 0.5) * chip * 1.5), scale=0.95 / chip, seed=s + 28)
 crust  = old * (0.25 + 0.75 * rust)
-off    = (plate.id - 1.02 + 0.45 * crust).smoothstep(0, 0.04)
+off    = (plate.id - 1.0 + 0.24 * crust + 0.25 * (cloud(chip * 0.8, 31, 5, 0.65) - 0.5)).smoothstep(0, 0.05) * crust.smoothstep(0.1, 0.4)
+lumps  = worley3d(vec3(P.x + (cloud(chip * 0.7, 32, 4) - 0.5) * chip * 0.6, P.y + (cloud(chip * 0.7, 33, 4) - 0.5) * chip * 0.6, P.z + (cloud(chip * 0.7, 34, 4) - 0.5) * chip * 0.6), scale=1.3 / chip, seed=s + 35)
+heap   = (1 - lumps.f1.smoothstep(0.08, 0.60)) * (0.35 + 0.65 * lumps.id) * (0.4 + 0.6 * cloud(chip * 2.5, 36, 4, 0.6))      # rust takes up more room than steel: the crust swells into lumps
 lip    = plate.edge.smoothstep(0.0, 0.10)
 grit   = fbm3d(p, scale=3200, octaves=2, gain=0.9, seed=s + 60).levels(0.25, 0.75)           # single grains, 0.1 to 0.3 mm
 grain  = clamp(0.5 + 0.9 * (cloud(0.0011, 42, 4, 0.95) - 0.5) + 0.7 * (grit - 0.5), 0, 1)
@@ -65,8 +67,8 @@ mottle = clamp(0.5 + 1.2 * (cloud(chip * 0.9, 41, 7, 0.88) - 0.5) + 0.35 * (grai
 pit    = (1 - worley3d(p, scale=2.6 / chip, seed=s + 44).f1.smoothstep(0.05, 0.28)) * cloud(chip * 4, 45, 5, 0.7).smoothstep(0.40, 0.75)
 young  = mix("#6e381c", "#b4743c", mottle)
 aged   = mix(mix("#3a2925", "#78594c", mottle), "#8a7b76", (cloud(chip * 3, 46, 6, 0.75) - 0.45).smoothstep(0, 0.4) * 0.55)      # a grey brown crust; orange only at its rim and where a plate has broken off
-ferric = mix(mix(young, aged, clamp(old * (1 - 0.7 * off) + 0.25 * (mottle - 0.5), 0, 1)), "#24140f", pit * 0.75) * (0.75 + 0.5 * grain)
-rise   = 0.00004 + crust * (0.00016 * (1 - off) + 0.00004 * lip) + 0.00005 * mottle - 0.00010 * pit
+ferric = mix(mix(young, aged, clamp(old * (1 - 0.8 * off) + 0.25 * (mottle - 0.5), 0, 1)), "#24140f", pit * 0.75) * (0.75 + 0.5 * grain) * mix(color(1, 1, 1), color(0.72, 0.50, 0.42), off * old) * (0.82 + 0.30 * heap)
+rise   = 0.00004 + crust * (0.00016 * (1 - off) + 0.00004 * lip + 0.00034 * heap * (1 - 0.6 * off)) + 0.00005 * mottle - 0.00010 * pit
 
 tone   = base.albedo * (1 - 0.35 * skin) * (1 + 0.25 * bright) * (0.95 + 0.10 * cloud(big * 0.3, 14, 5, 0.6))
 gloss  = clamp(base.roughness + 0.15 * skin - 0.10 * bright + 0.18 * hair + 0.10 * (film - 0.5) + 0.05 * drops + 0.30 * blush, 0.08, 1)
