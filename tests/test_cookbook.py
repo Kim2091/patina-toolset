@@ -11,7 +11,7 @@ NAMES = [p.stem for p in cookbook_gen.recipe_files()]
 
 
 def test_there_are_twenty():
-    assert len(NAMES) == 22
+    assert len(NAMES) == 24
 
 
 def test_the_page_shows_them_all():

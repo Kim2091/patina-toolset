@@ -13,7 +13,7 @@ hide:
 
 ![Twenty balls in studio light, each covered in one of the materials that come with Patina](images/showcase/all-materials.webp)
 
-*Twenty of the 22 materials that come with Patina, raised and lit in Blender.*
+*Twenty of the 24 materials that come with Patina, raised and lit in Blender.*
 
 You do not have to be a programmer. Ask an AI agent for the texture you want, or move sliders in a page in your browser.
 

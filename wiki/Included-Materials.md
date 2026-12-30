@@ -1,6 +1,6 @@
 # Included materials
 
-The folder [presets](../presets) holds 22 finished recipes. Copy one, change it, and keep the original:
+The folder [presets](../presets) holds 24 finished recipes. Copy one, change it, and keep the original:
 
 ```
 cp presets/old_brick_wall.pat my_wall.pat
@@ -107,6 +107,13 @@ Turn first: `amount=0.42` in the `paint` line and `amount=0.32` in the `prime` l
 Sun-bleached sticks and wood chips on dark soil, 1 m across.
 Turn first: `size=0.12` in `debris` (longest pieces), and the colours in `wood = palette(...)`.
 
+### furrowed_bark
+
+![furrowed bark](../docs/cookbook/furrowed_bark.png)
+
+The bark of an old tree, 2 m round the trunk and 2 m up it, with grey lichen on the ridges.
+Turn first: `furrows` (how wide they are), `splits` (cracks across the ridges), `lichen`, and the colours in `tones`.
+
 ## Metal
 
 ### scaling_rust
@@ -131,6 +138,13 @@ Hammered copper with brown tarnish and powdery green where water stood.
 Turn first: `green`.
 
 ## Cloth, leather and other things
+
+### raw_meat
+
+![raw meat](../docs/cookbook/raw_meat.png)
+
+Wet muscle, 25 cm across, with a thin skin torn into strands between the bundles.
+Turn first: `webs` (how much skin is left), `rows` (how many bundles), and the colours in `meat` and `pale`.
 
 ### denim
 

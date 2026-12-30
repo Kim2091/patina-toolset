@@ -1,6 +1,6 @@
 # Showcase
 
-The 22 materials that come with Patina. Each one is drawn from a short text recipe that you can open, copy and change. There is no photo in any of them.
+22 of the 24 materials that come with Patina. Each one is drawn from a short text recipe that you can open, copy and change. There is no photo in any of them.
 
 Every picture shows the surface up close, a ball with its real relief in studio light (rendered in Blender), and the maps.
 

@@ -1,6 +1,6 @@
 # Cookbook
 
-The 22 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in [presets/](../presets/): copy one and
+The 24 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in [presets/](../presets/): copy one and
 change it. Each picture shows raking light, a lit ball, the colour alone, and the material repeated.
 
 Below them, under [more tricks](#more-tricks), is what we learned from other materials.
@@ -15,11 +15,13 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 - [Weathered fence boards (grain figure, knots, silvered, nails)](#weathered-fence-boards-grain-figure-knots-silvered-nails)
 - [Driftwood and wood chips (pieces that lie on each other)](#driftwood-and-wood-chips-pieces-that-lie-on-each-other)
 - [Peeling paint on wood boards](#peeling-paint-on-wood-boards)
+- [Old bark (long ridges, torn furrows, lichen)](#old-bark-long-ridges-torn-furrows-lichen)
 - [Denim (twill, thread by thread)](#denim-twill-thread-by-thread)
 - [Jute net and sacking (loose yarn, stray hairs)](#jute-net-and-sacking-loose-yarn-stray-hairs)
 - [Buttoned leather seat (cord between the buttons)](#buttoned-leather-seat-cord-between-the-buttons)
 - [Soft leather folds](#soft-leather-folds)
 - [Tarpaulin (folded cloth, sewn strips)](#tarpaulin-folded-cloth-sewn-strips)
+- [Raw meat (muscle bundles pressed together, torn skin)](#raw-meat-muscle-bundles-pressed-together-torn-skin)
 - [Layered rock (ledges, silt, coarse grain)](#layered-rock-ledges-silt-coarse-grain)
 - [Rocky ground with weeds and grass](#rocky-ground-with-weeds-and-grass)
 - [Dried mud plates, each tilted and shaded its own way](#dried-mud-plates-each-tilted-and-shaded-its-own-way)
@@ -103,6 +105,16 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 
 **Trap.** Colour patches without a step in the height, or with a soft border, read as stains. Paint has a broken edge a hair thick, and it follows the grain.
 
+## Old bark (long ridges, torn furrows, lichen)
+
+[presets/furrowed_bark.pat](../presets/furrowed_bark.pat)
+
+![Old bark (long ridges, torn furrows, lichen)](cookbook/furrowed_bark.png)
+
+**Trick.** Tall `worley` cells (`stretch=6, along="y"`) are the ridges, and their `border` is the furrows. Grain noise goes into `border` before the `smoothstep`, so the furrows fray along the grain. A second `worley` with shorter cells cuts the ridges into plates; times `face` and a slow `fbm`, those cracks stay on the ridges and come in groups. `broken_plates` with `angle=270, stretch=3.5` lifts scales off the faces. `tile_random(r.id)` gives each ridge its own height and tone, and `density` keeps the lichen out of the furrows.
+
+**Trap.** Cracks that run on through the furrows: that is dried mud. Furrows of one width with clean edges: planks.
+
 ## Denim (twill, thread by thread)
 
 [presets/denim.pat](../presets/denim.pat)
@@ -152,6 +164,16 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 **Trick.** Three things that happened to it, each with its own tool. `folded` lets a sheet settle after it was folded up: folds that run right across, later ones that turn over and shift in every strip, some faint or missing (`uneven`), and small sharp creases from handling (`crumple`). `sewn_seam(kind="lap")` lays one strip over the next with a turned-under hem and two rows of twisted stitches 2 to 3 mm long. `weave` at 10 threads per cm is the canvas; `max(w.height, 0.5)` fills its holes, as the waterproofing does. Colour hardly varies; what tells its age is where it was touched: pale on ridges and on the seam, lint and specks, a few chalky stains, brown along the hem.
 
 **Trap.** Billows of `fbm` or a `warp`: cloth cannot stretch, so it folds in straight lines and flat faces, and noise makes it dough. Fold lines painted pale all along: a real one is worn in places only. Open weave with dark pinholes: that is sacking. A deep `relief`: spread on the ground, two metres of tarpaulin stand up two centimetres.
+
+## Raw meat (muscle bundles pressed together, torn skin)
+
+[presets/raw_meat.pat](../presets/raw_meat.pat)
+
+![Raw meat (muscle bundles pressed together, torn skin)](cookbook/raw_meat.png)
+
+**Trick.** An `@pixel` function asks the 49 long, round shapes around a place which of them reaches it first, and gives it to that one. Two bundles always share one border, so they press against each other and none looks cut out by the next. The height comes from how near all the neighbours are together (`-log` of a sum of `exp`), not from the nearest one: the tops stay round, without a crease where another neighbour becomes the nearest. Each place also knows where it lies along and across its bundle, and the fibres are looked up there, so they follow every bend. The skin hangs where three bundles meet, torn by ridged noise.
+
+**Trap.** `scatter` with capsules: each lies whole on the last one, like sausages on a plate. Fibres in one direction over the whole picture: wood. Skin of even width along every border: mortar.
 
 ## Layered rock (ledges, silt, coarse grain)
 
