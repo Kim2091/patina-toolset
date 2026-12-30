@@ -9,7 +9,7 @@ from patina import cli
 from patina.shape import box, Model, read, ShapeError
 from patina.shape.bake import drips, measure
 from patina.shape.run import load
-from patina.shape.skin import compile_skin, filled, FOLDER, SkinError
+from patina.shape.skin import compile_skin, filled, FOLDER, reach, SkinError, windows
 
 SHAPES = '''
 from patina.shape import *
@@ -250,3 +250,16 @@ def test_a_draft_and_a_part_of_the_picture_show_the_same_damage(tmp_path, monkey
         at = (np.asarray(g["coverage"]) > 0) & (g["position"][..., 0] < -.031) & (g["normal_ws"][..., 1] < -.95)
         off = np.abs(part[at] - whole[at]).max(-1)
         assert at.sum() > 10000 and (off.max() < 2e-3 if not draft else off.mean() < .02), (draft, off.max(), off.mean())
+
+
+def test_no_window_is_made_for_a_narrow_strip():
+    for size, n in ((512, 1), (1024, 1), (2048, 2), (4096, 4)):
+        end = round(size * reach(size))
+        assert reach(size) > .95 and len(windows(size, np.ones((size, size), bool), (end, end))) == n * n
+        assert len(windows(size, np.ones((size, size), bool))) == (n * n if size <= 1024 else (n + 1) ** 2)       # and one that is full to its rim gets it
+    m = Model()
+    m.stuff("paint", colour="#2f6b46", worn=.4, pixel=.0002)
+    m.add("plate", box(.12, .02, .12, round=.002), "paint")
+    s = m.build().meshes[0].skin
+    on = s.measured(s.pixels)["coverage"] > 0
+    assert s.pixels > 1024 and np.argwhere(on).max() < s.pixels * reach(s.pixels) + 1

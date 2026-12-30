@@ -6,14 +6,21 @@ a picture of any size only asks what became of its own points (``film.at(...)``)
 
 from __future__ import annotations
 
-import os
+from functools import lru_cache
 
 import numpy as np
 
+from patina.core.lots import lots, WORKERS
+
 SAMPLE = 120_000                                         # points on which it is decided
 
-LOT = 200_000                                            # points looked at in one go
-WORKERS = min(4, os.cpu_count() or 1)
+LOT = 100_000                                            # points looked at in one go
+
+
+@lru_cache(64)
+def _lattice(seed: int, octave: int):
+    turn = np.linalg.qr(np.random.default_rng([seed, octave, 1]).standard_normal((3, 3)))[0]       # else its lattice shows on level faces
+    return np.random.default_rng([seed, octave]).standard_normal((32, 32, 32)).astype(np.float32), turn
 
 
 def noise(P: np.ndarray, size: float, octaves: int = 3, gain: float = 0.5, seed: int = 0) -> np.ndarray:
@@ -22,8 +29,7 @@ def noise(P: np.ndarray, size: float, octaves: int = 3, gain: float = 0.5, seed:
 
     out, a, total = np.zeros(len(P), np.float32), 1.0, 0.0
     for o in range(octaves):
-        lattice = np.random.default_rng([seed, o]).standard_normal((32, 32, 32)).astype(np.float32)
-        turn = np.linalg.qr(np.random.default_rng([seed, o, 1]).standard_normal((3, 3)))[0]        # else its lattice shows on level faces
+        lattice, turn = _lattice(seed, o)
         out += a * map_coordinates(lattice, (P @ turn).T * (2**o / size) + 7.3 * o, order=1, mode="grid-wrap")
         total += a * a
         a *= gain
@@ -165,19 +171,18 @@ class Film:
     def at(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray) -> dict[str, np.ndarray]:
         """What has become of the film at any points: front (metres behind the rust's front, below 0 = sound), crack (metres), open (how far that crack gapes, 0 to 1),
         bare, primer (0 or 1), lift (metres that it stands off), rim (metres to where the film is gone). crack and rim: at most chip."""
-        from concurrent.futures import ThreadPoolExecutor
-
         from scipy.spatial import cKDTree
 
         chip, n = self.chip, len(P)
         if self.cuts is None:
             return {k: np.full(n, v, np.float32) for k, v in (("front", -1), ("crack", chip), ("open", 0), ("bare", 0), ("primer", 0), ("lift", 0), ("rim", chip))}
-        out: dict = {}
-        lots = [slice(a, min(a + LOT, n)) for a in range(0, n, LOT)]
-        with ThreadPoolExecutor(WORKERS) as pool:
-            for at, got in zip(lots, pool.map(lambda q: self._some(P[q], N[q], convex[q], concave[q]), lots)):
-                for k, v in got.items():
-                    out.setdefault(k, np.empty(n, np.float32))[at] = v
+        out = {k: np.empty(n, np.float32) for k in ("front", "crack", "open", "bare", "primer", "lift")}
+
+        def one(q):
+            for k, v in self._some(P[q], N[q], convex[q], concave[q]).items():
+                out[k][q] = v
+
+        lots(one, n, LOT)
         rim, bare = np.full(n, chip, np.float32), out["bare"] > 0
 
         def ask(lost, on):

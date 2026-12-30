@@ -64,6 +64,20 @@ def test_lazy_only_needed_nodes_run(ev):
     assert r.stats["nodes"] == 1 and r.stats["passes"] == 1
 
 
+def test_nodes_that_do_the_same_run_once(ev):
+    """Also those that read twins; another setting or another input makes another node."""
+    more = [{"type": "perlin", "version": 2, "params": {"seed": 3, "freq": 8}},
+            {"type": "blur", "version": 1, "params": {"sigma": 0.03}, "inputs": {"x": "n3"}},
+            {"type": "blur", "version": 1, "params": {"sigma": 0.04}, "inputs": {"x": "n3.out"}},
+            {"type": "perlin", "version": 2, "params": {"freq": 8, "seed": 4}}]
+    r = ev.evaluate(doc(CHAIN["nodes"] + more, {"a": "n1.out", "b": "n4.out", "c": "n5.out", "d": "n6.out"}), size=(64, 64))
+    assert r.stats["nodes"] == 4
+    F = r.fields
+    assert np.array_equal(F["a"], F["b"]) and not np.array_equal(F["a"], F["c"])
+    alone = ev.evaluate(doc([more[0], {**more[2], "inputs": {"x": "n3.out"}}], {"c": "n5.out"}), size=(64, 64)).fields["c"]
+    assert np.array_equal(alone, F["c"])
+
+
 def test_seed_override_and_determinism(ev):
     d = doc(**CHAIN)
     a = ev.evaluate(d, size=(64, 64)).fields["height"]

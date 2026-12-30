@@ -26,6 +26,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from patina.core.diagnostics import Diagnostic, format_text
+from patina.core.lots import lots
 from patina.mesh import maps as MM
 from patina.shape.net import ShapeError, unit, welded
 
@@ -226,7 +227,9 @@ class Skin:
         if d is None:
             lay = _unwrap(from_arrays({**base, "triangles": tri.astype(np.uint32), **ids}, head), min(GRID, self.pixels))
             m = lay.mesh
-            d = {"xref": m.xref, "uv": m.uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(lay.texel_density / lay.resolution)}
+            full = reach(self.pixels)                    # all of it where whole windows reach: else a row more is made for a narrow strip
+            uv = np.stack([m.uv[:, 0] * full, 1 - (1 - m.uv[:, 1]) * full], 1).astype(np.float32)
+            d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution)}
             self._save("layout", d)
         m = from_arrays({"position": base["position"][d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head)
         per, R = float(d["density"]), self.pixels        # density: pictures per metre
@@ -379,7 +382,7 @@ class Skin:
         see[at[0] * 4, at[1] * 4] = self.seen[1](np.asarray(maps["position"])[::4, ::4][at][:, :3].astype(float), np.asarray(maps["normal_ws"])[::4, ::4][at][:, :3].astype(float))
         return see if see.any() else on
 
-    def _piece(self, maps: dict, size: int, y: int, x: int, total: dict, weight: np.ndarray, more: list, device, first):
+    def _piece(self, maps: dict, size: int, y: int, x: int, total: dict, weight: np.ndarray, more: list, device, first, end: tuple[int, int]):
         """Makes one window of the picture and adds it to `total`. A large picture in one go would need many gigabytes."""
         from patina.tex.atlas import evaluate_asset
 
@@ -390,8 +393,8 @@ class Skin:
         near = SimpleNamespace(mesh=lay.mesh, resolution=lay.resolution, texel_density=lay.texel_density, density_at=lambda s: lay.density_at(size))
         state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=near, mesh=lay.mesh, size=n, maps=part, ao=SimpleNamespace(ao=part["ao"]), edges=part if "edge_convex" in part else None)
         got = evaluate_asset(state, n, device=device, outputs=[*CHANNELS, *more])
-        # the rim of a window knows nothing of what lies beyond it: only its inner part counts, but at the border of the picture
-        a, b = (0 if y == 0 else EDGE, 0 if x == 0 else EDGE), (n if y + n == size else n - EDGE, n if x + n == size else n - EDGE)
+        # the rim of a window knows nothing of what lies beyond it: only its inner part counts, but where the shape ends
+        a, b = (0 if y == 0 else EDGE, 0 if x == 0 else EDGE), (n if y + n >= end[0] else n - EDGE, n if x + n >= end[1] else n - EDGE)
         inner = (slice(a[0], b[0]), slice(a[1], b[1]))
         there = (slice(y + a[0], y + b[0]), slice(x + a[1], x + b[1]))
         w = np.where(part["coverage"][inner] > 0, 1, 1e-4).astype(np.float32)      # a point beside the shape counts only where all are beside it
@@ -419,8 +422,10 @@ class Skin:
         total, weight, r = {}, np.zeros((size, size), np.float32), None
         for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
             part = m if k == 1 else {n: np.asarray(a)[at[0]::k, at[1]::k] if np.ndim(a) >= 2 else a for n, a in m.items()}
-            for y, x in windows(size, self._wanted(part, size)):
-                r = self._piece(part, size, y, x, total, weight, more, device, r)
+            on = np.asarray(part["coverage"]) > 0
+            end = tuple(int(np.flatnonzero(on.any(a)).max(initial=0)) + 1 for a in (1, 0))
+            for y, x in windows(size, self._wanted(part, size), end):
+                r = self._piece(part, size, y, x, total, weight, more, device, r, end)
         for n, v in total.items():
             v /= np.maximum(weight if v.ndim == 2 else weight[..., None], 1e-9)
             if (weight == 0).any():                      # where no window was made there is nothing of the shape: the mean colour, so that smaller sizes do not darken at the islands
@@ -458,13 +463,19 @@ def _lines(whole: list, shaded: list):
     return _last[1]
 
 
-def windows(size: int, on: np.ndarray) -> list[tuple[int, int]]:
-    """The upper left corners of the windows in which a picture is made; those with nothing in them are left out."""
+def reach(size: int) -> float:
+    """The share of a picture of this size (along each side) that is covered when its windows are laid side by side and none is pushed back to fit."""
+    step = WINDOW - 2 * EDGE
+    return 1.0 if size <= WINDOW else ((size - WINDOW) // step * step + WINDOW) / size
+
+
+def windows(size: int, on: np.ndarray, end: tuple[int, int] | None = None) -> list[tuple[int, int]]:
+    """The upper left corners of the windows in which a picture is made; those with nothing in them are left out. end: beyond this row and this column there is nothing of the shape."""
     if size <= WINDOW:
         return [(0, 0)]
     step = WINDOW - 2 * EDGE
-    starts = sorted({min(i * step, size - WINDOW) for i in range(math.ceil((size - 2 * EDGE) / step))})
-    return [(y, x) for y in starts for x in starts if on[y:y + WINDOW, x:x + WINDOW].any()]
+    rows, columns = ([min(i * step, size - WINDOW) for i in range(max(1, math.ceil((e - WINDOW) / step) + 1))] for e in end or (size, size))
+    return [(y, x) for y in rows for x in columns if on[y:y + WINDOW, x:x + WINDOW].any()]
 
 
 def pictures(P, T, pixel: float) -> list[np.ndarray]:
@@ -525,17 +536,22 @@ def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
     x = (np.arange(n) + 0.5) * s / n - 0.5
     a = np.floor(x).astype(int)
     f = (x - a).astype(np.float32)
-    mine, total, out = island[at], np.full(len(at[0]), 1e-6, np.float32), {k: np.zeros(len(at[0]), np.float32) for k in names}
-    for dy in (0, 1):
-        for dx in (0, 1):
-            i = (np.clip(a + dy, 0, s - 1) * s)[at[0]] + np.clip(a + dx, 0, s - 1)[at[1]]
-            w = (np.abs(1 - dy - f)[at[0]] * np.abs(1 - dx - f)[at[1]] + 1e-4) * (old[i] == mine)
-            total += w
-            for k in names:
-                out[k] += w * np.asarray(small[k]).ravel()[i]
-    full = {k: np.zeros(island.shape, np.float32) for k in names}
-    for k in names:
-        full[k][at] = out[k] / total
+    mine, src, full = island[at], {k: np.asarray(small[k]).ravel() for k in names}, {k: np.zeros(island.shape, np.float32) for k in names}
+
+    def one(q):
+        y, x_ = at[0][q], at[1][q]
+        total, out = np.full(len(y), 1e-6, np.float32), {k: np.zeros(len(y), np.float32) for k in names}
+        for dy in (0, 1):
+            for dx in (0, 1):
+                i = np.clip(a[y] + dy, 0, s - 1) * s + np.clip(a[x_] + dx, 0, s - 1)
+                w = (np.abs(1 - dy - f[y]) * np.abs(1 - dx - f[x_]) + 1e-4) * (old[i] == mine[q])
+                total += w
+                for k in names:
+                    out[k] += w * src[k][i]
+        for k in names:
+            full[k][y, x_] = out[k] / total
+
+    lots(one, len(mine), 1 << 18)
     return full
 
 

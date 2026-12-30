@@ -225,8 +225,8 @@ def of_asset(st) -> list[Sheet]:
 # ------------------------------------------------------------------ on the object
 
 
-def on_object(sheets: list[Sheet], pictures: list[np.ndarray], yaw: float = 28, pitch: float = 24, width: int = 1280, height: int = 960) -> np.ndarray:
-    """The maps as they lie on the thing, without any light: each pixel shows the value itself. pictures: 0 to 1, one for each sheet."""
+def on_object(sheets: list[Sheet], pictures: list[list[np.ndarray]], yaw: float = 28, pitch: float = 24, width: int = 1280, height: int = 960) -> list[np.ndarray]:
+    """The maps as they lie on the thing, without any light: each pixel shows the value itself. pictures: for each map one per sheet, 0 to 1."""
     from patina.mesh.rays import Scene
 
     meshes = [s.mesh for s in sheets]
@@ -241,25 +241,26 @@ def on_object(sheets: list[Sheet], pictures: list[np.ndarray], yaw: float = 28, 
     half = 1.06 * max(np.abs(c @ up).max(), np.abs(c @ right).max() * height / width)
     far = float(np.linalg.norm(hi - lo)) * 1.2 + 0.01
     first = np.cumsum([0] + [len(m.triangles) for m in meshes])
-    total = np.zeros((height * width, 3), np.float32)
+    totals = [np.zeros((height * width, 3), np.float32) for _ in pictures]
     ground = np.array([0.10, 0.11, 0.13], np.float32)
     for k in range(4):
         dx, dy = ((0.125, 0.375), (0.375, -0.125), (-0.125, -0.375), (-0.375, 0.125))[k]
         x, y = np.meshgrid((np.arange(width) + 0.5 + dx - width / 2) * 2 * half / height, (height / 2 - np.arange(height) - 0.5 - dy) * 2 * half / height)
         start = sc.mid + to * far / 2 + x.reshape(-1, 1) * right + y.reshape(-1, 1) * up
         _, tri, w = sc.hits(start, np.broadcast_to(-to, start.shape), 2 * far)
-        got = np.tile(ground, (len(tri), 1))
-        for i, (m, pic) in enumerate(zip(meshes, pictures, strict=True)):
+        there = []
+        for i, m in enumerate(meshes):
             j = np.flatnonzero((tri >= first[i]) & (tri < first[i + 1]))
-            if not len(j):
-                continue
-            uv = np.einsum("nc,ncd->nd", w[j], np.asarray(m.uv, np.float64)[np.asarray(m.triangles, np.int64)[tri[j] - first[i]]])
-            n = pic.shape[0]
-            v = pic[np.clip(((1 - uv[:, 1]) * n).astype(int), 0, n - 1), np.clip((uv[:, 0] * n).astype(int), 0, n - 1)]
-            got[j] = v[:, None] if v.ndim == 1 else v
-        total += got / 4
+            there.append((j, np.einsum("nc,ncd->nd", w[j], np.asarray(m.uv, np.float64)[np.asarray(m.triangles, np.int64)[tri[j] - first[i]]])))
+        for total, pics in zip(totals, pictures, strict=True):
+            got = np.tile(ground, (len(tri), 1))
+            for (j, uv), pic in zip(there, pics, strict=True):
+                n = pic.shape[0]
+                v = pic[np.clip(((1 - uv[:, 1]) * n).astype(int), 0, n - 1), np.clip((uv[:, 0] * n).astype(int), 0, n - 1)]
+                got[j] = v[:, None] if v.ndim == 1 else v
+            total += got / 4
     sc.close()
-    return np.round(np.clip(total.reshape(height, width, 3), 0, 1) * 255).astype(np.uint8)
+    return [np.round(np.clip(total.reshape(height, width, 3), 0, 1) * 255).astype(np.uint8) for total in totals]
 
 
 # ------------------------------------------------------------------ all of it
@@ -289,9 +290,9 @@ def write(sheets: list[Sheet], out: Path, wanted: list[tuple[str, str | None]], 
         s.maps = {}                                      # a gigabyte at the largest size
     if shown:
         (out / "on_object").mkdir(exist_ok=True)
-        for k, pics in shown.items():
+        for k, im in zip(shown, on_object(sheets, list(shown.values()), *view), strict=True):
             f = out / "on_object" / f"{k}.png"
-            write_png(f, on_object(sheets, pics, *view))
+            write_png(f, im)
             files.append(f)
     legend = {n: "#%02x%02x%02x" % tuple(int(x) for x in colour_of(np.array([i + 1]))[0]) for i, n in enumerate(names or [])}
     if any(n == "id" for n, _ in wanted) and legend:

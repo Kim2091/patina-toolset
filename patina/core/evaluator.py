@@ -36,6 +36,7 @@ internals 8.2 shape (code, severity, message, node, hint, data).
 
 from __future__ import annotations
 
+import json
 import numbers
 import os
 import threading
@@ -443,6 +444,28 @@ def _parse_ref(ref: str, nodes: dict, decls: dict) -> tuple[str, str]:
         _fail("E216", f"node {nid} ({nodes[nid]['type']}) has no output {out!r}", node=nid,
               hint=f"outputs: {list(decls[nid].outputs)}")
     return nid, out
+
+
+def _merged(nodes: dict, decls: dict, req: dict, order: list) -> tuple[dict, dict, dict, list]:
+    """Nodes that do the same with the same inputs run once: those that read a later one read the first. A node draws nothing from its own name, so the values stay the same."""
+    first, same, out, left = {}, {}, dict(nodes), []
+
+    def of(ref):
+        src, o = _parse_ref(ref, nodes, decls)
+        return f"{same.get(src, src)}.{o}"
+
+    for nid in order:
+        rec = nodes[nid]
+        if not isinstance(decls[nid], _FeedDecl):
+            ins = {n: of(ref) for n, ref in rec.get("inputs", {}).items()}
+            key = json.dumps([rec["type"], rec.get("params", {}), ins], sort_keys=True, default=repr)
+            if key in first:
+                same[nid] = first[key]
+                continue
+            first[key] = nid
+            out[nid] = {**rec, "inputs": ins}
+        left.append(nid)
+    return out, decls, {k: (same.get(n, n), o) for k, (n, o) in req.items()}, left
 
 
 class _FeedDecl:
@@ -936,7 +959,7 @@ class Evaluator:
                 _fail("E302", 'tile="x" (a strip) and tile="none" are for .pat recipes, not for the atlas of an .asset')
         elif atlas is not None:
             _fail("E302", "an atlas description was given for a tiling document (wrap=True)")
-        nodes, decls, req, order = self._prepare(doc, outputs, feeds)
+        nodes, decls, req, order = _merged(*self._prepare(doc, outputs, feeds))
         raw_seed = doc.get("seed", 0) if seed is None else seed
         if isinstance(raw_seed, bool) or not isinstance(raw_seed, numbers.Integral) \
                 or not 0 <= raw_seed <= 0xFFFFFFFF:

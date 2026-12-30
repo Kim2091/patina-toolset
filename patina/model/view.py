@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from patina.core.lots import lots
 from patina.model.build import Model, picture_key, pictures
 
 FRAMES, SKIES = 40, 3                                    # frames of a finished picture; sky lights in each beside the sun
@@ -142,17 +143,20 @@ class View:
         levels = [np.asarray(a, np.float32)]
         while min(levels[-1].shape[:2]) > 1 and all(n % 2 == 0 for n in levels[-1].shape[:2]):
             x = levels[-1]
-            levels.append(0.25 * (x[0::2, 0::2] + x[1::2, 0::2] + x[0::2, 1::2] + x[1::2, 1::2]))
+            levels.append(np.concatenate(lots(lambda q, x=x: 0.25 * (x[0::2, 0::2][q] + x[1::2, 0::2][q] + x[0::2, 1::2][q] + x[1::2, 1::2][q]), x.shape[0] // 2, 128)))
         t = self.device.create_texture(size=(a.shape[1], a.shape[0], 1), format=fmt, mip_level_count=len(levels), usage=wgpu.TextureUsage.TEXTURE_BINDING | wgpu.TextureUsage.COPY_DST)
-        for i, x in enumerate(levels):
+
+        def stored(x):
             if fmt in ("rgba16float", "r16float"):
-                b = x.astype(np.float16)
-            elif fmt == "r8unorm":
-                b = np.round(np.clip(x, 0, 1) * 255).astype(np.uint8)
-            else:
-                b = np.clip(x, 0, 1).copy()
-                b[..., :3] = np.where(b[..., :3] <= 0.0031308, b[..., :3] * 12.92, 1.055 * np.power(b[..., :3], 1 / 2.4) - 0.055)
-                b = np.round(b * 255).astype(np.uint8)
+                return x.astype(np.float16)
+            if fmt == "r8unorm":
+                return np.round(np.clip(x, 0, 1) * 255).astype(np.uint8)
+            b = np.clip(x, 0, 1)
+            b[..., :3] = np.where(b[..., :3] <= 0.0031308, b[..., :3] * 12.92, 1.055 * np.power(b[..., :3], 1 / 2.4) - 0.055)
+            return np.round(b * 255).astype(np.uint8)
+
+        for i, x in enumerate(levels):
+            b = np.concatenate(lots(lambda q, x=x: stored(x[q]), x.shape[0], 128))
             self.device.queue.write_texture({"texture": t, "mip_level": i, "origin": (0, 0, 0)}, np.ascontiguousarray(b), {"offset": 0, "bytes_per_row": b.itemsize * b.shape[2] * b.shape[1]}, (b.shape[1], b.shape[0], 1))
         return t
 
