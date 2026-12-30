@@ -142,7 +142,7 @@ MAP_DESCRIPTIONS: dict[str, str] = {
 # unit of a parameter by its name; kinds below decide the rest
 PARAM_UNITS: dict[str, str] = {
     "size": "m", "radius": "m", "height": "m", "bevel": "m", "depth": "m", "fillet": "m", "width": "m",
-    "r": "m", "center": "m", "points": "m", "path": "m", "ao_distance": "m", "edge_max": "m",
+    "r": "m", "center": "m", "points": "m", "path": "m", "ao_distance": "m", "edge_max": "m", "lighter": "m",
     "angle": "degrees", "edge_angle": "degrees",
     "resolution": "px", "padding": "px", "texel_density": "px per metre",
     "segments": "count", "r0": "m", "r1": "m", "rise": "m", "turns": "turns", "start": "degrees", "bevel_segments": "count", "fillet_segments": "count", "rings": "count",

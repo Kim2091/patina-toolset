@@ -44,7 +44,7 @@ Units: metres, degrees, right-handed, +Z up. Anchors: `center`, `bottom_center`,
 
 | Operation | Description | Units |
 |---|---|---|
-| `mesh(parts, uv=None, bake=(), edge_angle=20, ao_distance=0.2, ao_samples=128, edge_max=0.05, hidden="keep", lighter=0, keep=())` | The asset: its parts, UV atlas, bakes and bake settings. One per asset, at the top level. | `edge_angle` degrees, `ao_distance` m, `ao_samples` count, `edge_max` m |
+| `mesh(parts, uv=None, bake=(), edge_angle=20, ao_distance=0.2, ao_samples=128, edge_max=0.05, hidden="keep", lighter=0, keep=())` | The asset: its parts, UV atlas, bakes and bake settings. One per asset, at the top level. | `edge_angle` degrees, `ao_distance` m, `ao_samples` count, `edge_max` m, `lighter` m |
 | `capture(path, prim=None, profile="remix:fallout4")` | Loads the captured game mesh this asset replaces (the ghost in sheets and readouts). | `path` file |
 | `align_to(ghost, anchor="bottom_center", axes="xyz")` | Moves the mesh so its anchor point matches the ghost's on the given axes. |  |
 | `export(format="usda+glb", profile="remix:fallout4", replaces=None, textures="dds", double_sided=False, subsets="none", displacement=False)` | Defaults for exporting this asset (format, profile, the mesh hash it replaces, ...). |  |
