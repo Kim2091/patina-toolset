@@ -44,8 +44,8 @@ PICTURES, NEAR = 6, 1.4                                  # so many at most for o
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
 GRID, PAD = 1024, 2                                      # the pieces are laid out on this many squares, with so many between them
 
-GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks"}      # ready recipes that m.stuff(skin=) knows by name
-ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid"}    # recipes that go on where another one ends
+GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar"}      # ready recipes that m.stuff(skin=) knows by name
+ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid", "plaster": "solid", "asphalt": "solid"}    # recipes that go on where another one ends
 
 
 @dataclass(frozen=True)
@@ -378,9 +378,11 @@ class Skin:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
         from patina.mesh import pieces
 
-        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|worn|s|flake|curl) *= *([0-9.eE+-]+)", self.text, re.M)}
+        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|worn|s|flake|curl|shell) *= *([0-9.eE+-]+)", self.text, re.M)}
         if "thing.grain" in self.text:                   # paint on wood
             said["rust"] = said.get("worn", 0.0)
+        if "shell" in said:                              # plaster on bricks: pieces as large as a hand, and few of them
+            said |= {"rust": 0.6 * said.get("worn", 0.0) ** 2, "chip": said["shell"]}
         rust, chip, seed = said.get("rust", 0.0), said.get("chip", 0.004), int(said.get("s", 0))
         how = said.get("flake", 1.0), said.get("curl", 1.0)
         names, shape = [k for k in MAPS if k.startswith("film_")], m["coverage"].shape
@@ -444,7 +446,8 @@ class Skin:
         P, N = np.einsum("nk,nkj->nj", np.c_[1 - u, u * (1 - v), u * v], X[t]), n[t] / area[t, None]
         lines = _lines(self.whole, self.shaded)
         edges, wood = lines.distance(P, N, lines.pieces(X[:, 0])[t]), "thing.grain" in self.text
-        return pieces.Film(*(self._in_log(P, N, t) if wood else (P, N)), *edges, rust=rust, chip=chip, seed=seed, long=4.0 if wood else 1.0, flake=flake, curl=curl)
+        few = {"points": 25 * (0.004 / chip) ** 2} if chip > 0.02 else {}
+        return pieces.Film(*(self._in_log(P, N, t) if wood else (P, N)), *edges, **few, rust=rust, chip=chip, seed=seed, long=4.0 if wood else 1.0, flake=flake, curl=curl)
 
     def asked(self, m: dict, keys: list[str], device=None) -> dict:
         """Curvature, openness, thickness and so on (patina.mesh.maps), measured for the exact maps of one size, however large: a fine radius needs its own pixels."""

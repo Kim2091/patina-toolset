@@ -397,6 +397,30 @@ def test_leather_and_rubber():
         Model().stuff("a", colour="#ffffff", metal=1, skin="leather")
 
 
+def test_plaster_and_asphalt():
+    """Plaster falls off its bricks, more the older it is, and what is left keeps its colour. Asphalt is black when new; then pale stones come out of the tar."""
+    def one(name, colour, body, **kw):
+        m = Model()
+        m.stuff("a", colour=colour, skin=name, pixel=.002, **kw)
+        m.add("a", body, "a")
+        x = m.build().meshes[0].skin
+        d = x.measured(1024)
+        on = d["coverage"] > 0
+        return {k: v[on] for k, v in d.items() if v.shape[:2] == on.shape}, x.evaluate(1024).fields["albedo"][..., :3][on]
+
+    gone = []
+    for w in (.2, .6, .9):
+        d, F = one("plaster", "#8fb0ab", box(1.6, .2, 1.2, .01), worn=w)
+        off = d["film_bare"] > 0
+        gone.append(off.mean())
+        if w == .6:                                      # bricks are red, what is left of the colour is not
+            assert np.median(F[off, 0] / F[off, 2]) > 1.5 > 1.1 > np.median(F[~off, 0] / F[~off, 2])
+    print(gone)
+    assert gone[0] < .05 and .1 < gone[1] < .5 and gone[2] > gone[1]
+    new, old = (one("asphalt", "#2b2b2c", box(1, 1, .06, .005), worn=w)[1].mean(-1) for w in (.05, .8))
+    assert old.mean() > 1.5 * new.mean() and np.percentile(old, 95) > 2 * np.median(new)
+
+
 def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
     from patina.shape.skin import settings
     from patina.cli import main
@@ -461,6 +485,6 @@ def test_paint_on_wood_comes_off_in_strips_along_the_grain():
 def test_ready_recipes_can_be_written_out(tmp_path):
     from patina.cli import main
 
-    for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber"):
+    for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber", "plaster", "asphalt"):
         assert main(["shape", k, "--new", str(tmp_path / f"{k}.pat")]) == 0
         assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]
