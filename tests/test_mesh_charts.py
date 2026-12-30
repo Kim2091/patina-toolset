@@ -132,3 +132,22 @@ def test_one_stuff_gets_as_many_pictures_as_it_needs(many, monkeypatch):
         assert len(x.T) % (len(one.meshes[0].T) // 40) == 0 and len(np.unique(c, axis=0)) == len(x.T) // (len(one.meshes[0].T) // 40)
     sizes = [len(x.T) for x in m.meshes]
     assert max(sizes) <= 2 * min(sizes)
+
+
+def test_a_slit_that_closes_over_itself_is_seen():
+    from patina.mesh.charts import crosses, laps, rim
+
+    # a square plate with a slit in its middle, from (1, 1) to (3, 1): its lower lip runs through c, its upper one through d
+    def plate(c, d):
+        uv = np.array([[0, 0], [4, 0], [4, 2], [0, 2], [1, 1], [3, 1], [2, c], [2, d]], float)
+        F = np.array([[0, 1, 6], [0, 6, 4], [1, 5, 6], [1, 2, 5], [2, 3, 7], [2, 7, 5], [3, 4, 7], [3, 0, 4]])
+        return uv, F
+
+    uv, F = plate(0.9, 1.1)
+    assert not laps(uv, F) and not crosses(uv, rim(F))
+    uv, F = plate(1.1, 0.9)
+    assert laps(uv, F) and not crosses(uv, rim(F))
+    # two plates that touch in one corner only, beside each other and then over each other
+    F = np.array([[0, 1, 2], [0, 3, 4]])
+    assert not laps(np.array([[0, 0], [1, 0], [1, 1], [-1, 0], [-1, -1]], float), F)
+    assert laps(np.array([[0, 0], [1, 0], [0, 1], [1, 0.5], [-1, 0.6]], float), F)

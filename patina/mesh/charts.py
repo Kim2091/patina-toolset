@@ -87,6 +87,31 @@ def rim(T):
     return u[k == 1]
 
 
+def laps(uv, F) -> bool:
+    """Do the triangles round a corner lie over each other? A slit whose ends are shut can lap over itself without its outline ever cutting itself: only at its ends one sees it.
+    No triangle is turned over."""
+    a = uv[F]
+    x, y = np.roll(a, -1, 1) - a, np.roll(a, 1, 1) - a
+    turn = np.abs(np.arctan2(x[..., 0] * y[..., 1] - x[..., 1] * y[..., 0], (x * y).sum(-1)))
+    if np.bincount(F.ravel(), turn.ravel()).max() > 2 * np.pi + 1e-4:
+        return True
+    b, c = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]).T                             # sides along which the surface lies on the left
+    n = int(F.max()) + 1
+    lone = ~np.isin(b * n + c, c * n + b)
+    b, c = b[lone], c[lone]
+    twice = np.bincount(b, minlength=n) > 1                                                        # two wedges of surface meet in one corner: going round it, begin and end must take turns
+    if not twice.any():
+        return False
+    begin, end = twice[b], twice[c]
+    at, to = np.r_[b[begin], c[end]], np.r_[c[begin], b[end]]
+    kind = np.r_[np.ones(begin.sum(), int), np.zeros(end.sum(), int)]
+    d = uv[to] - uv[at]
+    angle = np.mod(np.arctan2(d[:, 1], d[:, 0]) + 1e-7 * kind, 2 * np.pi)
+    o = np.lexsort((angle, at))
+    at, kind = at[o], kind[o]
+    return bool(((at[1:] == at[:-1]) & (kind[1:] == kind[:-1])).any())
+
+
 def crosses(uv, sides) -> bool:
     """Does the outline cut itself?"""
     a, b = uv[sides[:, 0]], uv[sides[:, 1]]
@@ -209,7 +234,7 @@ def _together(T, m, uv, q, area, longest, whole):
             return None
     else:
         return None
-    if box(out)[0] > longest or _wasteful(out, float(area.sum()), whole) or crosses(out, rim(F)):
+    if box(out)[0] > longest or _wasteful(out, float(area.sum()), whole) or crosses(out, rim(F)) or laps(out, F):
         return None
     return out[F]
 
