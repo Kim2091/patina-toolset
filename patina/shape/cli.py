@@ -428,6 +428,7 @@ GROUPS = {
     "the model": ["Model", "read", "detail"],
     "flat drawings": ["rect", "circle", "ellipse", "ngon", "slot", "arc", "outline", "mirrored", "rounded", "curve", "grown", "evenly", "finer", "length", "area2", "inside", "helix", "hanging", "fill"],
     "solids": ["plate", "box", "turned", "ball", "tube", "sweep", "loft", "spring", "bellows", "rope", "chain"],
+    "solids joined and carved": ["fuse", "carve"],
     "smooth bodies": ["ring", "rings", "Cage", "sheet"],
     "working on a surface": ["ground", "land", "nearest", "along", "around", "place", "press", "groove", "bead", "crest", "step", "seam", "cut", "punch", "rims", "thick", "move", "over", "wrapped", "lighter"],
     "ready-made details": [],

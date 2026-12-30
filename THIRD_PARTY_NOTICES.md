@@ -30,6 +30,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 The scripts in `patina/mesh/blender_worker/` run inside Blender and use its Python interface. They are Patina's own work under the GPL 3.0 or
 later; see `patina/mesh/blender_worker/LICENSE`. Patina talks to them as a separate program.
 
+## manifold3d (Apache-2.0)
+
+`fuse` and `carve` (`patina/shape/fuse.py`) use Manifold, https://github.com/elalish/manifold, by Emmett Lalish and others, under the Apache License 2.0. It is
+installed as the Python package `manifold3d`; no part of it is in this repository.
+
 ## Downloaded separately
 
 Blender, bc7enc_rdo and the Python packages in `pyproject.toml` are not part of this repository. They come from their own projects and keep

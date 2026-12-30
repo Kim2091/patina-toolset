@@ -69,6 +69,14 @@ Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.
 
 Says that one may look through the narrow gaps at these parts (vents, slats, a loose lid), so that `patina check` does not name them (W446). A name also stands for all that begin with it: `lamp` for `lamp_rim`. After the parts were added.
 
+### `Model.keep(*names)`
+
+Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, by no more than half of detail(). A name also stands for all that begin with it: `door` for `door_handle`. After the parts were added.
+
+### `Model.tidy()`
+
+Every part gets the triangles that it needs; load() does it at the end.
+
 ### `Model.wants(name)`
 
 Is this part to be built? No, when `--only` asks for others: a way round slow steps.
@@ -212,6 +220,16 @@ Strands twisted round each other along a line: rope, steel cable, twisted wires.
 ### `chain(path, long, wire, wide=None)`
 
 Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width.
+
+## Solids joined and carved
+
+### `fuse(*parts, round=None)`
+
+Makes one closed body of several closed ones that stand in each other: what is inside goes, and the skin runs on over the line where they meet. (`a + b` only puts parts together.) round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there. Materials, tints, textures and hard edges stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid.
+
+### `carve(part, *tools, round=None)`
+
+Takes closed bodies out of a closed body: bores, slots, pockets, a bite of any form, all the way through or not. The new walls are made of what the tool is made of; a tool without a stuff leaves the stuff of the part. round: radius of the rounding along the rim, where the tool's surface leaves the part's. For an opening in a sheet that is not closed: punch().
 
 ## Smooth bodies
 

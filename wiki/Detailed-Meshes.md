@@ -41,6 +41,7 @@ Work from large to small. It keeps mistakes cheap.
 1. **Form.** Get the proportions and outline right first, in plain grey (`patina sheet lamp.py --mode clay`). Know what the thing is made of and how large it really is.
 2. **Lines and openings.** Real things have seams, ribs, vents and gaps. `press` pushes a line into the surface, `seam` cuts a real gap, `punch` cuts an opening. Give every opening an inside, and every gap between panels something behind it.
 3. **Parts.** Then put things on it, largest first: handles, lamps, dials, then screws and cables. There are ready ones: `bolt`, `grille`, `knob`, `lamp`, `gauge`, `wheel` and many more.
+   Things cast or welded in one piece are fused: `fuse(block, pipe, round=0.008)` gives one body with a rounded inner edge, `carve(block, tool, round=0.001)` bores a hole with a soft rim.
 4. **Materials.** Plain colours until the form is right, then textures. A texture recipe works too: `m.stuff("shell", picture="paint.pat", size=0.5)`.
 
 Two useful views: `--mode stripes` shows dents and kinks as broken stripes, and `--mode wire` shows the triangles. `--focus lamp` zooms to one part, `--only lamp` builds only that part.
