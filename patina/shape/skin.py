@@ -32,7 +32,7 @@ from patina.shape.net import ShapeError, unit
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
-        "edge_convex": "Gray", "edge_concave": "Gray", **MM.TYPES}
+        "edge_convex": "Gray", "edge_concave": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
@@ -280,10 +280,30 @@ class Skin:
             small = self.measured(MEASURED, device)
             m |= between(small, m["island_id"], [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
         m |= self.asked(m, MM.keys_of(self.ir) if "thing" in self.text else [], device)
+        if "thing.film_" in self.text:
+            m |= self.film(m)
         while len(self.maps) >= 2:
             self.maps.pop(next(iter(self.maps)))
         self.maps[size] = m
         return m
+
+    def film(self, m: dict) -> dict:
+        """What has become of the film of paint (patina.mesh.pieces.film), with the recipe's own chip, rust and s."""
+        from patina.mesh import pieces
+
+        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|s) *= *([0-9.eE+-]+)", self.text, re.M)}
+        rust, chip, seed = said.get("rust", 0.0), said.get("chip", 0.004), int(said.get("s", 0))
+        names, shape = [k for k in MAPS if k.startswith("film_")], m["coverage"].shape
+        what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed)).encode()).hexdigest()[:12]
+        d = self._load(what)
+        if d is None:
+            on, d = np.nonzero(np.asarray(m["coverage"]) > 0), {}
+            got = pieces.film(*(np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")), m["edge_convex"][on], m["edge_concave"][on], rust=rust, chip=chip, seed=seed)
+            for k in names:
+                d[k] = np.zeros(shape, np.float32)
+                d[k][on] = got[k.removeprefix("film_")]
+            self._save(what, d)
+        return d
 
     def asked(self, m: dict, keys: list[str], device=None) -> dict:
         """Curvature, openness, thickness and so on (patina.mesh.maps), measured for the exact maps of one size, however large: a fine radius needs its own pixels."""

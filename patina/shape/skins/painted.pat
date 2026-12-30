@@ -65,30 +65,24 @@ seep   = 1 - clamp((thing.edge_concave + (cloud(chip * 2.5, 71, 5, 0.6) - 0.5) *
 wound  = max(cut.smoothstep(0.35, 0.6) * 0.8, stray * worn * 0.75)          # on an open face it needs a deep scratch or a nick
 nest   = max(max(max(rim, 0.85 * creep), thing.corners * 0.45), max(max(joint, 0.85 * seep), wound))
 rot    = nest * (0.22 + 0.62 * cloud(chip * 14, 33, 4) + 0.35 * cloud(chip * 6, 34, 5, 0.6) + 0.15 * patch) * 1.05
-# enamel is brittle: rust swells under it, and it breaks into angular flakes of all sizes. Some are gone, some stand up, some are left as islands
+# what happens to the film is worked out on the shape itself, in its order (patina/mesh/pieces.py): rust creeps below it from edges, joints and points, it cracks into pieces, pieces without hold fall off, the rest curls up
 snap   = vec3(P.x + (cloud(chip * 1.6, 47, 4, 0.55) - 0.5) * chip * 0.9, P.y + (cloud(chip * 1.6, 48, 4, 0.55) - 0.5) * chip * 0.9, P.z + (cloud(chip * 1.6, 49, 4, 0.55) - 0.5) * chip * 0.9)
-f0     = worley3d(snap, scale=0.20 / chip, seed=s + 35)
-f1     = worley3d(snap, scale=0.55 / chip, seed=s + 36)
 f2     = worley3d(snap, scale=1.7 / chip, seed=s + 37)
-f3     = worley3d(snap, scale=5.0 / chip, seed=s + 38)
-spread = rot - (0.98 - 0.60 * rust) - 2 * (1 - rust.smoothstep(0, 0.1))      # how far the rust has got below the paint
-loose  = spread.smoothstep(-0.30, -0.02)                            # nothing holds the film here any more: it cracks
-c0     = 1 - clamp((f0.f2 - f0.f1) / 0.42, 0, 1)                     # 1 on the cracks between flakes, falling off to their middles
-c1     = 1 - clamp((f1.f2 - f1.f1) / 0.42, 0, 1)
-corner = c0 * c0 * 0.15 + c1 * c1 * 0.11                             # it breaks away along the cracks: holes get pointed corners that run out into them
-gone_  = (f1.id - 0.62).smoothstep(0, 0.10) * 0.13 + (f0.id - 0.7).smoothstep(0, 0.1) * 0.07        # some flakes have dropped out whole
-lift   = spread + loose * (corner * (0.35 + 0.9 * f1.id) + gone_ + (f0.id - 0.5) * 0.06 - 0.045) + torn * 0.03 + (f2.id - 0.5) * 0.03 * loose + (f3.id - 0.5) * 0.015
+behind = thing.film_front / chip                                     # how far the rust has got below the paint, in chips: below 0 it is still sound
+lift   = clamp(behind * 0.07, -1, 1)
+loose  = behind.smoothstep(-0.65, 0.45) * rust.smoothstep(0, 0.05)   # nothing holds the film here any more
+gone_  = thing.film_bare * rust.smoothstep(0, 0.05)
+prime_ = thing.film_primer * rust.smoothstep(0, 0.05)                # here only the top coat came off
+rim_   = thing.film_rim                                              # metres to where the film is gone
 dots   = worley3d(bent, scale=0.075 / chip, seed=s + 63)
 pin    = (dots.f1 + (cloud(chip * 0.5, 64, 5, 0.7) - 0.5) * 0.05 - 0.035 * f2.id).smoothstep(0.012, 0.020)
 pin_   = (1 - pin) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
-flaked = max(lift.smoothstep(-0.004, 0.004), pin_)                             # the paint is off
-eaten  = max(pin_, (lift + (cloud(chip * 1.5, 55, 6, 0.75) - 0.5) * 0.09 + (f3.id - 0.5) * 0.03).smoothstep(0.008, 0.05))      # the primer too, a little further in
-red    = max(max(eaten, pin_), deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
-part_  = (cloud(chip * 2.5, 69, 4, 0.6) + 0.5 * loose - 0.55).smoothstep(0, 0.25)                    # a crack is open here and closed there
-split  = max((c0 - 0.988 + 0.012 * loose).smoothstep(0, 0.008), (c1 - 0.985 + 0.012 * loose).smoothstep(0, 0.008) * loose.smoothstep(0.3, 0.8)) * loose.smoothstep(0.10, 0.5) * part_      # hair cracks, 0.1 to 0.3 mm
-tilt   = loose * (0.55 * f0.id * f0.f1.smoothstep(0.0, 0.8) + 0.45 * f1.id * f1.f1.smoothstep(0.0, 0.8))          # every flake stands up at its rim, each by another amount
-curl   = lift.smoothstep(-0.07, -0.004) * (0.2 + 0.8 * f1.id)       # the torn border highest
-halo   = (lift + (cloud(chip * 1.2, 82, 6, 0.7) - 0.5) * 0.10).smoothstep(-0.16, 0.0) * rust.smoothstep(0, 0.3) * (0.35 + 0.65 * cloud(chip * 3, 83, 4))     # rust that has got into the paint beside it, more here and less there
+flaked = clamp(gone_ + prime_, 0, 1)                                 # the paint is off
+eaten  = gone_                                                       # the primer too
+red    = max(gone_ * behind.smoothstep(-0.15, 0.15), deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
+wide   = clamp(thing.film_open * (0.35 + 1.0 * cloud(chip * 0.9, 69, 4, 0.6)), 0, 1.2)                    # a crack gapes here and is closed there
+split  = (1 - clamp((thing.film_crack - 0.00002 - 0.00005 * wide) / (0.00004 + 0.00006 * wide), 0, 1)) * wide.smoothstep(0.10, 0.45) * rust.smoothstep(0, 0.05)      # cracks, 0.1 to 0.3 mm
+halo   = (1 - (rim_ / chip + (cloud(chip * 1.2, 82, 6, 0.7) - 0.5) * 0.5).smoothstep(0.02, 0.42)) * rust.smoothstep(0, 0.3) * (0.25 + 0.75 * cloud(chip * 3, 83, 4))     # rust that has got into the paint beside it, more here and less there
 blist  = worley3d(p, scale=0.55 / chip, seed=s + 84)
 swell  = (1 - blist.f1.smoothstep(0.05, 0.05 + 0.32)) * (blist.id - 0.45).smoothstep(0, 0.3) * lift.smoothstep(-0.20, -0.06) * rust.smoothstep(0, 0.3)       # blisters round it, 1 to 3 mm
 # rusty water: it starts at a ledge, a bolt, a seam or an edge that has rusted, and runs down from there. The rust at its source is known: the same noise, asked at the place where the run starts
@@ -132,14 +126,14 @@ gloss  = base.roughness + 0.14 * (film - 0.5) + 0.25 * hair + 0.2 * rub * worn +
 film_  = max(0.0001 + base.height + 0.000025 * peel_ + 0.000008 * grain - 0.00004 * speck, 0)      # the film of paint itself, metres. Not as the height of its surface: add() multiplies the thickness by that
 coat   = clamp((1 - thin) * (1 - loose * 0.8) * (1 - bleed) * (1 - rub * 0.6) * (1 - cut) * (1 - hair * 0.5) * (1 - grime) * (1 - haze * 0.6) * (1 - settle), 0, 1)
 
-torn_  = max(field.smoothstep(-0.13, -0.09) * worn.smoothstep(0, 0.03), lift.smoothstep(-0.014, -0.004))   # the pale broken edge of the film
+torn_  = max(field.smoothstep(-0.13, -0.09) * worn.smoothstep(0, 0.03), (1 - rim_.smoothstep(0.00004, 0.00022)) * cloud(chip * 0.6, 92, 3).smoothstep(0.35, 0.7) * rust.smoothstep(0, 0.05))   # the pale broken edge of the film, here and there
 bare   = mix(under.albedo * (0.6 + 0.4 * fine), mix("#3a2f27", "#6a5443", fine), (cloud(chip * 1.6, 16, 5, 0.6) - 0.35 * thing.edges + 0.1).smoothstep(0.35, 0.8) * 0.6)
 
 material(base=surface(albedo=mix(bare, ferric, red), roughness=clamp(mix(under.roughness + 0.12 + 0.2 * (fine - 0.3), 0.90 + 0.16 * (grain - 0.5) - 0.12 * scale_ + 0.1 * flecks, red), 0.05, 1), metallic=under.metallic * (1 - red), height=bumps * red), layers=[
     layer("primer", surface(albedo=mix(mix("#5f5a53", "#8b8579", crust), "#7a4a2c", (0.35 * rust + 0.6 * lift.smoothstep(0, 0.12) + (dustr - 0.5) * 0.9 - 0.25).smoothstep(0, 0.7) * rust.smoothstep(0, 0.2)) * (0.8 + 0.4 * grain), roughness=0.82 + 0.16 * (grain - 0.5), metallic=0), mask=(1 - deep) * (1 - eaten), height=add(thickness=0.00006 + 0.0001 * rust)),
-    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.84 + 0.18 * mott + 0.14 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic), mask=(1 - thin) * (1 - flaked), height=add(thickness=film_ + chip * (0.012 * rust + 0.10 * curl + 0.09 * tilt + 0.07 * loose * cloud(chip * 1.8, 68, 4, 0.55) + 0.10 * swell))),
+    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.84 + 0.18 * mott + 0.14 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic), mask=(1 - thin) * (1 - flaked), height=add(thickness=film_ + thing.film_lift * rust.smoothstep(0, 0.05) + chip * (0.012 * rust + 0.03 * loose * cloud(chip * 1.8, 68, 4, 0.55) + 0.06 * swell))),
     layer("torn", surface(albedo=mix(base.albedo, "#d6d2c6", 0.5), roughness=0.78), mask=torn_ * (1 - thin) * (1 - flaked) * 0.45, height=keep()),
-    layer("cracks", surface(albedo=mix("#2a1810", "#5a3018", fine), roughness=0.9, metallic=0), mask=split * (1 - flaked) * (1 - thin) * 0.85, height=subtract(depth=chip * 0.02)),
+    layer("cracks", surface(albedo=mix("#2a1810", "#5a3018", fine), roughness=0.9, metallic=0), mask=split * (1 - flaked) * (1 - thin) * 0.85, height=subtract(depth=0.00022)),
     layer("halo", surface(albedo=mix(mix(base.albedo, "#8c7a4a", 0.62), "#8a5a30", (dustr - 0.3) * halo) * (0.85 + 0.3 * grain), roughness=0.72), mask=halo * (1 - flaked) * (1 - thin) * 0.70, height=keep()),
     layer("bleed", surface(albedo=mix("#6e4a22", "#a07a3c", dustr), roughness=0.75, metallic=0), mask=bleed * (1 - red) * 0.75, height=keep()),
     layer("cuts", surface(albedo=under.albedo * 0.8, roughness=0.5, metallic=under.metallic), mask=cut.smoothstep(0.35, 0.6) * (1 - red), height=subtract(depth=0.00006)),

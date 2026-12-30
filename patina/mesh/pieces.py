@@ -87,7 +87,7 @@ def step(x, lo, hi):
 
 def film(P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, *, rust: float = 0.5, chip: float = 0.004, points: float = 25.0, seed: int = 0) -> dict[str, np.ndarray]:
     """A film of paint on steel that rusts. convex, concave: metres to the nearest outer edge and inner corner. chip: how wide a typical loss is. points: rust that starts on open faces, per 100 cm2.
-    Gives front (metres behind the rust's front, below 0 = sound), piece, crack (metres), open (how far that crack gapes, 0 to 1), bare, primer (0 or 1), lift (metres that the film stands off)."""
+    Gives front (metres behind the rust's front, below 0 = sound), piece, crack (metres), open (how far that crack gapes, 0 to 1), bare, primer (0 or 1), lift (metres that the film stands off), rim (metres to where the film is gone, at most chip)."""
     from scipy.spatial import cKDTree
 
     rng = np.random.default_rng([seed, 5])
@@ -122,8 +122,12 @@ def film(P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, 
     tilt = np.clip(((P - mid) * lean[number]).sum(1) * 0.05, -0.03 * chip, 0.10 * chip)
     lift = loose * (curl * np.exp(-(crack + 0.25 * chip * (1 - loose)) / (0.37 * chip)) * 0.22 * chip + np.maximum(tilt, 0))
     open_ = np.clip(loose * 1.25 - 0.05 + 0.25 * noise(P, chip * 0.9, 3, 0.5, seed + 7), 0, 1) * (loose > 0.02)
+    lost, rim = bare | prim, np.full(len(P), chip, np.float32)
+    beside = np.flatnonzero(~lost & (loose > 0))                                                   # how far it is to where the film is gone
+    if lost.any() and len(beside):
+        rim[beside] = np.minimum(cKDTree(P[lost]).query(P[beside], distance_upper_bound=chip)[0], chip)
     f = lambda a: np.asarray(a, np.float32)  # noqa: E731
-    return {"front": f(front), "piece": number, "crack": f(crack), "open": f(open_), "bare": f(bare), "primer": f(prim), "lift": f(np.where(bare | prim, 0, lift))}
+    return {"front": f(front), "piece": number, "crack": f(crack), "open": f(open_), "bare": f(bare), "primer": f(prim), "lift": f(np.where(lost, 0, lift)), "rim": f(rim)}
 
 
 __all__ = ["film", "noise", "pieces"]
