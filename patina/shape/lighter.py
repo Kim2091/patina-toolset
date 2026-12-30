@@ -22,7 +22,7 @@ def _shape(P, N, F):
     A = long(m) + 1e-30
     m /= A[:, None]
     far = np.maximum(np.maximum(dot(u, u), dot(v, v)), dot(w, w))
-    return A / far, np.minimum(np.minimum(dot(m, N.take(i, 0)), dot(m, N.take(j, 0))), dot(m, N.take(k, 0))), np.sqrt(far), m
+    return A / np.maximum(far, 1e-20), np.minimum(np.minimum(dot(m, N.take(i, 0)), dot(m, N.take(j, 0))), dot(m, N.take(k, 0))), np.sqrt(far), m
 
 
 def _swapped(P, N, U, F, tol: float, turn: float, uv: float, far: float, rounds: int) -> np.ndarray:
