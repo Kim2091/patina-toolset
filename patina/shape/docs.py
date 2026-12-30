@@ -43,6 +43,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ao` | 1 open, 0 in the dark |
 | `thing.sky` | 1 where nothing is above it, 0 where nothing falls on it |
 | `thing.part_mask("lid")`, `thing.piece_id` | one part; a number for each loose piece |
+| `thing.grain`, `thing.grain_end` | where in the log each loose piece was sawn from, metres: x and y from the pith, z along the grain, which is the longest direction of the piece; 1 where the fibres are cut across. `skins/wood.pat` draws rings, fibres and knots with it |
 | `thing.curvature(0.004)` | 0.5 flat, above it an edge (0.83 along a sharp right angle, 1 at the corner of a box), below it a hollow, within so many metres; `.convexity` has only the edges, `.concavity` only the hollows, both 0 when flat |
 | `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
 | `thing.thickness(0.02)` | metres of material behind the surface, at most so many |

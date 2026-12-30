@@ -351,3 +351,23 @@ def test_a_hole_knows_how_far_its_middle_is_from_the_paint():
     got = Film(P, N, far, far, rust=.9, chip=.004, seed=1).at(P, N, far, far)
     bare = got["bare"] > 0
     assert 0.01 < bare.mean() < 0.9 and (got["rim"][bare] < 0).all() and (got["rim"][~bare] >= 0).all() and got["rim"].min() < -.001
+
+
+def test_wood_is_sawn_from_a_log():
+    """The grain runs along each board whichever way it lies, no two boards are the same, and wood has its picture also when it is new."""
+    m = Model()
+    m.stuff("oak", colour="#9a7448", wood=True)
+    m.add("boards", [box(.2, .05, .01), box(.2, .05, .01).move(0, .06, 0), box(.05, .01, .2).move(0, .2, 0)], "oak")
+    x = m.build().meshes[0]
+    assert x.skin is not None and "Solid wood" in x.skin.text
+    d = x.skin.measured(256)
+    on = d["coverage"] > 0
+    P, G, N, end = d["position"][on][:, :3], d["grain"][on][:, :3], d["normal_ws"][on][:, :3], d["grain_end"][on]
+    flat, up = P[:, 1] < .1, P[:, 1] > .1
+    assert (np.abs(np.abs(N[flat, 0]) - end[flat]) < 1e-3).all() and (np.abs(np.abs(N[up, 2]) - end[up]) < 1e-3).all()
+    one, two = flat & (P[:, 1] < .03), flat & (P[:, 1] > .03)
+    assert np.ptp(G[one, 2]) == pytest.approx(.2, abs=.004) and np.abs(G[one].mean(0) - G[two].mean(0)).max() > .01
+    F = x.skin.evaluate(256).fields["albedo"][x.skin.measured(256)["coverage"] > 0]
+    assert F[:, 1].std() > .1 * F[:, 1].mean()
+    with pytest.raises(ShapeError, match="wood=True"):
+        Model().stuff("a", colour="#ffffff", metal=1, wood=True)

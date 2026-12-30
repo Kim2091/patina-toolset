@@ -122,7 +122,7 @@ MAP_TYPES = {"position": "Vec3", "normal_ws": "Vec3", "coverage": "Gray", "part_
              "island_id": "Id", "piece_id": "Id", "triangle_id": "Id", "ao": "Gray", "edge_convex": "Gray",
              "edge_concave": "Gray", "frame_t": "Vec3", "frame_b": "Vec3", "part_mask": "Gray",
              "material_mask": "Gray", "angle": "Gray", "radius": "Gray",
-             "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray", **FILM, **MM.TYPES}         # the last ones: of a shape (patina.shape.skin)
+             "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray", "grain": "Vec3", "grain_end": "Gray", **FILM, **MM.TYPES}         # the last ones: of a shape (patina.shape.skin)
 
 
 def piece_ids(mesh) -> np.ndarray:

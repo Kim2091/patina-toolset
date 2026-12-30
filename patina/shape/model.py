@@ -59,8 +59,8 @@ class Model:
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
-              worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0) -> str:
-        self.stuffs[name] = stuff(name, colour, rough, metal, coat, clear, glow, picture, size, two_sided, worn, dirt, dust, rust, under, skin, pixel, seed, base=here())
+              worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, wood: bool = False) -> str:
+        self.stuffs[name] = stuff(name, colour, rough, metal, coat, clear, glow, picture, size, two_sided, worn, dirt, dust, rust, under, skin, pixel, seed, wood, base=here())
         return name
 
     def wear(self, worn: float = 0.4, dirt: float | None = None, dust: float | None = None, rust: float = 0.0, seed: int = 0, pixel: float | None = None) -> None:
@@ -181,7 +181,8 @@ def aged(k, all_: Wear | None):
     if k.clear or k.glow or k.brought or k.name in ("dark", "mirror"):
         return replace(k, wear=None)
     if k.wear is None or not k.wear.given:
-        return replace(k, wear=None if all_ is None else replace(all_, under=k.wear.under if k.wear else None))
+        wood = k.wear is not None and k.wear.wood
+        return replace(k, wear=(k.wear if wood else None) if all_ is None else replace(all_, under=k.wear.under if k.wear else None, wood=wood))
     return k
 
 

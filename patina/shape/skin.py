@@ -8,6 +8,7 @@
     thing.drips      1 right below something that holds water or dirt, fading further down the wall
     thing.ao         1 = open, 0 = in the dark        thing.sky   1 = an open top, 0 = nothing falls on it from above
     thing.part_mask("lid")   thing.piece_id           one part; a number for each loose piece
+    thing.grain      thing.grain_end                 where in the log each piece was sawn from (x, y from the pith, z along the grain); 1 where the fibres are cut across
 
 The recipe is written like that of an ``.asset`` (``patina guide mesh``), only without a mesh of its own. A value called ``coat`` in it says where the clear coat still is.
 """
@@ -33,7 +34,7 @@ from patina.shape.net import ShapeError, unit, welded
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
-        "edge_convex": "Gray", "edge_concave": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
+        "edge_convex": "Gray", "edge_concave": "Gray", "grain": "Vec3", "grain_end": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
@@ -58,6 +59,7 @@ class Wear:
     pixel: float | None = None                           # metres that one pixel covers
     given: bool = True                                   # False: only `under` is known, the model may still age it with wear()
     said: tuple[str, ...] = ()                           # what stuff() was told; only that goes into a recipe of one's own
+    wood: bool = False                                   # sawn out of a log: it has a grain also when it is new
 
 
 # ------------------------------------------------------------------ the recipe
@@ -311,12 +313,26 @@ class Skin:
             small = self.measured(MEASURED, device)
             m |= between(small, m["island_id"], on, [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
         m |= self.asked(m, MM.keys_of(self.ir) if "thing" in self.text else [], device)
+        if "thing.grain" in self.text:
+            m |= self.timber(m, on)
         if "thing.film_" in self.text:
             m |= self.film(m, on, view)
         while len(self.maps) >= 2:
             self.maps.pop(next(iter(self.maps)))
         self.maps[key] = m
         return m
+
+    def timber(self, m: dict, on: np.ndarray) -> dict:
+        """Where in the log each place was (patina.mesh.timber)."""
+        from patina.mesh import timber
+        from patina.shape.cross import pieces_of
+
+        piece = np.unique(pieces_of(self.P, self.T), return_inverse=True)[1].ravel()
+        axes, add = timber.frames(self.P, self.T, piece)
+        at = np.nonzero(on)
+        out = {"grain": np.zeros((*on.shape, 4), np.float32), "grain_end": np.zeros(on.shape, np.float32)}
+        out["grain"][(*at, slice(0, 3))], out["grain_end"][at] = timber.places(*(np.asarray(m[k])[at][:, :3] for k in ("position", "normal_ws")), piece[np.asarray(m["triangle_id"])[at].astype(np.int64) - 1], axes, add)
+        return out
 
     def film(self, m: dict, on: np.ndarray, view: bool = False) -> dict:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""

@@ -26,6 +26,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ao` | 1 open, 0 in the dark |
 | `thing.sky` | 1 where nothing is above it, 0 where nothing falls on it |
 | `thing.part_mask("lid")`, `thing.piece_id` | one part; a number for each loose piece |
+| `thing.grain`, `thing.grain_end` | where in the log each loose piece was sawn from, metres: x and y from the pith, z along the grain, which is the longest direction of the piece; 1 where the fibres are cut across. `skins/wood.pat` draws rings, fibres and knots with it |
 | `thing.curvature(0.004)` | 0.5 flat, above it an edge (0.83 along a sharp right angle, 1 at the corner of a box), below it a hollow, within so many metres; `.convexity` has only the edges, `.concavity` only the hollows, both 0 when flat |
 | `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
 | `thing.thickness(0.02)` | metres of material behind the surface, at most so many |
@@ -106,9 +107,9 @@ Not for worn stuffs: there every copy has its own place on the picture. Copies a
 
 Collects the parts. Triangles, checks, pictures and files are made from it by ``patina check | mesh | sheet | export FILE.py``.
 
-### `Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0)`
+### `Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0, wood=False)`
 
-Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places.
+Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
 
 ### `Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)`
 
@@ -672,7 +673,7 @@ The same directions, each 1 long.
 | `rubber` | black rubber: tyres, seals, hoses | 0.008, 0.008, 0.008 | 0.85 | 0 | 0 | 0 | 0 |
 | `leather` | brown leather | 0.044, 0.023, 0.014 | 0.6 | 0 | 0 | 0 | 0 |
 | `cloth` | dark cloth | 0.047, 0.051, 0.061 | 0.95 | 0 | 0 | 0 | 0 |
-| `wood` | plain wood | 0.19, 0.089, 0.033 | 0.6 | 0 | 0 | 0 | 0 |
+| `wood` | solid wood with its grain, each piece from another board | 0.19, 0.089, 0.033 | 0.6 | 0 | 0 | 0 | 0 |
 | `glass` | clear glass | 0.0037, 0.0056, 0.006 | 0.02 | 0 | 0 | 0.85 | 0 |
 | `glass_dark` | dark window glass | 0.0015, 0.0018, 0.0021 | 0.02 | 0 | 0 | 0.45 | 0 |
 | `lens_red` | red lamp glass | 0.39, 0.004, 0.0024 | 0.05 | 0 | 0 | 0.35 | 0 |
