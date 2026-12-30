@@ -196,6 +196,14 @@ def _thinned(part: Part, tol: float | None = None, turn: float = 2.0, far: float
 @kept
 @functools.wraps(_thinned)
 def lighter(part: Part, *how, **more) -> Part:
+    from patina.mesh import lean
+
+    if len(how) < 3 and "far" not in more and lean.ready():              # better and quicker; what it cannot do is done here
+        from patina.shape.tidy import lightened
+
+        o = dict(zip(("tol", "turn"), how)) | more
+        if set(o) <= {"tol", "turn"}:
+            return lightened(part, o.get("tol") or L.tolerance() / 4, o.get("turn", 2.0))
     return _thinned(part, *how, **more)
 
 

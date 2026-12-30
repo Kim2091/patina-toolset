@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from patina.model import build as B
+from patina.shape import lines as L
 from patina.shape.net import Net, Part, ShapeError, boxed
 from patina.shape.read import BROUGHT
 from patina.shape.skin import Skin, Wear
@@ -37,6 +38,8 @@ class Named:
     name: str
     part: Part
     seconds: float = 0.0
+    detail: float = 0.0                                  # detail() when it was added
+    made: int = 0                                        # triangles before tidy()
 
 
 @dataclass
@@ -50,6 +53,7 @@ class Model:
     asked: list[str] = field(default_factory=list)       # every name that was added, also when only some are built
     seconds: float = 0.0
     open: list[str] = field(default_factory=list)        # see_through(): parts whose gaps are meant
+    whole_: list[str] = field(default_factory=list)      # keep(): parts whose triangles stay as they were made
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
@@ -72,6 +76,25 @@ class Model:
             if not any(x == n or x.startswith(n + "_") for x in self.asked):
                 raise ShapeError(f'see_through("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
         self.open += names
+
+    def keep(self, *names: str) -> None:
+        """Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, by no more than half of detail(). A name
+        also stands for all that begin with it: `door` for `door_handle`. After the parts were added."""
+        for n in names:
+            if not any(x == n or x.startswith(n + "_") for x in self.asked):
+                raise ShapeError(f'keep("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
+        self.whole_ += names or [""]
+
+    def tidy(self) -> None:
+        """Every part gets the triangles that it needs; load() does it at the end."""
+        from patina.mesh import lean
+        from patina.shape.tidy import tidied
+
+        go = lean.ready() and "" not in self.whole_
+        for x in self.parts:
+            x.made = x.made or x.part.triangles
+            if go and not any(x.name == n or x.name.startswith(n + "_") for n in self.whole_):
+                x.part = tidied(x.part, x.detail)
 
     stuff.__doc__ = "Adds a material to this model; one of the ready materials with the same name is replaced. " + stuff_doc.split(". ", 1)[1]
 
@@ -106,7 +129,7 @@ class Model:
             if not (np.isfinite(n.P).all() and np.isfinite(n.N).all()):
                 raise ShapeError(f'part "{name}" ({n.stuff or "grey"}) has places that are not numbers')
         if self.wants(name):
-            self.parts.append(Named(name, part, time.perf_counter() - t))
+            self.parts.append(Named(name, part, time.perf_counter() - t, L.tolerance()))
         return part
 
     def original(self, part: Part) -> Part:

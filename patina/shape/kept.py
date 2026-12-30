@@ -23,8 +23,8 @@ TELL, LONG = [None], 3.0                                 # told of each step tha
 @functools.lru_cache(1)
 def _sources() -> bytes:
     h = hashlib.sha256()
-    for f in ("net", "lines", "ground", "press", "lighter", "sheet", "kept"):
-        h.update(Path(__file__).with_name(f + ".py").read_bytes())
+    for f in ("net", "lines", "ground", "press", "lighter", "sheet", "kept", "tidy", "../mesh/lean"):
+        h.update((Path(__file__).parent / (f + ".py")).read_bytes())
     return h.digest()
 
 

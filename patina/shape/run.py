@@ -69,6 +69,7 @@ def load(path, only: tuple[str, ...] | None = None) -> Model:
             if only:
                 raise ShapeFailed(Diagnostic("E401", f"no part is called {', '.join(only)}", "parts: " + ", ".join(m.asked), str(path)))
             raise ShapeFailed(Diagnostic("E440", "the model has no parts", 'm.add("name", part)', str(path)))
+        m.tidy()
         m.name = m.name or file.stem
         m.seconds = time.perf_counter() - t
         return m
