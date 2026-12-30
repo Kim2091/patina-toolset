@@ -41,8 +41,9 @@ LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; 
 NOTHING = -1000.0                                        # in a relief: here is no surface
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
 PICTURES, NEAR = 6, 1.4                                  # so many at most for one stuff, enough that a pixel is at most about so many times larger than asked for
+SPARE = 1024                                             # no W322 for a picture up to this size: what is empty in it costs next to nothing
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
-GRID, PAD = 1024, 2                                      # the pieces are laid out on this many squares, with so many between them
+GRID, FINER, PAD = 1024, 2048, 2                         # the pieces are laid out on this many squares, on more when they fill little of them, with so many between them
 
 GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar"}      # ready recipes that m.stuff(skin=) knows by name
 ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid", "plaster": "solid", "asphalt": "solid"}    # recipes that go on where another one ends
@@ -177,7 +178,7 @@ class Skin:
 
     @cached_property
     def shape_key(self) -> str:
-        h = hashlib.sha256(json.dumps([self.pixels, self.edge, self.parts, self.names]).encode() + Path(__file__).read_bytes())
+        h = hashlib.sha256(json.dumps([self._first, self.pixel, self.edge, self.parts, self.names]).encode() + Path(__file__).read_bytes())
         for f in ("bake.py", "bake.wgsl"):
             h.update(Path(__file__).with_name(f).read_bytes())
         for f in ("uv.py", "charts.py"):                 # the unwrap is kept too
@@ -208,8 +209,14 @@ class Skin:
                         pass
         return h.hexdigest()[:32]
 
-    @cached_property
+    @property
     def pixels(self) -> int:
+        """Its largest size."""
+        return self.side or self.layout.resolution
+
+    @cached_property
+    def _first(self) -> int:
+        """The size that its area asks for; many small pieces need more, for the room between them."""
         if self.side:
             return self.side
         a = np.linalg.norm(np.cross(self.P[self.T[:, 1]] - self.P[self.T[:, 0]], self.P[self.T[:, 2]] - self.P[self.T[:, 0]]), axis=1).sum() / 2
@@ -256,14 +263,14 @@ class Skin:
         ids = {"tri_part": part, "tri_material": np.zeros(T, np.uint32), **none}
         d = self._load("layout")
         if d is None:
-            lay = _unwrap(from_arrays({**base, "triangles": tri.astype(np.uint32), **ids}, head), min(GRID, self.pixels))
+            lay, size = _unwrap(from_arrays({**base, "triangles": tri.astype(np.uint32), **ids}, head), self._first, 0 if self.side else COARSE * self.pixel)
             m = lay.mesh
-            full = reach(self.pixels)                    # all of it where whole windows reach: else a row more is made for a narrow strip
+            full = reach(size)                           # all of it where whole windows reach: else a row more is made for a narrow strip
             uv = np.stack([m.uv[:, 0] * full, 1 - (1 - m.uv[:, 1]) * full], 1).astype(np.float32)
-            d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution)}
+            d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution), "size": np.array(size)}
             self._save("layout", d)
         m = from_arrays({"position": base["position"][d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head)
-        per, R = float(d["density"]), self.pixels        # density: pictures per metre
+        per, R = float(d["density"]), int(d["size"])     # density: pictures per metre
         return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]])
 
     def size_for(self, fine: float) -> int:
@@ -464,13 +471,13 @@ class Skin:
             raise SkinError(e.diagnostics, f"stuff {self.name}: ") from None
 
     def thin(self, size: int) -> list[dict]:
-        """W322 when little of the picture is used, W323 when a pixel is much larger than was asked for."""
+        """W322 when little of a large picture is used, W323 when a pixel is much larger than was asked for."""
         from patina.export import _warn
         from patina.mesh import uv as UV
 
         full, n = float(np.abs(UV.signed_uv_area(self.layout.mesh)).sum()), int(self.layout.mesh.tri_island.max())
         real, out = 1 / max(self.layout.density_at(self.pixels), 1e-9), []
-        if full < UV.LEAST_FILLED:
+        if full < UV.LEAST_FILLED and self.pixels > SPARE:
             out.append(_warn("W322", f"stuff {self.name}: its {n:,} UV islands cover only {full:.0%} of its picture",
                              "many tiny pieces (screws, letters) need more room between them than they fill: give them a stuff of their own", {"filled": round(full, 4), "islands": n}))
         if real > COARSE * self.pixel:
@@ -652,26 +659,55 @@ def pictures(P, T, pixel: float) -> list[np.ndarray]:
     return [np.flatnonzero(np.isin(piece, lot)) for lot in lots]
 
 
-def _unwrap(mesh, grid: int):
-    """patina.mesh.uv.pack, quicker: the pieces are cut once and laid out on a coarse grid, a few times larger or smaller until the picture is full."""
+def _unwrap(mesh, size: int, coarse: float = 0.0):
+    """patina.mesh.uv.pack, quicker: the pieces are cut once and laid out on a coarse grid. (layout, size of the picture). What fills little of it, because it needs much room between
+    its pieces, gets a finer grid, and then a larger picture until a pixel covers at most coarse metres (0: the size stays)."""
     from patina.mesh import uv as UV
+    from patina.mesh.charts import rim
 
     ch = UV.compute_charts(mesh)
-    area = float(np.abs(UV._signed_area(ch.uv, ch.triangles)).sum())
-    lo, hi, best = 0.0, math.sqrt(grid * grid * 0.85 / max(area, 1e-12)), None
-    d = hi * 0.88
+    a, b = np.asarray(ch.uv, float)[rim(ch.triangles.astype(np.int64))].transpose(1, 0, 2)
+    needs = float(np.abs(UV._signed_area(ch.uv, ch.triangles)).sum()), float(np.linalg.norm(a - b, axis=1).sum()), int(ch.chart.max())
+    grid = min(GRID, size)
+    while True:
+        best = _laid(ch, needs, grid)
+        if best is None:                                 # so many pieces that the room between them alone is more than that
+            if not coarse or grid >= LARGEST:
+                raise ShapeError("its pieces cannot be laid out on one picture; make it of fewer or larger parts")
+            grid *= 2
+            size = max(size, grid)
+            continue
+        placed, d = best
+        if coarse and needs[0] * (d / grid) ** 2 < UV.LEAST_FILLED and grid < min(FINER, size):
+            grid *= 2
+        elif coarse and grid / (d * size) > coarse and size < LARGEST:
+            size *= 2
+            grid = max(grid, min(GRID, size))
+        else:
+            return UV._assemble(mesh, UV.AtlasSettings(grid, None, PAD), placed, d, ch), size
+
+
+def _laid(ch, needs, grid: int):
+    """The pieces as large as they fit on so many squares: (their places, squares per metre); None when they do not fit. needs: their area, the length of their outlines, how many."""
+    from patina.mesh import uv as UV
+
+    area, long = max(needs[0], 1e-12), 0.75 * PAD * needs[1]
+    free = 0.62 * grid * grid - 7 * needs[2]                      # with the room round them they take about 0.62 of the grid, measured on 60 pictures: 0.45 to 0.8
+    if free <= 0:
+        return None
+    lo, hi, best, step = 0.0, math.sqrt(grid * grid * 0.85 / area), None, 0.07
+    d = min((math.sqrt(long * long + 4 * area * free) - long) / (2 * area), hi * 0.95)
     for _ in range(24):
         a = UV._pack_charts(ch, grid, PAD, float(np.float32(d)))
         if UV._fits(a, grid, ch, d):
             lo, best = d, (a, float(np.float32(d)))
         else:
             hi = d
-        if best and hi < lo * 1.03:
+        if best and hi < lo * 1.03 or not best and area * (d / grid) ** 2 < 0.005:
             break
-        d = (lo + hi) / 2 if best else d * 0.85
-    if best is None:
-        raise ShapeError("its pieces cannot be laid out on one picture; make it of fewer or larger parts")
-    return UV._assemble(mesh, UV.AtlasSettings(grid, None, PAD), best[0], best[1], ch)
+        d = min((lo + hi) / 2, lo * (1 + step)) if best else d * (1 - step)
+        step = min(1.5 * step, 0.3)
+    return best
 
 
 def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:

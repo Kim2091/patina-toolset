@@ -134,7 +134,7 @@ Says that the triangles of these parts stay exactly as they were made; without n
 
 ### `Model.tidy()`
 
-Closed pieces of one part that run into each other become one skin, every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end.
+What was added under one name becomes one part, its closed pieces that run into each other one skin; every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end.
 
 ### `Model.wants(name)`
 

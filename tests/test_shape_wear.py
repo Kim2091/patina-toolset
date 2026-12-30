@@ -397,6 +397,16 @@ def test_leather_and_rubber():
         Model().stuff("a", colour="#ffffff", metal=1, skin="leather")
 
 
+def test_many_small_pieces_get_a_picture_that_is_sharp_enough():
+    """Screws and letters need room between them: a picture that is only as large as their area asks for would be far too coarse."""
+    m = Model()
+    m.stuff("ink", colour="#d0d0d0", worn=.4, pixel=.001)
+    m.add("words", [box(.004, .001, .006).move(.012 * i, 0, .012 * j) for i in range(24) for j in range(24)], "ink")
+    x = m.build().meshes[0].skin
+    assert x.pixels <= 1024 and 1 / x.layout.density_at(x.pixels) <= 1.8 * x.pixel
+    assert not [w for w in x.thin(x.pixels) if w["code"] in ("W322", "W323")]
+
+
 def test_plaster_and_asphalt():
     """Plaster falls off its bricks, more the older it is, and what is left keeps its colour. Asphalt is black when new; then pale stones come out of the tar."""
     def one(name, colour, body, **kw):

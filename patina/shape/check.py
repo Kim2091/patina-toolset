@@ -333,7 +333,13 @@ def through(parts: list[tuple[str, Part]], meant=(), most: int = 6) -> list[Find
                                     "cast, moulded or welded on: one skin with fuse(body, ring, round=0.001), words with letters(..., back=\"flat\"); an open sheet first gets thick(body, 0.002) or a lid. Bolted on: set it on the surface. A pin or a cable: a real hole, or m.goes_into(NAME) where a collar hides the place")))
     out = [f for _, f in sorted(out, key=lambda x: -x[0])]
     if len(out) > most:
-        out = [*out[:most], Finding("through", f"and {len(out) - most} more pairs of parts that are pushed into each other", out[0].hint)]
+        with_ = {}                                       # so many have a few causes: name the parts that most of them share
+        for i, j in np.unique(pair, axis=0):
+            for a, b in {(i, j), (j, i)} if i != j else ():
+                with_.setdefault(names[a], set()).add(names[b])
+        top = sorted(with_.items(), key=lambda x: (-len(x[1]), x[0]))[:4]
+        out = [*out[:most], Finding("through", f"and {len(out) - most} more pairs of parts that are pushed into each other"
+                                    + (", most of them at " + "; ".join(f"{n} (with " + ", ".join(sorted(w)[:6]) + (f" and {len(w) - 6} more" if len(w) > 6 else "") + ")" for n, w in top) if top else ""), out[0].hint)]
     return out
 
 

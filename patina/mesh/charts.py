@@ -17,6 +17,7 @@ import numpy as np
 LIMIT = (0.80, 1.25)            # how small and how large a length on the picture may be, 1 = true
 EMPTY, LARGE = 0.35, 0.004       # a piece that fills less of the box around it is cut, when the box is larger than this share of the whole
 ROUNDS = 6                      # of relaxing
+SAME = 1e-3                     # two pairs of pieces are copies of each other when no corner differs by more than this share of their size
 MOST = 6000                     # triangles of a joined piece: beyond, relaxing takes long and little is won
 
 
@@ -167,7 +168,7 @@ def join(P, T, piece, uv, longest: float = np.inf):
     for x, y, m in zip(piece[of[k]].tolist(), piece[of[k + 1]].tolist(), long.tolist(), strict=True):
         if x != y and x and y:
             near[x][y] = near[y][x] = near[x].get(y, 0) + m
-    age, around, heap = dict.fromkeys(tris, 0), {}, []
+    age, around, heap, seen = dict.fromkeys(tris, 0), {}, [], {}
     for c, t in tris.items():
         r = rim(T[t])
         around[c] = float(np.linalg.norm(P[r[:, 0]] - P[r[:, 1]], axis=1).sum())
@@ -189,7 +190,7 @@ def join(P, T, piece, uv, longest: float = np.inf):
         t = np.concatenate([tris[x], tris[y]])
         if len(t) > MOST:
             continue
-        got = _together(T[t], len(tris[x]), uv[t], q[t], area[t], longest, whole)
+        got = _again(seen, T[t], len(tris[x]), uv[t], q[t], area[t], longest, whole)
         if got is None:
             continue
         uv[t], piece[tris[y]], tris[x] = got, x, t
@@ -205,11 +206,33 @@ def join(P, T, piece, uv, longest: float = np.inf):
     return piece, uv
 
 
-def _together(T, m, uv, q, area, longest, whole):
-    """The corners (t, 3, 2) of two pieces as one, the first m triangles being the first piece; None when they do not go together."""
+def _upright(uv):
+    """A piece with its first corner in the middle and its first side along x, and the turn M and the place a that lead back: uv = it @ M + a."""
+    a, d = uv[0, 0], uv[0, 1] - uv[0, 0]
+    d = d / max(float(np.hypot(*d)), 1e-20)
+    M = np.array([d, [-d[1], d[0]]])
+    return (uv - a) @ M.T, M, a
+
+
+def _again(seen: dict, T, m, uv, q, area, longest, whole):
+    """_together, once for all copies of a pair: a screw, a rivet and a letter come many times."""
     v, F = np.unique(T, return_inverse=True)
     F = F.reshape(-1, 3)
-    at = np.full((2, len(v), 2), np.nan)
+    first, M, a = _upright(uv[:m])
+    sign = np.concatenate([first.ravel(), _upright(uv[m:])[0].ravel(), q.ravel()])
+    known = seen.setdefault((m, F.tobytes()), [])
+    for other, got in known:
+        if np.abs(other - sign).max() <= SAME * np.abs(sign).max():
+            return None if got is None else got @ M + a
+    got = _together(F, len(v), m, uv, q, area, longest, whole)
+    if len(known) < 32:
+        known.append((sign, None if got is None else (got - a) @ M.T))
+    return got
+
+
+def _together(F, n, m, uv, q, area, longest, whole):
+    """The corners (t, 3, 2) of two pieces as one, F into its n vertices, the first m triangles being the first piece; None when they do not go together."""
+    at = np.full((2, n, 2), np.nan)
     for k, s in enumerate((slice(0, m), slice(m, None))):
         at[k, F[s].ravel()] = uv[s].reshape(-1, 2)
     both = np.isfinite(at[:, :, 0]).all(0)
@@ -225,7 +248,7 @@ def _together(T, m, uv, q, area, longest, whole):
     good, relax = area > 1e-10, None
     for rounds in (*((0,) if off < 1e-4 * size else ()), ROUNDS, 4 * ROUNDS):
         if rounds:
-            relax = relax or Relax(F, len(v), q)
+            relax = relax or Relax(F, n, q)
             out = relax(out, rounds)
         hi, lo = lengths(q, area, out[F])
         if not good.any() or (lo[good].min() >= LIMIT[0] and hi[good].max() <= LIMIT[1]):

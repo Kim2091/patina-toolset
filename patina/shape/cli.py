@@ -171,6 +171,11 @@ def about_pictures(m, a) -> list[Diagnostic]:
     for x in _built(m, a).meshes:
         if x.skin is not None:
             out += [Diagnostic(w["code"], w["message"], w.get("hint"), a.file, data=w.get("data")) for w in x.skin.thin(x.skin.pixels)]
+    spare = [d for d in out if d.code == "W322"]
+    if len(spare) > 1:                                   # one line for all of them
+        out = [d for d in out if d.code != "W322"]
+        out.append(Diagnostic("W322", "UV islands cover little of the pictures of " + ", ".join(f"{d.message.split(':')[0].removeprefix('stuff ')} ({d.data['filled']:.0%})" for d in spare),
+                              spare[0].hint, a.file, data={"stuffs": [d.data for d in spare]}))
     return out
 
 

@@ -199,6 +199,24 @@ def test_the_closed_pieces_of_one_part_are_joined_at_the_end_by_themselves():
     assert abs(volume(solid) - whole) < 2e-3 * abs(whole)                                # nothing lost, nothing twice
 
 
+def test_what_is_added_under_one_name_becomes_one_part():
+    from patina.shape import Model
+
+    body, band = _ringed()
+    m = Model()
+    for name, p in (("pump", body), ("lid", box(.02, .02, .02).move(z=.3)), ("pump", band)):
+        m.add(name, p, "steel")
+    m.tidy()
+    assert [x.name for x in m.parts] == ["pump", "lid"] and _said(m.parts[0].part) == []
+    assert abs(volume(m.parts[0].part) - volume(fuse(body, band))) < 2e-3 * volume(body)
+
+
+def test_many_crossings_are_named_by_what_they_share():
+    rod = [tube([(.01 * i, 0, -.1), (.01 * i, 0, .1)], .002) for i in range(-4, 5)]
+    said = _said(box(.12, .08, .02, .003), *rod)
+    assert len(said) == 7 and "3 more pairs" in said[-1] and "p0 (with p1, p2, p3, p4, p5, p6 and 3 more)" in said[-1]
+
+
 def test_what_lies_on_a_curve_is_not_named_but_what_is_sunk_in_is():
     from patina.shape import bolt, chain, frame, ground, letters
 

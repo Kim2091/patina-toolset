@@ -284,7 +284,7 @@ A UV island of a mesh atlas has a texel density more than 20% above or below the
 
 ## W322 most of the picture is empty
 
-The UV islands of an atlas, or of a worn stuff of a shape, cover less than 35% of the picture, so the texture is much coarser than its size could give. 45 to 70% is usual. Many tiny pieces (screws, letters) need more room between them than they fill: give them a material of their own.
+The UV islands of an atlas, or of a worn stuff of a shape, cover less than 35% of the picture, so the texture is much coarser than its size could give. 45 to 70% is usual. For a worn stuff only pictures of more than 1024 pixels are named. Many tiny pieces (screws, letters) need more room between them than they fill: give them a material of their own.
 
 ## W323 a pixel is larger than asked for
 
