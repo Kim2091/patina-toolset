@@ -203,6 +203,7 @@ class Field:
         e, j = self.tree.query(P, k=min(4, count))       # a first guess, then only what could be nearer
         e, j = np.asarray(e).reshape(n, -1), np.asarray(j).reshape(n, -1)
         first = long(_closest(P[:, None], self.A[self.owner[j]])[0] - P[:, None]).min(1)
+        first = np.maximum(first, (e - self.R[j]).min(1))      # the nearest place of a large triangle may lie on a piece of it that was too far off to be kept
         left, k = np.arange(n), self.many if n < 8 else 24
         while len(left):
             k = last = min(k, count)

@@ -299,3 +299,18 @@ def test_turned_breaks_its_outward_corners_by_itself():
     skin = turned([(0.05, 0), (0.05, 0.05), (0.06, 0.05), (0.06, 0.1)])                          # drawn upwards: it looks outwards, and only (0.06, 0.05) sticks out
     P = np.concatenate([n.P for n in skin.nets])
     assert at(0.05, 0.05) < 1e-6 < 1e-4 < at(0.06, 0.05)
+
+
+def test_a_place_beside_the_kept_pieces_of_a_large_face_still_gets_an_answer():
+    from patina.shape.fuse import Field
+
+    b = box(1, 1, 1, 0).move(z=-0.5).one().nets[0]
+    near = np.array([[0.5, 0.5, 0.5]])
+    f = Field(b.P, b.T, near, 0.03, 0.01)                 # keeps only what lies round one corner of the cube
+    P = np.random.default_rng(1).uniform(-0.7, 0.7, (400, 3))
+    d, away, *_ = f.ask(P)
+    assert np.isfinite(d).all() and np.allclose(np.linalg.norm(away, axis=1), 1)
+    close = near + np.random.default_rng(2).uniform(-0.01, 0.01, (200, 3))
+    q = np.abs(close) - 0.5
+    real = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0)
+    assert np.allclose(f.ask(close)[0], real, atol=1e-9)
