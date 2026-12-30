@@ -12,7 +12,7 @@ _RES = ("the harness's smooth test fields are no positions (they swing 0.9 units
     inputs={"position": Vec3},
     outputs={"f1": Gray, "f2": Gray, "edge": Gray, "id": Gray}, default_output="f1",
     params={
-        "scale": Float(0.01, 1000.0, default=10.0,
+        "scale": Float(0.01, 20000.0, default=10.0,
                        doc="cells per metre: 5-20 for stones or flakes on a prop, 100+ for pores"),
         "jitter": Float(0.0, 1.0, default=1.0,
                         doc="how far points stray from the cell centres: 0 = a regular grid, "

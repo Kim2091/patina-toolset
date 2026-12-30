@@ -136,6 +136,8 @@ class Skin:
     pixel: float
     side: int = 0                                        # pixels of the whole picture; 0 = as many as the pixel size asks for
     maps: dict = field(default_factory=dict, repr=False)
+    seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions): only for looking at it, never for an export
+    WINDOW = WINDOW
 
     @cached_property
     def shape_key(self) -> str:
@@ -295,6 +297,16 @@ class Skin:
                              "split it into several stuffs, each gets a picture of its own; or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
         return out
 
+    def _wanted(self, maps: dict, size: int) -> np.ndarray:
+        """Where the picture is needed: on the shape, and when it is only to be looked at, where it shows."""
+        on = np.asarray(maps["coverage"]) > 0
+        if self.seen is None or size <= WINDOW:
+            return on
+        at = np.nonzero(on[::4, ::4])
+        see = np.zeros((size, size), bool)
+        see[at[0] * 4, at[1] * 4] = self.seen[1](np.asarray(maps["position"])[::4, ::4][at][:, :3].astype(float), np.asarray(maps["normal_ws"])[::4, ::4][at][:, :3].astype(float))
+        return see if see.any() else on
+
     def _piece(self, maps: dict, size: int, y: int, x: int, total: dict, weight: np.ndarray, more: list, device, first):
         """Makes one window of the picture and adds it to `total`. A large picture in one go would need many gigabytes."""
         from patina.tex.atlas import evaluate_asset
@@ -335,7 +347,7 @@ class Skin:
         total, weight, r = {}, np.zeros((size, size), np.float32), None
         for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
             part = m if k == 1 else {n: np.asarray(a)[at[0]::k, at[1]::k] if np.ndim(a) >= 2 else a for n, a in m.items()}
-            for y, x in windows(size, np.asarray(part["coverage"]) > 0):
+            for y, x in windows(size, self._wanted(part, size)):
                 r = self._piece(part, size, y, x, total, weight, more, device, r)
         for n, v in total.items():
             v /= np.maximum(weight if v.ndim == 2 else weight[..., None], 1e-9)

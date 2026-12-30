@@ -212,7 +212,8 @@ def picture_key(mesh: Mesh, size: int) -> tuple:
     """Changes with everything that changes the mesh's picture."""
     k = mesh.about
     if mesh.skin is not None:
-        return "skin", mesh.skin.key, min(size, mesh.skin.pixels)
+        n = min(size, mesh.skin.pixels)
+        return "skin", mesh.skin.key, n, mesh.skin.seen[0] if mesh.skin.seen and n > mesh.skin.WINDOW else None
     if k.brought:
         return "brought", id(k.image), id(k.maps), k.plain, size
     if k.plain:

@@ -353,10 +353,28 @@ class Drawing:
             x.destroy()
 
 
+def _in_view(P: np.ndarray, N: np.ndarray, model: Model, shots: list[Shot], width: int, height: int) -> np.ndarray:
+    """Which places with these normals can be seen in one of the pictures; what stands in front of them is not looked at."""
+    on = np.zeros(len(P), bool)
+    for s in shots:
+        lo, hi = (np.asarray(x, float) for x in s.box or (model.lo, model.hi))
+        to, far = (lo + hi) / 2 if s.at is None else np.asarray(s.at, float), distance(lo, hi, s, width, height)
+        out = _out(s)
+        x = np.array([math.cos(math.radians(s.yaw)), math.sin(math.radians(s.yaw)), 0.0])
+        d = P - (to + out * far)
+        deep = -(d @ out)
+        on |= (deep > 0) & (np.abs(d @ x) < 1.1 * TAN * width / height * deep) & (np.abs(d @ np.cross(out, x)) < 1.1 * TAN * deep) & ((d * N).sum(1) < 0.1 * np.linalg.norm(d, axis=1))
+    return on
+
+
 def pictures_of(model: Model, shots: list[Shot], width: int = 1280, height: int = 960, *, frames: int = FRAMES, size: int | None = None, device=None) -> list[np.ndarray]:
     """size: of the textures; None: 1024, and as large as it takes from so near for one that was made for its mesh."""
     view = View.of(device)
     fine = None if size else max(height / (2 * TAN * distance(*(s.box or (model.lo, model.hi)), s, width, height)) for s in shots) * min(1.0, frames / 20)
+    seen = None if size else (tuple(repr((s, width, height)) for s in shots), lambda P, N: _in_view(P, N, model, shots, width, height))
+    for m in model.meshes:
+        if m.skin is not None:
+            m.skin.seen = seen                           # of a texture larger than one window only the windows that show are made
     on = Loaded(view, model, size or 1024, plain=all(s.clay or s.stripes for s in shots), fine=fine)
     draw = Drawing(view, width, height)
     try:

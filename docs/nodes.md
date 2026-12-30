@@ -183,7 +183,7 @@ fbm3d  (noise, version 1)
   inputs:   position: Vec3
   outputs:  out: Gray
   params:
-    scale    Float 0.01 to 1000, default 4  (cycles per metre of the largest octave: 2-4 for blotches the size of a crate side, 20-50 for grain)
+    scale    Float 0.01 to 20000, default 4  (cycles per metre of the largest octave: 2-4 for blotches the size of a crate side, 20-50 for grain)
     octaves  Int 1 to 10, default 5  (number of layers, each with twice the frequency of the last; octaves finer than the atlas texels fade out)
     gain     Float 0 to 1, default 0.5  (amplitude of each octave relative to the previous: 0.3-0.4 smooth, 0.5 natural, 0.6-0.8 rough)
     mode     Enum one of "fbm", "ridged", "billow", "turbulence", default "fbm"  (fbm: soft clouds around 0.5; ridged: bright crests (veins, cracks); billow: lumps with dark creases (2 |n|); turbulence: |n|, mostly dark)
@@ -329,7 +329,7 @@ worley3d  (noise, version 1)
   inputs:   position: Vec3
   outputs:  f1: Gray (default), f2: Gray, edge: Gray, id: Gray
   params:
-    scale   Float 0.01 to 1000, default 10  (cells per metre: 5-20 for stones or flakes on a prop, 100+ for pores)
+    scale   Float 0.01 to 20000, default 10  (cells per metre: 5-20 for stones or flakes on a prop, 100+ for pores)
     jitter  Float 0 to 1, default 1  (how far points stray from the cell centres: 0 = a regular grid, 1 = fully random)
     seed    Seed 0 to 4294967295, default 0  (pattern variant; give each use its own seed (1, 2, 3...))
   tileable: yes   same look at every size: yes
