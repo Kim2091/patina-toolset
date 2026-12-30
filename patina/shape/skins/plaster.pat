@@ -1,30 +1,84 @@
 # ------------------------------------------------------------ painted plaster on bricks
-# The wall works and gets wet: water comes in at edges, ledges and cracks, the plaster loses its hold on the bricks and falls off in shells (worked out on the shape itself, patina/mesh/pieces.py). It went on in two coats:
-# the coarse one below holds better and stays as a ledge round the hole. The colour is only a wash: rain wears it down in upright streaks, first to the coat below, then to the plaster.
+# Built like a wall: each thing is a body with a height of its own (metres above the face of the bricks), broken by its own fracture, and what stands highest is what one sees. So every contact is
+# as ragged as the two that meet there. In order: bricks, whose fired skin has come off here and there; mortar pressed out between them; a coarse coat; a finer one with a thin lime skin; colour.
+# Then it works and gets wet: the coat loses its hold and falls off in shells (worked out on the shape itself, patina/mesh/pieces.py), the coarse coat breaks further in and stays as a ledge.
 # Above this line is what it shares with everything that is the same all through.
 shell  = 0.05                                                       # how wide a typical piece is that has fallen off, metres
 brick  = 0.25                                                       # length of one brick with its joint, metres
-layer_ = 0.014                                                      # how thick the plaster is, metres
+layer_ = 0.011                                                      # how thick the plaster is, metres
 U      = mix(P.x, P.y, abs(n.x).smoothstep(0.45, 0.75))             # along the wall
-grain  = fbm3d(p, scale=900, octaves=3, gain=0.8, seed=s + 501).levels(0.25, 0.75)
-sand   = worley3d(p, scale=420, seed=s + 520)                       # single grains, and the pits where one fell out
-pit    = (0.30 - sand.f1).smoothstep(0, 0.14) * sand.id.smoothstep(0.55, 1.0)
-rough1 = fbm3d(p, scale=130, octaves=5, gain=0.65, seed=s + 521).levels(0.27, 0.73)
+
+# ---- what all mortar is made of: sand, each grain of another colour, some stand out, some have fallen out
+grit   = fbm3d(p, scale=2600, octaves=2, gain=0.9, seed=s + 500).levels(0.25, 0.75)              # dust and the finest sand, 0.1 to 0.4 mm
+odd    = p + vec3(grit - 0.5, fbm3d(p, scale=1300, octaves=2, seed=s + 498) - 0.5, fbm3d(p, scale=1300, octaves=2, seed=s + 499) - 0.5) * 0.0007            # no grain is round
+fine_  = worley3d(odd, scale=1500, seed=s + 501)                    # grains of 0.6 mm
+sand   = worley3d(odd, scale=760, seed=s + 502)                     # and of 1.3 mm
+stone  = worley3d(odd, scale=230, seed=s + 503)                     # small stones, few
+clear1 = 1 - (thing.pixel * 1500).smoothstep(0.4, 1.4)             # grains that the picture is too coarse for melt into their mean
+hue1   = mix(0.5, fract(fine_.id * 17), clear1)
+hue2   = fract(sand.id * 23)
+dark_  = max((hue2 - 0.90).smoothstep(0, 0.02) * (0.62 - sand.f1).smoothstep(0, 0.2), (hue1 - 0.90).smoothstep(0, 0.02) * 0.8)
+pale_  = max((0.08 - hue2).smoothstep(0, 0.02) * (0.62 * fract(hue1 * 7) - sand.f1).smoothstep(0, 0.2), (0.10 - hue1).smoothstep(0, 0.02) * 0.8)
+rusty  = (0.06 - abs(hue2 - 0.5)).smoothstep(0, 0.02) * (0.6 - sand.f1).smoothstep(0, 0.2)
+bead   = (0.40 * mix(0.5, 1 - fine_.f1, clear1) + 0.60 * (1 - sand.f1) * sand.id + 0.25 * grit)   # their round backs, 0 to 1
+lump   = (0.50 - stone.f1).smoothstep(0, 0.35) * stone.id.smoothstep(0.72, 0.80)
+void_  = (0.10 + 3.2 * (0.045 - stone.id) - stone.f1 + 0.12 * (hue1 - 0.5)).smoothstep(0, 0.12) * (0.045 - stone.id).smoothstep(0, 0.015)          # a hole where one fell out
+crumb  = fbm3d(p, scale=160, octaves=5, gain=0.72, seed=s + 504).levels(0.27, 0.73)             # crumbs of 1 to 6 mm
+def sandy(a, b): return mix(mix(mix(mix(a, b, 0.28 * hue1 + 0.27 * hue2 + 0.25 * crumb + 0.20 * grit), "#2f2822", 0.80 * dark_), "#d2cabb", 0.60 * pale_), "#8a5636", 0.55 * rusty) * (1 - 0.6 * void_)
+
+# ---- how things break: off in angular bits of two sizes, not along a soft line
+bend   = vec3(crumb - 0.5, cloud(0.012, 505, 4, 0.6) - 0.5, cloud(0.012, 506, 4, 0.6) - 0.5) * 0.005
+bits1  = worley3d(p + bend, scale=75, seed=s + 507)
+bits2  = worley3d(p + bend, scale=260, seed=s + 508)
+snap   = (0.45 - bits1.f1) * 0.0060 + (0.45 - bits2.f1) * 0.0022 + (cloud(0.045, 509, 6, 0.62) - 0.5) * 0.020
+rim_   = thing.film_rim + snap * (1 - (abs(thing.film_rim) / 0.034).smoothstep(0.3, 1.0))
+ledge  = 0.030 * cloud(0.10, 510, 3, 0.55).smoothstep(0.30, 0.80) + (0.45 - bits1.f1) * 0.006 + (cloud(0.03, 511, 6, 0.62) - 0.5) * 0.014
+rim2   = rim_ + ledge                                               # the coarse coat reaches so much further
+
+# ---- bricks, no two alike, laid by hand
+row    = P.z / (brick * 0.30) + (cloud(0.40, 540, 2) - 0.5) * 0.09
+line_  = row - fract(row)
+along_ = U / brick + 0.5 * mod(line_, 2) + 0.12 * (fbm3d(vec3(line_, 0, 0), scale=0.73, octaves=1, seed=s + 541) - 0.5)
+one_   = along_ - fract(along_)
+def of(k): return fbm3d(vec3(one_, line_, k), scale=0.73, octaves=1, seed=s + 510).levels(0.25, 0.75)
+fx     = (fract(along_) - 0.5) * brick
+fz     = (fract(row) - 0.5) * brick * 0.30 + fx * 0.045 * (of(20) - 0.5)
+bx     = max(abs(fx) - (brick * 0.5 - 0.0125 - 0.004 * of(3)), 0) * (thing.edge_convex / 0.045).smoothstep(0.55, 1.0)            # no upright joint at a corner of the wall
+bz     = max(abs(fz) - (brick * 0.15 - 0.0125 - 0.003 * of(5)), 0)
+notch  = (bits1.id - 0.45).smoothstep(0, 0.6) * (cloud(0.06, 542, 3) - 0.35).smoothstep(0, 0.4)                           # bits knocked off its edges
+edge_  = 0.006 - pow(bx * bx + bz * bz + 0.0000001, 0.5) + (cloud(0.05, 543, 5, 0.58) - 0.5) * 0.007 + (crumb - 0.5) * 0.0016 - 0.007 * notch     # metres into the brick
+burnt  = cloud(0.055, 511, 7, 0.66)
+scaled = (cloud(0.05, 544, 5, 0.55) + 0.22 * (bits1.id - 0.5) + 0.10 * (bits2.id - 0.5) + 0.35 * (of(9) - 0.5) + 0.25 * (1 - (edge_ / 0.012).smoothstep(0, 1)) - 0.60)       # above 0 the fired skin is off
+core   = scaled.smoothstep(-0.012, 0.012)
+rubble = fbm3d(p, scale=95, octaves=6, gain=0.68, seed=s + 545).levels(0.27, 0.73)
+tear   = worley3d(p + bend * 1.6, scale=46, seed=s + 546)           # hairlines from firing, short
+fired  = (1 - ((tear.f2 - tear.f1) / 0.035).smoothstep(0.2, 1)) * (cloud(0.035, 547, 4, 0.6) - 0.60).smoothstep(0, 0.12)
+pore   = (fbm3d(p, scale=130, octaves=4, gain=0.6, seed=s + 548) - 0.60).smoothstep(0, 0.05) * (cloud(0.03, 549, 5, 0.6) - 0.35).smoothstep(0, 0.4)
+high_b = 0.0022 * (of(14) - 0.5) + 0.018 * (fx * (of(15) - 0.5) + 1.8 * fz * (of(16) - 0.5)) + mix(0.0007 * (cloud(0.02, 550, 5, 0.6) - 0.5) + 0.00016 * bead, 0.0034 * (rubble - 0.75) + 0.0004 * bead - 0.0008, core) - 0.0011 * fired - 0.0010 * pore
+high_b = min(high_b, edge_ * 1.4 - 0.0035 + 0.0010 * crumb) - 0.030 * (0 - edge_).smoothstep(0.003, 0.005)
+clay   = mix(mix("#6f4338", "#96604a", of(0)), mix("#5f3f39", "#8f6f58", of(8)), 0.85 * burnt) * (0.62 + 0.70 * cloud(0.012, 551, 7, 0.80)) * (0.84 + 0.30 * grit)
+raw    = mix(mix("#77493a", "#9c6850", rubble), mix("#5f372b", "#875742", hue2), 0.40) * (0.58 + 0.64 * cloud(0.02, 556, 7, 0.76)) * (0.82 + 0.34 * grit)       # broken open: orange and rough
+flour  = clamp((cloud(0.07, 514, 7, 0.74) + 0.30 * (grit - 0.5) + 0.35 * (crumb - 0.5) + 0.5 * (of(11) - 0.5) - 0.50).smoothstep(0, 0.22), 0, 1) * (1 - 0.8 * core)         # what the lime left on it, worn to specks
+col_b  = mix(mix(mix(clay, raw, core) * (0.74 + 0.46 * of(30)), mix("#8f8478", "#b5ac9e", grit), 0.55 * flour), "#cfc8bc", 0.6 * pale_ * (cloud(0.02, 557, 3) - 0.55).smoothstep(0, 0.2)) * (1 - 0.55 * max(fired, pore))
+
+# ---- mortar: pressed out over the bricks here, crumbled away there, and gone in a gap below many a brick
+swell  = cloud(0.035, 552, 5, 0.62)
+high_m = -0.0040 + 0.0062 * swell + 0.0034 * (crumb - 0.5) + 0.0006 * bead + 0.0009 * lump - 0.0020 * void_
+slit   = (1 - (abs(edge_ + 0.0016 + 0.0010 * (crumb - 0.5)) / 0.0018).smoothstep(0.5, 1.0)) * (0 - fz).smoothstep(0, 0.012) * (cloud(0.05, 553, 4, 0.6) + 0.35 * (of(17) - 0.5) - 0.42).smoothstep(0, 0.10)
+fell   = (cloud(0.045, 554, 5, 0.65) - 0.66).smoothstep(0, 0.06) * (0 - edge_).smoothstep(0, 0.002)
+high_m = high_m - 0.012 * slit - 0.009 * fell - 0.0025 * (edge_ + 0.001).smoothstep(0, 0.006)
+col_m  = sandy("#85796a", "#bdb2a1") * (0.86 + 0.24 * swell)
+
+# ---- the two coats
+high_c = layer_ * 0.55 + 0.0020 * (cloud(0.05, 520, 4) - 0.5) + 0.0016 * (crumb - 0.5) + 0.0005 * bead + 0.0008 * lump - 0.0018 * void_
+high_c = min(high_c, rim2 * 0.85 + 0.0026 * (crumb - 0.5) + 0.0007 * bead - 0.0010)
+scrap  = 0.0040 * (cloud(0.06, 512, 6, 0.60) - 0.60).smoothstep(0, 0.10) + 0.0012 * (crumb - 0.5) - 0.0032 + 0.0004 * bead        # thin scraps that stayed on the bricks
+high_c = max(high_c, scrap)
+col_c  = sandy("#7b6f60", "#aca08d") * (0.84 + 0.28 * cloud(0.05, 526, 6, 0.65))
+
 trowel = fbm3d(vec3(P.x, P.y, P.z * 1.6), scale=7, octaves=4, gain=0.5, seed=s + 502)
-
-# where it broke: large bites and small crumbs along the line, behind it a ledge of the coarse coat
-bite   = (cloud(0.030, 513, 6, 0.62) - 0.5) * 0.022 + (rough1 - 0.5) * 0.006
-real   = 1 - thing.film_rim.blur(0.012).smoothstep(0.0045, 0.0090)      # beside a hole, not along a mere crack
-rim_   = thing.film_rim + (bite - 0.0015) * real * (1 - (abs(thing.film_rim) / 0.03).smoothstep(0.2, 1.0)) + 0.03 * (1 - real)
-gone   = 1 - rim_.smoothstep(-0.0004, 0.0004)
-ledge  = 0.034 * cloud(0.09, 522, 4, 0.6).smoothstep(0.25, 0.85) + (cloud(0.016, 523, 5, 0.65) - 0.5) * 0.016
-under_ = (rim_ + ledge + 0.004 * (rough1 - 0.5) + 0.002 * (grain - 0.5)).smoothstep(-0.0022, 0.0022) * gone          # the coarse coat still holds here
-stuck  = (cloud(0.07, 512, 7, 0.68) + 0.15 * (grain - 0.5)).smoothstep(0.62, 0.74) * gone * (1 - under_)                       # and in thin scraps on the bricks
-slope  = rim_.smoothstep(0, 0.0045)                                 # the break is a rough face, not a cut
-loose  = (1 - (rim_ / 0.035).smoothstep(0, 1)) * (1 - gone) * cloud(0.12, 524, 3)                     # beside it the plaster has come off the wall and stands out a little
-
-# hairlines: the borders of plates, ragged, thin, dying out where the wall is sound; a finer net beside them
-sway   = vec3(cloud(0.09, 530, 5, 0.45) - 0.5, cloud(0.09, 531, 5, 0.45) - 0.5, cloud(0.09, 532, 5, 0.45) - 0.5) * 0.085
+loose  = (1 - (rim_ / 0.045).smoothstep(0, 1)) * cloud(0.12, 524, 3)                                                       # beside the hole it has come off the wall and stands out a little
+sway   = vec3(cloud(0.09, 530, 6, 0.5) - 0.5, cloud(0.09, 531, 6, 0.5) - 0.5, cloud(0.09, 532, 6, 0.5) - 0.5) * 0.10 + bend * 0.55 + (odd - p) * 1.6      # they go round the grains
 def net(size, k):
     c0 = worley3d(p + sway, scale=1 / size, seed=s + k)
     cx = worley3d(p + sway + vec3(size * 0.02, 0, 0), scale=1 / size, seed=s + k)
@@ -35,67 +89,59 @@ def net(size, k):
     gz = (cz.f2 - cz.f1 - c0.f2 + c0.f1) / 0.02
     gn = gx * n.x + gy * n.y + gz * n.z
     return (c0.f2 - c0.f1) * size / pow(max(gx * gx + gy * gy + gz * gz - gn * gn, 0.04), 0.5)
-weak   = clamp(0.9 * worn * cloud(0.5, 533, 3) + 0.55 * worn * (1 - (rim_ / 0.16).smoothstep(0, 1)) + 0.3 * thing.film_open - 0.18, 0, 1)
-along  = cloud(0.05, 534, 5, 0.6)
-wide1  = 0.0013 * (weak * 1.5 + 1.0 * (along - 0.5) - 0.30).smoothstep(0, 0.8)
-wide2  = 0.0007 * (weak * 1.5 + 1.4 * (along - 0.5) - 0.72).smoothstep(0, 0.7)
+def line(far, wide): return clamp((0.5 * max(wide, thing.pixel) + 0.5 * thing.pixel - far) / thing.pixel, 0, 1) * clamp(wide / thing.pixel, 0, 1)        # as wide as it is, or one pixel wide and fainter
+weak   = clamp(0.8 * worn * cloud(0.5, 533, 3) + 0.65 * worn * (1 - (rim_ / 0.14).smoothstep(0, 1)) + 0.3 * thing.film_open - 0.20, 0, 1)
 net1   = net(0.21, 535)
-crack1 = (1 - (net1 / (wide1 + 0.0008)).smoothstep(0.3, 1.0)) * (wide1 / 0.0004).smoothstep(0, 1)
-crack2 = (1 - (net(0.065, 536) / (wide2 + 0.0007)).smoothstep(0.3, 1.0)) * (wide2 / 0.0004).smoothstep(0, 1) * 0.6
-split  = max(crack1, crack2) * (1 - gone)
+net2   = net(0.060, 536)
+wide1  = 0.0011 * (weak * 1.6 + 0.5 * (cloud(0.05, 534, 5, 0.6) - 0.5) - 0.34).smoothstep(0, 0.9) * (0.75 + 0.5 * crumb)
+wide2  = 0.0004 * (weak * 1.6 + 0.6 * (cloud(0.05, 534, 5, 0.6) - 0.5) - 0.62).smoothstep(0, 0.7) * (0.75 + 0.5 * crumb)
+split  = max(line(net1, wide1), line(net2, wide2))
+split_ = max(line(net1, wide1 + 1.5 * thing.pixel) * (wide1 / thing.pixel).smoothstep(0.6, 2.5), line(net2, wide2 + 1.5 * thing.pixel) * (wide2 / thing.pixel).smoothstep(0.6, 2.5))        # as a groove only where it is wider than a pixel
+high_p = layer_ + 0.0032 * (trowel - 0.5) + 0.0013 * loose + 0.0009 * (cloud(0.025, 521, 5, 0.6) - 0.5) + 0.00026 * bead + 0.0004 * lump - 0.0012 * void_
 
-# the wash: coats that wear through one after the other, in scraps that the rain draws out
-rain   = fbm3d(vec3(P.x, P.y, P.z * 0.30), scale=60, octaves=7, gain=0.72, seed=s + 503).levels(0.30, 0.70)
-bits   = fbm3d(vec3(P.x, P.y, P.z * 0.65), scale=190, octaves=6, gain=0.75, seed=s + 504).levels(0.30, 0.70)
+# the lime skin on it, as thick as a fingernail, scales off in patches with a sharp border
 area   = cloud(0.30, 505, 6, 0.62)
-wear_  = 0.40 * rain + 0.34 * bits + 0.42 * area + 0.35 * out + 0.10 * split + 0.12 * (1 - (rim_ / 0.05).smoothstep(0, 1))
-first  = (wear_ - (1.06 - 0.62 * worn)).smoothstep(0, 0.09) * worn.smoothstep(0, 0.1)
-second = (wear_ + 0.14 * (grain - 0.5) + 0.10 * (rough1 - 0.5) - (1.19 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
-veil   = fbm3d(vec3(P.x, P.y, P.z * 0.40), scale=26, octaves=7, gain=0.70, seed=s + 515).levels(0.3, 0.7)          # a wash covers unevenly
-body   = mix("#8c8478", "#b3aa9b", 0.55 * grain + 0.45 * cloud(0.10, 507, 6, 0.65)) * (0.86 + 0.24 * rough1) * (1 - 0.45 * pit)
-older  = clamp(base.albedo * mix(color(0.62, 0.86, 0.84), color(0.80, 0.93, 0.92), veil), 0, 1) * (0.80 + 0.20 * grain + 0.14 * rough1)
-wash   = mix(mix(tone, "#b5ad9f", clamp(0.16 + 0.70 * worn * veil + 0.25 * (area - 0.5), 0, 0.7)), older, 0.30 * (1 - veil).smoothstep(0.4, 1.0)) * (0.78 + 0.26 * rough1 + 0.22 * (grain - 0.5) + 0.12 * (area - 0.5)) * (1 - 0.30 * pit)
+holds  = cloud(0.13, 560, 6, 0.55) + 0.10 * (bits1.f1 - 0.5) + 0.05 * (bits2.f1 - 0.5) + 0.26 * (1 - (rim_ / 0.05).smoothstep(0, 1)) + 0.10 * out + 0.25 * (area - 0.5) - (1.06 - 0.34 * worn)
+peeled = (holds / (0.002 + 9 * thing.pixel)).smoothstep(-1, 1) * worn.smoothstep(0, 0.1)
+high_p = high_p - peeled * (0.0007 + 0.0004 * crumb - 0.00022 * bead) - 0.0022 * split_
+whole_ = high_p
+high_p = min(high_p, rim_ * 1.0 + layer_ * 0.60 + 0.0026 * (crumb - 0.5) + 0.0010 * (0.45 - bits2.f1) + 0.0007 * bead)
 
-# water: dark clouds with upright threads from the top and below ledges, damp at the foot, dirt in the cracks and pits
+# ---- colour: a wash that wears through coat by coat, first where rain runs and from the backs of the grains
+rain   = fbm3d(vec3(P.x, P.y, P.z * 0.28), scale=55, octaves=8, gain=0.72, seed=s + 503).levels(0.30, 0.70)
+flecks = fbm3d(vec3(P.x, P.y, P.z * 0.6), scale=170, octaves=6, gain=0.75, seed=s + 504).levels(0.30, 0.70)
+wear_  = 0.40 * rain + 0.30 * flecks + 0.42 * area + 0.30 * out + 0.10 * (1 - (rim_ / 0.05).smoothstep(0, 1)) + 0.07 * (bead - 0.5)
+first  = (wear_ - (0.99 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
+second = (wear_ - (1.12 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
+older  = clamp(pow(base.albedo, 1.45) * 1.25, 0, 1)                 # the coat before it was stronger in colour
+mottle = cloud(0.07, 561, 8, 0.74)                                   # no wash is even: brushed on thick and thin, chalky here, damp there
+warm   = cloud(0.24, 562, 6, 0.62)
+faded  = mix(tone, "#c3bbab", clamp(0.10 + 0.50 * worn * flecks * rain + 0.45 * worn * (warm - 0.35) + 0.40 * worn * (mottle - 0.45), 0, 0.7)) * mix(color(1.05, 0.99, 0.90), color(0.90, 1.0, 1.05), mottle * 0.6 + warm * 0.4)
+sandy_ = sandy("#83705a", "#b9a88c")
+limed  = mix(mix(faded, older, first), mix("#a39b8e", "#c2bbae", crumb), 0.85 * second)
+skin_  = mix(limed * (0.66 + 0.07 * hue1 + 0.18 * grit + 0.20 * crumb + 0.42 * mottle), sandy_, clamp(0.10 + 0.12 * first + 0.30 * second + (0.25 + 0.35 * second + 0.4 * mottle) * dark_, 0, 1) * 0.75) * (1 - 0.5 * void_)
+broken = (high_p - whole_).smoothstep(-0.0007, -0.0001)            # below its face one sees into the coat
+col_p  = mix(col_c * 1.08, mix(skin_, sandy_, peeled), broken)
+
+# ---- water: soot and algae where it runs and stays wet, grain by grain from the pits upward; damp at the foot
 runs0  = thing.runs(0.6) * (0.35 + 0.9 * rain)
 foot   = (1 - P.z / 0.35).smoothstep(0, 1) * wall
-grey   = clamp((0.55 * runs0 + 0.85 * cloud(0.45, 508, 7, 0.65) * (0.35 + 0.8 * rain) + 0.35 * hold + 0.25 * cloud(0.12, 529, 7, 0.7) - 0.30).smoothstep(0, 0.45) * (0.25 + 0.9 * dirt), 0, 1) * dirt.smoothstep(0, 0.1)
-soiled = mix(color(1, 1, 1), color(0.36, 0.34, 0.31), clamp(0.55 * dirt * cloud(0.05, 528, 7, 0.75).smoothstep(0.40, 0.85) + 0.35 * dirt * (1 - (net1 / 0.006).smoothstep(0, 1)) * weak + grey * (0.55 + 0.5 * rough1) + 0.35 * foot * dirt * (0.4 + rain), 0, 1))
-damp_  = mix(color(1, 1, 1), color(0.62, 0.55, 0.47), clamp(dirt * (0.35 + 0.6 * cloud(0.2, 525, 6, 0.65)), 0, 1))
+wet    = 0.60 * runs0 + 0.75 * cloud(0.45, 508, 6, 0.6) + 0.30 * (rain - 0.5) + 0.35 * hold + 0.30 * foot + 0.35 * (cloud(0.10, 529, 7, 0.7) - 0.5)
+black  = clamp((wet * (0.55 + 0.6 * dirt) + 0.20 * (0.5 - bead) + 0.26 * (0.5 - grit) + 0.16 * (0.5 - crumb) - 0.40).smoothstep(0, 0.55), 0, 1) * dirt.smoothstep(0, 0.2)
+tan_   = clamp(dirt * (cloud(0.14, 528, 7, 0.7) + 0.3 * (0.5 - bead)).smoothstep(0.28, 0.85), 0, 1)
+stain  = mix(color(1, 1, 1), color(0.76, 0.66, 0.53), 0.75 * tan_) * mix(color(1, 1, 1), color(0.20, 0.20, 0.20), 0.88 * black) * (1 - 0.25 * dirt * weak * (1 - (net1 / 0.004).smoothstep(0, 1)))
 
-# the bricks behind it: no two alike, laid by hand
-row    = P.z / (brick * 0.30) + (cloud(0.35, 540, 2) - 0.5) * 0.10
-line_  = row - fract(row)
-along_ = U / brick + 0.5 * mod(line_, 2) + 0.10 * (fbm3d(vec3(line_, 0, 0), scale=0.73, octaves=1, seed=s + 541) - 0.5)
-one_   = along_ - fract(along_)
-def of(k): return fbm3d(vec3(one_, line_, k), scale=0.73, octaves=1, seed=s + 510).levels(0.25, 0.75)
-hue    = of(0)
-gnaw   = (cloud(0.035, 509, 6, 0.62) - 0.5) * 0.011                 # its edge is broken and worn
-bx     = max(abs(fract(along_) - 0.5) * brick - (brick * 0.5 - 0.020 - 0.005 * of(3)), 0)
-bz     = max(abs(fract(row) - 0.5) * brick * 0.30 - (brick * 0.15 - 0.019 - 0.003 * of(5)), 0)
-edge_  = 0.013 - pow(bx * bx + bz * bz + 0.0000001, 0.5) + gnaw     # metres into the brick, its corners round
-joint  = 1 - edge_.smoothstep(-0.0010, 0.0010)
-drop_  = (edge_ / 0.007).smoothstep(0, 1)                           # its face falls away towards the edge
-empty  = joint * cloud(0.05, 542, 5, 0.6).smoothstep(0.55, 0.68) * (0 - edge_).smoothstep(0, 0.002)   # here the mortar fell out
-bake   = cloud(0.05, 511, 7, 0.68)
-hole   = (0.42 - worley3d(p, scale=110, seed=s + 543).f1).smoothstep(0, 0.20) * cloud(0.03, 544, 4).smoothstep(0.55, 0.75)
-clay   = mix(mix("#6a4335", "#8f5f4c", hue), mix("#4d3a34", "#92705e", of(8)), 0.80 * bake) * (0.62 + 0.55 * grain) * (0.85 + 0.25 * rough1) * (1 - 0.5 * hole) * (1 - 0.30 * pit)
-lime   = clamp((cloud(0.10, 514, 7, 0.72) + 0.35 * (grain - 0.5) + 0.25 * (of(11) - 0.5) + 0.20 * (rough1 - 0.5) - 0.42).smoothstep(0, 0.42), 0, 1) * 0.62                # a thin film of lime, worn to specks
-face   = mix(clay, mix("#9b9284", "#b9b1a3", rough1), lime)
-mortar = mix("#5b5144", "#8f8470", 0.6 * grain + 0.4 * rough1) * (1 - 0.45 * (0 - edge_ - 0.001).smoothstep(0, 0.005)) * (1 - 0.4 * pit)
-inner  = mix(mix(face, mortar, joint), color(0.030, 0.024, 0.019), empty * 0.92)
-gravel = worley3d(p, scale=170, seed=s + 527)                       # small stones in the coarse coat
-pebble = (0.46 - gravel.f1).smoothstep(0, 0.22) * gravel.id.smoothstep(0.55, 0.75)
-coarse = mix(mix("#6e6558", "#a0957f", 0.5 * grain + 0.5 * rough1), mix("#6c5f50", "#b5aa98", fract(gravel.id * 31)), 0.6 * pebble) * (1 - 0.55 * pit) * (0.72 + 0.40 * cloud(0.05, 526, 6, 0.65))
-high0  = (1 - joint) * (0.0045 * drop_ + 0.0012 * (of(14) - 0.5) + 0.0016 * (bake - 0.5) - 0.0016 * hole) + joint * (0.0022 * rough1 - 0.0040 * (0 - edge_).smoothstep(0, 0.004)) - 0.009 * empty + 0.0005 * (grain - 0.5)
+# ---- what stands highest is seen
+def over(a, b): return (a - b).smoothstep(-0.00015, 0.00015)
+under_ = max(high_b, high_m)
+inner  = mix(col_m, col_b, over(high_b, high_m)) * mix(color(1, 1, 1), color(0.66, 0.58, 0.50), clamp((0 - under_ - 0.003).smoothstep(0, 0.006) + 0.5 * dirt * cloud(0.12, 525, 6, 0.65), 0, 1))
+all1   = max(under_, high_c)
+mid_   = mix(inner, col_c, over(high_c, under_))
+top_   = over(high_p, all1)
+relief_ = max(all1, high_p)
+seen2  = mix(mid_ * mix(color(1, 1, 1), stain, 0.35), mix(col_p * stain, col_c * 0.45, 0.85 * split), top_)
 coat   = 0
 
-material(base=surface(albedo=inner * damp_, roughness=0.93, metallic=0, height=high0), layers=[
-    layer("scraps", surface(albedo=coarse * damp_, roughness=0.95, height=0.0012 * rough1), mask=stuck, height=add(thickness=0.0015)),
-    layer("coarse coat", surface(albedo=coarse * damp_, roughness=0.96, height=0.0026 * (rough1 - 0.5) + 0.0012 * pebble + 0.0006 * (grain - 0.5) - 0.0008 * pit), mask=under_, height=replace(level=0.0065, scale=1)),
-    layer("plaster", surface(albedo=mix(coarse * 1.12, body * soiled, slope), roughness=0.92, height=0.0030 * (trowel - 0.5) + 0.0012 * loose + 0.0011 * (rough1 - 0.5) + 0.0005 * (grain - 0.5) - 0.0004 * pit - 0.0012 * split - 0.0050 * (1 - slope) * (0.6 + 0.8 * rough1)), mask=1 - gone, height=replace(level=layer_, scale=1)),
-    layer("older coat", surface(albedo=older * soiled, roughness=0.87), mask=(1 - gone) * (1 - second) * slope.smoothstep(0.75, 1.0), height=add(thickness=0.00018)),
-    layer("wash", surface(albedo=wash * soiled, roughness=clamp(base.roughness, 0.6, 1)), mask=(1 - gone) * (1 - first) * (1 - second) * slope.smoothstep(0.80, 1.0) * (0.86 + 0.14 * veil), height=add(thickness=0.00018)),
-    layer("cracks", surface(albedo=mix("#2c261f", "#5d5343", grain * dirt), roughness=0.95), mask=split * 0.85, height=keep()),
+material(base=surface(albedo=clamp(seen2, 0, 1), roughness=mix(0.95, clamp(base.roughness, 0.75, 1), top_ * broken), metallic=0, height=relief_), layers=[
     layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.5, height=keep()),
 ])
