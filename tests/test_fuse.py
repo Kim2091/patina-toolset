@@ -271,3 +271,16 @@ def test_real_measures_are_compared():
     assert ['"leg"' in d.message for d in about_sizes(m, a)] == [True]
     with pytest.raises(ShapeError, match="three numbers"):
         m.measures({"whole": (1, 2)})
+
+
+def test_no_ready_made_detail_has_pieces_pushed_into_each_other():
+    from patina.shape import chain, cushion, fan, gear, handle, hinge, knob, nut, rect, switch, valve_wheel, wheel
+    from patina.shape.check import through
+    from patina.shape.fuse import one_skin
+
+    o = rect(0.2, 0.1, 0.02)
+    kit = {"nut": nut(0.01), "switch": switch(), "cushion": cushion(o, 0.04, piping=0.004), "handle": handle(0.12, 0.04, 0.006), "knob": knob(0.02, 0.02, ribs=12, pointer=True, skirt=0.004),
+           "hinge": hinge(0.08, 0.005, leaf=0.02), "fan": fan(0.1), "gear": gear(20, 0.04, 0.01, bore=0.008), "valve_wheel": valve_wheel(0.06), "chain": chain([(0, 0, 0), (0, 0, 0.06)], 0.03, 0.005),
+           "wheel": wheel(0.3, 0.2), "blocks": wheel(0.3, 0.12, rim=0.24, spokes=7, tread="blocks"), "wire": wheel(0.3, 0.05, kind="wire")}
+    bad = {n: [f.what for f in through([(n, one_skin(p, []))])] for n, p in kit.items()}
+    assert not {n: b for n, b in bad.items() if b}
