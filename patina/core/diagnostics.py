@@ -517,7 +517,7 @@ CODES: dict[str, tuple[str, str]] = {
     ),
     "W421": (
         "many thin triangles",
-        "More than 5 000 triangles, and more than a tenth of all, have a corner under 5 degrees. Long thin triangles shade badly and slow down ray tracing. Narrow bevels always have "
+        "More than 5 000 triangles, and more than a quarter of all, have a corner under 5 degrees. Long thin triangles shade badly and slow down ray tracing. Narrow bevels always have "
         "some; many of them come from cuts and pressed lines. `--mode wire` shows them.",
     ),
     "W422": (

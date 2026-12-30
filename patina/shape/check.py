@@ -171,7 +171,7 @@ def edges(parts: list[tuple[str, Part]], clear=(), res: int = 300) -> list[Findi
         e = mine[long[mine].argmax()]
         more = f" and {len(bad) - 6} more" if len(bad) > 6 else ""
         out.append(Finding("sharp", "edges as sharp as a knife, where every real one catches a line of light: " + ", ".join(f"{names[g]} ({_long(sharp[g])}{', all of them' if sharp[g] > 0.95 * (sharp[g] + round_[g]) else ''})" for g in bad[:6]) + more + f"; the longest near {_where((p[e] + q[e]) / 2)}",
-                           "say round=: fuse and carve round nothing without it, and an outline of one's own needs its corners round too. Machined 0.0002 to 0.0005, a fold in sheet one to two thicknesses, moulded 0.001 to 0.003, cast 0.002 to 0.006", [(p[e] + q[e]) / 2]))
+                           "say round=: fuse and carve round nothing without it, an outline of one's own needs its corners round too, and a plate() that is seen from behind back=\"round\". Machined 0.0002 to 0.0005, a fold in sheet one to two thicknesses, moulded 0.001 to 0.003, cast 0.002 to 0.006", [(p[e] + q[e]) / 2]))
     if soft.any() and len(np.unique(who[soft])) >= 5:
         r, l = np.log(radius[soft]), share[soft]  # noqa: E741
         o = np.argsort(r)

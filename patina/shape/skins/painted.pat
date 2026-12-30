@@ -95,7 +95,7 @@ swell  = (1 - blist.f1.smoothstep(0.05, 0.05 + 0.32)) * (blist.id - 0.45).smooth
 long_  = clamp(chip * 30, 0.03, 0.4)                                 # metres
 q      = thing.run_start(long_)
 Q      = split_vec3(q)
-weeps  = (0.22 + 0.62 * fbm3d(q, scale=0.6 / (chip * 14), octaves=4, seed=s + 33).levels(0.28, 0.72) + 0.35 * fbm3d(q, scale=0.6 / (chip * 6), octaves=4, gain=0.6, seed=s + 34).levels(0.28, 0.72) - (0.98 - 0.60 * rust)).smoothstep(-0.02, 0.30)
+weeps  = (0.22 + 0.62 * fbm3d(q, scale=0.6 / (chip * 14), octaves=4, seed=s + 33).levels(0.28, 0.72) + 0.35 * fbm3d(q, scale=0.6 / (chip * 6), octaves=4, gain=0.6, seed=s + 34).levels(0.28, 0.72) + 0.55 * thing.drips.smoothstep(0.05, 0.5) - (0.98 - 0.60 * rust)).smoothstep(-0.02, 0.30)      # water stands round every bolt and on every ledge: below those it runs for certain
 thread = fbm3d(vec3(Q.x, Q.y, P.z * 0.02), scale=0.5 / chip, octaves=4, gain=0.6, seed=s + 90).levels(0.34, 0.70)      # its lanes, 2 to 6 mm wide, each of another strength
 down   = thing.runs(long_)
 weep   = (down * 1.25 - 0.75 + 0.85 * thread).smoothstep(0, 0.8) * weeps * rust.smoothstep(0, 0.4) * (0.75 + 0.25 * cloud(chip * 1.5, 91, 5, 0.6))      # strong at its source, thinning out, each lane ending at another height
