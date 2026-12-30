@@ -99,7 +99,7 @@ def test_the_picture_lies_where_it_was_made_for(worn):
     f, on = pictures(x, 256), m["coverage"] > 0
     f = {k: np.asarray(v, float).reshape(256, 256, -1) for k, v in f.items()}
     edge, face = on & (m["edges"] > .6), on & (m["edges"] < .02) & (m["corners"] < .1) & (m["ao"] > .9)
-    assert f["metallic"][edge].mean() > 0.3 > 0.05 > f["metallic"][face].mean()          # the steel shows on edges, not on open faces
+    assert f["metallic"][edge].mean() > 0.2 > 0.05 > f["metallic"][face].mean()          # the steel shows on edges (the primer round it is no metal), not on open faces
     assert f["coat"][edge].mean() < 0.6 < f["coat"][face].mean()
 
 

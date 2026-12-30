@@ -290,6 +290,10 @@ The UV islands of an atlas, or of a worn stuff of a shape, cover less than 35% o
 
 A pixel of a worn stuff's picture covers at least 1.8 times the length that `pixel=` asked for, because its surface is too large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. Split it into several stuffs, one for each component: each gets a picture of its own.
 
+## W324 two places share one spot of the picture
+
+UV islands of an atlas, or of a worn stuff of a shape, lie on top of each other, so two places of the surface get the same paint and one of them gets wear that belongs elsewhere. It is a fault of the unwrapping, not of your shape: please report it with the file. Until then, give one of the two parts a stuff of its own.
+
 ## W330 UV island narrower than the filter
 
 An atlas filter's radius (blur, morphology, warp, ao, ...) is wider than some UV islands, measured in texels at the render size. Filters never read across islands, so on those islands (typically bevel strips) the filter only sees the narrow strip. Fine for bevels; for wide effects prefer 3D noise or a smaller length.
