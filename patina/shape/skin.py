@@ -276,19 +276,32 @@ class Skin:
 
         size = min(size or self.pixels, self.pixels)
         k = 2 if 2 * size <= LARGEST else 1              # a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
-        size, want = size * k, size
-        m = self.measured(size, device)
-        state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=self.layout, mesh=self.layout.mesh, size=size, maps=m, ao=SimpleNamespace(ao=m["ao"]), edges=None)
+        m = self.measured(size * k, device)
         more = ["coat"] if "coat" in self.ir["names"] else []
-        r = evaluate_asset(state, size, device=device, outputs=[*CHANNELS, *more])
+        total, weight, r = {}, None, None
+        for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
+            part = m if k == 1 else {n: np.ascontiguousarray(np.asarray(a)[at[0]::k, at[1]::k]) if np.ndim(a) >= 2 else a for n, a in m.items()}
+            state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=self.layout, mesh=self.layout.mesh, size=size, maps=part, ao=SimpleNamespace(ao=part["ao"]), edges=None)
+            got = evaluate_asset(state, size, device=device, outputs=[*CHANNELS, *more])
+            if k == 1:
+                r = got
+                break
+            w = np.where(np.asarray(part["coverage"]) > 0, 1, 1e-4).astype(np.float32)      # a point beside the shape counts only where all are beside it
+            weight = w if weight is None else weight + w
+            for n, a in got.fields.items():
+                a = np.asarray(a)
+                v = a.astype(np.float32) * (w if a.ndim == 2 else w[..., None])
+                total[n] = v if n not in total else total[n] + v
+            r = r or got
+        if k > 1:
+            for n, v in total.items():
+                v /= weight if v.ndim == 2 else weight[..., None]
+                if n == "normal":
+                    v[..., :3] /= np.maximum(np.linalg.norm(v[..., :3], axis=-1, keepdims=True), 1e-6)
+                r.fields[n] = v.astype(np.asarray(r.fields[n]).dtype)
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
             r.warnings = [w for w in r.warnings if w.get("code") != "W210"]
-        if k > 1:
-            on = np.asarray(m["coverage"]) > 0
-            for n, v in r.fields.items():
-                r.fields[n] = shrunk(np.asarray(v), on, k, n == "normal")
-            r.size = (want, want)
-        r.warnings = [*r.warnings, *self.thin(want)]
+        r.warnings = [*r.warnings, *self.thin(size)]
         if size > 1024:
             self.maps.clear()                            # a gigabyte at the largest size, for each stuff
         return r
@@ -314,20 +327,6 @@ def _unwrap(mesh, grid: int):
     if best is None:
         raise ShapeError("its pieces cannot be laid out on one picture; make it of fewer or larger parts")
     return UV._assemble(mesh, UV.AtlasSettings(grid, None, PAD), best[0], best[1], ch)
-
-
-def shrunk(a: np.ndarray, on: np.ndarray, k: int, direction: bool = False) -> np.ndarray:
-    """Every k x k pixels become one: the mean of those that lie on the shape, of all where none does."""
-    if a.ndim < 2 or a.shape[:2] != on.shape:
-        return a
-    n, one = on.shape[0] // k, a.ndim == 2
-    v = a.astype(np.float32).reshape(n, k, n, k, -1)
-    w = on.reshape(n, k, n, k, 1).astype(np.float32)
-    w += (w.sum((1, 3), keepdims=True) == 0)
-    out = (v * w).sum((1, 3)) / w.sum((1, 3))
-    if direction:
-        out[..., :3] /= np.maximum(np.linalg.norm(out[..., :3], axis=-1, keepdims=True), 1e-6)
-    return (out[..., 0] if one else out).astype(a.dtype)
 
 
 def between(small: dict, island: np.ndarray, names) -> dict:
