@@ -101,15 +101,15 @@ class View:
     def __init__(self, device):
         import wgpu
 
-        self.device, self.skins = device, {}
+        self.device, self.skins, self.high = device, {}, {}
         d = device
         mod = d.create_shader_module(label="patina-model-view", code=Path(__file__).with_name("view.wgsl").read_text(encoding="utf-8"))
         S, tex = wgpu.ShaderStage, lambda b, s, kind="float": {"binding": b, "visibility": s, "texture": {"sample_type": kind, "view_dimension": "2d"}}  # noqa: E731
         ub = lambda b, s: {"binding": b, "visibility": s, "buffer": {"type": "uniform"}}  # noqa: E731
         st = lambda b, ro=True: {"binding": b, "visibility": S.COMPUTE, "buffer": {"type": "read-only-storage" if ro else "storage"}}  # noqa: E731
-        self.l_cam = d.create_bind_group_layout(entries=[ub(0, S.VERTEX | S.FRAGMENT)])
+        self.l_cam = d.create_bind_group_layout(entries=[ub(0, S.VERTEX | S.FRAGMENT), {"binding": 7, "visibility": S.FRAGMENT, "buffer": {"type": "read-only-storage"}}])
         self.l_light = d.create_bind_group_layout(entries=[ub(1, S.VERTEX)])
-        self.l_look = d.create_bind_group_layout(entries=[ub(0, S.FRAGMENT), tex(1, S.FRAGMENT), tex(2, S.FRAGMENT), {"binding": 3, "visibility": S.FRAGMENT, "sampler": {"type": "filtering"}}, tex(4, S.FRAGMENT)])
+        self.l_look = d.create_bind_group_layout(entries=[ub(0, S.FRAGMENT), tex(1, S.FRAGMENT), tex(2, S.FRAGMENT), {"binding": 3, "visibility": S.FRAGMENT, "sampler": {"type": "filtering"}}, tex(4, S.FRAGMENT), tex(5, S.FRAGMENT)])
         self.l_shade = d.create_bind_group_layout(entries=[
             ub(0, S.COMPUTE), tex(2, S.COMPUTE, "unfilterable-float"), tex(3, S.COMPUTE, "unfilterable-float"), tex(4, S.COMPUTE, "unfilterable-float"),
             {"binding": 5, "visibility": S.COMPUTE, "texture": {"sample_type": "depth", "view_dimension": "2d-array"}},
@@ -132,10 +132,11 @@ class View:
         self.p_shade, self.p_show = (d.create_compute_pipeline(layout=layout(self.l_shade), compute={"module": mod, "entry_point": e}) for e in ("shade", "show"))
         self.repeat = d.create_sampler(mag_filter="linear", min_filter="linear", mipmap_filter="linear", address_mode_u="repeat", address_mode_v="repeat", max_anisotropy=8)
         self.whole = self.texture(np.ones((1, 1, 1)), "r8unorm")
+        self.level = self.texture(np.zeros((1, 1, 1)), "r16float")
         self.compare = d.create_sampler(mag_filter="linear", min_filter="linear", compare="less-equal")
 
     def texture(self, a: np.ndarray, fmt: str):
-        """a (h, w, 4) linear, or (h, w, 1) for r8unorm; with all smaller sizes."""
+        """a (h, w, 4) linear, or (h, w, 1) for r8unorm and r16float; with all smaller sizes."""
         import wgpu
 
         levels = [np.asarray(a, np.float32)]
@@ -144,7 +145,7 @@ class View:
             levels.append(0.25 * (x[0::2, 0::2] + x[1::2, 0::2] + x[0::2, 1::2] + x[1::2, 1::2]))
         t = self.device.create_texture(size=(a.shape[1], a.shape[0], 1), format=fmt, mip_level_count=len(levels), usage=wgpu.TextureUsage.TEXTURE_BINDING | wgpu.TextureUsage.COPY_DST)
         for i, x in enumerate(levels):
-            if fmt == "rgba16float":
+            if fmt in ("rgba16float", "r16float"):
                 b = x.astype(np.float16)
             elif fmt == "r8unorm":
                 b = np.round(np.clip(x, 0, 1) * 255).astype(np.uint8)
@@ -162,10 +163,13 @@ class View:
             f = pictures(mesh, size, self.device)
             one = lambda k: f[k].reshape(*f["albedo"].shape[:2], 1)  # noqa: E731
             while len(self.skins) >= 32:
-                self.skins.pop(next(iter(self.skins)))   # not destroyed: a model that is still drawn holds on to it
+                self.high.pop(old := next(iter(self.skins)), None)
+                self.skins.pop(old)                      # not destroyed: a model that is still drawn holds on to it
             self.skins[key] = [self.texture(np.concatenate([f["albedo"][..., :3], one("metallic")], 2), "rgba8unorm-srgb"),
                                self.texture(np.concatenate([f["normal"][..., :3], one("roughness")], 2), "rgba16float"),
-                               self.texture(f["emissive"], "rgba8unorm-srgb") if "emissive" in f else self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole]
+                               self.texture(f["emissive"], "rgba8unorm-srgb") if "emissive" in f else self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole,
+                               self.texture(one("relief"), "r16float") if "relief" in f else self.level]
+            self.high[key] = max(0.0, float(f["relief"].max())) if "relief" in f else 0.0
         self.skins[key] = self.skins.pop(key)            # used last
         return self.skins[key]
 
@@ -186,15 +190,18 @@ class Loaded:
             rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
             if plain:
                 grey = np.full((1, 1, 4), 0.5, np.float32)
-                tx = [view.texture(grey, "rgba8unorm-srgb"), view.texture(grey, "rgba16float"), view.whole]
+                tx = [view.texture(grey, "rgba8unorm-srgb"), view.texture(grey, "rgba16float"), view.whole, view.level]
+                high = 0.0
             else:
-                tx = view.skin(m, m.skin.size_for(fine) if m.skin is not None and fine else size)
+                n = m.skin.size_for(fine) if m.skin is not None and fine else size
+                tx, high = view.skin(m, n), view.high[picture_key(m, n)]
             k = m.about
             shines = bool(k.maps and "emissive" in k.maps and not plain)
             solid = 1 - k.clear if k.clear and not plain else 1.0
-            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, 0, 0, 0], np.float32).tobytes(), U.UNIFORM)
+            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, high, 0, 0], np.float32).tobytes(), U.UNIFORM)
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
-                                                                    {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()}])
+                                                                    {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()},
+                                                                    {"binding": 5, "resource": tx[3].create_view()}])
             self.draws.append((buf(m.P, U.VERTEX), buf(rest, U.VERTEX), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
             self.keep.append(mine)
             through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1 / solid, k.glow, float(shines)])
@@ -240,7 +247,7 @@ class Drawing:
         self.light = [d.create_buffer(size=96, usage=B.UNIFORM | B.COPY_DST) for _ in range(self.lights)]
         self.all = d.create_buffer(size=96 * self.lights, usage=B.STORAGE | B.COPY_DST)
         whole = lambda b: {"buffer": b, "offset": 0, "size": b.size}  # noqa: E731
-        self.g_cam = d.create_bind_group(layout=view.l_cam, entries=[{"binding": 0, "resource": whole(self.cam)}])
+        self.g_cam = d.create_bind_group(layout=view.l_cam, entries=[{"binding": 0, "resource": whole(self.cam)}, {"binding": 7, "resource": whole(self.all)}])
         self.g_light = [d.create_bind_group(layout=view.l_light, entries=[{"binding": 1, "resource": whole(b)}]) for b in self.light]
         self.whole, self.frame, self.model = whole, 0, None
 

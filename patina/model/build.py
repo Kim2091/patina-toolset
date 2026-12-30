@@ -247,7 +247,7 @@ def ready(mesh: Mesh, size: int) -> bool:
 
 
 def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
-    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat, for one that came with an original and shines also emissive (linear); the last ones are remembered, those of Patina's own looks also on disk."""
+    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat and relief (millimetres, below 0 = beside the shape), for one that came with an original and shines also emissive (linear); the last ones are remembered, those of Patina's own looks also on disk."""
     from patina.core.evaluator import get_evaluator
 
     if mesh.skin is None and (mesh.about.plain or mesh.about.brought):
@@ -265,6 +265,8 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
         if got is None and mesh.skin is not None:
             F = mesh.skin.evaluate(size, device).fields
             got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(["coat"] if "coat" in F else []))}
+            if mesh.skin.relief is not None:
+                got["relief"], mesh.skin.relief = mesh.skin.relief, None
             del F
         if got is None:
             ev, _ = get_evaluator(device)

@@ -23,17 +23,52 @@ const PI: f32 = 3.14159265;
 @vertex fn vs_shadow(@location(0) p: vec3<f32>) -> @builtin(position) vec4<f32> { return light.m * vec4<f32>(p, 1.0); }
 
 // ------------------------------------------------------------------ what each pixel shows
-struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light; solid.x: share of the frames in which it is there (glass)
+struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light; solid.x: share of the frames in which it is there (glass); solid.y: the highest place of its relief, millimetres, 0 = it has none
 @group(1) @binding(0) var<uniform> mine: Mine;
 @group(1) @binding(1) var colour_metal: texture_2d<f32>;
 @group(1) @binding(2) var normal_rough: texture_2d<f32>;
 @group(1) @binding(3) var smp: sampler;
 @group(1) @binding(4) var coated: texture_2d<f32>;                                      // where the clear coat still is, or the light of a look that has a picture of it
+@group(1) @binding(5) var relief: texture_2d<f32>;                                      // millimetres above its lowest place, far below 0 where there is no surface
 
 struct V { @builtin(position) clip: vec4<f32>, @location(0) p: vec3<f32>, @location(1) n: vec3<f32>, @location(2) uv: vec2<f32>, @location(3) c: vec4<f32> };
 @vertex fn vs_main(@location(0) p: vec3<f32>, @location(1) n: vec3<f32>, @location(2) uv: vec2<f32>, @location(3) c: vec4<f32>) -> V {
     return V(u.view * vec4<f32>(p, 1.0), p, n, uv, c);
 }
+// Which lights (one bit each) do not reach this place because the texture's own relief stands in the way: the lip of a chip, a lifted flake, a pit. A ray goes from here
+// towards the light over the height picture until it is above everything. Where such shadows are finer than half a pixel nothing is done.
+const STEPS: u32 = 14u;
+fn hidden(i: V, n: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> u32 {
+    let g = vec3<f32>(dot(dx, dx), dot(dx, dy), dot(dy, dy));
+    let det = g.x * g.z - g.y * g.y;
+    if (mine.solid.y <= 0.0 || det <= 1e-24) { return 0u; }
+    let dim = vec2<f32>(textureDimensions(relief));
+    let lod = max(0.0, log2(max(max(length(ux * dim), length(uy * dim)), 1e-6)));
+    let here = textureSampleLevel(relief, smp, i.uv, lod).r;
+    if (here < -0.001) { return 0u; }
+    let pixel = sqrt(min(g.x, g.z));                                  // metres
+    let start = fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 0.569840)) + f32(u.num.y) * 0.618034);
+    var bits = 0u;
+    for (var k = 0u; k < min(u.num.x, 4u); k += 1u) {
+        let to = lights[k].to.xyz;
+        let e = dot(n, to);
+        if (e < 0.02) { continue; }
+        let w = to - n * e;                                           // along the surface
+        let long = min((mine.solid.y - here) * 0.001 / e, 0.008 / max(length(w), 1e-6));      // metres on the way to the light, at most 8 mm along the surface
+        if (long * length(w) < 0.5 * pixel) { continue; }
+        let r = vec2<f32>(dot(w, dx), dot(w, dy));
+        let along = ((r.x * g.z - r.y * g.y) * ux + (r.y * g.x - r.x * g.y) * uy) / det;
+        for (var j = 0u; j < STEPS; j += 1u) {
+            let t = (f32(j) + start) / f32(STEPS);
+            let s = long * t * (0.35 + 0.65 * t);                     // closer together near by
+            let h = textureSampleLevel(relief, smp, i.uv + along * s, lod).r;
+            if (h < -0.001) { break; }                                // the piece of the picture ends here
+            if (h > here + s * e * 1000.0 + 0.012) { bits |= 1u << k; break; }
+        }
+    }
+    return bits;
+}
+
 struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @location(2) colour: vec4<f32> };
 @fragment fn fs_main(i: V, @builtin(front_facing) front: bool) -> G {
     let dx = dpdx(i.p);
@@ -60,6 +95,8 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
     }
     var c = a.rgb * i.c.rgb;
     var metal = a.w;
+    var shut = 0u;
+    if (u.num.z == 0u) { shut = hidden(i, normalize(i.n) * select(-1.0, 1.0, dot(i.n, face) >= 0.0), dx, dy, ux, uy); }
     if (u.num.z >= 1u) {
         c = vec3<f32>(0.5);
         metal = 0.0;
@@ -77,7 +114,7 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
         let q = floor(pow(clamp(more, vec3<f32>(0.0), vec3<f32>(1.0)), vec3<f32>(0.5)) * 15.0 + k * 0.999);
         behind = (q.x * 256.0 + q.y * 16.0 + q.z + 0.5) / 4096.0;
     }
-    return G(vec4<f32>(i.p, f32(mine.num.x) + 1.0 + 0.9 * behind), vec4<f32>(n, rough), vec4<f32>(c, metal));
+    return G(vec4<f32>(i.p, f32(mine.num.x) + 1.0 + 0.9 * behind), vec4<f32>(n, rough), vec4<f32>(c, f32(shut) + 0.9 * clamp(metal, 0.0, 1.0)));       // colour.w: the lights that its relief hides, one bit each, and behind the point the metal
 }
 
 // the edges of the triangles, a little nearer to the eye than the faces
@@ -155,7 +192,8 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
         let n = nr.xyz;
         let v = normalize(u.eye.xyz - p);
         let a = max(nr.w * nr.w, 0.02);
-        let metal = clamp(cm.w, 0.0, 1.0);
+        let metal = clamp(fract(cm.w) / 0.9, 0.0, 1.0);
+        let shut = u32(cm.w);
         let f0 = mix(vec3<f32>(0.04), cm.rgb, metal);
         let body = cm.rgb * (1.0 - metal) / PI;
         var through = vec3<f32>(0.0);
@@ -182,8 +220,9 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
         var near_open = 0.0;
         for (var i = 0u; i < u.num.x; i += 1u) {
             let l = lights[i];
-            let s = seen(i, p, n);
+            var s = seen(i, p, n);
             if (s < 0.0) { return; }                                   // a frame with a close map says nothing about places outside it
+            if ((shut >> i & 1u) == 1u) { s = 0.0; }
             let nl = dot(n, l.to.xyz);
             let e = l.colour.rgb * s;
             c += e * (body * max(nl, 0.0) + through * max(-nl, 0.0)) * under;

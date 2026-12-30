@@ -36,6 +36,7 @@ MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
+NOTHING = -1000.0                                        # in a relief: here is no surface
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
 GRID, PAD = 1024, 2                                      # the pieces are laid out on this many squares, with so many between them
@@ -145,6 +146,7 @@ class Skin:
     side: int = 0                                        # pixels of the whole picture; 0 = as many as the pixel size asks for
     maps: dict = field(default_factory=dict, repr=False)
     seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions): only for looking at it, never for an export
+    relief: np.ndarray | None = field(default=None, repr=False)  # millimetres above the lowest place of the texture made last, NOTHING beside the shape; the pictures throw shadows with it
     WINDOW = WINDOW
 
     @cached_property
@@ -383,6 +385,9 @@ class Skin:
             lo, hi = (float(h[on].min()), float(h[on].max())) if on.any() else (lo, hi)
             total["height"] = np.clip((h - lo) / max(hi - lo, 1e-9), 0, 1)
             r.material["height_range"], r.material["depth"] = [lo, hi], hi - lo
+        self.relief = None
+        if "height" in total and hi > lo:
+            self.relief = np.where(np.asarray(m["coverage"])[::k, ::k] > 0, total["height"] * (hi - lo) * 1000, NOTHING).astype(np.float16)
         r.fields.update({n: v.astype(np.asarray(r.fields[n]).dtype) for n, v in total.items()})
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
             r.warnings = [w for w in r.warnings if w.get("code") != "W210"]
