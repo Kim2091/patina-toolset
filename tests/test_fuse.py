@@ -136,3 +136,64 @@ def test_what_does_not_work_is_said_plainly():
         with pytest.raises(ShapeError, match=words):
             f()
     assert open_borders(thick(sheet(Cage().rows([np.c_[curve([(0, 0), (.1, 0)], n=5), np.full(5, z)] for z in (0, .05, .1)])), .002)) < 1e-6
+
+
+# ------------------------------------------------------------------ pieces pushed into each other
+
+
+def _ringed():
+    return turned([(0, 0), (.04, 0), (.04, .1), (0, .1)], round=.004), turned([(.036, .045), (.043, .045), (.043, .055), (.036, .055), (.036, .045)], round=.001)
+
+
+def _said(*parts):
+    from patina.shape.check import through
+
+    return [f.what for f in through([(f"p{i}", p) for i, p in enumerate(parts)])]
+
+
+def test_parts_that_are_pushed_into_each_other_are_named_and_those_that_touch_are_not():
+    from patina.shape import letters
+
+    body, band = _ringed()
+    assert len(_said(body, band)) == 1 and "p0 and p1 are pushed into each other" in _said(body, band)[0]
+    assert "pieces of it" in _said(body + band)[0]
+    assert _said(fuse(body, band, round=.0008)) == []
+    slab = box(.12, .08, .02, .003)
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    for back in ("open", "flat"):
+        word = letters("MK 7", .012, .002, back=back)
+        assert _said(slab, word.move(z=top)) == [], back                                 # it stands on the surface
+        assert len(_said(slab, word.move(z=top - .0005))) == 1, back
+
+
+def test_a_word_becomes_one_skin_with_its_plate():
+    from patina.shape import letters
+
+    slab = box(.12, .08, .02, .003).of("steel_dark")
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    word = letters("MK 7", .012, .002, back="flat").of("brass").move(z=top - .0005)
+    p = fuse(slab, word, round=.0003)
+    sound(p)
+    assert not open_borders(p) and {n.stuff for n in p.nets} == {"steel_dark", "brass"} and _said(p) == []
+    with pytest.raises(ShapeError, match="not closed"):
+        fuse(slab, letters("MK 7", .012, .002).move(z=top - .0005))
+
+
+def test_the_closed_pieces_of_one_part_are_joined_at_the_end_by_themselves():
+    from patina.shape import Model
+
+    body, band = _ringed()
+    bare = plate(circle(.02), .002, back="open").move(z=.2)                             # an open piece in the same part
+    glass = ball(.01).of("clear").move(x=.04, z=.02)
+    m = Model()
+    m.stuff("clear", colour="#ddeeee", clear=.8)
+    m.add("body", body.of("chrome") + band.of("brass") + bare.of("chrome") + glass)
+    m.add("as_made", body.of("chrome") + band.of("brass"))
+    m.keep("as_made")
+    m.tidy()
+    got, kept = m.parts[0].part, m.parts[1].part
+    solid = type(got)([n for n in got.nets if n.stuff != "clear"])
+    assert _said(solid) == [] and len(_said(kept)) == 1 and kept.triangles == body.triangles + band.triangles
+    assert {n.stuff for n in got.nets} == {"chrome", "brass", "clear"}
+    whole = volume(fuse(body, band)) + volume(bare)
+    assert abs(volume(solid) - whole) < 2e-3 * abs(whole)                                # nothing lost, nothing twice

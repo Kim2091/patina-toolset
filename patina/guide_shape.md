@@ -55,7 +55,7 @@ out of a body and softens its rim. All of them must be closed; a sheet first get
 cast = fuse(box(0.2, 0.2, 0.05, 0.004), tube([(0, 0, 0.02), (0, 0, 0.14)], 0.04), round=0.008)
 cast = carve(cast, tube([(0, 0, -0.1), (0, 0, 0.2)], 0.025), round=0.001)
 ```
-`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). Fuse what is cast, welded or moulded in one piece; what is bolted on stays a part of its own.
+`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). **Never push one part into another and leave it so** (W447): rings, ribs, lettering, pipes and bosses that belong to a body are fused with it into one closed skin; what is bolted on stays a part of its own and only touches.
 
 `remesh(part, size=0.004)` draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
 edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open
@@ -150,13 +150,14 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 | pink, black or missing faces | inside out | `flip=True` in `rows`, or `part.flip()`; an open `turned` looks to the right of the way its profile is drawn |
 | one looks into a hollow body | an opening without an inside (W440) | `dark_room`, `thick`, a back wall |
 | daylight between two parts | nothing lies behind the gap (W446) | a strip or frame behind it, or let one part reach under the other; a vent is meant to be open: `m.see_through("vent")` |
-| shimmering spots | two faces in the same place (W441) | move one by a millimetre, or sink it in |
+| shimmering spots | two faces in the same place (W441) | let them only touch, or `fuse` them |
+| a ring, a word or a pipe looks stuck into the body | it was only pushed in (W447) | `fuse(body, ring, round=0.001)`, `fuse(body, letters("MK 2", 0.012, 0.002, back="flat"), round=0.0003)`; engraved: `carve` |
 | stripes with waves | sketch places off the calm curve, or too many | fewer places, from `ring` or a formula; `loose=0.001` lets the sheet pass them more freely. Small teeth in the stripes on a polished show piece: `sheet(.., turn=8)` |
 | a frame or plate is crumpled at its border | it was laid over the foot of a step or a rib | a little smaller: keep 4 mm away from the step |
 | a flat wall bulges | the sheet runs on round over it | `face(..., flat=True)`, or an `edge` round it |
 | an edge disappears | `sharp` is larger than its angle, or the light has nothing to catch | `cage.edge(points, round=0.002)` |
 | it looks like a toy | everything has the same size, edges too round, no lines | rounding 0.5 to 3 mm, seams, three sizes of detail: large, hand, finger |
-| it looks like a model kit | things float or lie on the skin | feet, brackets, screws; sink them in |
+| it looks like a model kit | things float or lie on the skin | feet, brackets, screws; what is cast or welded on becomes one skin with `fuse` |
 | corners along curves | too coarse | smaller `detail()`; `n=` of one `circle` or `turned` |
 | too many triangles | `patina mesh` says where (W443) | larger `detail()`, `lighter(part)`, fewer copies; hidden sides away: `back="open"` |
 | "does not divide the part" | the line ends inside, or crosses a steep step | close it, run it from border to border, or `punch` |

@@ -450,15 +450,16 @@ def stitches(places: list[Place], long: float, r: float | None = None) -> Part:
 # ------------------------------------------------------------------ words
 
 
-def letters(text: str, high: float, thick: float, weight: float = 0.17, round: float | None = None, space: float = 1.0) -> Part:  # noqa: A002
-    """Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high."""
+def letters(text: str, high: float, thick: float, weight: float = 0.17, round: float | None = None, space: float = 1.0, back: str = "open") -> Part:  # noqa: A002
+    """Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high.
+    back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in."""
     out, x, fine = [], 0.0, L.tolerance()
     if round is None:
         round = min(0.25 * thick, 0.2 * weight * high)  # noqa: A001
         round = round if round > 0.5 * fine else 0.0  # noqa: A001  # print, not casting: nobody sees its edges
     for ring_set, wide in LT.word(text, weight, float(np.round(np.clip(0.25 * fine / high, 0.0035, 0.012), 4))):
         for ring, holes in ring_set:
-            out.append(plate((ring + [x, 0]) * high, thick, round, holes=[(h + [x, 0]) * high for h in holes], back="open"))
+            out.append(plate((ring + [x, 0]) * high, thick, round, holes=[(h + [x, 0]) * high for h in holes], back=back))
         x += wide + 0.2 * space
     p = join_row(out)
     if not p.nets:

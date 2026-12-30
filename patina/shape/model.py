@@ -86,14 +86,18 @@ class Model:
         self.whole_ += names or [""]
 
     def tidy(self) -> None:
-        """Every part gets the triangles that it needs; load() does it at the end."""
+        """Closed pieces of one part that run into each other become one skin, and every part gets the triangles that it needs; load() does it at the end."""
         from patina.mesh import lean
+        from patina.shape.fuse import one_skin
         from patina.shape.tidy import tidied
 
         go = lean.ready() and "" not in self.whole_
         for x in self.parts:
             x.made = x.made or x.part.triangles
-            if go and not any(x.name == n or x.name.startswith(n + "_") for n in self.whole_):
+            if any(n == "" or x.name == n or x.name.startswith(n + "_") for n in self.whole_):
+                continue
+            x.part = one_skin(x.part, sorted({n.stuff for n in x.part.nets if self.look(n.stuff or "grey").clear}))
+            if go:
                 x.part = tidied(x.part, x.detail)
 
     stuff.__doc__ = "Adds a material to this model; one of the ready materials with the same name is replaced. " + stuff_doc.split(". ", 1)[1]

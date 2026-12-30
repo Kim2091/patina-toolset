@@ -760,7 +760,7 @@ CODES: dict[str, tuple[str, str]] = {
     "W441": (
         "two faces in the same place",
         "Two faces that look the same way lie on top of each other (nearer than a 50000th of the shape's size). Which one is seen changes from picture to picture: they flicker. "
-        "Move one a millimetre out, or sink it in.",
+        "Set one on the other so that they only touch, or make them one skin with `fuse`.",
     ),
     "W442": (
         "faces and their shading disagree",
@@ -778,14 +778,20 @@ CODES: dict[str, tuple[str, str]] = {
     ),
     "W445": (
         "a piece hangs in the air",
-        "This piece touches nothing: there is a gap between it and everything else, and it does not stand on the ground. The message says how wide the gap is at its narrowest. Sink the piece a little "
-        "into what it is fixed to, or set it there by a ray (`land`, `nearest`, a place on a `ground`) instead of a guessed height. Pieces that only stand on the ground side by side are not named.",
+        "This piece touches nothing: there is a gap between it and everything else, and it does not stand on the ground. The message says how wide the gap is at its narrowest. Set the piece on "
+        "what it is fixed to by a ray (`land`, `nearest`, a place on a `ground`) instead of a guessed height, or make both one skin with `fuse`. Pieces that only stand on the ground side by side are not named.",
     ),
     "W446": (
         "one sees through a slit between two parts",
         "From the front, the side or above, a narrow slit between two parts (under 3 mm wide, and at least five times as long) shows what is behind the whole thing. Real panels have something "
         "behind their gaps: a frame, a lip, a dark inside. Put a part behind it, or let one part reach under the other. Slits that are meant, as in a vent: `m.see_through(\"NAME\")`. Not found: slits "
         "that run out into the open at an end, that show only from an angle, or that are narrower than about a 1600th of a large thing. Not looked for with `--only`.",
+    ),
+    "W447": (
+        "two parts are pushed into each other",
+        "The faces of one piece go through the faces of another: a ring, a word or a pipe that was only moved into a body. Hidden faces stay inside, the joint has a hard line without a rounding, wear and "
+        "dirt do not know that it is there, and light leaks or flickers along it. What is cast, moulded or welded in one piece is made one closed skin: `fuse(body, ring, round=0.001)`, words with "
+        "`fuse(body, letters(..., back=\"flat\"))`, or cut in with `carve`. What is bolted on or can be taken off stays a part of its own and is set on the surface so that it only touches (`land`, `ground`).",
     ),
     "W510": ("VRAM guard fell back to lavapipe", "The NVIDIA GPU had too little free memory; the CPU renderer was used."),
     "W511": ("free VRAM unknown", "`nvidia-smi` was unavailable or failed, so free video memory is unknown."),

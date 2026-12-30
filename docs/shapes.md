@@ -118,7 +118,7 @@ Says that the triangles of these parts stay exactly as they were made; without n
 
 ### `Model.tidy()`
 
-Every part gets the triangles that it needs; load() does it at the end.
+Closed pieces of one part that run into each other become one skin, and every part gets the triangles that it needs; load() does it at the end.
 
 ### `Model.wants(name)`
 
@@ -488,9 +488,9 @@ A turning knob. ribs: how many grips it has round it (0: smooth). pointer: with 
 
 A round lamp with its inside: rim, mirror bowl, bulb and a ribbed glass over it. It reaches ``deep`` metres below the surface: cut an opening of radius r first. lens: "lens_clear", "lens_amber", "lens_red" or your own; bulb: "lit" or "glass"; ribs: on the back of the glass. shell: a stuff for a closed housing behind it, for a lamp that stands free.
 
-### `letters(text, high, thick, weight=0.17, round=None, space=1.0)`
+### `letters(text, high, thick, weight=0.17, round=None, space=1.0, back='open')`
 
-Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high.
+Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high. back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in.
 
 ### `nut(d, high=None, turn=11.0)`
 
