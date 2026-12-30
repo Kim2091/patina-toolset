@@ -219,7 +219,8 @@ SIGS: dict[str, list] = {
     # the mesh and its settings
     "mesh": [P(("parts", "shapes", REQ)), P(("uv", "atlas", None)), P(("bake", "strs", ())),
              P(("edge_angle", "num", 20.0, 1.0, 179.0)), P(("ao_distance", "num+", 0.2, 0.0, 10.0)),
-             P(("ao_samples", "int", 128, 1, 4096)), P(("edge_max", "num+", 0.05, 0.0, 1.0))],
+             P(("ao_samples", "int", 128, 1, 4096)), P(("edge_max", "num+", 0.05, 0.0, 1.0)),
+             P(("hidden", "choice:keep,drop", "keep")), P(("lighter", "num", 0.0, 0.0, 0.1)), P(("keep", "strs", ()))],
     # capture ghost and alignment
     "capture": [P(("path", "path", REQ)), P(("prim", "prim", None)),
                 P(("profile", "choice:" + ",".join(GHOST_PROFILES), "remix:fallout4"))],
@@ -307,7 +308,7 @@ class AssetResult:
         m = self.mesh
         if m is None:
             return None
-        return {"edge_angle": m["edge_angle"], "parts": m["parts"]}
+        return {"edge_angle": m["edge_angle"], "parts": m["parts"], **({"clean": m["clean"]} if "clean" in m else {})}
 
     @property
     def mesh_hash(self) -> str | None:
@@ -1108,6 +1109,11 @@ class AssetInterp:
             s.materials(mats)
         record = {"edge_angle": vals["edge_angle"],
                   "parts": [{"name": n, "shape": s.record()} for n, s, _ in parts]}
+        if vals["hidden"] == "drop" or vals["lighter"]:
+            for k in vals["keep"]:
+                if k not in names:
+                    return self.err("E401", span, f"mesh(keep=...): no part is named '{k}'", "parts: " + ", ".join(names))
+            record["clean"] = {"hidden": vals["hidden"] == "drop", "lighter": vals["lighter"], "keep": sorted(vals["keep"])}
         uv = vals["uv"].params if vals["uv"] is not None else None
         m = MeshVal(parts, record, mats, list(vals["bake"]), span)
         m.record["uv"] = uv

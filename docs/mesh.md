@@ -152,6 +152,9 @@ prop = mesh(parts=[body, lid, ribs, latch],
   density that fits (E432 when a given density does not fit).
 - `ao_distance` (metres, default 0.2), `ao_samples` (default 128) and `edge_max` (metres, default 0.05)
   set the bakes ([mesh-bake.md](mesh-bake.md)).
+- `hidden="drop"` takes away faces that cannot be seen from any side, before the atlas is made, so that the visible surface gets its place.
+  `lighter=0.0005` takes away triangles as long as the surface moves by about so many metres (single spots up to three times that). `keep=["door"]` names parts that stay whole: whatever
+  moves or gets uncovered, because the insides of closed things are otherwise gone. `lighter` needs meshoptimizer (W424). The bakes see the mesh as it is afterwards.
 - `capture("file.usda", prim=..., profile="remix:fallout4")` and `align_to(ghost, anchor="bottom_center")`
   load the game mesh this asset replaces and move the mesh onto it ([mesh-bake.md](mesh-bake.md)).
 - `prop.part_mask("lid")` and `prop.material_mask("steel")` select by part or material slot (binary,

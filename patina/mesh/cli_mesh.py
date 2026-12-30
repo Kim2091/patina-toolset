@@ -855,7 +855,7 @@ def add_parsers(sub) -> None:
     c.add_argument("--allow-blender-version", action="store_true",
                    help="use a Blender other than the pinned 5.2 LTS")
     c.add_argument("--only", metavar="PART,PART", help="for a shape (.py): builds only these parts")
-    c.add_argument("--budget", choices=("background", "prop", "hero", "wide"), help="what it is, for the number of triangles it may have: background 10,000, "
+    c.add_argument("--budget", choices=("background", "prop", "hero", "vehicle", "wide"), help="what it is, for the number of triangles it may have: background 10,000, "
                    "prop 50,000, hero 100,000 (seen from near), wide 400,000 (wire, leaves); default: hero for a shape, prop for an .asset, wide for a model")
     c.set_defaults(fn=cmd_mesh)
 

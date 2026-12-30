@@ -98,8 +98,12 @@ def topology(m, M, keep: bool = True) -> dict:
 def about_net(net: dict, a) -> list[Diagnostic]:
     from patina.mesh import report
 
-    kind = getattr(a, "budget", None) or "hero"
-    over = [(c, what, "a larger detail(), lighter(part), fewer copies; `patina mesh` lists the triangles of each part") for c, what, _ in report.over_budget(net["triangles"], kind)]
+    kind = getattr(a, "budget", None) or report.kind_of(net["size_m"])
+    over = [(c, what, "a larger detail(), fewer copies; `patina mesh` lists the triangles of each part") for c, what, _ in report.over_budget(net["triangles"], kind)]
+    from patina.mesh import lean
+
+    if not lean.ready():
+        over.append(("W424", "meshoptimizer is not there, so every part keeps all the triangles it was made with", "once: bash scripts/fetch_toolchain.sh meshoptimizer"))
     return [Diagnostic(c, what, hint, a.file) for c, what, hint in over + report.findings(net, kind)]
 
 
@@ -184,7 +188,7 @@ def cmd_mesh(a) -> int:
         print(json.dumps({**to_json(w), "file": a.file, "ms": round(m.seconds * 1000), "summary": M.summary(), "parts": parts, "topology": net, "npz": a.o}, indent=2))
         return EXIT_OK
     print(f"{a.file}: built in {m.seconds:.1f} s")
-    print("\n".join("  " + x for x in lines(m) + table(m) + report.lines(net, getattr(a, "budget", None) or "hero")))
+    print("\n".join("  " + x for x in lines(m) + table(m) + report.lines(net, getattr(a, "budget", None) or report.kind_of(net["size_m"]))))
     if w:
         print(format_text(w))
     if a.o:

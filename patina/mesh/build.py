@@ -189,11 +189,45 @@ def cache_put(key: str, rec: dict, build: MeshBuild) -> bool:
 # --------------------------------------------------------------------------- build
 
 
+CLEANED = 2                                              # goes up when cleaned() works differently, so that kept meshes are made again
+
+
+def cleaned(b: MeshBuild, clean: dict) -> None:
+    """mesh(hidden="drop", lighter=METRES, keep=[...]): takes away faces that nobody can see and triangles that nobody needs, before the atlas is made, so that they take no place in it."""
+    from patina.mesh import lean
+    from patina.mesh.report import unseen
+
+    a = b.arrays
+    P, N, T, part, mat = a["position"], a["normal"], a["triangles"].astype(np.int64), a["tri_part"], a["tri_material"]
+    stay, before = np.isin(part, [b.parts.index(k) for k in clean["keep"]]), len(T)
+    if clean["hidden"]:
+        on = stay | ~unseen(P, T)
+        T, part, mat, stay = T[on], part[on], mat[on], stay[on]
+    if clean["lighter"] and not lean.ready():
+        b.warnings.append(("W424", "mesh(lighter=...) needs meshoptimizer, which is not there; all triangles stay"))
+    elif clean["lighter"]:
+        out = []
+        for i in np.unique(np.stack([part, mat], 1), axis=0):
+            m = (part == i[0]) & (mat == i[1])
+            F = T[m]
+            if not stay[m].any():
+                used, F = np.unique(F, return_inverse=True)
+                F = used[lean.careful(P[used], N[used], F.reshape(-1, 3), clean["lighter"])]
+            out.append((F, np.full(len(F), i[0], part.dtype), np.full(len(F), i[1], mat.dtype)))
+        T, part, mat = (np.concatenate(x) for x in zip(*out))
+    used, T = np.unique(T, return_inverse=True)
+    a |= {"position": P[used], "normal": N[used], "triangles": T.reshape(-1, 3).astype(np.uint32), "tri_part": part, "tri_material": mat}
+    b.header = dict(b.header, counts=dict(b.header.get("counts", {}), V=len(used), T=len(part)))
+    b.stats["cleaned"] = {"triangles_before": before, "triangles": len(part)}
+
+
 def build_record(record: dict, *, worker: Worker | None = None, use_cache: bool = True,
                  allow_blender_version: bool = False) -> MeshBuild:
     """Build one mesh record. With ``worker`` it is used (warm); else a worker is started and stopped (cold).
     Raises WorkerError."""
     key = rec = None
+    if record.get("clean"):
+        record = dict(record, clean=dict(record["clean"], version=CLEANED))
     t0 = time.perf_counter()
     if use_cache:
         try:
@@ -208,13 +242,16 @@ def build_record(record: dict, *, worker: Worker | None = None, use_cache: bool 
     own = worker is None
     w = worker or Worker(allow_blender_version=allow_blender_version)
     try:
-        resp = w.call("build", record, job=new_job_id("build"))
+        resp = w.call("build", {k: v for k, v in record.items() if k != "clean"}, job=new_job_id("build"))
         arrays = w.load_arrays(resp)
     finally:
         if own:
             w.close()
     res = resp["result"]
     b = MeshBuild(arrays, res["mesh"], res["stats"], key=key, ms=(time.perf_counter() - t0) * 1000)
+    if record.get("clean"):
+        cleaned(b, record["clean"])
+        b.ms = (time.perf_counter() - t0) * 1000
     if use_cache and key:
         if b.header.get("blender") != rec["tool"]["blender"]:
             return b          # binary changed under us: do not store under the wrong key

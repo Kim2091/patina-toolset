@@ -30,9 +30,9 @@ def lightened(part: Part, tol: float, turn: float = lean.TURN) -> Part:
         T, p, n, u = T.reshape(-1, 3), P[used], N[used], U[used]
         F = T
         if len(T) >= 8:
-            F = lean.simplify(p, n, T, tol, u[:, :2], u[:, 2:], turn=turn, uv_error=slip)
-            if len(F) > 1:
-                F = _swapped(p, n, np.concatenate([u[:, :2], u[:, 2:] * slip * 30], 1), F, tol * 0.7, turn, slip, 2 * float(np.linalg.norm(np.ptp(p, axis=0))), 8)
+            far, marks = 2 * float(np.linalg.norm(np.ptp(p, axis=0))), np.concatenate([u[:, :2], u[:, 2:] * slip * 30], 1)
+            F = lean.careful(p, n, T, tol, u[:, :2], u[:, 2:], turn=turn, uv_error=slip,
+                             after=lambda F, p=p, n=n, marks=marks, far=far: _swapped(p, n, marks, F, tol * 0.7, turn, slip, far, 8))
             if not len(F):                               # smaller than the error: it stays as it was, nothing disappears
                 F = T
         new.append(used[F])
@@ -55,7 +55,7 @@ def _tidied(part: Part, tol: float, version: int) -> Part:
 
 
 def tidied(part: Part, detail: float | None = None) -> Part:
-    """A finished part as it is given out: at most half of detail() away from what was made."""
+    """A finished part as it is given out: 99 % of it within half of detail() of what was made, single spots up to about one and a half times detail()."""
     return _tidied(part, (detail or L.tolerance()) / 2, lean.VERSION)
 
 

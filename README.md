@@ -41,6 +41,7 @@ The last line renders one of the included materials: open `brick.png`.
 | Textures (`.pat`), PNG, DDS and RTX Remix export | yes | yes |
 | Compressed DDS (without it they are four to eight times as large) | `bash scripts/fetch_toolchain.sh bc7enc` once | build [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) and put `bc7enc.exe` on the PATH |
 | Detailed meshes (`.py`) | yes | yes |
+| Lighter meshes: a third to a half fewer triangles | `bash scripts/fetch_toolchain.sh meshoptimizer` once | not yet; meshes work without it, only heavier |
 | Props with a baked atlas (`.asset`) | `bash scripts/fetch_toolchain.sh blender` once | not yet |
 
 macOS is not supported: Patina uses Vulkan only.

@@ -17,7 +17,7 @@ import numpy as np
 
 NAMES = {"win32": ("meshoptimizer.dll", "libmeshoptimizer.dll"), "darwin": ("libmeshoptimizer.dylib",)}.get(sys.platform, ("libmeshoptimizer.so",))
 VERSION = 1030                                           # 1.3, the one that is fetched
-SHADING = 20.0                                           # how much a wrong direction counts: with less the reflections break up
+PATCH = 80.0                                             # a shading error of TURN may cover a patch of so many times the allowed distance: with more the reflections break up beside pressed lines
 TURN = 5.0                                               # degrees that count as much as the whole error
 ABSOLUTE, PRUNE, LOCKED = 1 << 2, 1 << 3, 1
 SHELL, SOLVE, SAME_AS_MIKK = 1 << 0, 1 << 1, 1 << 0
@@ -81,7 +81,7 @@ def places(P: np.ndarray, near: float = 1e-7) -> np.ndarray:
     return np.unique(np.round(np.asarray(P, float) / near).astype(np.int64), axis=0, return_inverse=True)[1].ravel()
 
 
-def simplify(P, N, T, error: float, UV=None, tint=None, *, turn: float = TURN, shading: float = SHADING, uv_error: float | None = None, least: int = 0, locked=None) -> np.ndarray:
+def simplify(P, N, T, error: float, UV=None, tint=None, *, turn: float = TURN, patch: float = PATCH, uv_error: float | None = None, least: int = 0, locked=None) -> np.ndarray:
     """The triangles that are needed, of the same corners. error: metres that the surface may move; turn: degrees that its shading may; uv_error: how far the texture may slip, in units of UV.
     least: stop at so many triangles. locked: corners (mask) that stay. Two corners at one place are an edge, a texture seam or a border of materials: it stays closed and in line."""
     lib = _library()
@@ -91,12 +91,11 @@ def simplify(P, N, T, error: float, UV=None, tint=None, *, turn: float = TURN, s
     P = np.asarray(P, float)
     g = places(P)
     P = P[np.unique(g, return_index=True)[1]][g]         # the same place: exactly the same numbers, else it counts as an open border
-    lo, size = P.min(0), float(np.ptp(P, 0).max())
-    k = error / max(size, 1e-12)
-    A, w = [np.asarray(N, float)], [shading * k / math.radians(turn)] * 3
+    lo, k = P.min(0), 1 / patch                          # the library counts an error of these numbers times the root of the area it covers, against the distance in metres
+    A, w = [np.asarray(N, float)], [k / math.radians(turn)] * 3
     if UV is not None:
         A.append(np.asarray(UV, float).reshape(-1, 2))
-        w += [k / max(uv_error or max(2 * error, 2e-4), 1e-9)] * 2
+        w += [k / 4 / max(uv_error or max(2 * error, 2e-4), 1e-9)] * 2
     if tint is not None:
         A.append(np.asarray(tint, float).reshape(-1, 3))
         w += [30 * k] * 3                                # a tint may be off by 1/30
@@ -104,6 +103,73 @@ def simplify(P, N, T, error: float, UV=None, tint=None, *, turn: float = TURN, s
     lock = None if locked is None else np.ascontiguousarray(locked, np.uint8) * LOCKED
     n = lib.meshopt_simplifyWithAttributes(_p(out), _p(T), T.size, _p(p), len(p), 12, _p(A), A.shape[1] * 4, _p(w), A.shape[1], None if lock is None else _p(lock), least * 3, error, ABSOLUTE, C.byref(e))
     return out[:n].reshape(-1, 3).astype(np.int64)
+
+
+INNER = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [2, 5, 5], [5, 2, 5], [5, 5, 2]], float)
+INNER /= INNER.sum(1, keepdims=True)
+
+
+def _samples(P, N, T, many: int = 6) -> tuple[np.ndarray, np.ndarray]:
+    """Places spread evenly over a surface, and its direction there: the corners, and random ones by area."""
+    X, M = P[T], N[T]
+    a = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1)
+    rng = np.random.default_rng(1)
+    t = rng.choice(len(T), many * len(T), p=a / a.sum())
+    u = rng.random((len(t), 2))
+    u = np.where(u.sum(1)[:, None] > 1, 1 - u, u)
+    w = np.column_stack([1 - u.sum(1), u])
+    used = np.unique(T)
+    return np.concatenate([P[used], np.einsum("nk,nkd->nd", w, X[t])]), np.concatenate([N[used], np.einsum("nk,nkd->nd", w, M[t])])
+
+
+def _wrong(P, N, F, tree, there, limit: float, least: float) -> np.ndarray:
+    """Places inside new triangles whose shading is more than limit degrees off the old surface over most of the triangle. Only triangles higher than least metres: a tilted corner of a groove
+    drags a calm plate along, and that shows; in the narrow strips of the groove itself it does not."""
+    n, X = N[F], P[F]
+    cosine = np.min([(n[:, i] * n[:, i - 1]).sum(1) for i in range(3)], 0)
+    f = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
+    a = np.linalg.norm(f, axis=1)
+    t = np.flatnonzero((cosine < math.cos(math.radians(limit))) & (a / np.maximum(np.linalg.norm(X - np.roll(X, -1, 1), axis=2).max(1), 1e-30) > least))
+    if not len(t):
+        return np.zeros((0, 3))
+    Q, m = (INNER @ X[t]).reshape(-1, 3), (INNER @ n[t]).reshape(-1, 3)
+    _, j = tree.query(Q, k=4)
+    o = there[j]
+    o = (o * ((o * (f[t] / a[t, None]).repeat(len(INNER), 0)[:, None]).sum(2) > 0)[..., None]).sum(1)             # not the back of a thin sheet; and where the old surface itself has several directions (long_), nothing can be said
+    long_ = np.linalg.norm(o, axis=1)
+    c = (m * o).sum(1) / np.maximum(np.linalg.norm(m, axis=1) * long_, 1e-30)
+    off = np.where(long_ > 3.9, np.degrees(np.arccos(np.clip(c, -1, 1))), 0).reshape(len(t), -1)
+    return Q.reshape(len(t), -1, 3)[np.median(off, 1) > limit].reshape(-1, 3)
+
+
+def _same(F, T, n: int) -> np.ndarray:
+    """Which triangles of F are also in T."""
+    key = lambda t: (lambda s: s[:, 0] * n * n + s[:, 1] * n + s[:, 2])(np.sort(np.asarray(t, np.uint64), 1))  # noqa: E731 — runs over for more than 2.6 million corners, which only costs a look
+    return np.isin(key(F), key(T))
+
+
+def careful(P, N, T, error: float, UV=None, tint=None, after=None, rounds: int = 4, **more) -> np.ndarray:
+    """simplify(), then a look at the shading of what came out: round every place that shades differently now the old corners stay, and it is done again. after: a last step on the triangles."""
+    from scipy.spatial import cKDTree
+
+    P, N, T, turn = np.asarray(P, float), np.asarray(N, float), np.asarray(T, np.int64), more.get("turn", TURN)
+    lock, tree, there, corners, best = np.zeros(len(P), bool), None, None, None, None
+    for _ in range(rounds):
+        F = simplify(P, N, T, error, UV, tint, locked=lock if lock.any() else None, **more)
+        if after is not None and len(F) > 1:
+            F = after(F)
+        if len(F) < 2 or len(F) == len(T):
+            return F
+        if tree is None:
+            X, there = _samples(P, N, T)
+            tree, corners = cKDTree(X), cKDTree(P)
+        X = _wrong(P, N, F[~_same(F, T, len(P))], tree, there, 1.6 * turn, 6 * error)                     # what was there before is as it was meant
+        if best is None or len(X) < best[0]:
+            best = len(X), F
+        if not len(X):
+            break
+        lock[np.unique(corners.query(X, k=min(4, len(P)))[1])] = True
+    return best[1]
 
 
 def ordered(T, corners: int) -> tuple[np.ndarray, np.ndarray]:
@@ -206,4 +272,4 @@ def voxels(P, T, resolution: int, shell: bool = False) -> tuple[np.ndarray, np.n
     return X.astype(float) + lo, F[(F != np.roll(F, 1, 1)).all(1)]
 
 
-__all__ = ["NoLibrary", "find", "fitted", "ordered", "pieces", "places", "ready", "repeats", "simplify", "tangents", "voxels"]
+__all__ = ["NoLibrary", "careful", "find", "fitted", "ordered", "pieces", "places", "ready", "repeats", "simplify", "tangents", "voxels"]

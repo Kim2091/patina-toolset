@@ -18,6 +18,7 @@ def shell():
 
 
 def build():
+    detail(0.001)                                                              # metres: right for a thing of 4 m
     m = Model()
     m.stuff("body", colour="#3f6f73", rough=0.32, coat=1)
     m.stuff("cream", colour="#e2d9c0", rough=0.4, coat=1)

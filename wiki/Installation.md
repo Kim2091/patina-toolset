@@ -44,6 +44,16 @@ It downloads and builds the encoder into the `toolchain` folder. You do this onc
 
 **Windows**: build [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo) yourself and put `bc7enc.exe` somewhere on your PATH.
 
+## Optional: lighter meshes
+
+Patina brings finished meshes down to the triangles they need, usually a third to a half fewer. That uses the library [meshoptimizer](https://github.com/zeux/meshoptimizer), which this command fetches and builds once (Linux, needs a C++ compiler):
+
+```
+bash scripts/fetch_toolchain.sh meshoptimizer
+```
+
+Without it everything works, only with more triangles; `patina check` says so (W424).
+
 ## Optional: Blender
 
 Only props with a baked texture layout (`.asset` files that build a mesh) need it, and only on Linux for now. Textures and detailed meshes do not.

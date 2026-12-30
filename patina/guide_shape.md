@@ -143,7 +143,8 @@ old = m.original(read("old.glb", scale=0.01, up="z", turn=90))         # lies be
 | "the line lies .. mm off the surface" | the ground is older than the last press, or the line belongs to another part | make the `ground` anew |
 | a press makes a jagged border | two profiles run into each other | more distance, a smaller `round`, or press the wide one first |
 
-A thing that is looked at from near may have 20,000 to 100,000 triangles; what stands in the background a tenth of that (`--budget background`). `patina check` warns above that (W410),
+Every finished part is brought down to the triangles it needs by itself, within about `detail()`, so set `detail()` to the size of the thing first: 0.0001 a pistol, 0.0003 a toaster, 0.001 a car. `m.keep("part")` leaves a part as it is.
+A thing that is looked at from near may have 20,000 to 100,000 triangles; what stands in the background a tenth of that (`--budget background`). A vehicle may have 250,000. `patina check` warns above that (W410),
 about many thin triangles (W421) and about surface that never shows (W422).
 
 ## Your own tools

@@ -24,7 +24,7 @@ patina export FILE -o DIR [--size 2048] [--supersample 1|2|4|8] [--profile png|r
               [--clamp-displace] [--normal-16] [--device cpu|gpu|NAME] [--json]
 patina nodes [--category C] [--json]    # every node with its signature
 patina describe NAME... [--json]        # parameters, ranges, defaults, inputs, outputs (also height modes)
-patina mesh FILE.asset [--budget background|prop|hero|wide] [--json] [-o out.npz] [--no-cache] [--allow-blender-version]
+patina mesh FILE.asset [--budget background|prop|hero|vehicle|wide] [--json] [-o out.npz] [--no-cache] [--allow-blender-version]
 patina bake FILE.asset [--size N] [--maps ao,edge_convex,edge_concave] [-o DIR] [--json] [--no-cache]
 patina export FILE.asset -o DIR [--replaces mesh_<HEX16>] [--format usda|glb|usda+glb] [--profile remix:fallout4]
 patina sheet FILE --mode relief [--size 1024] [--crop X,Y,W]                 # deep relief from a low angle, steep places marked
@@ -33,8 +33,8 @@ patina sheet FILE.asset [--mode clay|wire|normals|uv_checker|parts|textured|uv_l
 patina ops [--group G] [--json]         # the asset language: parts, profiles, methods, maps, units
 patina shape [NAME] [--new FILE.py]     # detailed meshes written as Python: the tools, one in full, a file to start from
 patina shape painted|bare|solid --new FILE.pat    # the recipe of a worn stuff, to change
-patina check FILE.py [--budget background|prop|hero|wide] [--no-cache] [--json]
-patina mesh FILE.py [--only PART,PART] [--budget background|prop|hero|wide] [-o out.npz] [--no-cache] [--json]
+patina check FILE.py [--budget background|prop|hero|vehicle|wide] [--no-cache] [--json]
+patina mesh FILE.py [--only PART,PART] [--budget background|prop|hero|vehicle|wide] [-o out.npz] [--no-cache] [--json]
 patina sheet FILE.py [--mode material|clay|stripes|wire|all] [--view SIDE|ROUND,ABOVE] [--focus PART|x0,y0,z0,x1,y1,z1] [--only PART,PART]
              [--against FILE|original] [--quick] [--width 1536] [--each] [--size 1024] [-o out.png] [--no-cache] [--json]
 patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_<HEX16>] [--size 2048]

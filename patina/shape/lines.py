@@ -16,8 +16,8 @@ _detail = [DETAIL]
 
 
 def detail(tol: float = DETAIL) -> None:
-    """How finely round things are made from here on: metres that they may stray from the true curve. 0.0003 suits things of 0.3 to 5 m that are looked at closely;
-    0.0001 a pistol or a watch, 0.002 a house. Call it first in build()."""
+    """How finely round things are made from here on: metres that they may stray from the true curve. 0.0003 suits things of 0.3 to 1.5 m that are looked at closely;
+    0.0001 a pistol or a watch, 0.001 a car, 0.002 a house. Finished parts are made lighter within about as much. Call it first in build()."""
     if not 1e-6 <= tol <= 1.0:
         raise ShapeError(f"detail({tol}): metres that a curve may be off, from 0.000001 to 1")
     _detail[0] = float(tol)

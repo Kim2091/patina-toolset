@@ -511,6 +511,11 @@ CODES: dict[str, tuple[str, str]] = {
         "Two or more corners per triangle: graphics cards work on corners, so such a mesh costs far more than its number of triangles says. Corners are doubled where the shading breaks, "
         "where the texture has a seam and where the material changes.",
     ),
+    "W424": (
+        "the mesh was not made lighter",
+        "Finished meshes are brought down to the triangles they need by meshoptimizer, a small library that is fetched once: `bash scripts/fetch_toolchain.sh meshoptimizer`, or `PATINA_MESHOPT` "
+        "with the path of the library. Without it a mesh keeps every triangle it was made with: it is right, only heavier.",
+    ),
     "E430": (
         "malformed frozen mesh",
         "A frozen mesh (internals 6) is missing an array, has a wrong dtype or shape, indices past the "
@@ -616,7 +621,7 @@ CODES: dict[str, tuple[str, str]] = {
     "W410": (
         "triangle count over budget",
         "More triangles than one object of its kind should have: 10 000 for something in the background, 50 000 for a prop (`.asset` with a mesh), 100 000 for something looked at "
-        "from near (shapes), 400 000 for a wide thing of wire or leaves (`model(...)`). `--budget background|prop|hero|wide` says what it is. Lower segment counts or subdivision "
+        "from near (shapes), 250 000 for a vehicle or a large machine (shapes longer than 2.5 m), 400 000 for a wide thing of wire or leaves (`model(...)`). `--budget background|prop|hero|vehicle|wide` says what it is. Lower segment counts or subdivision "
         "levels; in a shape a larger `detail()`.",
     ),
     "W411": (

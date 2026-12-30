@@ -7,7 +7,10 @@ import pytest
 
 from patina import cli
 from patina.mesh import report as R
-from patina.shape import box, detail
+from patina.mesh import lean
+from patina.shape import around, box, detail, groove, plate, press, rect, turned
+from patina.shape.run import load
+from test_shape import sound
 
 
 @pytest.fixture(autouse=True)
@@ -101,3 +104,76 @@ def test_the_commands_show_it(tmp_path, capsys):
     assert doc["topology"]["triangles"] == doc["summary"]["triangles"] and list(doc["topology"]["hidden"]["parts"]) == ["core"]
     assert cli.main(["check", str(f)]) == 0
     assert "W422" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ patina/mesh/lean.py and what uses it
+
+needs = pytest.mark.skipif(not lean.ready(), reason="meshoptimizer is not built (scripts/fetch_toolchain.sh meshoptimizer)")
+
+
+@needs
+def test_fewer_triangles_same_form_and_copies_stay_alike():
+    from patina.shape.ground import Surface
+    from patina.shape.net import Part
+    from patina.shape.tidy import lightened
+
+    detail(0.0005)
+    one = plate(rect(0.2, 0.1, 0.02), 0.02, 0.003, step=0.004)
+    p = sum((one.turn(37 * i).move(0.4 * i, 0, 0) for i in range(4)), Part())
+    q = lightened(p, 0.0002)
+    assert q.triangles < 0.6 * p.triangles and q.triangles % 4 == 0
+    for a, b in ((p, q), (q, p)):
+        off = Surface(a).near(np.concatenate([np.r_[n.P, n.P[n.T].mean(1)] for n in b.nets]))[2]
+        assert np.percentile(off, 99) < 0.0003 and off.max() < 0.0008
+    sound(q)
+
+
+@needs
+def test_a_calm_plate_keeps_its_shading_beside_a_groove():
+    from scipy.spatial import cKDTree
+
+    b = turned([(0.1, 0), (0.1, 0.3)], n=96)
+    b = press(b, around(b, (0, 0, 0.15)), groove(0.006, 0.003))
+    n = b.nets[0]
+    T = lean.careful(n.P, n.N, n.T, 0.00015)
+    X, there = lean._samples(n.P, n.N, n.T)
+    assert len(T) < len(n.T) and len(lean._wrong(n.P, n.N, T, cKDTree(X), there, 8, 0.0009)) <= 7 * 3
+
+
+@needs
+def test_keep_leaves_a_part_as_it_was_made(tmp_path):
+    f = tmp_path / "two.py"
+    body = "    for k in ('a', 'b'):\n        m.add(k, plate(rect(0.2, 0.1, 0.02), 0.02, 0.003, step=0.004), 'steel')\n"
+    f.write_text("from patina.shape import *\n\n\ndef build():\n    m = Model()\n" + body + "    m.keep('b')\n    return m\n")
+    a, b = load(f).parts
+    assert a.part.triangles < b.part.triangles == b.made == a.made
+
+
+@needs
+def test_order_and_repeats():
+    P = np.random.default_rng(0).random((30, 3))
+    T = np.arange(30).reshape(-1, 3)[::-1]
+    F, old = lean.ordered(T, 30)
+    assert {tuple(sorted(old[t])) for t in F} == {tuple(sorted(t)) for t in T}
+    a = np.array([[0, 0, 0], [1, 0, 0], [0, 2, 0], [0, 0, 3.0]])
+    R = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.0]])
+    X, t = np.concatenate([a, a @ R.T + 5, a * [-1, 1, 1] - 9]), np.array([[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]])
+    F = np.concatenate([t, t + 4, t + 8])
+    r = lean.repeats(X, np.zeros_like(X), F, lean.pieces(X, F))
+    assert sorted(len(c) for _, c in r) == [0, 1]        # the turned one is a copy, the mirrored one is not
+
+
+def test_unseen_finds_the_box_in_the_box():
+    a, b = box(1, 1, 1).nets[0], box(0.5, 0.5, 0.5).move(0, 0, 0.25).nets[0]
+    P, T = np.concatenate([a.P, b.P]), np.concatenate([a.T, b.T + len(a.P)])
+    assert R.unseen(P, T).tolist() == [False] * len(a.T) + [True] * len(b.T)
+
+
+def test_without_the_library_shapes_stay_as_they_are(tmp_path, monkeypatch, capsys):
+    from patina import cli
+
+    monkeypatch.setenv("PATINA_MESHOPT", "none")
+    f = tmp_path / "one.py"
+    f.write_text("from patina.shape import *\n\n\ndef build():\n    m = Model()\n    m.add('a', plate(rect(0.2, 0.1, 0.02), 0.02, 0.003, step=0.004), 'steel')\n    return m\n")
+    x = load(f).parts[0]
+    assert x.part.triangles == x.made and cli.main(["check", str(f)]) == 0 and "W424" in capsys.readouterr().out

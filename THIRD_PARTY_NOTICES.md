@@ -32,5 +32,5 @@ later; see `patina/mesh/blender_worker/LICENSE`. Patina talks to them as a separ
 
 ## Downloaded separately
 
-Blender, bc7enc_rdo and the Python packages in `pyproject.toml` are not part of this repository. They come from their own projects and keep
+Blender, bc7enc_rdo, meshoptimizer (MIT, Arseny Kapoulkine) and the Python packages in `pyproject.toml` are not part of this repository. They come from their own projects and keep
 their own licences.

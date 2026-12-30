@@ -9,10 +9,11 @@ import math
 
 import numpy as np
 
-BUDGET = {"background": 10_000, "prop": 50_000, "hero": 100_000, "wide": 400_000}                 # triangles of one object
-MEANT = {"background": "something in the background", "prop": "a normal prop", "hero": "something looked at from near", "wide": "a wide thing of wire or leaves"}
+BUDGET = {"background": 10_000, "prop": 50_000, "hero": 100_000, "vehicle": 250_000, "wide": 400_000}                 # triangles of one object
+MEANT = {"background": "something in the background", "prop": "a normal prop", "hero": "something looked at from near", "vehicle": "a vehicle or a large machine", "wide": "a wide thing of wire or leaves"}
 THIN = 5.0                                               # degrees: a triangle with a smaller corner is thin
-MANY_THIN, THIN_SHARE = 5_000, 0.10                      # a few thin ones cost nothing (every bevel has them); W421 needs both
+MANY_THIN, THIN_SHARE = 5_000, 0.25                      # pressed lines, bevels and letters are long and narrow and need them; W421 needs both
+LARGE = 2.5                                              # metres: from here on a shape is taken for a vehicle or a large machine
 CORNERS = 2.0                                            # corners per triangle: from here on nearly nothing is shared
 HIDDEN = 0.15                                            # share of the surface that no side sees
 PIXEL = 2 * math.tan(math.radians(30)) / 1440            # metres of a pixel at 1 m: 1440 lines, 60 degrees high
@@ -29,13 +30,25 @@ def _split(place: np.ndarray, *more) -> int:
     return len(np.unique(np.column_stack([place, *more]), axis=0))
 
 
+def kind_of(size) -> str:
+    """What a shape is taken for when nobody says it: by its longest side in metres."""
+    return "vehicle" if max(size) > LARGE else "hero"
+
+
+def unseen(P: np.ndarray, T: np.ndarray, clear=None, sides: int = 160, res: int = 900) -> np.ndarray:
+    """Triangles (mask) of which nothing is seen from any side: from far more sides than the report takes, and at seven places of each triangle or more."""
+    X = P[T].astype(float)
+    a = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1)
+    many = np.clip(np.ceil(np.sqrt(a / max(a.max(), 1e-30)) * 60), 1, 60).astype(int) * 7
+    t = np.repeat(np.arange(len(T)), many)
+    u = np.random.default_rng(1).random((len(t), 2)) * 0.96 + 0.02
+    seen = _sights(P, T, t, np.where(u.sum(1)[:, None] > 1, 1 - u, u), clear, sides, res)
+    return np.bincount(t, seen, minlength=len(T)) < 4    # a pixel that falls between two triangles is no opening
+
+
 def hidden(P: np.ndarray, T: np.ndarray, clear=None, sides: int = SIDES, res: int = RES, samples: int = SAMPLES) -> tuple[np.ndarray, np.ndarray]:
     """(triangle of each sample, whether no side sees it). Samples lie evenly over the surface. clear: triangles (mask) that one looks through; they hide nothing.
     An inside that shows only through a narrow opening can count as hidden: a hint, not a licence to delete."""
-    from concurrent.futures import ThreadPoolExecutor
-
-    from patina.shape.raster import _filled, _laid
-
     X = P[T].astype(float)
     n = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
     size = np.linalg.norm(n, axis=1)
@@ -44,7 +57,18 @@ def hidden(P: np.ndarray, T: np.ndarray, clear=None, sides: int = SIDES, res: in
     rng = np.random.default_rng(1)
     t = rng.choice(len(T), samples, p=size / size.sum())
     u = rng.random((samples, 2))
-    u = np.where(u.sum(1)[:, None] > 1, 1 - u, u)
+    return t, _sights(P, T, t, np.where(u.sum(1)[:, None] > 1, 1 - u, u), clear, sides, res) == 0
+
+
+def _sights(P, T, t, u, clear, sides: int, res: int) -> np.ndarray:
+    """From how many sides one sees the place u (shares of the second and third corner) of triangle t."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from patina.shape.raster import _filled, _laid
+
+    X = P[T].astype(float)
+    n = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
+    size, samples = np.maximum(np.linalg.norm(n, axis=1), 1e-30), len(t)
     C, n = X[t, 0] + (X[t, 1] - X[t, 0]) * u[:, :1] + (X[t, 2] - X[t, 0]) * u[:, 1:], n[t] / size[t][:, None]
     k = np.arange(sides) + 0.5                           # evenly round the ball
     z, turn = 1 - 2 * k / sides, np.pi * (1 + 5**0.5) * k
@@ -62,11 +86,11 @@ def hidden(P: np.ndarray, T: np.ndarray, clear=None, sides: int = SIDES, res: in
         slack = px * (0.5 + 1.5 * np.sqrt(np.maximum(1 - facing**2, 0)) / np.maximum(facing, STEEP))                  # a sloping face changes its depth within a pixel
         return (facing > STEEP) & (q @ z > deep[i] - slack)
 
-    seen = np.zeros(samples, bool)
+    seen = np.zeros(samples, int)
     with ThreadPoolExecutor(4) as pool:
         for s in pool.map(one, looks):
-            seen |= s
-    return t, ~seen
+            seen += s
+    return seen
 
 
 def _copies(X: np.ndarray, place: np.ndarray, T: np.ndarray, area: np.ndarray) -> tuple[int, int, int]:
@@ -159,7 +183,7 @@ def findings(r: dict, kind: str = "hero") -> list[tuple[str, str, str]]:
     t, h = r["thin"], r["hidden"]
     if t["triangles"] > MANY_THIN and t["share"] > THIN_SHARE:
         out.append(("W421", f"{t['triangles']:,} triangles ({t['share']:.0%}) are thin, most in {_names(t['parts'], '{:,}'.format)}",
-                    "lighter(part) for these parts, or a larger detail(); `--mode wire` shows them"))
+                    "a larger detail(), fewer segments, a wider profile for pressed lines; `--mode wire` shows them"))
     if h["share_of_surface"] > HIDDEN:
         out.append(("W422", f"about {h['share_of_surface']:.0%} of the surface is never seen from outside; of the whole: {_names(h['parts'], '{:.0%}'.format)}",
                     "leave away faces that lie inside other parts or in a closed pipe; not what a door uncovers or what shows through a narrow opening"))
@@ -169,4 +193,4 @@ def findings(r: dict, kind: str = "hero") -> list[tuple[str, str, str]]:
     return out
 
 
-__all__ = ["BUDGET", "findings", "hidden", "lines", "measure", "over_budget"]
+__all__ = ["BUDGET", "findings", "hidden", "kind_of", "lines", "measure", "over_budget", "unseen"]

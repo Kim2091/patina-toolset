@@ -78,7 +78,7 @@ class Model:
         self.open += names
 
     def keep(self, *names: str) -> None:
-        """Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, by no more than half of detail(). A name
+        """Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, nearly everywhere by less than half of detail(). A name
         also stands for all that begin with it: `door` for `door_handle`. After the parts were added."""
         for n in names:
             if not any(x == n or x.startswith(n + "_") for x in self.asked):
