@@ -26,12 +26,13 @@ from types import SimpleNamespace
 import numpy as np
 
 from patina.core.diagnostics import Diagnostic, format_text
+from patina.mesh import maps as MM
 from patina.shape.net import ShapeError, unit
 
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
-        "edge_convex": "Gray", "edge_concave": "Gray"}
+        "edge_convex": "Gray", "edge_concave": "Gray", **MM.TYPES}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
@@ -75,7 +76,14 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
     from patina.lang.parser import parse
 
     class Skin(AtlasInterp):
+        def no_method(self, m, name, span):
+            return self.err("E102", span, f"thing has no .{name}(...)", "it has .part_mask(name), .curvature(0.004), .convexity(0.004), .concavity(0.004), .ambient_occlusion(0.2), .thickness(0.1), .runs(0.15), "
+                                                                       ".edge_wear(...), .dirt(...), .dust(...), .streaks(...)") or POISON
+
         def mesh_map(self, m, name, select, span):
+            name = MM.SAME.get(name, name)
+            if name in MM.MEASURED and select is None:
+                select = MM.asked(name) or None
             if name == "part_mask":
                 if select not in m.parts:
                     self.err("E401", span, f'no part "{select}" is made of this stuff', "parts: " + ", ".join(m.parts))
@@ -94,7 +102,7 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
         raise SkinError(bad)
     it = Skin(parsed, get_registry(), mesh_names=set())
     low = Lowerer(it)
-    it.globals["thing"] = MeshHandle(it.loc((1, 1, 1, 1)), tuple(MAPS), tuple(parts), ())
+    it.globals["thing"] = MeshHandle(it.loc((1, 1, 1, 1)), tuple(MAPS), tuple(parts), (), "thing")
     it.run()
     low.run()
     bad = [d for d in it.diags if d.is_error]
@@ -239,7 +247,7 @@ class Skin:
         return {k: v.astype(np.float32) / 65535 * FARTHEST for k, v in d.items()}
 
     def measured(self, size: int, device=None) -> dict:
-        """All maps at size x size pixels; the distances to edges only when the recipe asks for them."""
+        """All maps at size x size pixels; the distances to edges and the measured maps (patina.mesh.maps) only when the recipe asks for them."""
         from patina.mesh import raster
         from patina.shape.bake import drips, measure
 
@@ -266,10 +274,18 @@ class Skin:
         else:
             small = self.measured(MEASURED, device)
             m |= between(small, m["island_id"], [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
+        m |= self.asked(m, MM.keys_of(self.ir) if "thing" in self.text else [], device)
         while len(self.maps) >= 2:
             self.maps.pop(next(iter(self.maps)))
         self.maps[size] = m
         return m
+
+    def asked(self, m: dict, keys: list[str], device=None) -> dict:
+        """Curvature, openness, thickness and so on (patina.mesh.maps), measured for the exact maps of one size, however large: a fine radius needs its own pixels."""
+        if not keys:
+            return {}
+        mesh = self.layout.mesh
+        return MM.kept(self.shape_key, m, MM.facing(mesh.position, mesh.triangles), self.whole, keys, float(self.layout.density_at(len(m["coverage"]))), device)
 
     @cached_property
     def ir(self) -> dict:

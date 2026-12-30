@@ -358,42 +358,101 @@ def map_image(name: str, arr, max_distance: float = 0.05):
 
 
 def cmd_bake(a) -> int:
+    """The standard maps of a shape, an .asset or a mesh from elsewhere, as pictures (patina.mesh.baked)."""
+    import time
+
+    from patina.mesh import baked as BD
+    from patina.mesh import pipeline as PL
+    from patina.shape.run import ShapeFailed, is_shape
+
+    t0, p = time.perf_counter(), Path(a.file)
+    asset = p.suffix.lower() in (".asset", ".json")
+    old, wanted = [], []
+    for m in [m.strip() for m in (a.maps or ",".join(BD.SEVEN)).split(",") if m.strip()]:
+        if m in PL.BAKE_MAPS and (asset or m != "ao"):
+            if not asset:
+                return _fail([Diagnostic("E410", f"{m} is a map of an .asset; in a shape's recipe it is thing.{m}", "maps: " + ", ".join(BD.SEVEN + BD.MORE), a.file)], a)
+            old.append(m)
+            continue
+        try:
+            wanted.append(BD.asked({"ao": "ambient_occlusion"}.get(m, m)))
+        except ValueError as e:
+            return _fail([Diagnostic("E410", str(e), "a radius goes behind a colon, metres or a size: curvature:0.008, curvature:large" + (". Also: " + ", ".join(PL.BAKE_MAPS) if asset else ""), a.file)], a)
+    out, warned, more, files, names = Path(a.o) if a.o else p.with_name(f"{p.stem}.bake"), [], {}, [], []
+    if asset:
+        try:
+            st = PL.prepare_file(a.file, size=a.size, bakes=old, use_cache=not a.no_cache, allow_blender_version=a.allow_blender_version)
+        except PL.PipelineError as e:
+            return _fail(e.diagnostics, a, e.internal)
+        sheets, size, names, warned, more = [BD.of_asset(st)[0]], st.size, list(st.mesh.parts), st.warnings, {"report": st.report()}
+        sheets[0].maps = dict(st.maps.maps)
+        files = _old_bakes(st, old, out)
+    else:
+        from patina.core.diagnostics import missing_file_hint
+        from patina.shape.model import Model
+        from patina.shape.net import ShapeError
+
+        if not p.is_file():
+            return _fail([Diagnostic("E601", f"no such file: {a.file}", missing_file_hint(a.file), a.file)], a)
+        try:
+            if is_shape(a.file):
+                from patina.shape.cli import _built, _load
+
+                m = _load(a)
+                M = _built(m, a)
+            else:
+                from patina.shape.read import read
+
+                m = Model()
+                m.add(p.stem, read(p.resolve(), scale=a.scale, up=a.up))
+                M = m.build(0)
+            sheets = BD.of_model(M)
+        except ShapeFailed as e:
+            return _fail(e.diagnostics, a)
+        except ShapeError as e:
+            return _fail([Diagnostic("E441", str(e), None, a.file)], a)
+        size = a.size or BD.OWN
+        names = list(dict.fromkeys(n for x in M.meshes for n, _, _ in x.parts))
+    made, legend = BD.write(sheets, out, wanted, size, raw=a.raw, look=not a.flat, names=names)
+    files += [str(f) for f in made]
+    took = time.perf_counter() - t0
+    if a.json:
+        doc = to_json(warned)
+        doc.update({"file": a.file, "out": str(out), "files": files, "size": size, "ids": legend, "seconds": round(took, 1), "mm_per_pixel": {s.name or p.stem: round(1000 / s.density(size), 3) for s in sheets}, **more})
+        print(json.dumps(doc, indent=2))
+        return EXIT_OK
+    if asset:
+        adapter = ""
+        if st.edges is not None:
+            from patina.core.device import default_device
+
+            adapter = default_device()[0].device
+        for line, _ in readout_lines(st, adapter=adapter):
+            print(line)
+    for s in sheets:
+        print(f"{s.name or p.stem}: {size} x {size} pixels, one covers {1000 / s.density(size):.3g} mm")
+    if legend and any(n == "id" for n, _ in wanted):
+        print("id: " + ", ".join(f"{k} {v}" for k, v in list(legend.items())[:24]) + (f" and {len(legend) - 24} more in id.json" if len(legend) > 24 else ""))
+    print(f"wrote {len(files)} files to {out} in {took:.0f} s" + ("" if a.flat else "; on_object/ shows each map as it lies on the thing"))
+    return EXIT_OK
+
+
+def _old_bakes(st, names, out: Path) -> list[str]:
+    """What an .asset asks Blender for: ao and the distances to sharp edges, as numbers and as pictures, and its raster maps."""
+    if not names:
+        return []
     import numpy as np
 
-    from patina.mesh import pipeline as PL
     from patina.mesh import raster as R
 
-    maps = [m.strip() for m in a.maps.split(",") if m.strip()] if a.maps else list(PL.BAKE_MAPS)
-    try:
-        st = PL.prepare_file(a.file, size=a.size, bakes=maps, use_cache=not a.no_cache,
-                             allow_blender_version=a.allow_blender_version)
-    except PL.PipelineError as e:
-        return _fail(e.diagnostics, a, e.internal)
-    p = Path(a.file)
-    out = Path(a.o) if a.o else p.with_name(f"{p.stem}.bake")
     out.mkdir(parents=True, exist_ok=True)
     files = []
-    for name in maps:
+    for name in names:
         arr = st.field(name)
         np.save(out / f"{name}.npy", arr, allow_pickle=False)
         map_image(name, arr, st.edges.settings.max_distance if st.edges else 0.05).save(out / f"{name}.png")
         files += [str(out / f"{name}.npy"), str(out / f"{name}.png")]
-    files += [str(x) for x in R.save_previews(st.maps, out, st.mesh)]
-    rep = st.report()
-    if a.json:
-        doc = to_json(st.warnings)
-        doc.update({"file": a.file, "out": str(out), "files": files, "report": rep})
-        print(json.dumps(doc, indent=2))
-        return EXIT_OK
-    adapter = ""
-    if st.edges is not None:
-        from patina.core.device import default_device
-
-        adapter = default_device()[0].device
-    for line, _ in readout_lines(st, adapter=adapter):
-        print(line)
-    print(f"wrote {len(files)} files to {out}")
-    return EXIT_OK
+    return files + [str(x) for x in R.save_previews(st.maps, out, st.mesh)]
 
 
 def readout_lines(st, extra_ms: dict | None = None, adapter: str = "") -> list[tuple[str, tuple]]:
@@ -861,11 +920,18 @@ def add_parsers(sub) -> None:
                    "prop 50,000, hero 100,000 (seen from near), wide 400,000 (wire, leaves); default: hero for a shape, prop for an .asset, wide for a model")
     c.set_defaults(fn=cmd_mesh)
 
-    c = sub.add_parser("bake", help="bake an asset's maps (AO, edge distance) and write them with the UV-space maps")
-    c.add_argument("file", help="an .asset recipe or an asset IR .json")
-    c.add_argument("--size", type=int, default=None, help="map size in texels (default: the atlas resolution)")
-    c.add_argument("--maps", help="comma-separated bakes (default: ao,edge_convex,edge_concave)")
-    c.add_argument("-o", metavar="DIR", help="output folder (default: <recipe>.bake next to the recipe)")
+    c = sub.add_parser("bake", help="the standard maps of a mesh as pictures: normal, world space normal, ID, ambient occlusion, curvature, position, thickness")
+    c.add_argument("file", help="a shape (.py), an .asset recipe or its IR .json, or a mesh (.glb .gltf .obj .usd .npz)")
+    c.add_argument("--size", type=int, default=None, help="pixels of each picture (default: 1024; for an .asset its atlas resolution)")
+    c.add_argument("--maps", help="which ones, with commas between (default: normal,world_normal,id,ambient_occlusion,curvature,position,thickness). A radius or reach in metres, or a size, "
+                                  "goes behind a colon: curvature:0.0005,curvature:medium,curvature:large,ambient_occlusion:0.05. Also: convexity, concavity, runs, piece_id, island_id, coverage; "
+                                  "for an .asset the bakes of its recipe: ao, edge_convex, edge_concave")
+    c.add_argument("-o", metavar="DIR", help="output folder (default: <name>.bake next to the file)")
+    c.add_argument("--flat", action="store_true", help="only the flat pictures, without those of the maps on the object")
+    c.add_argument("--raw", action="store_true", help="also each map as numbers (.npy), in metres where it is a length")
+    c.add_argument("--scale", type=float, default=1.0, help="for a mesh from elsewhere: metres in one unit of the file (Fallout 4: 0.0142857, centimetres: 0.01)")
+    c.add_argument("--up", choices=("y", "z"), help="for a mesh from elsewhere: which axis points up in the file")
+    c.add_argument("--only", metavar="PART,PART", help="for a shape: only these parts")
     c.add_argument("--json", action="store_true", help="report and file list as JSON")
     c.add_argument("--no-cache", action="store_true", help="always rebuild and rebake")
     c.add_argument("--allow-blender-version", action="store_true",

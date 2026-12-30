@@ -28,12 +28,14 @@ from typing import Any
 from patina.core.diagnostics import Diagnostic
 from patina.lang.interp import _BAD, POISON, Const, Interp, Loc, Out, Val, _describe
 from patina.lang.sig import ParamSig, Sig
+from patina.lang.wear_calls import CALLS as WEAR
+from patina.mesh import maps as MM
 
 # what a mesh map is to the texture side (patina.tex.atlas.MAP_TYPES without the frame maps)
 MAP_TYPES = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "material_id": "Id",
              "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray", "edge_convex": "Gray",
              "edge_concave": "Gray", "part_mask": "Gray", "material_mask": "Gray", "angle": "Gray",
-             "radius": "Gray"}
+             "radius": "Gray", **MM.TYPES}
 TRIPLANAR_CHANNELS = {"albedo": "Color", "roughness": "Gray", "metallic": "Gray", "height": "Gray"}
 TRIPLANAR_SIGNATURE = "triplanar(path, position, normal, scale=1, sharpness=4)"
 # generators drawn in the texel grid (W310); white noise has no structure to seam
@@ -78,6 +80,7 @@ class MeshHandle(Val):
     bake: tuple
     parts: tuple
     materials: tuple
+    word: str = "prop"                       # what it is called in hints
 
 
 class AtlasInterp(Interp):
@@ -130,7 +133,17 @@ class AtlasInterp(Interp):
                     if sel.startswith("!"):
                         return POISON      # the mesh pass reports it
                     return self.mesh_map(recv, meth, sel, span)
-                return POISON   # the mesh pass reports the bad call
+                if meth in WEAR:
+                    return self.wear_call(recv, meth, pos, kws, c, scope)
+                if meth == "id" and len(pos) == 1 and not kws and isinstance(_plain(pos[0][0]), str):
+                    return self.mesh_map(recv, "part_mask", _plain(pos[0][0]), span)
+                if meth in MM.TYPES:
+                    sel = MM.asked(meth, [_plain(v) for v, _ in pos], {k: _plain(v) for k, v, _, _ in kws})
+                    if sel.startswith("!"):
+                        self.err("E204", span, f"{recv.word}.{sel[1:]}")
+                        return POISON
+                    return self.mesh_map(recv, meth, sel or None, span)
+                return self.no_method(recv, meth, span)
             self._pre[id(c.func.value)] = recv
             return super().call(c, scope, allow_material, height_ctx)
         fname = c.func.id
@@ -159,7 +172,28 @@ class AtlasInterp(Interp):
 
     # ------------------------------------------------------------------ mesh maps
 
+    def no_method(self, m: MeshHandle, name: str, span) -> Val:
+        return POISON                          # the mesh pass reports the bad call
+
+    def wear_call(self, m: MeshHandle, name: str, pos, kws, c: ast.Call, scope) -> Val:
+        """prop.edge_wear(...) and the like: written out as a few lines of the recipe language (patina.lang.wear_calls)."""
+        from patina.lang import wear_calls as W
+
+        call, span = W.CALLS[name], self.span(c)
+        bound, ok = self.bind(name, [p.name for p in call.params] + ["noise"], pos, kws, span, f"{m.word}.{W.signature(name)}", self.span(c.func))
+        values, here = {"noise": None}, {"thing": m}
+        for p in call.params:
+            values[p.name] = p.default if p.name not in bound else self.coerce_param(name, p, *bound[p.name])
+            ok = ok and values[p.name] is not _BAD
+        if "noise" in bound and not (isinstance(bound["noise"][0], Const) and bound["noise"][0].value is None):
+            here["noise"], values["noise"] = self.to_field(bound["noise"][0], "Gray", f"{name}(): noise", bound["noise"][1]), "noise"
+            ok = ok and here["noise"] is not POISON
+        return self.eval(W.parsed(call.text(values), c), here) if ok else POISON
+
     def mesh_map(self, m: MeshHandle, name: str, select: str | None, span) -> Val:
+        name = MM.SAME.get(name, name)
+        if name in MM.MEASURED and select is None:
+            select = MM.asked(name) or None
         if name not in MAP_TYPES or name in ("part_mask", "material_mask") and select is None:
             return POISON          # the mesh pass reports unknown maps (E410)
         if name in ("ao", "edge_convex", "edge_concave") and name not in m.bake:

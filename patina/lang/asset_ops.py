@@ -18,6 +18,8 @@ import sys
 
 from patina.lang import asset as A
 from patina.lang.atlas_interp import MAP_TYPES, TRIPLANAR_SIGNATURE
+from patina.lang.wear_calls import CALLS as WEAR
+from patina.lang.wear_calls import signature
 from patina.model.registry import builders
 
 # --------------------------------------------------------------------------- descriptions
@@ -96,6 +98,7 @@ DESCRIPTIONS: dict[str, str] = {
              "(Gray): prop.angle().smoothstep(80, 100) is a 20 degree band.",
     "radius": "Texture side: metres from an axis through center (Gray); rings on a lathe part: "
               "prop.radius().smoothstep(0.12, 0.13).",
+    **{k: w.doc[0].upper() + w.doc[1:] + "." for k, w in WEAR.items()},
 }
 
 # signatures of the methods (the compiler checks them in AssetInterp.shape_method / mesh_method)
@@ -110,6 +113,7 @@ METHOD_SIGNATURES: dict[str, str] = {
     "material_mask": 'prop.material_mask("name")',
     "angle": 'prop.angle(axis="z", center=(0, 0, 0))',
     "radius": 'prop.radius(axis="z", center=(0, 0, 0))',
+    **{k: f"prop.{signature(k)}" for k in WEAR},
 }
 METHOD_UNITS: dict[str, dict[str, str]] = {
     "at": {"x, y, z": "m"}, "rotate": {"x, y, z": "degrees"}, "scale": {"s, x, y, z": "factor"},
@@ -122,6 +126,17 @@ METHOD_UNITS: dict[str, dict[str, str]] = {
 
 MAP_DESCRIPTIONS: dict[str, str] = {
     "position": "world position of each texel, metres; the input of fbm3d, worley3d and triplanar",
+    "position_normalized": "the same as 0 to 1 over the box round the whole object: for a gradient from bottom to top (.z)",
+    "world_normal": "which way the surface looks in the world, +z up (the same as normal_ws)",
+    "id": "part index per texel (the same as part_id); prop.id(\"lid\") is 1 on that part",
+    "ambient_occlusion": "1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond 0.2 m; prop.ambient_occlusion(0.05) for another reach. No bake= needed",
+    "curvature": "0.5 flat, above it an edge (0.83 along a sharp right angle, 1 at the corner of a box), below it a hollow, within 2 mm; prop.curvature(0.008) or "
+                 "(\"fine\" 0.5 mm, \"small\" 2 mm, \"medium\" 8 mm, \"large\" 30 mm) for another radius",
+    "convexity": "only the edges of curvature: 0 flat, 0.67 along a sharp right angle, 1 at a corner; takes a radius too",
+    "concavity": "only the hollows of curvature, in the same way",
+    "thickness": "metres of material behind the surface, at most 0.1; prop.thickness(0.02) for another limit",
+    "runs": "1 right below a ledge, a seam or a top edge, fading to 0 0.15 m further down the wall; takes a length",
+    "run_start": "where that run comes from, metres: feed it to fbm3d for streaks; takes the same length as runs",
     "normal_ws": "world-space surface normal; the normal input of triplanar",
     "part_id": "part index per texel",
     "material_id": "material slot index per texel",

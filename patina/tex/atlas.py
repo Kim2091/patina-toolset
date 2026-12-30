@@ -32,6 +32,8 @@ from pathlib import Path
 
 import numpy as np
 
+from patina.mesh import maps as MM
+
 F32 = np.float32
 MESH_FEED_PREFIX = "mesh:"
 TILE_MAX = 2048
@@ -119,7 +121,7 @@ MAP_TYPES = {"position": "Vec3", "normal_ws": "Vec3", "coverage": "Gray", "part_
              "island_id": "Id", "piece_id": "Id", "triangle_id": "Id", "ao": "Gray", "edge_convex": "Gray",
              "edge_concave": "Gray", "frame_t": "Vec3", "frame_b": "Vec3", "part_mask": "Gray",
              "material_mask": "Gray", "angle": "Gray", "radius": "Gray",
-             "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray"}         # the last ones: of a shape (patina.shape.skin)
+             "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray", **MM.TYPES}         # the last ones: of a shape (patina.shape.skin)
 
 
 def piece_ids(mesh) -> np.ndarray:
@@ -208,6 +210,10 @@ class MeshFeeds:
             if st.edges is None:
                 raise KeyError(name)
             a = np.asarray(st.edges[name], F32)
+        elif name in MM.MEASURED:
+            k = MM.key(name, select)
+            maps = st.maps if k in getattr(st.maps, "maps", st.maps) else MM.of_state(st, [k])
+            a = MM.value(getattr(maps, "maps", maps), name, select)
         else:
             a = np.asarray(st.maps[name])
             if MAP_TYPES[name] == "Vec3" and a.shape[-1] == 3:

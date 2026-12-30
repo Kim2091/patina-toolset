@@ -32,7 +32,8 @@ MAX_DEPTH = 32
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 MATERIAL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]{0,63}$")
 ANCHORS = ("center", "bottom_center", "top_center", "min_corner")
-ALWAYS_MAPS = ("position", "normal_ws", "part_id", "material_id", "island_id", "piece_id", "coverage")
+ALWAYS_MAPS = ("position", "position_normalized", "world_normal", "id", "ambient_occlusion", "curvature", "convexity", "concavity", "thickness", "runs", "run_start",
+               "normal_ws", "part_id", "material_id", "island_id", "piece_id", "coverage")
 BAKE_MAPS = ("ao", "edge_convex", "edge_concave")
 # export(...) (docs/asset-export.md): the defaults of `patina export FILE.asset`; flags override it.
 EXPORT_SIG = [("format", "choice:usda,glb,usda+glb", "usda+glb"),
@@ -235,7 +236,7 @@ COMBINERS = ("bevel", "subdivide", "boolean")
 PROFILES = ("rect", "rounded_rect", "circle", "polygon", "polyline")
 PATHS = ("spiral",)
 SHAPE_METHODS = ("at", "rotate", "scale", "array", "radial", "mirror")
-MESH_METHODS = ("part_mask", "material_mask", "angle", "radius")
+MESH_METHODS = ("part_mask", "material_mask", "angle", "radius", "edge_wear", "dirt", "dust", "streaks")
 AXIS_METHODS = ("angle", "radius")
 BUILDERS = tuple(builders())           # chain_link(...), ...: patina/model
 for _b in builders().values():
@@ -1223,11 +1224,20 @@ class AssetInterp:
         return replace(s, post=list(s.post) + [rec], xf=dict(s.xf))
 
     def mesh_method(self, m: MeshVal, meth: str, pos, kws, c: ast.Call, span: Span) -> Val:
+        from patina.lang.wear_calls import CALLS
+        from patina.mesh import maps as MM
+
+        if meth in CALLS:
+            return Deferred(f"{meth}(...)")          # its arguments are looked at by the texture pass
+        if meth == "id" and pos and isinstance(pos[0], Str):
+            meth = "part_mask"
+        elif meth in MM.TYPES:
+            return Deferred(f"{meth}(...)")
         if meth not in MESH_METHODS:
             sug = suggest(meth, list(MESH_METHODS))
             return self.err("E102", self.span(c.func), f"a mesh has no method '{meth}'",
                             (f"did you mean .{sug[0]}(...)? " if sug else "") + "methods: .part_mask(name), "
-                            ".material_mask(name), .angle(axis=\"z\", center=(0, 0, 0)), .radius(axis, center)")
+                            ".material_mask(name), .angle(axis=\"z\", center=(0, 0, 0)), .radius(axis, center), .curvature(0.004), .edge_wear(...), .dirt(...), .dust(...), .streaks(...)")
         if meth in AXIS_METHODS:
             sel = axis_select(meth, pos, {k: v[0] for k, v in kws.items()})
             if isinstance(sel, str) and sel.startswith("!"):
