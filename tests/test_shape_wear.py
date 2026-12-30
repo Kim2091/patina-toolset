@@ -393,3 +393,31 @@ def test_many_stuffs_are_measured_together():
     assert all(s._file("maps256").exists() for s in new)
     for s, a in zip(new, alone):
         assert all(np.abs(s.measured(256)[k] - a[k]).max() < 1e-4 for k in names)
+
+
+def test_paint_on_wood_comes_off_in_strips_along_the_grain():
+    """under= a wooden stuff: its own recipe, with the colours of both, and holes that are longer along the boards than across them."""
+    m = Model()
+    m.stuff("pine", colour="#b08a5a", wood=True)
+    m.stuff("blue", colour="#2c6a92", under="pine", worn=.6)
+    m.add("boards", [box(.08, .02, .3).move(.081 * i, 0, 0) for i in range(3)], "blue")
+    x = m.build().meshes[0]
+    assert "The paint on it".lower() in x.skin.text.lower() and x.skin.text.count("\nmaterial(") == 1
+    d = x.skin.measured(1024)
+    on = (d["coverage"] > 0) & (d["normal_ws"][..., 1] < -.9)
+    P, bare = d["position"][on][:, :3], d["film_bare"][on] > 0
+    assert .03 < bare.mean() < .7
+    grid = np.full((300, 243), np.nan)
+    grid[np.clip((P[:, 2] * 1000).astype(int), 0, 299), np.clip(((P[:, 0] + .04) * 1000).astype(int), 0, 242)] = bare
+    across, along = (np.nanmean(np.abs(np.diff(grid, axis=a))) for a in (1, 0))
+    assert across > 1.6 * along
+    F = x.skin.evaluate(512).fields["albedo"]
+    assert np.isfinite(F).all()
+
+
+def test_ready_recipes_can_be_written_out(tmp_path):
+    from patina.cli import main
+
+    for k in ("painted", "bare", "solid", "wood", "painted_wood"):
+        assert main(["shape", k, "--new", str(tmp_path / f"{k}.pat")]) == 0
+        assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]

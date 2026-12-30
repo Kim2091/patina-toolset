@@ -120,6 +120,12 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
             "source": {"path": file, "sha256": sha256_hex(text.encode())}}
 
 
+def ready(kind: str) -> str:
+    """The text of a ready recipe. Paint on wood lies on the recipe of the wood itself."""
+    text = (FOLDER / f"{kind}.pat").read_text(encoding="utf-8")
+    return (FOLDER / "wood.pat").read_text(encoding="utf-8").partition("\nmaterial(")[0] + text if kind == "painted_wood" else text
+
+
 def filled(text: str, all_of_them: bool = True, **values) -> str:
     """The recipe with other values in its lines `name = value`. all_of_them: each must have such a line."""
     for k, v in values.items():
@@ -333,13 +339,26 @@ class Skin:
         size = min(size or self.pixels, self.pixels)
         return min(size * (2 if 2 * size <= LARGEST and not self.draft else 1), MEASURED)
 
-    def timber(self, m: dict, on: np.ndarray) -> dict:
-        """Where in the log each place was (patina.mesh.timber)."""
+    @cached_property
+    def log(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The number of each triangle's loose piece, and where in the log each piece was (patina.mesh.timber.frames)."""
         from patina.mesh import timber
         from patina.shape.cross import pieces_of
 
         piece = np.unique(pieces_of(self.P, self.T), return_inverse=True)[1].ravel()
-        axes, add = timber.frames(self.P, self.T, piece)
+        return piece, *timber.frames(self.P, self.T, piece)
+
+    def _in_log(self, P: np.ndarray, N: np.ndarray, tri: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Places and directions on these triangles, as they were in the log."""
+        piece, axes, add = self.log
+        A = axes[piece[tri]]
+        return np.einsum("ni,nij->nj", P, A) + add[piece[tri]], np.einsum("ni,nij->nj", N, A)
+
+    def timber(self, m: dict, on: np.ndarray) -> dict:
+        """Where in the log each place was (patina.mesh.timber)."""
+        from patina.mesh import timber
+
+        piece, axes, add = self.log
         at = np.nonzero(on)
         out = {"grain": np.zeros((*on.shape, 4), np.float32), "grain_end": np.zeros(on.shape, np.float32)}
         out["grain"][(*at, slice(0, 3))], out["grain_end"][at] = timber.places(*(np.asarray(m[k])[at][:, :3] for k in ("position", "normal_ws")), piece[np.asarray(m["triangle_id"])[at].astype(np.int64) - 1], axes, add)
@@ -349,7 +368,9 @@ class Skin:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
         from patina.mesh import pieces
 
-        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|s) *= *([0-9.eE+-]+)", self.text, re.M)}
+        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|worn|s) *= *([0-9.eE+-]+)", self.text, re.M)}
+        if "thing.grain" in self.text:                   # paint on wood
+            said["rust"] = said.get("worn", 0.0)
         rust, chip, seed = said.get("rust", 0.0), said.get("chip", 0.004), int(said.get("s", 0))
         names, shape = [k for k in MAPS if k.startswith("film_")], m["coverage"].shape
         what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed)).encode()).hexdigest()[:12]
@@ -357,6 +378,8 @@ class Skin:
         if d is None:
             on, d = np.nonzero(on), {}
             film, at = self._decided(rust, chip, seed), [np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")] + [m[k][on] for k in ("edge_convex", "edge_concave")]
+            if "thing.grain" in self.text:
+                at[:2] = self._in_log(*at[:2], np.asarray(m["triangle_id"])[on].astype(np.int64) - 1)
             got = film.at(*at)
             for k in names:
                 d[k] = np.zeros(shape, np.float32)
@@ -390,6 +413,9 @@ class Skin:
             return step * (island[y2, x2] == island[y, x])[:, None]
 
         down, right = slope(1, 0), slope(0, 1)
+        if "thing.grain" in self.text:
+            tri = np.asarray(m["triangle_id"])[on][q].astype(np.int64) - 1
+            down, right = (self._in_log(a, a, tri)[1] for a in (down, right))
         X = np.concatenate([at[0][q] + a * down + b * right for a in (-0.25, 0.25) for b in (-0.25, 0.25)])
         got = film.at(X, *(np.concatenate([a[q]] * 4) for a in at[1:]))
         for k in two:
@@ -406,7 +432,8 @@ class Skin:
         u, v = np.sqrt(rng.random(len(t))), rng.random(len(t))
         P, N = np.einsum("nk,nkj->nj", np.c_[1 - u, u * (1 - v), u * v], X[t]), n[t] / area[t, None]
         lines = _lines(self.whole, self.shaded)
-        return pieces.Film(P, N, *lines.distance(P, N, lines.pieces(X[:, 0])[t]), rust=rust, chip=chip, seed=seed)
+        edges, wood = lines.distance(P, N, lines.pieces(X[:, 0])[t]), "thing.grain" in self.text
+        return pieces.Film(*(self._in_log(P, N, t) if wood else (P, N)), *edges, rust=rust, chip=chip, seed=seed, long=4.0 if wood else 1.0)
 
     def asked(self, m: dict, keys: list[str], device=None) -> dict:
         """Curvature, openness, thickness and so on (patina.mesh.maps), measured for the exact maps of one size, however large: a fine radius needs its own pixels."""
@@ -659,4 +686,4 @@ def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
     return full
 
 
-__all__ = ["FOLDER", "MAPS", "Skin", "Wear", "compile_skin", "filled", "replace"]
+__all__ = ["FOLDER", "MAPS", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]

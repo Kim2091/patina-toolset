@@ -37,9 +37,10 @@ def noise(P: np.ndarray, size: float, octaves: int = 3, gain: float = 0.5, seed:
 
 
 class Cuts:
-    """How a skin is split again and again by curved cuts; each ends at an older one, as real cracks do. P, N: points and their normals, size: how wide pieces are at each of them, about."""
+    """How a skin is split again and again by curved cuts; each ends at an older one, as real cracks do. P, N: points and their normals, size: how wide pieces are at each of them, about.
+    long: more than 1 for a skin on wood. P is then squeezed so many times along the grain (z), and a cut runs along the grain or straight across it."""
 
-    def __init__(self, P: np.ndarray, N: np.ndarray, size: np.ndarray, *, bend: float = 1.0, seed: int = 0, most: int = 4000):
+    def __init__(self, P: np.ndarray, N: np.ndarray, size: np.ndarray, *, bend: float = 1.0, seed: int = 0, most: int = 4000, long: float = 1.0):
         rng = np.random.default_rng(seed)
         self.typical, self.bend, self.seed, self.cuts = float(np.median(size)), bend, seed, []
         Q, curve = self._bent(P, N)
@@ -57,12 +58,15 @@ class Cuts:
             v = np.linalg.eigh(np.cov((X - mid).T))[1]
             a = rng.normal(0, 0.55)
             n = v[:, 2] * np.cos(a) + v[:, 1] * np.sin(a)                                          # a crack runs the short way, more or less
+            across = long > 1 and abs(v[2, 2]) > 0.75
+            if long > 1:
+                n = np.array([0, 0, 1.0]) if across else v[:, 2] * [1, 1, 0] / np.linalg.norm(v[:2, 2])
             c = 0.72 * mid + 0.28 * X[rng.integers(len(X))]
-            bow = min(1.0, np.sqrt(area) / (1.6 * self.typical)) * rng.uniform(0.6, 1.4) * rng.choice([-1, 1])
+            bow = min(1.0, np.sqrt(area) / (1.6 * self.typical)) * rng.uniform(0.6, 1.4) * rng.choice([-1, 1]) / (long if across else 1)
             side = (X - c) @ n + bow * curve[few] > 0
             if side.all() or not side.any():
                 continue
-            self.cuts.append((int(self.number[few[0]]), n, float(c @ n), bow))                     # it splits this piece; what lies beyond it is piece number `count`
+            self.cuts.append((int(self.number[few[0]]), n, float(c @ n), bow, long if across else 1.0))     # it splits this piece; what lies beyond it is piece number `count`
             self.number[few[side]] = self.count
             self.count += 1
             todo += [few[~side], few[side]]
@@ -76,10 +80,10 @@ class Cuts:
         """(number of the piece, metres to the nearest crack) at any points."""
         Q, curve = self._bent(P, N)
         number, near, of = np.zeros(len(P), np.int32), np.full(len(P), np.inf), {0: np.arange(len(P))}
-        for i, (old, n, c, bow) in enumerate(self.cuts, 1):
+        for i, (old, n, c, bow, squeezed) in enumerate(self.cuts, 1):
             on = of.pop(old)
             d = Q[on] @ n - c + bow * curve[on]
-            near[on] = np.minimum(near[on], np.abs(d))
+            near[on] = np.minimum(near[on], np.abs(d) * squeezed)
             side = d > 0
             of[old], of[i] = on[~side], on[side]
             number[of[i]] = i
@@ -107,37 +111,42 @@ def step(x, lo, hi):
 
 class Film:
     """A film of paint on steel that rusts. P, N: points all over the shape and their normals; convex, concave: metres from them to the nearest outer edge and inner corner.
-    chip: how wide a typical loss is. points: rust that starts on open faces, per 100 cm2."""
+    chip: how wide a typical loss is. points: rust that starts on open faces, per 100 cm2. long: more than 1 for paint on wood, whose pieces are so many times longer than wide;
+    P and N are then places in the log (patina.mesh.timber), rust is how far it has weathered, and it also starts at the ends of the boards and in patches."""
 
-    def __init__(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, *, rust: float = 0.5, chip: float = 0.004, points: float = 25.0, seed: int = 0):
+    def __init__(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, *, rust: float = 0.5, chip: float = 0.004, points: float = 25.0, seed: int = 0, long: float = 1.0):
         from scipy.spatial import cKDTree
 
         rng = np.random.default_rng([seed, 5])
         some = rng.permutation(len(P))[:SAMPLE]
         P, N = P[some], N[some]
-        self.rust, self.chip, self.seed, self.spots, self.cuts = rust, chip, seed, None, None
+        self.rust, self.chip, self.seed, self.spots, self.cuts, self.long, self.squeeze = rust, chip, seed, None, None, long, np.array([1, 1, 1 / long])
         if rust <= 0 or not len(P):
             return
-        k = min(int(rng.poisson(points * rust * spread_area(P) / 0.01)), 20_000)
+        k = min(int(rng.poisson(points * rust * spread_area(P) / 0.01 / long)), 20_000)
+        P = P * self.squeeze
         if k:
             r = np.minimum(chip * rng.pareto(1.5, k) * 0.28 + chip * 0.10, chip * 3.4) * (0.4 + 1.2 * rust)
             self.spots = cKDTree(P[rng.choice(len(P), k)]), r
-        front, _ = self._front(P, convex[some], concave[some])
-        self.cuts = Cuts(P, N, chip * (3.4 - 2.2 * step(front, -1.8 * chip, 0.5 * chip)), seed=seed + 20)
+        front, _ = self._front(P, N, convex[some], concave[some])
+        size = chip * (3.4 - 2.2 * step(front, -1.8 * chip, 0.5 * chip))
+        self.cuts = Cuts(P, N, size, seed=seed + 20) if long == 1 else Cuts(P, N, 0.7 * size, seed=seed + 20, bend=0.6, most=12_000, long=long)
         number, m = self.cuts.number, self.cuts.count
         hold = of_each(number, (front > 0.25 * chip).astype(float), m)                             # the share of a piece that has no hold
-        self.gone = hold > rng.uniform(0.38, 0.95, m)
+        self.gone = hold > (rng.uniform(0.38, 0.95, m) if long == 1 else rng.uniform(0.45, 1.35, m))        # on wood single strips stay on where all round them has gone
         self.primer = ~self.gone & (hold > 0.04) & (hold < 0.5) & (rng.random(m) < 0.18)
         self.curl, self.lean = rng.gamma(1.6, 0.32, m), rng.normal(0, 1, (m, 3))                    # it stands up along its cracks, each by another amount, and more on one side
         self.mid = np.stack([of_each(number, P[:, i], m) for i in range(3)], 1)
 
-    def _front(self, P, convex, concave):
+    def _front(self, P, N, convex, concave):
         """Metres behind the rust's front (below 0: sound), and the same for the small spots alone."""
         chip, seed = self.chip, self.seed
         wob = 0.55 * noise(P, chip * 2.2, 4, 0.55, seed + 1) + 0.25 * noise(P, chip * 0.6, 3, 0.5, seed + 2)
         where = noise(P, chip * 9, 3, 0.55, seed + 3)                                              # only some stretches of an edge or a joint are worn
         reach = chip * 3.2 * self.rust * np.exp(0.75 * where) * (1 + 0.16 * wob)
         front = np.maximum(reach * step(where, -0.9, 0.5) - convex, reach * 1.25 * step(where + 0.35, -0.9, 0.5) - concave)
+        if self.long > 1:
+            front = np.maximum(front, chip * (0.9 * noise(P, chip * 13, 4, 0.6, seed + 14) + 2.6 * self.rust - 1.75 + 2.5 * step(np.abs(N[:, 2]), 0.5, 0.9)) + 0.25 * chip * wob)
         small = np.full(len(P), -1.0)
         if self.spots is not None:
             tree, r = self.spots
@@ -150,7 +159,8 @@ class Film:
     def _some(self, P, N, convex, concave):
         """What needs no neighbours, for one lot of points."""
         chip, seed = self.chip, self.seed
-        front, small = self._front(P, convex, concave)
+        P = P * self.squeeze
+        front, small = self._front(P, N, convex, concave)
         out = {"front": front, "crack": np.full(len(P), chip), **{k: np.zeros(len(P)) for k in ("open", "bare", "primer", "lift")}}
         near = np.flatnonzero(front > -5 * chip)                                                   # no piece that comes off reaches further
         if not len(near):

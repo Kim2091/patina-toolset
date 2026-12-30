@@ -531,7 +531,7 @@ def _first(o) -> str:
     return t
 
 
-KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, rubber, wood, stone"}       # the ready recipes for worn stuffs
+KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, rubber, stone", "wood": "solid wood", "painted_wood": "paint on wood"}       # the ready recipes for worn stuffs
 
 
 def cmd_shape(a) -> int:
@@ -539,7 +539,7 @@ def cmd_shape(a) -> int:
     from patina.shape.start import STARTER
 
     if a.new and (a.new.endswith(".pat") or a.name in KINDS):
-        from patina.shape.skin import FOLDER
+        from patina.shape.skin import ready
 
         if (a.name or "painted") not in KINDS:
             print("a recipe for a worn stuff starts from one of: " + ", ".join(f"{k} ({v})" for k, v in KINDS.items()), file=sys.stderr)
@@ -549,7 +549,7 @@ def cmd_shape(a) -> int:
             print(f"{f} is already there; choose another name", file=sys.stderr)
             return EXIT_RECIPE
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text((FOLDER / f"{a.name or 'painted'}.pat").read_text(encoding="utf-8"), encoding="utf-8")
+        f.write_text(ready(a.name or "painted"), encoding="utf-8")
         print(f'wrote {f}; use it with: m.stuff("name", colour="#446688", skin="{f.name}")')
         return EXIT_OK
     if a.new:

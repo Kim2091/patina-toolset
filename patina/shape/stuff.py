@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.model.looks import Look
 from patina.shape.net import ShapeError
-from patina.shape.skin import FOLDER, Wear, filled
+from patina.shape.skin import FOLDER, Wear, filled, ready
 
 
 def linear(colour) -> tuple[float, float, float]:
@@ -39,7 +39,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides.
     worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges
     and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another
-    stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape
+    stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape
     (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
     covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends."""
     for k, v in {"rough": rough, "metal": metal, "coat": coat, "clear": clear, "worn": worn or 0, "dirt": dirt or 0, "dust": dust or 0, "rust": rust or 0}.items():
@@ -92,11 +92,15 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     if kind == "solid" or w.skin is not None:
         lines["light"] = "0.3" if k.plain is None else f"{float(np.dot(k.plain[0], (0.2126, 0.7152, 0.0722))):.3f}"
     if under is not None:
-        lines["under"] = one(stuff("under", under, 0.5) if under.startswith("#") else look(under))
+        below = stuff("under", under, 0.5) if under.startswith("#") else look(under)
+        if below.wear is not None and below.wear.wood and w.skin is None:
+            kind, lines["paint"], lines["base"] = "painted_wood", lines["base"], one(below)
+        else:
+            lines["under"] = one(below)
     file = w.skin or FOLDER / f"{kind}.pat"
     if w.skin is not None:
         lines = {n: v for n, v in lines.items() if n in w.said or n in ("chip", "big", "s", "light")}
-    return filled(file.read_text(encoding="utf-8"), w.skin is None, **lines), file
+    return filled(file.read_text(encoding="utf-8") if w.skin else ready(kind), w.skin is None, **lines), file
 
 
 READY: dict[str, Look] = {s.name: s for s in (
