@@ -90,6 +90,7 @@ is reused at every render size; `layout.density_at(size)` is the nominal texels 
 | E432 | the islands do not fit one atlas at the given density |
 | E433 | resolution not a power of two from 64 to 8192, padding not 0..64 texels, density not positive, or the mesh is already packed |
 | W320 | an island's texel density is more than 20% off nominal |
+| W322 | the islands cover less than 35% of the picture |
 
 ## UV-space raster (`patina/mesh/raster.py`)
 

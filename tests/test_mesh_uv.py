@@ -278,3 +278,37 @@ def test_a_lone_chart_is_not_shrunk_unnoticed(w, h):
         uv.pack(m, 256, texel_density=1000)
     assert [d.code for d in e.value.diagnostics] == ["E432"]
     assert e.value.diagnostics[0].data["largest_fitting"] == pytest.approx(L.texel_density)
+
+
+def _with_a_sliver(m, wide=0.0):
+    """The mesh and one loose triangle without area across one of its sides, as cuts and joints leave them."""
+    from patina.mesh.frozen import from_arrays
+
+    a = {k: np.array(v) for k, v in m.arrays().items()}
+    p, q = a["position"][a["triangles"][0, 0]], a["position"][a["triangles"][0, 1]]
+    n = len(a["position"])
+    a["position"] = np.concatenate([a["position"], np.float32([p, q, (p + q) / 2 + wide])])
+    a["normal"] = np.concatenate([a["normal"], np.repeat(a["normal"][a["triangles"][0, :1]], 3, 0)])
+    a["triangles"] = np.concatenate([a["triangles"], np.uint32([[n, n + 1, n + 2]])])
+    for k in ("tri_part", "tri_material"):
+        a[k] = np.concatenate([a[k], a[k][:1]])
+    return from_arrays(a, {k: v for k, v in m.header.items() if k != "counts"})
+
+
+@pytest.mark.parametrize("sample", ["cylinder", "beveled_box_pair"])
+def test_a_triangle_without_area_does_not_shrink_the_others(sample):
+    m = mesh_samples.SAMPLES[sample]()
+    a, b = uv.pack(m, RES, padding=4), uv.pack(_with_a_sliver(m), RES, padding=4)
+    assert b.texel_density > 0.9 * a.texel_density
+    p = b.mesh
+    t = p.uv[p.triangles[-1]]
+    assert np.abs(uv.signed_uv_area(p, RES))[-1] < 0.5 and t.min() >= 0 and t.max() <= 1
+    near = p.uv[p.triangles[:-1]].reshape(-1, 2)
+    assert all(np.linalg.norm(near - c, axis=1).min() < 1.5 / RES for c in t), "it lies on an island"
+
+
+def test_an_empty_picture_is_reported(monkeypatch):
+    m = mesh_samples.SAMPLES["cylinder"]()
+    assert not [w for w in uv.pack(m, RES).warnings if w.code == "W322"]
+    monkeypatch.setattr(uv, "LEAST_FILLED", 0.99)
+    assert [w.code for w in uv.pack(m, RES).warnings if w.code == "W322"] == ["W322"]

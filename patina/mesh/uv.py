@@ -51,6 +51,7 @@ DENSITY_TOLERANCE = 0.20       # W320 when an island is more than 20% off nomina
 MIN_CHECKED_TEXELS = 64.0      # islands below this UV area (texels) are not checked for W320
 MIN_RESOLUTION, MAX_RESOLUTION = 64, 8192
 XATLAS_UNITS = 1000.0          # xatlas gets millimetres: it ignores triangles under about 1.2e-7 square units, 0.12 mm2 in metres
+LEAST_FILLED = 0.35            # W322 when the islands cover less of the picture
 SEARCH_STEPS = 14              # bisection steps for the auto density (about 0.01% of the range)
 
 # Every option, written out, so a change in the binding's defaults cannot change our output.
@@ -336,8 +337,44 @@ def _fits(atlas, resolution, ch: _Charts, tpu) -> bool:
     _, idx, uv = atlas.get_mesh(0)
     got = _edge_lengths(np.asarray(uv, np.float64) * np.array([atlas.width, atlas.height]), idx)
     asked = _edge_lengths(ch.uv, ch.triangles) * tpu
-    placed = ch.chart > 0                                   # ignored triangles get no place
+    lost = ~_placed(atlas, idx)                             # triangles without area: they get no place, whatever the density (_tuck finds them one)
+    if np.any(np.abs(_signed_area(ch.uv, ch.triangles))[lost & (ch.chart > 0)] * tpu * tpu > 0.25):
+        return False
+    placed = (ch.chart > 0) & ~lost
     return not np.any(got[placed] < asked[placed] * (1 - 1e-3) - 2e-3)      # texels; the slack is for float32
+
+
+def _placed(atlas, idx) -> np.ndarray:
+    """Which triangles xatlas gave a place. The others keep the numbers that went in, which would lay them across the picture."""
+    chart = np.asarray(atlas.get_mesh_vertex_assignment(0)[1]).astype(np.int32)
+    return (chart[np.asarray(idx, np.int64).reshape(-1, 3)] >= 0).all(axis=1)
+
+
+def _tuck(uv, idx, position, chart, placed) -> np.ndarray:
+    """Triangles without a place are laid onto an island they touch, where it has the same corners of the mesh; a corner that it does not have goes to the nearest one that it has. They have no area
+    in space, so nothing is lost, and nothing lies across other islands."""
+    if placed.all() or not placed.any():
+        return uv
+    uv, owner = uv.copy(), np.zeros(len(uv), np.int64)      # owner: the island of a vertex, 0 = none
+    owner[idx[placed]] = np.asarray(chart, np.int64)[placed][:, None]
+    at = np.unique(position, axis=0, return_inverse=True)[1].ravel()
+    wanted = np.isin(at, at[idx[~placed]]) & (owner > 0)
+    there: dict[int, dict[int, int]] = {}                   # place of the mesh: {island: vertex}
+    for v in np.flatnonzero(wanted):
+        there.setdefault(int(at[v]), {}).setdefault(int(owner[v]), int(v))
+    for v in idx[~placed]:
+        near = [there.get(int(at[c]), {}) for c in v]
+        islands = [i for n in near for i in n]
+        if islands:
+            i = max(sorted(set(islands)), key=islands.count)
+            have = [n.get(i) for n in near]
+        else:                                               # it touches nothing: any place will do, it cannot be seen
+            have = [int(np.flatnonzero(owner)[0])] * 3
+        known = [(position[v[k]], h) for k, h in enumerate(have) if h is not None]
+        for k, c in enumerate(v):
+            if not owner[c]:
+                uv[c] = uv[have[k] if have[k] is not None else min(known, key=lambda q, k=k: float(np.linalg.norm(q[0] - position[v[k]])))[1]]
+    return uv
 
 
 def pack(mesh: FrozenMesh, resolution: int = 2048, texel_density: float | None = None,
@@ -409,12 +446,18 @@ def _assemble(mesh, settings, atlas, tpu, ch: _Charts) -> UVLayout:
     xref = ch.xref[vmap]
     if idx.shape != ch.triangles.shape or not np.array_equal(xref[idx], ch.xref[ch.triangles]):
         raise RuntimeError("the xatlas pack changed the triangles")
+    uv = _tuck(np.asarray(uv, np.float64), idx, mesh.position[xref], ch.chart, _placed(atlas, idx))
     uv_usd = (np.asarray(uv, np.float64) * np.array([atlas.width, atlas.height]) / R).astype(np.float32)
     arrays = mesh.arrays()
     arrays.update(position=mesh.position[xref], normal=mesh.normal[xref], triangles=idx.astype(np.uint32),
                   uv=uv_usd, xref=xref.astype(np.uint32), tri_island=ch.chart)
     out = from_arrays(arrays, dict(mesh.header))
     islands, warns = island_stats(out, tpu, R)
+    full = float(np.abs(signed_uv_area(out)).sum())
+    if full < LEAST_FILLED and settings.texel_density is None:
+        warns.append(_diag("W322", f"the {len(islands)} UV islands cover only {full:.0%} of the picture: it is that much coarser than its size could give",
+                           hint="many tiny pieces (screws, letters) need more room between them than they fill: give them a material of their own, or raise the resolution",
+                           data={"filled": round(full, 4), "islands": len(islands)}))
     return UVLayout(mesh=out, settings=settings, texel_density=tpu, islands=islands, groups=ch.groups,
                     utilization=float(atlas.utilization), warnings=list(mesh.warnings) + warns)
 

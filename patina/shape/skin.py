@@ -33,6 +33,7 @@ MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
+COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
 GRID, PAD = 1024, 2                                      # the pieces are laid out on this many squares, with so many between them
 
 
@@ -253,6 +254,22 @@ class Skin:
         except SkinError as e:
             raise SkinError(e.diagnostics, f"stuff {self.name}: ") from None
 
+    def thin(self, size: int) -> list[dict]:
+        """W322 when little of the picture is used, W323 when a pixel is much larger than was asked for."""
+        from patina.export import _warn
+        from patina.mesh import uv as UV
+
+        full, n = float(np.abs(UV.signed_uv_area(self.layout.mesh)).sum()), int(self.layout.mesh.tri_island.max())
+        real, out = 1 / max(self.layout.density_at(self.pixels), 1e-9), []
+        if full < UV.LEAST_FILLED:
+            out.append(_warn("W322", f"stuff {self.name}: its {n:,} UV islands cover only {full:.0%} of its picture",
+                             "many tiny pieces (screws, letters) need more room between them than they fill: give them a stuff of their own", {"filled": round(full, 4), "islands": n}))
+        if real > COARSE * self.pixel:
+            out.append(_warn("W323", f"stuff {self.name}: a pixel covers {real * 1000:.2g} mm at {self.pixels} px, {self.pixel * 1000:.2g} mm were asked for; finer grain and scratches do not show"
+                             + (f" ({1000 / self.layout.density_at(size):.2g} mm at the {size} px written now)" if size < self.pixels else ""),
+                             "split it into several stuffs, each gets a picture of its own; or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
+        return out
+
     def evaluate(self, size: int | None = None, device=None):
         """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
         from patina.tex.atlas import evaluate_asset
@@ -264,6 +281,7 @@ class Skin:
         r = evaluate_asset(state, size, device=device, outputs=[*CHANNELS, *more])
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
             r.warnings = [w for w in r.warnings if w.get("code") != "W210"]
+        r.warnings = [*r.warnings, *self.thin(size)]
         if size > 1024:
             self.maps.clear()                            # a gigabyte at the largest size, for each stuff
         return r

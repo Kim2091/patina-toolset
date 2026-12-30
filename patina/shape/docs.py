@@ -38,7 +38,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.part_mask("lid")`, `thing.piece_id` | one part; a number for each loose piece |
 
 The lines `base under worn dirt dust rust chip big s` at its top (those that are there) are filled in with what `stuff()` was told (`chip`: a typical chip, `big`: the size of the thing, both metres). A value named `coat` says where the clear coat still is.
-Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. An export makes it at most `--size` large; `--size 4096` takes 4 GB on the graphics card for each stuff, more than 9 GB of memory on the processor. Pictures use 2048 at most.
+Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, W323 says so: split the stuff, one for each component. An export makes it at most `--size` large; `--size 4096` takes 4 GB on the graphics card for each stuff, more than 9 GB of memory on the processor. Pictures use 2048 at most.
 
 ## The commands
 

@@ -475,6 +475,18 @@ CODES: dict[str, tuple[str, str]] = {
         "nominal density, so texture detail looks larger or smaller there. Usually a stretched chart. "
         "Islands smaller than 64 texels are not checked: xatlas gives every chart a minimum size.",
     ),
+    "W322": (
+        "most of the picture is empty",
+        "The UV islands of an atlas, or of a worn stuff of a shape, cover less than 35% of the picture, so the texture is much "
+        "coarser than its size could give. 45 to 70% is usual. Many tiny pieces (screws, letters) need more room between "
+        "them than they fill: give them a material of their own.",
+    ),
+    "W323": (
+        "a pixel is larger than asked for",
+        "A pixel of a worn stuff's picture covers at least 1.8 times the length that `pixel=` asked for, because its surface is too "
+        "large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. Split it into several "
+        "stuffs, one for each component: each gets a picture of its own.",
+    ),
     "W330": (
         "UV island narrower than the filter",
         "An atlas filter's radius (blur, morphology, warp, ao, ...) is wider than some UV islands, "
