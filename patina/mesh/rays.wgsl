@@ -96,7 +96,7 @@ fn open(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: ve
     result[i] = vec4f(1.0 - hidden / f32(job.rays), 0.0, 0.0, 0.0);
 }
 
-// Metres of material behind the surface: the mean depth at which rays into the body come out again, at most reach.
+// Metres of material behind the surface: how far below it rays into the body come out again, on average, at most reach.
 @compute @workgroup_size(64)
 fn thick(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: vec3u) {
     let i = id.x + id.y * g.x * 64u;
@@ -110,6 +110,7 @@ fn thick(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: v
         var d = ray(j, at.k, n, t);
         let below = dot(d, f);
         if below < 0.0 { d -= 2.0 * below * f; }
+        let steep = max(dot(d, n), 1e-4);                // a slanting ray goes a longer way to the same depth
         var o = at.p + f * job.lift;
         var way = 0.0;
         var within = 1;                                  // in how many bodies the ray is: parts stand in each other
@@ -117,13 +118,13 @@ fn thick(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: v
             let h = meet(o, d, 1e6);
             if h.tri == NONE { break; }                  // it never comes out: an open sheet, or a place right on an edge. Nothing is behind it
             way += h.t;
-            if way >= job.reach { break; }
+            if way * steep >= job.reach { break; }
             within += select(-1, 1, h.front);
             if within <= 0 { break; }
             o += d * (h.t + job.lift);
             way += job.lift;
         }
-        deep += min(way, job.reach) * dot(d, n);
+        deep += min(way * steep, job.reach);
     }
     result[i] = vec4f(deep / f32(job.rays), 0.0, 0.0, 0.0);
 }

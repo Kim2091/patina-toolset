@@ -66,6 +66,7 @@ The same text is printed by `patina describe NAME` and the MCP tool `describe_no
 | [`remap`](#remap) | tone | Straight-line map of each channel from from_lo..from_hi to to_lo..to_hi; not clamped unless clamp=True (heights and other unbounded values). An input range narrower than 1e-6 counts as 1e-6. Gray or Color; the output has the type of x. |
 | [`smoothstep`](#smoothstep) | tone | Soft switch per channel: 0 below lo, 1 above hi, an S-curve between; smoothstep(0.4, 0.3) falls, the same as 1 - smoothstep(0.3, 0.4). lo and hi can be any number, so metre-valued fields work directly (prop.position.z.smoothstep(-0.05, 0.08)). Gray or Color; the output has the type of x. |
 | [`threshold`](#threshold) | tone | Hard switch per channel: 1 where x >= level, else 0. Use smoothstep for a soft edge. Gray or Color; the output has the type of x. |
+| [`wear_mask`](#wear_mask) | tone | A mask that lies where `cause` is strong: thing.convexity for chips, 1 - thing.ambient_occlusion for dirt, curvature(height, mode="convex") on a flat texture. noise multiplies the cause: 0.5 leaves it as it is, 1 doubles it, 0 takes it away. So noise frays the outline, and where the cause is 0 the mask is 0, whatever the noise. For a mesh the ready calls thing.edge_wear, thing.dirt, thing.dust and thing.streaks do it in one line. |
 | [`blend`](#blend) | colour | Puts top over base with an image-editor blend mode, scaled by opacity and the optional mask. Results are not clamped (add can exceed 1, subtract can go below 0). Gray or Color. |
 | [`combine`](#combine) | colour | Builds a colour from three Gray fields used as its red, green and blue channels (linear). |
 | [`grayscale`](#grayscale) | colour | Brightness of a colour as a Gray field (Rec. 709 luminance of the linear colour). |
@@ -1481,6 +1482,24 @@ threshold  (tone, version 1)
   outputs:  out: same type as x
   params:
     level  Float -1000 to 1000, default 0.5  (values at or above it become 1, below it 0 (any number: metres in an asset))
+  tileable: yes   same look at every size: yes
+```
+
+### wear_mask
+
+![wear_mask](nodes/img/wear_mask.png)
+
+`x = wear_mask(fbm(freq=3, seed=1).levels(0.3, 0.7))`
+
+```
+wear_mask  (tone, version 1)
+  A mask that lies where `cause` is strong: thing.convexity for chips, 1 - thing.ambient_occlusion for dirt, curvature(height, mode="convex") on a flat texture. noise multiplies the cause: 0.5 leaves it as it is, 1 doubles it, 0 takes it away. So noise frays the outline, and where the cause is 0 the mask is 0, whatever the noise. For a mesh the ready calls thing.edge_wear, thing.dirt, thing.dust and thing.streaks do it in one line.
+  signature: wear_mask(cause, noise=None, level=0.5, contrast=0.7)
+  inputs:   cause: Gray, noise: Gray (optional)
+  outputs:  out: Gray
+  params:
+    level     Float 0.001 to 10, default 0.5  (how much of the cause is needed, with noise of 0.5: lower lets the mask spread further from an edge or a hollow)
+    contrast  Float 0 to 1, default 0.7  (1 = hard edge, as of a chip; lower fades, as dirt does)
   tileable: yes   same look at every size: yes
 ```
 

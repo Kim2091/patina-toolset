@@ -122,6 +122,8 @@ Patina (`patina guide`); one picture covers `size` metres. It lies on by itself,
 in runs along edges and corners down to primer and metal, dirt sits in hollows and round bolts, dust on what is open to the sky. One stuff alone: `m.stuff("hull", colour="#8c2a1c", coat=1, worn=0.6, dirt=0.3, rust=0.2)`;
 `under="#d8d2c4"` or a stuff: what shows under it (paint with a `coat` has steel); `seed=2` puts it elsewhere. Wear comes last, when the form is done. Your own recipe: `patina shape painted --new hull.pat`
 (or `bare`, `solid`), then `skin="hull.pat"`; it is a texture recipe that also knows `thing.edges .edge_convex .edge_concave .hollows .corners .drips .ao .sky .position .part_mask("lid")`.
+**One line each, sizes in metres:** `thing.edge_wear(amount=0.4, width=0.002)` chips the paint along edges, `thing.dirt(width=0.006)` sits in corners and round bolts, `thing.dust()` on what faces up, `thing.streaks(length=0.05)` runs down
+from ledges and seams. Under them lie `thing.curvature(0.004)`, `.ambient_occlusion(0.05)`, `.thickness(0.02)`, `.runs(0.1)`; `patina bake FILE.py` shows these maps. The maps say where; noise only frays the outline.
 Thin bare metal along the edges only: `1 - thing.edge_convex.smoothstep(0.0002, 0.0008)`, metres from the edge; `thing.edges` alone reaches many millimetres into the faces.
 
 ## Remaking an old mesh

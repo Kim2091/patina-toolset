@@ -122,6 +122,7 @@ METHOD_UNITS: dict[str, dict[str, str]] = {
     "mirror": {"axes": "axes", "center": "m"},
     "part_mask": {}, "material_mask": {},
     "angle": {"axis": "x, y or z", "center": "m"}, "radius": {"axis": "x, y or z", "center": "m"},
+    **{k: {"amount": "0 none, 1 all", "width": "m", "contrast": "1 = hard border"} | ({"length": "m"} if k == "streaks" else {}) for k in WEAR},
 }
 
 MAP_DESCRIPTIONS: dict[str, str] = {

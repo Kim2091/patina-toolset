@@ -24,6 +24,30 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ao` | 1 open, 0 in the dark |
 | `thing.sky` | 1 where nothing is above it, 0 where nothing falls on it |
 | `thing.part_mask("lid")`, `thing.piece_id` | one part; a number for each loose piece |
+| `thing.curvature(0.004)` | 0.5 flat, above it an edge (0.83 along a sharp right angle, 1 at the corner of a box), below it a hollow, within so many metres; `.convexity` has only the edges, `.concavity` only the hollows, both 0 when flat |
+| `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
+| `thing.thickness(0.02)` | metres of material behind the surface, at most so many |
+| `thing.runs(0.1)`, `thing.run_start(0.1)` | 1 right below a ledge, a bolt, a seam or a top edge, fading to 0 that many metres further down; where that run comes from |
+| `thing.position_normalized`, `thing.world_normal`, `thing.id` | 0 to 1 over the box round the whole; another word for `normal_ws`; a number for each part |
+
+**Ready wear**, one line each, with real sizes in metres:
+
+| Call | What it is |
+|---|---|
+| `thing.edge_wear(amount=0.5, width=0.003, contrast=0.9, seed=0, noise=None)` | chips and rubbed-off paint along the edges (curvature), a broken line up to amount 0.5, more and more of it closed above. width: metres from a sharp edge to where the bare band ends at amount 0.5; the noise frays it |
+| `thing.dirt(amount=0.5, width=0.008, contrast=0.35, seed=0, noise=None)` | dirt in corners, grooves and round bolts (ambient occlusion). width: metres it reaches out from the foot of a wall at amount 0.5 |
+| `thing.dust(amount=0.5, width=0.02, contrast=0.2, seed=0, noise=None)` | dust on whatever faces up (world normal), thicker in its corners; none on walls and undersides. width: metres of its drifts |
+| `thing.streaks(amount=0.5, width=0.004, contrast=0.4, length=0.12, seed=0, noise=None)` | what has run down a wall from ledges, seams and top edges. length: metres they reach at amount 0.5; width: metres of one run |
+
+`amount` runs from 0 (none) to 1, `contrast=1` gives a hard border as of a chip, less lets it fade as dirt does, `seed` puts it elsewhere, `noise=` takes a noise of your own. Example:
+
+```python
+bare  = thing.edge_wear(amount=0.4, width=0.002)                # paint is off: 1 - bare is the mask of the paint
+grime = thing.dirt(amount=0.5, width=0.006)
+rusty = thing.streaks(amount=0.5, length=0.05, width=0.003)
+```
+
+A map can also be frayed directly: `wear_mask(thing.convexity(0.004), noise=fbm3d(thing.position, scale=300), level=0.3)`. The noise there **multiplies** the map, so where the map is 0 nothing comes, whatever the noise is.
 
 **Wear of a real width** comes from `thing.edge_convex`: `rub = 1 - thing.edge_convex.smoothstep(0.0002, 0.0008)` is worn all over the rounding and up to 0.8 mm into the faces beside it, on a screw as on a door.
 `thing.edges` is made for large marks: it reaches 1.1 % of the thing's size into the faces (2 to 14 mm). Multiply the two for wear that is strongest at corners and stays narrow. A ring of dirt round every bolt:
@@ -41,6 +65,7 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `
 | `patina shape --new FILE.py` | writes a small shape to start from |
 | `patina shape painted --new FILE.pat` | writes the recipe of a worn stuff, to change; also `bare`, `solid` |
 | `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through; for worn stuffs also how well the picture is used (W322), whether it is sharp enough (W323) and whether two places share a spot of it (W324) |
+| `patina bake FILE.py [--maps ...]` | the standard maps as pictures, flat and on the object: normal, world normal, ID, ambient occlusion, curvature, position, thickness ([mesh-bake.md](mesh-bake.md#the-standard-maps)) |
 | `patina mesh FILE.py [--only PART,PART] [--budget KIND] [-o FILE.npz]` | triangles, place and building time of every part, and how good the net is; `-o`: the raw arrays |
 | `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part or a box; `--only`; `--quick`; `--width`; `--each`; `--against FILE` or `original` |
 | `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH] [--lods 1-4]` | glTF and RTX Remix files |

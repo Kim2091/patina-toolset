@@ -25,7 +25,7 @@ patina export FILE -o DIR [--size 2048] [--supersample 1|2|4|8] [--profile png|r
 patina nodes [--category C] [--json]    # every node with its signature
 patina describe NAME... [--json]        # parameters, ranges, defaults, inputs, outputs (also height modes)
 patina mesh FILE.asset [--budget background|prop|hero|vehicle|wide] [--json] [-o out.npz] [--no-cache] [--allow-blender-version]
-patina bake FILE.asset [--size N] [--maps ao,edge_convex,edge_concave] [-o DIR] [--json] [--no-cache]
+patina bake FILE.py|FILE.asset|FILE.glb [--size N] [--maps curvature:0.004,ambient_occlusion,...] [-o DIR] [--flat] [--raw] [--json]   # normal, world normal, ID, AO, curvature, position, thickness
 patina export FILE.asset -o DIR [--replaces mesh_<HEX16>] [--format usda|glb|usda+glb] [--profile remix:fallout4] [--lods 1-4]
 patina sheet FILE --mode relief [--size 1024] [--crop X,Y,W]                 # deep relief from a low angle, steep places marked
 patina sheet FILE.asset [--mode clay|wire|normals|uv_checker|parts|textured|uv_layout|ghost|all]
@@ -43,8 +43,7 @@ patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_<HEX1
 - `check` also takes an asset recipe (`.asset`); `mesh` builds its geometry in the pinned headless Blender
   (fetch it with `scripts/fetch_toolchain.sh blender`) and prints triangles, parts, materials, bounds, sharp
   edges and whether it is closed. See [mesh.md](mesh.md).
-- `bake` bakes an asset's AO (Cycles, CPU) and edge distance (wgpu) and writes them with the UV-space
-  maps; `sheet` on an `.asset` draws the 3D contact sheet (six views of one mode, or every mode), with the
+- `bake` writes the standard maps of a shape, an `.asset` or a mesh from elsewhere, flat and as they lie on the object; `sheet` on an `.asset` draws the 3D contact sheet (six views of one mode, or every mode), with the
   capture ghost's size and pivot difference in the readout. See [mesh-bake.md](mesh-bake.md).
 - `FILE.py` is a **shape**: a Python file with a `build()`, made with the tools of `patina.shape`. It is run as a program, with your rights. See
   [guide_shape.md](../patina/guide_shape.md) and [shapes.md](shapes.md).

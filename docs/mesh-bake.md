@@ -9,13 +9,34 @@ build (Blender) -> frozen mesh -> xatlas pack -> [capture ghost, align_to] -> UV
 ```
 
 ```
-patina bake  tests/recipes_assets/b2_thin_lid.asset                       # maps into b2_thin_lid.bake/
+patina bake  examples/shapes/toaster.py                                # the seven standard maps into toaster.bake/
 patina bake  tests/recipes_assets/crate_ghost.asset --maps ao --size 512 -o out/crate_bake
 patina sheet tests/recipes_assets/crate_ghost.asset                    # clay, six views
 patina sheet tests/recipes_assets/crate_ghost.asset --mode all --figure
 patina sheet tests/recipes_assets/crate_ghost.asset --mode textured --texture edge_convex
 patina sheet tests/recipes_assets/crate_ghost.asset --mode ghost --json
 ```
+
+## The standard maps
+
+`patina bake FILE` writes them for a **shape** (`.py`), an **`.asset`**, or a **mesh from elsewhere** (`.glb .gltf .obj .usd .npz`), one picture each, and in `on_object/` how each looks on the thing itself:
+
+| Map | What it holds |
+|---|---|
+| `normal` | the bumps of the finished surface in the space of the picture, y up; flat where there is no texture |
+| `world_normal` | the way the surface looks; red, green, blue = x, y, z, 0.5 = square to it, z is up |
+| `id` | a colour of its own for each part; `id.json` says which is which |
+| `ambient_occlusion` | white = open, black = shut in; nothing farther than 0.2 m counts, and what is near counts more |
+| `curvature` | grey = flat, brighter = edges, darker = corners and grooves, within 2 mm |
+| `position` | red, green, blue = x, y, z over the box round the whole object |
+| `thickness` | black = thin, white = 0.1 m or more |
+
+Also `convexity`, `concavity`, `runs`, `piece_id`, `island_id`, `coverage`. A radius or reach goes behind a colon, in metres or as a size: `--maps curvature:0.0005,curvature:medium,ambient_occlusion:0.05`
+(`fine` 0.5 mm, `small` 2 mm, `medium` 8 mm, `large` 30 mm). They are measured with rays on the mesh in space (`patina/mesh/maps.py`, `rays.py`), without Blender. So they do not depend on the UV layout,
+neighbouring parts count, and an edge has the same grey on a screw and on a ship: a sharp right angle 0.83, the corner of a box 1, the foot of a wall 0.17, a flat face exactly 0.5.
+Measures have 16 bits a channel, colours and the normal map 8. A shape that ages keeps the layout of its texture, a mesh from elsewhere its own UVs when no two places share a spot of them; else it is unwrapped anew.
+
+**In a recipe** the same maps are `thing.curvature(0.004)` on a shape and `prop.curvature(0.004)` in an `.asset`; nothing has to be asked for in `bake=[...]`. `prop.ao` and `prop.edge_convex` below are the older bakes and stay as they are.
 
 ## Recipe additions
 
@@ -44,14 +65,17 @@ rebuilds the mesh.
 ## `patina bake`
 
 ```
-patina bake FILE.asset [--size N] [--maps ao,edge_convex,edge_concave] [-o DIR] [--json] [--no-cache]
-                       [--allow-blender-version]
+patina bake FILE [--size N] [--maps NAME[:RADIUS],...] [-o DIR] [--flat] [--raw] [--json] [--no-cache]
+                 [--only PART,PART]  [--scale METRES_PER_UNIT] [--up y|z]  [--allow-blender-version]
 ```
 
-Writes `<map>.npy` (float32, row 0 = top, metres for edges) and `<map>.png` (8-bit preview: AO as is, edges
+Without `--maps` it writes the seven standard maps above, at 1024 pixels (an `.asset`: at its atlas resolution). `--flat` leaves out the pictures on the object, `--raw` adds each map as numbers (`.npy`).
+`--scale` and `--up` are for a mesh from elsewhere, `--only` for a shape.
+
+An `.asset` can also be asked for `ao`, `edge_convex` and `edge_concave`, the bakes that its `mesh(bake=[...])` uses. For these it writes `<map>.npy` (float32, row 0 = top, metres for edges) and `<map>.png` (8-bit preview: AO as is, edges
 divided by `edge_max`) for every bake, plus the UV-space raster maps and their previews (`position.png`,
 `coverage.png`, ...). The default folder is `<recipe>.bake/` next to the recipe; `--size` defaults to the
-atlas resolution. `--maps` defaults to all three, whatever the recipe lists. The readout:
+atlas resolution. The readout:
 
 ```
 UV atlas 512 px, padding 4, 11 islands, density 714.8 px/m (at 512), utilisation 0.58, worst island density x1.02

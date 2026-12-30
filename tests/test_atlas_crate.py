@@ -170,3 +170,23 @@ def test_cli_sheet_material_modes(crate, tmp_path_factory, capsys):
         import shutil
 
         shutil.rmtree(out, ignore_errors=True)
+
+
+def test_ready_wear_on_an_asset_without_any_bake(crate):
+    """prop.edge_wear and the others, and the maps in metres under them: no seam at the UV cuts, and nothing on an open face."""
+    from patina.tex.atlas import evaluate_asset
+    from patina.tex.seams import seam_report
+
+    st = _variant(crate, '''chips = prop.edge_wear(amount=0.5, width=0.004)
+grime = prop.dirt(amount=0.6, width=0.01)
+open_ = prop.ambient_occlusion(0.05)
+bend = prop.curvature(0.008)
+material(base=surface(albedo=mix("#404830", "#a0a090", chips), roughness=0.4 + 0.5 * grime, metallic=chips, height=0))
+''')
+    f = evaluate_asset(st, outputs=["chips", "grime", "open_", "bend"]).fields
+    on = np.asarray(st.maps["coverage"]) > 0
+    flat = on & (f["bend"] == 0.5)
+    assert flat.sum() > 1000 and f["chips"][flat].max() == 0 and 0.01 < f["chips"][on].mean() < 0.5
+    assert f["grime"][on & (f["open_"] == 1)].max() == 0 and f["grime"][on].mean() > 0.01
+    rep = seam_report(st.mesh, {"bend": f["bend"], "open": f["open_"]}, SIZE, channels=("bend", "open"))
+    assert max(v["ratio"] for v in rep["channels"].values()) < 2.0, _ratios(rep)

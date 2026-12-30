@@ -92,6 +92,10 @@ Units: metres, degrees, right-handed, +Z up. Anchors: `center`, `bottom_center`,
 | `prop.material_mask("name")` | Texture side: 1 on the named material slot, 0 elsewhere (Gray). |  |
 | `prop.angle(axis="z", center=(0, 0, 0))` | Texture side: degrees around an axis through center, 0 to 360 counter-clockwise looking down the axis (0 on +x for "z"); a stave, sector or clock position of a lathe or .radial part (Gray): prop.angle().smoothstep(80, 100) is a 20 degree band. |  |
 | `prop.radius(axis="z", center=(0, 0, 0))` | Texture side: metres from an axis through center (Gray); rings on a lathe part: prop.radius().smoothstep(0.12, 0.13). |  |
+| `prop.edge_wear(amount=0.5, width=0.003, contrast=0.9, seed=0, noise=None)` | Chips and rubbed-off paint along the edges (curvature), a broken line up to amount 0.5, more and more of it closed above. width: metres from a sharp edge to where the bare band ends at amount 0.5; the noise frays it. |  |
+| `prop.dirt(amount=0.5, width=0.008, contrast=0.35, seed=0, noise=None)` | Dirt in corners, grooves and round bolts (ambient occlusion). width: metres it reaches out from the foot of a wall at amount 0.5. |  |
+| `prop.dust(amount=0.5, width=0.02, contrast=0.2, seed=0, noise=None)` | Dust on whatever faces up (world normal), thicker in its corners; none on walls and undersides. width: metres of its drifts. |  |
+| `prop.streaks(amount=0.5, width=0.004, contrast=0.4, length=0.12, seed=0, noise=None)` | What has run down a wall from ledges, seams and top edges. length: metres they reach at amount 0.5; width: metres of one run. |  |
 
 ## Texture-side functions for assets
 
@@ -107,6 +111,16 @@ Units: metres, degrees, right-handed, +Z up. Anchors: `center`, `bottom_center`,
 | Map | Type | Meaning |
 |---|---|---|
 | `prop.position` | Vec3 | world position of each texel, metres; the input of fbm3d, worley3d and triplanar |
+| `prop.position_normalized` | Vec3 | the same as 0 to 1 over the box round the whole object: for a gradient from bottom to top (.z) |
+| `prop.world_normal` | Vec3 | which way the surface looks in the world, +z up (the same as normal_ws) |
+| `prop.id` | Id | part index per texel (the same as part_id); prop.id("lid") is 1 on that part |
+| `prop.ambient_occlusion` | Gray | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond 0.2 m; prop.ambient_occlusion(0.05) for another reach. No bake= needed |
+| `prop.curvature` | Gray | 0.5 flat, above it an edge (0.83 along a sharp right angle, 1 at the corner of a box), below it a hollow, within 2 mm; prop.curvature(0.008) or ("fine" 0.5 mm, "small" 2 mm, "medium" 8 mm, "large" 30 mm) for another radius |
+| `prop.convexity` | Gray | only the edges of curvature: 0 flat, 0.67 along a sharp right angle, 1 at a corner; takes a radius too |
+| `prop.concavity` | Gray | only the hollows of curvature, in the same way |
+| `prop.thickness` | Gray | metres of material behind the surface, at most 0.1; prop.thickness(0.02) for another limit |
+| `prop.runs` | Gray | 1 right below a ledge, a seam or a top edge, fading to 0 0.15 m further down the wall; takes a length |
+| `prop.run_start` | Vec3 | where that run comes from, metres: feed it to fbm3d for streaks; takes the same length as runs |
 | `prop.normal_ws` | Vec3 | world-space surface normal; the normal input of triplanar |
 | `prop.part_id` | Id | part index per texel |
 | `prop.material_id` | Id | material slot index per texel |

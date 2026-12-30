@@ -4,7 +4,7 @@
     convexity(r)          only the edges: 0 = flat, 0.67 along a sharp right-angled edge, 1 at the corner of a box
     concavity(r)          only the hollows, in the same way
     ambient_occlusion(r)  1 = open, 0 = shut in. What hides a place counts less the farther off it is, and nothing beyond r. Neighbouring parts count.
-    thickness(r)          metres of material behind the surface, at most r
+    thickness(r)          metres of material behind the surface, straight in, at most r: 0.002 on a sheet of 2 mm, r on anything thicker than r
     runs(r)               1 right below a ledge, a seam or a top edge, fading to 0 r metres further down the wall; run_start(r): where it comes from, metres
     position, position_normalized, world_normal, id
 
@@ -111,20 +111,23 @@ def _scene(whole: list, device):
 
 
 def _smooth(a: np.ndarray, m: dict, wide: int) -> np.ndarray:
-    """The mean over wide x wide pixels of the same piece that look the same way: the 16 patterns of rays in them become one measurement of 16 times as many."""
+    """The mean over wide x wide pixels of the same piece that look the same way: the 16 patterns of rays in them become one measurement of 16 times as many.
+    The pixels at both ends count half, so that the middle stays where it is and each pattern still counts the same."""
     if wide < 2:
         return a
     isle, N = np.asarray(m["island_id"]), np.asarray(m["normal_ws"], np.float32)[..., :3]
     h, w = isle.shape
     total, weight = np.zeros_like(a), np.zeros((h, w), np.float32)
-    r = range(-(wide // 2), wide - wide // 2)
+    half = wide // 2
+    r = range(-half, half + 1)
     for dy in r:
         for dx in r:
             y, x = slice(max(dy, 0), h + min(dy, 0)), slice(max(dx, 0), w + min(dx, 0))
             to = (slice(max(-dy, 0), h + min(-dy, 0)), slice(max(-dx, 0), w + min(-dx, 0)))
             same = (isle[y, x] == isle[to]) & (isle[to] > 0) & (np.einsum("...i,...i", N[y, x], N[to]) > 0.9)
-            total[to] += np.where(same, a[y, x], 0)
-            weight[to] += same
+            share = np.float32((0.5 if abs(dy) == half else 1) * (0.5 if abs(dx) == half else 1))
+            total[to] += np.where(same, share * a[y, x], 0)
+            weight[to] += share * same
     return np.where(weight > 0, total / np.maximum(weight, 1), a).astype(np.float32)
 
 
