@@ -329,13 +329,44 @@ class Skin:
         d = None if view else self._load(what)
         if d is None:
             on, d = np.nonzero(on), {}
-            got = self._decided(rust, chip, seed).at(*(np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")), m["edge_convex"][on], m["edge_concave"][on])
+            film, at = self._decided(rust, chip, seed), [np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")] + [m[k][on] for k in ("edge_convex", "edge_concave")]
+            got = film.at(*at)
             for k in names:
                 d[k] = np.zeros(shape, np.float32)
                 d[k][on] = got[k.removeprefix("film_")]
+            d["film_crack"] = np.maximum(d["film_crack"] - 0.4 / self.layout.density_at(shape[0]), 0)                 # a crack is never thinner than a pixel: else it is a row of dots
+            if shape[0] >= LARGEST and not self.draft:   # no room for a picture twice as large: its outlines alone get four points per pixel
+                self._smooth(m, film, on, at, d)
             if not view:
                 self._save(what, d)
         return d
+
+    def _smooth(self, m: dict, film, on: tuple, at: list, d: dict) -> None:
+        """Where the film ends within a pixel, that pixel gets the share of it that is bare."""
+        island, two = np.asarray(m["island_id"]), ("film_bare", "film_primer")
+        state = d["film_bare"] + 2 * d["film_primer"]
+        edge = np.zeros(state.shape, bool)
+        for a in (0, 1):
+            x, y = (slice(None), slice(1, None)), (slice(None), slice(None, -1))
+            x, y = (x[::-1], y[::-1]) if a == 0 else (x, y)
+            differ = (state[x] != state[y]) & (island[x] == island[y])
+            edge[x] |= differ
+            edge[y] |= differ
+        q = np.flatnonzero(edge[on])
+        if not len(q):
+            return
+        y, x, P, n = on[0][q], on[1][q], np.asarray(m["position"]), state.shape[0]
+
+        def slope(dy, dx):                               # metres from a pixel to the next one; 0 at the rim of an island
+            y2, x2 = np.minimum(y + dy, n - 1), np.minimum(x + dx, n - 1)
+            step = P[y2, x2, :3].astype(float) - P[y, x, :3]
+            return step * (island[y2, x2] == island[y, x])[:, None]
+
+        down, right = slope(1, 0), slope(0, 1)
+        X = np.concatenate([at[0][q] + a * down + b * right for a in (-0.25, 0.25) for b in (-0.25, 0.25)])
+        got = film.at(X, *(np.concatenate([a[q]] * 4) for a in at[1:]))
+        for k in two:
+            d[k][y, x] = got[k.removeprefix("film_")].reshape(4, -1).mean(0)
 
     def _decided(self, rust: float, chip: float, seed: int):
         """Where the paint comes off, worked out on points spread evenly over the shape itself: the same for every size of the picture and every layout of the UVs."""

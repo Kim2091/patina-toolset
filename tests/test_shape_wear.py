@@ -339,3 +339,15 @@ def test_a_finished_picture_outlives_the_run_until_something_changes(tmp_path, m
     tile.write_text('material(albedo="#996633", roughness=0.5)\n')
     third = look()
     assert made == ["a", "a"] and third["albedo"][128, 128, 0] > third["albedo"][128, 128, 2]
+
+
+def test_a_hole_knows_how_far_its_middle_is_from_the_paint():
+    """film_rim goes below 0 on bare metal: the rust in the middle is old, that beside the paint young."""
+    from patina.mesh.pieces import Film
+
+    x, y = np.meshgrid(np.linspace(0, .1, 260), np.linspace(0, .1, 260))
+    P, n = np.stack([x.ravel(), y.ravel(), 0 * x.ravel()], 1), x.size
+    N, far = np.tile([0, 0, 1.0], (n, 1)), np.full(n, .05)
+    got = Film(P, N, far, far, rust=.9, chip=.004, seed=1).at(P, N, far, far)
+    bare = got["bare"] > 0
+    assert 0.01 < bare.mean() < 0.9 and (got["rim"][bare] < 0).all() and (got["rim"][~bare] >= 0).all() and got["rim"].min() < -.001

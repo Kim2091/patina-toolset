@@ -162,7 +162,7 @@ class Film:
         prim = self.primer[number] & (noise(P, chip * 1.1, 4, 0.6, seed + 8) > 0.35) & ~bare       # the top coat alone comes off in small bits
         loose = step(front + 0.2 * chip * noise(P, chip * 1.5, 2, 0.5, seed + 6), -0.65 * chip, 0.45 * chip)
         tilt = np.clip(((P - self.mid[number]) * self.lean[number]).sum(1) * 0.05, -0.03 * chip, 0.10 * chip)
-        lift = loose * (self.curl[number] * np.exp(-(crack + 0.25 * chip * (1 - loose)) / (0.37 * chip)) * 0.22 * chip + np.maximum(tilt, 0))
+        lift = loose * (self.curl[number] * np.exp(-(crack + 0.25 * chip * (1 - loose)) / (0.37 * chip)) * 0.42 * chip + np.maximum(tilt, 0))
         gape = np.clip(loose * 1.25 - 0.05 + 0.25 * noise(P, chip * 0.9, 3, 0.5, seed + 7), 0, 1) * (loose > 0.02)
         for k, v in (("crack", np.minimum(crack, chip)), ("open", gape), ("bare", bare), ("primer", prim), ("lift", lift)):
             out[k][near] = v
@@ -170,7 +170,8 @@ class Film:
 
     def at(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray) -> dict[str, np.ndarray]:
         """What has become of the film at any points: front (metres behind the rust's front, below 0 = sound), crack (metres), open (how far that crack gapes, 0 to 1),
-        bare, primer (0 or 1), lift (metres that it stands off), rim (metres to where the film is gone). crack and rim: at most chip."""
+        bare, primer (0 or 1), lift (metres that it stands off), rim (metres to where the film is gone; below 0 on bare metal: how far it is
+        from there to what is left). crack and rim: at most chip."""
         from scipy.spatial import cKDTree
 
         chip, n = self.chip, len(P)
@@ -200,6 +201,9 @@ class Film:
         on = np.flatnonzero(~lost & (out["front"] > -1.5 * chip))                                  # further out nothing is loose
         if lost.any() and len(on):
             rim[on] = ask(lost, on)
+        on = np.flatnonzero(bare)
+        if len(on) and not bare.all():
+            rim[on] = -ask(~bare & (out["front"] > -5 * chip), on)
         return {**out, "rim": rim}
 
 

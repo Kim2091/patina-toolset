@@ -33,7 +33,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.film_front` | what has become of a brittle film of paint on this shape, with the recipe's own `rust`, `chip` and `s`: **metres** that the rust has crept below it from edges, joints and points; below 0 it is still sound |
 | `thing.film_crack`, `thing.film_open` | metres to the nearest crack in it; how far that crack gapes, 0 to 1 |
 | `thing.film_bare`, `thing.film_primer` | 1 where the film has come off the metal; 1 where only its top coat has |
-| `thing.film_lift`, `thing.film_rim` | metres that a loose piece curls up; metres to where the film is gone |
+| `thing.film_lift`, `thing.film_rim` | metres that a loose piece curls up; metres to where the film is gone, below 0 on bare metal (how far it is to the paint: old rust in the middle, young beside it) |
 | `thing.position_normalized`, `thing.world_normal`, `thing.id` | 0 to 1 over the box round the whole; another word for `normal_ws`; a number for each part |
 
 **Ready wear**, one line each, with real sizes in metres:

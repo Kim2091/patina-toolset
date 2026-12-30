@@ -71,15 +71,17 @@ f2     = worley3d(snap, scale=1.7 / chip, seed=s + 37)
 behind = thing.film_front / chip                                     # how far the rust has got below the paint, in chips: below 0 it is still sound
 lift   = clamp(behind * 0.07, -1, 1)
 loose  = behind.smoothstep(-0.65, 0.45) * rust.smoothstep(0, 0.05)   # nothing holds the film here any more
-gone_  = thing.film_bare * rust.smoothstep(0, 0.05)
-prime_ = thing.film_primer * rust.smoothstep(0, 0.05)                # here only the top coat came off
-rim_   = thing.film_rim                                              # metres to where the film is gone
+hold   = 1 - (behind + 0.30 * (cloud(chip * 1.1, 121, 5, 0.65) - 0.5)).smoothstep(-0.12, -0.06)      # where the rust has not come yet, a piece that breaks off leaves its primer
+gone_  = thing.film_bare * (1 - hold) * rust.smoothstep(0, 0.05)
+prime_ = max(thing.film_primer, thing.film_bare * hold) * rust.smoothstep(0, 0.05)                # here only the top coat came off
+rim_   = thing.film_rim                                              # metres to where the film is gone, below 0 inside a hole
+inside = -rim_ / chip
 dots   = worley3d(bent, scale=0.075 / chip, seed=s + 63)
 pin    = (dots.f1 + (cloud(chip * 0.5, 64, 5, 0.7) - 0.5) * 0.05 - 0.035 * f2.id).smoothstep(0.012, 0.020)
 pin_   = (1 - pin) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
 flaked = clamp(gone_ + prime_, 0, 1)                                 # the paint is off
 eaten  = gone_                                                       # the primer too
-red    = max(gone_ * behind.smoothstep(-0.15, 0.15), deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
+red    = max(gone_, deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
 wide   = clamp(thing.film_open * (0.35 + 1.0 * cloud(chip * 0.9, 69, 4, 0.6)), 0, 1.2)                    # a crack gapes here and is closed there
 split  = (1 - clamp((thing.film_crack - 0.00002 - 0.00005 * wide) / (0.00004 + 0.00006 * wide), 0, 1)) * wide.smoothstep(0.10, 0.45) * rust.smoothstep(0, 0.05)      # cracks, 0.1 to 0.3 mm
 halo   = (1 - (rim_ / chip + (cloud(chip * 1.2, 82, 6, 0.7) - 0.5) * 0.5).smoothstep(0.02, 0.42)) * rust.smoothstep(0, 0.3) * (0.25 + 0.75 * cloud(chip * 3, 83, 4))     # rust that has got into the paint beside it, more here and less there
@@ -93,7 +95,7 @@ weeps  = (0.22 + 0.62 * fbm3d(q, scale=0.6 / (chip * 14), octaves=4, seed=s + 33
 thread = fbm3d(vec3(Q.x, Q.y, P.z * 0.02), scale=0.5 / chip, octaves=4, gain=0.6, seed=s + 90).levels(0.34, 0.70)      # its lanes, 2 to 6 mm wide, each of another strength
 down   = thing.runs(long_)
 weep   = (down * 1.25 - 0.75 + 0.85 * thread).smoothstep(0, 0.8) * weeps * rust.smoothstep(0, 0.4) * (0.75 + 0.25 * cloud(chip * 1.5, 91, 5, 0.6))      # strong at its source, thinning out, each lane ending at another height
-old    = lift.smoothstep(0.01, 0.10)                                # young and orange beside the paint, old and dark further in
+old    = max(lift.smoothstep(0.03, 0.12), (inside + 0.35 * (cloud(chip * 2.2, 120, 6, 0.7) - 0.5)).smoothstep(0.04, 0.34))      # young and orange beside the paint, old and dark further in
 
 # what rust looks like: nearly flat and quite dry. Many browns that run into each other, about as strong at every size down to single grains;
 # dark pin pricks, orange powder in specks, thin plates of scale only where it is old
@@ -109,14 +111,14 @@ pepper = 1 - (worley3d(p, scale=950, seed=s + 66).f1 + (grit - 0.5) * 0.25).smoo
 pepper = max(pepper, (1 - (worley3d(p, scale=420, seed=s + 67).f1 + (grit - 0.5) * 0.2).smoothstep(0.12, 0.30)) * crust.smoothstep(0.3, 0.7))
 mottle = clamp(0.5 + 1.2 * (cloud(chip * 0.9, 94, 7, 0.88) - 0.5) + 0.35 * (grain - 0.5), 0, 1)       # straw to dark brown, at every size from 3 mm down
 ochre  = mix(mix("#8a5630", "#c98d4a", mottle), mix("#5f3420", "#a36a3c", mottle), clamp(crust * 0.9 + 0.35 * old, 0, 1))
-deep_  = mix(mix("#371812", "#5d2c1d", grain), "#5c4038", grey.smoothstep(0.5, 0.95) * 0.4)            # old rust in the middle of a hole
+deep_  = mix(mix("#3a2320", "#644036", grain), "#6d5a55", grey.smoothstep(0.5, 0.95) * 0.45)            # old rust in the middle of a hole
 vein   = (1 - (thing.film_crack / chip + (cloud(chip * 0.8, 95, 4, 0.7) - 0.5) * 0.10).smoothstep(0.01, 0.09)) * cloud(chip * 6, 96, 3).smoothstep(0.62, 0.85) * 0.8      # where a crack let the water in it is still wet and orange
 ferric = mix(mix(ochre, deep_, clamp(old * 1.0 + scale_ * 0.4 - flecks * 0.25 - 0.8 * vein, 0, 1)), "#2b1711", pepper * (0.15 + 0.75 * cloud(chip * 2.5, 93, 4, 0.6).smoothstep(0.35, 0.75))) * (0.65 + 0.70 * grain) * (1 - 0.5 * pit)
 # old rust grows in thin plates; each has its own brown, and between them it is dark
 plates = worley3d(bent, scale=1.1 / chip, seed=s + 110)
 scaly  = cloud(chip * 3, 111, 5, 0.7).smoothstep(0.35, 0.7) * old
 gap_   = 1 - (plates.f2 - plates.f1 + (grit - 0.5) * 0.12).smoothstep(0.02, 0.16)
-ferric = mix(ferric, mix(mix("#2e1a14", "#7a3a1e", plates.id), "#9a5a2a", (cloud(chip * 1.3, 112, 6, 0.8) - 0.55).smoothstep(0, 0.3)) * (0.6 + 0.8 * grain), scaly * 0.55)
+ferric = mix(ferric, mix(mix("#332220", "#6b4438", plates.id), "#8f5a38", (cloud(chip * 1.3, 112, 6, 0.8) - 0.60).smoothstep(0, 0.3)) * (0.6 + 0.8 * grain), scaly * 0.55)
 ferric = mix(ferric, "#1f100b", gap_ * scaly * 0.6)
 bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00014 * pit + 0.00004 * pepper + scaly * (0.00016 * plates.id + 0.00009 * (1 - plates.f1) - 0.00014 * gap_)
 ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.07).smoothstep(0.015, 0.11)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)

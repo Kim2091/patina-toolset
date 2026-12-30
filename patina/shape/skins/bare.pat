@@ -48,7 +48,7 @@ settle = (thing.sky * (0.75 + 0.5 * film) + thing.hollows * thing.sky * 0.6 + (f
 # beyond the rim lie the first pin pricks. What hands rub stays clean. (thing.film_front: how far it has come, patina/mesh/pieces.py)
 age    = thing.film_front / chip + 0.9 * (place - 0.3) * rust - 1.6 * bright * (1 - 0.7 * rust) + (cloud(chip * 2.2, 21, 7, 0.8) - 0.5) * 2.2 + (fine - 0.5) * 0.9       # in chips, behind its rim
 red    = age.smoothstep(-0.05, 0.25) * rust.smoothstep(0, 0.05)
-old    = age.smoothstep(0.2, 2.0)
+old    = age.smoothstep(0.1, 1.1)
 near   = age.smoothstep(-3.2, 0.2) * 0.75 + 0.12 * cloud(big * 0.2, 29, 3)                   # the closer to its rim the more single specks, a few everywhere
 prick  = worley3d(p, scale=1.8 / chip, seed=s + 27)
 speck  = worley3d(p, scale=4.5 / chip, seed=s + 30)
@@ -64,7 +64,7 @@ grain  = clamp(0.5 + 0.9 * (cloud(0.0011, 42, 4, 0.95) - 0.5) + 0.7 * (grit - 0.
 mottle = clamp(0.5 + 1.2 * (cloud(chip * 0.9, 41, 7, 0.88) - 0.5) + 0.35 * (grain - 0.5), 0, 1)       # straw to dark brown, at every size from 3 mm down
 pit    = (1 - worley3d(p, scale=2.6 / chip, seed=s + 44).f1.smoothstep(0.05, 0.28)) * cloud(chip * 4, 45, 5, 0.7).smoothstep(0.40, 0.75)
 young  = mix("#6e381c", "#b4743c", mottle)
-aged   = mix("#36190f", "#7d4727", mottle)
+aged   = mix(mix("#3a2925", "#78594c", mottle), "#8a7b76", (cloud(chip * 3, 46, 6, 0.75) - 0.45).smoothstep(0, 0.4) * 0.55)      # a grey brown crust; orange only at its rim and where a plate has broken off
 ferric = mix(mix(young, aged, clamp(old * (1 - 0.7 * off) + 0.25 * (mottle - 0.5), 0, 1)), "#24140f", pit * 0.75) * (0.75 + 0.5 * grain)
 rise   = 0.00004 + crust * (0.00016 * (1 - off) + 0.00004 * lip) + 0.00005 * mottle - 0.00010 * pit
 
