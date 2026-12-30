@@ -315,3 +315,27 @@ def test_a_bent_normal_is_rounded_up_and_down():
     want = (n[0, 0, 0] * .5 + .5) * 255
     assert set(np.unique(a[:, :32, 0])) == {int(want), int(want) + 1} and abs(a[:, :32, 0].mean() - want) < .03
     assert (a[:, 32:, :2] == 128).all()
+
+
+def test_a_finished_picture_outlives_the_run_until_something_changes(tmp_path, monkeypatch):
+    """Another look at the same thing, by another run of the program, does not make its texture again."""
+    from patina.model import build as B
+    from patina.shape.skin import Skin
+
+    f, tile = tmp_path / "a.py", tmp_path / "tile.pat"
+    tile.write_text('material(albedo="#336699", roughness=0.5)\n')
+    (tmp_path / "over.pat").write_text('base = triplanar("tile.pat", thing.position, thing.normal_ws, scale=0.1)\nmaterial(base=base)\n')
+    f.write_text('from patina.shape import *\ndef build():\n    m = Model()\n    m.stuff("a", skin="over.pat", worn=1)\n    m.add("box", box(.2, .1, .1), "a")\n    return m\n')
+    made, evaluate = [], Skin.evaluate
+    monkeypatch.setattr(Skin, "evaluate", lambda self, *a, **k: made.append(self.name) or evaluate(self, *a, **k))
+
+    def look():
+        B._PICTURES.clear()
+        return B.pictures(load(f).build().meshes[0], 256)
+
+    first = look()
+    again = look()
+    assert made == ["a"] and set(first) == set(again) and all(np.array_equal(first[k], again[k]) for k in first)
+    tile.write_text('material(albedo="#996633", roughness=0.5)\n')
+    third = look()
+    assert made == ["a", "a"] and third["albedo"][128, 128, 0] > third["albedo"][128, 128, 2]

@@ -170,12 +170,24 @@ class Skin:
 
     @cached_property
     def key(self) -> str:
-        h = hashlib.sha256((self.shape_key + self.text).encode())
-        for f in sorted(set(re.findall(r"""["']([^"'\n]+\.pat)["']""", self.text))):                 # the textures that it lays on
-            try:
-                h.update((self.file.parent / f).read_bytes())
-            except OSError:
-                pass
+        """Changes with the shape, the recipe, the textures that it lays on, those that they lay on, and their scans."""
+        h, todo, done = hashlib.sha256((self.shape_key + self.text).encode()), [(self.text, self.file.parent)], set()
+        while todo:
+            text, folder = todo.pop()
+            for name in sorted(set(re.findall(r"""["']([^"'\n]+)["']""", text))):
+                f = folder / name
+                if name.endswith(".pat") and f not in done and f.is_file():
+                    done.add(f)
+                    more = f.read_text(encoding="utf-8", errors="replace")
+                    h.update(f"{name}\n{more}".encode())
+                    todo.append((more, f.parent))
+                elif "scan(" in text:
+                    from patina.tex.scan import resolve, ScanError
+
+                    try:
+                        h.update(repr(resolve(name).stamp).encode())
+                    except ScanError:                    # another text in quotes
+                        pass
         return h.hexdigest()[:32]
 
     @cached_property

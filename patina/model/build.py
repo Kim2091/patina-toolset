@@ -222,19 +222,23 @@ def picture_key(mesh: Mesh, size: int) -> tuple:
     return str(mesh.file), st.st_mtime_ns, st.st_size, json.dumps(mesh.tell, sort_keys=True), size
 
 
-@lru_cache(1)
-def _nodes() -> str:
-    """Changes when a node or the evaluator changes."""
+@lru_cache(2)
+def _nodes(skin: bool = False) -> str:
+    """Changes when a node or the evaluator changes; skin: or anything that measures a shape or says what of it shows."""
     h, top = hashlib.sha256(), Path(__file__).parents[1]
-    for f in sorted([*(top / "core").rglob("*.py"), *(top / "tex").rglob("*.*"), *(top / "lang").glob("*.py")]):
+    more = [*(top / "mesh").rglob("*.*"), *(top / "shape").glob("*.*"), Path(__file__), Path(__file__).with_name("view.py")] if skin else []
+    for f in sorted([*(top / "core").rglob("*.py"), *(top / "tex").rglob("*.*"), *(top / "lang").glob("*.py"), *more]):
         if f.suffix in (".py", ".wgsl"):
             h.update(f.read_bytes())
     return h.hexdigest()[:16]
 
 
 def _picture_file(mesh: Mesh, size: int) -> Path | None:
-    """Where the picture is kept on disk. Only those of Patina's own looks: another recipe may use files that change."""
-    if mesh.skin is not None or size > 1024 or mesh.about.plain or mesh.about.brought or mesh.file.parent != looks_.FOLDER:
+    """Where the picture is kept on disk: that of a skin, and those of Patina's own looks. Another recipe may use files that change."""
+    if mesh.skin is not None:
+        what = [_nodes(True), *picture_key(mesh, size)]
+        return _folder().with_name("skin-pictures") / f"{hashlib.sha256(json.dumps(what).encode()).hexdigest()[:32]}.npz"             # large: they have a folder of their own
+    if size > 1024 or mesh.about.plain or mesh.about.brought or mesh.file.parent != looks_.FOLDER:
         return None
     key = hashlib.sha256(json.dumps([_nodes(), mesh.file.read_text(encoding="utf-8"), mesh.tell], sort_keys=True).encode()).hexdigest()[:24]
     return _folder() / "pictures" / f"{mesh.file.stem}-{size}-{key}.npz"
@@ -247,7 +251,7 @@ def ready(mesh: Mesh, size: int) -> bool:
 
 
 def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
-    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat and relief (millimetres, below 0 = beside the shape), for one that came with an original and shines also emissive (linear); the last ones are remembered, those of Patina's own looks also on disk."""
+    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat and relief (millimetres, below 0 = beside the shape), for one that came with an original and shines also emissive (linear); the last ones are remembered, those of skins and of Patina's own looks also on disk."""
     from patina.core.evaluator import get_evaluator
 
     if mesh.skin is None and (mesh.about.plain or mesh.about.brought):
@@ -258,7 +262,7 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
         if file is not None and file.exists():
             try:
                 with np.load(file, allow_pickle=False) as z:
-                    got = {k: z[k] for k in names}
+                    got = {k: z[k] for k in z.files}
                 os.utime(file)
             except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, zlib.error):
                 got = None
@@ -268,6 +272,7 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
             if mesh.skin.relief is not None:
                 got["relief"], mesh.skin.relief = mesh.skin.relief, None
             del F
+            _store(file, got)
         if got is None:
             ev, _ = get_evaluator(device)
             F = ev.evaluate(recipe(mesh), size=(size, size)).fields
