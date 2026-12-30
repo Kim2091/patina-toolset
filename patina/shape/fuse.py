@@ -10,6 +10,7 @@ ball is a body of its own, exact arcs from one surface to the other, and is join
 from __future__ import annotations
 
 import math
+from itertools import chain
 
 import numpy as np
 
@@ -191,42 +192,36 @@ class Field:
             m = (Q[:, 0] + Q[:, 1]) / 2
             Q, who = np.concatenate([np.stack([Q[:, 0], m, Q[:, 2]], 1), np.stack([m, Q[:, 1], Q[:, 2]], 1)]), np.tile(who, 2)
         C, self.owner = np.concatenate(done), np.concatenate(owner)
-        self.R, self.wide = C[:, 3], float(C[:, 3].max()) if len(C) else 0.0
-        self.tree, self.many = cKDTree(C[:, :3]) if len(C) else None, 24
+        self.C, self.R = C[:, :3], C[:, 3]
+        size = np.digitize(self.R, [0.04 * r, 0.16 * r])                           # each size on its own: else one wide piece makes every question look at hundreds of small ones
+        self.trees = [(cKDTree(C[i, :3]), i, float(self.R[i].max())) for i in (np.flatnonzero(size == k) for k in range(3)) if len(i)]
 
     def ask(self, P):
         """(signed distances, the way that leads away from the body, nearest places, their triangles, the shares of its three corners)"""
         P = np.atleast_2d(P)
         n = len(P)
-        d, Y, J, W = np.full(n, np.inf), P.copy(), np.zeros(n, int), np.zeros((n, 3))
-        count = len(self.owner)
-        e, j = self.tree.query(P, k=min(4, count))       # a first guess, then only what could be nearer
-        e, j = np.asarray(e).reshape(n, -1), np.asarray(j).reshape(n, -1)
-        first = long(_closest(P[:, None], self.A[self.owner[j]])[0] - P[:, None]).min(1)
-        first = np.maximum(first, (e - self.R[j]).min(1))      # the nearest place of a large triangle may lie on a piece of it that was too far off to be kept
-        left, k = np.arange(n), self.many if n < 8 else 24
-        while len(left):
-            k = last = min(k, count)
-            Q = P[left]
-            e, j = self.tree.query(Q, k=k)
-            e, j = np.asarray(e).reshape(len(left), -1), np.asarray(j).reshape(len(left), -1)
-            enough = (e[:, -1] - self.wide >= first[left]) | (k == count)
-            left, Q, e, j = left[enough], Q[enough], e[enough], j[enough]
-            if len(left):
-                row, col = np.nonzero(e - self.R[j] <= first[left][:, None] + 2e-9)
-                t = self.owner[j[row, col]]
-                _, o = np.unique(row * len(self.A) + t, return_index=True)         # each triangle once
-                row, t = row[o], t[o]
-                y, s = _closest(Q[row], self.A[t])
-                q = long(y - Q[row])
-                best = np.minimum.reduceat(q, np.flatnonzero(np.r_[True, row[1:] != row[:-1]]))
-                face = np.where(q <= best[row] + 1e-9, np.abs(dot(Q[row] - y, self.F[t])), -1.0)
-                o = np.lexsort((face, row))              # of those that are as near: the one that it stands over most squarely tells the side
-                i = o[np.r_[row[1:] != row[:-1], True]]
-                d[left], Y[left], J[left], W[left] = best, y[i], t[i], s[i]
-            left, k = np.flatnonzero(np.isinf(d)), k * 2
-        if n < 8:
-            self.many = max(24, last // 2)               # the next question is much like this one
+        first, least = np.full(n, np.inf), np.full(n, np.inf)
+        for tree, ids, _ in self.trees:                  # a first guess, then only what could be nearer
+            e, j = tree.query(P, k=min(3, len(ids)))
+            e, j = np.asarray(e).reshape(n, -1), ids[np.asarray(j).reshape(n, -1)]
+            first = np.minimum(first, long(_closest(P[:, None], self.A[self.owner[j]])[0] - P[:, None]).min(1))
+            least = np.minimum(least, (e - self.R[j]).min(1))
+        first = np.maximum(first, least) + 2e-9          # the nearest place of a large triangle may lie on a piece of it that was too far off to be kept
+        some = []
+        for tree, ids, wide in self.trees:
+            near = tree.query_ball_point(P, first + wide, return_sorted=False)
+            row = np.repeat(np.arange(n), [len(x) for x in near])
+            j = ids[np.fromiter(chain.from_iterable(near), int, len(row))]
+            ok = long(self.C[j] - P[row]) - self.R[j] <= first[row]
+            some.append(row[ok] * len(self.A) + self.owner[j[ok]])
+        row, t = np.divmod(np.unique(np.concatenate(some)), len(self.A))           # each triangle once
+        y, s = _closest(P[row], self.A[t])
+        q = long(y - P[row])
+        d = np.minimum.reduceat(q, np.flatnonzero(np.r_[True, row[1:] != row[:-1]]))
+        face = np.where(q <= d[row] + 1e-9, np.abs(dot(P[row] - y, self.F[t])), -1.0)
+        o = np.lexsort((face, row))                      # of those that are as near: the one that it stands over most squarely tells the side
+        i = o[np.r_[row[1:] != row[:-1], True]]
+        Y, J, W = y[i], t[i], s[i]
         E = P - Y
         side = np.where(dot(E, self.F[J]) >= 0, 1.0, -1.0)
         G = np.where((d > 1e-9)[:, None], E / np.maximum(d, 1e-30)[:, None] * side[:, None], self.F[J])
@@ -240,12 +235,12 @@ class Field:
 # ------------------------------------------------------------------ the way of the ball
 
 
-def _centres(fa: Field, fb: Field, P, r: float, along=None):
+def _centres(fa: Field, fb: Field, P, r: float, along=None, rounds: int = 14):
     """Places near P that are r away from both; along: directions in which they do not move. (places, directions away from a, from b, did it work)"""
     P = np.atleast_2d(P)
     C, live = P.copy(), np.ones(len(P), bool)
     Ga, Gb, ok = np.zeros_like(P), np.zeros_like(P), np.zeros(len(P), bool)
-    for _ in range(14):
+    for _ in range(rounds):
         i = np.flatnonzero(live)
         (da, ga, *_), (db, gb, *_) = fa.ask(C[i]), fb.ask(C[i])
         Ga[i], Gb[i] = ga, gb
@@ -278,51 +273,123 @@ class Way:
         self.t = unit(cross(self.Ga, self.Gb))
 
 
-def _roll(fa: Field, fb: Field, start, r: float, tol: float, seam_long: float) -> Way:
-    """Rolls the ball from a place on its way until it comes back, or until the surfaces run on into each other."""
+AHEAD = np.array([0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 8])      # where a ball looks from its place, in steps
+
+
+def _walk(start, way: float, r: float, tol: float, seam_long: float):
+    """Rolls the ball from a place on its way, forwards or backwards, until it comes back to a place where it has been, or until the surfaces run on into each other. It asks for the middles of the ball near several places
+    ahead with yield, goes on to the furthest one that a single step may reach, and so on; it returns (its places with both directions, where it came back to: 0 the start, i the place before number i of the row, None nowhere)."""
     c0, ga0, gb0 = start
     least, most, turn = r / 150, 1.5 * r, math.cos(math.radians(8))
+    row, h, gone, c, ga, gb = [], 0.3 * r, 0.0, c0, ga0, gb0
+    t = way * unit(cross(ga, gb))
+    been = [np.r_[c0, t]]                                # places and ways on so far
+    def back(h, c, t):                                   # does this step reach one of them? It may not be the start: from a side branch the ball comes into a round that never passes there
+        X = np.array(been[:-3]).reshape(-1, 6)
+        to = X[:, :3] - c
+        on = to @ t
+        side = np.linalg.norm(to - on[:, None] * t, axis=1)
+        i = np.flatnonzero((on > 0) & (on <= h * 1.001) & (side < np.where(np.arange(len(X)) > 0, 0.05 * r, 0.66 * h + 1e-3 * r)) & (X[:, 3:] @ t > KINK))
+        return int(i[0]) if len(i) else None
 
-    def walk(way: float):
-        row, h, gone, c, ga, gb = [], 0.3 * r, 0.0, c0, ga0, gb0
-        t = way * unit(cross(ga, gb))
-        t0 = t
-        while gone < 3 * seam_long + 40 * r and len(row) < 20_000:
-            C, Na, Nb, ok = _centres(fa, fb, c + t * h, r)
-            C, Na, Nb = C[0], Na[0], Nb[0]
-            x = cross(Na, Nb)
-            if ok[0] and np.linalg.norm(x) < FLAT:       # here one surface runs on into the other
-                row.append((C, Na, Nb))
-                return row, False
-            n = way * unit(x)
-            bend, off = float(n @ t), float(np.linalg.norm(C - c - t * h))
-            fine = ok[0] and bend > turn and Na @ ga > turn and Nb @ gb > turn and off < 0.3 * h and h * math.acos(min(bend, 1)) < 8 * tol
-            if not fine and h > least:
-                h = max(h / 2, least)
+    curve, last = np.zeros(3), h                  # curve: how the way has bent on the last step, for each metre; last: how long that step was
+    while gone < 3 * seam_long + 40 * r and len(row) < 20_000:
+        s = h * AHEAD if h > least else np.array([least])
+        k = float(np.linalg.norm(curve))
+        if k * most > 1e-3:                              # it will most likely go on like that
+            ask = c + t * (np.sin(k * s) / k)[:, None] + curve / k * ((1 - np.cos(k * s)) / k)[:, None]
+        else:
+            ask = c + t * s[:, None]
+        C, Na, Nb, ok = yield ask
+        x = cross(Na, Nb)
+        wide = np.linalg.norm(x, axis=1)
+        n, flat = way * unit(x), ok & (wide < FLAT)
+        at, i = 0.0, -1                                  # how far it has come, the last place it took
+        while i + 1 < len(s):
+            step = 0.0
+            for j in range(len(s) - 1, i, -1):
+                h = s[j] - at                            # after a short step no long one: where it was tight the skin behind the ball needs its places close together
+                if h > min(most, 2 * last) * 1.001 and j > i + 1 or not ok[j] or flat[j]:
+                    continue
+                bend, off = float(n[j] @ t), C[j] - c
+                off = off - t * float(off @ t)
+                if bend > turn and Na[j] @ ga > turn and Nb[j] @ gb > turn and off @ off < (0.3 * h) ** 2 and abs(float((C[j] - c) @ t) - h) < 0.3 * h and h * math.acos(min(bend, 1)) < 8 * tol:
+                    step = h
+                    break
+            if not step:
+                break
+            if gone > 2 * h and (b := back(h, c, t)) is not None:
+                return row, b
+            d = float(np.linalg.norm(C[j] - c))
+            curve = (n[j] - t) / max(d, 1e-30)
+            gone += d
+            row.append((C[j], Na[j], Nb[j]))
+            been.append(np.r_[C[j], n[j]])
+            c, ga, gb, t, at, i, last = C[j], Na[j], Nb[j], n[j], s[j], j, h
+        if i >= 0:
+            h = min(max(step or h, s[0], least), most)
+            curve = curve - t * float(curve @ t)
+            if i + 1 == len(s) or not flat[i + 1]:
                 continue
-            if not ok[0] or (C - c) @ t < 0.05 * h and bend > KINK:
-                return row, False
-            to = c0 - c                                  # past the start: it is round
-            if gone > 2 * h and 0 < to @ t <= h * 1.001 and np.linalg.norm(to) < 1.2 * h + 1e-3 * r and t0 @ t > KINK:
-                return row, True
-            gone += float(np.linalg.norm(C - c))
-            row.append((C, Na, Nb))
-            c, ga, gb, t = C, Na, Nb, n
-            h = min(h * 1.6, most)
-        return row, False
+        f = np.flatnonzero(flat[i + 1:])
+        if len(f) and s[i + 1 + f[0]] - at <= most * 1.001:                        # here one surface runs on into the other
+            j = i + 1 + f[0]
+            row.append((C[j], Na[j], Nb[j]))
+            return row, None
+        if i >= 0:
+            continue
+        if len(s) > 1:                                   # nowhere to go: smaller steps
+            h, curve = max(s[0] / 4, least), np.zeros(3)
+            continue
+        bend = float(n[0] @ t)
+        if not ok[0] or (C[0] - c) @ t < 0.05 * least and (bend > KINK or bend < 0):           # it gets nowhere, or would have to turn back
+            return row, None
+        if gone > 2 * least and (b := back(least, c, t)) is not None:
+            return row, b
+        gone += float(np.linalg.norm(C[0] - c))          # round a corner
+        row.append((C[0], Na[0], Nb[0]))
+        been.append(np.r_[C[0], n[0]])
+        c, ga, gb, t, h, last = C[0], Na[0], Nb[0], n[0], least * 1.6, least
+    return row, None
 
-    row, shut = walk(1.0)
-    row = [(c0, ga0, gb0), *row]
-    if not shut:
-        back, _ = walk(-1.0)
-        row = back[::-1] + row
-    elif len(row) > 3 and np.linalg.norm(row[-1][0] - c0) < 0.02 * r:
-        row.pop()
-    return Way(*zip(*row), shut)
+
+def _roll(fa: Field, fb: Field, starts, r: float, tol: float, seam_long: float) -> list[list[Way]]:
+    """The ways from several places. All balls roll in step: a question about many places takes hardly longer than one about a single place."""
+    runs = {(i, 1.0): _walk(s, 1.0, r, tol, seam_long) for i, s in enumerate(starts)}
+    asks, rows = {k: next(w) for k, w in runs.items()}, {}
+    while asks:
+        keys = list(asks)
+        ends = np.cumsum([0] + [len(asks[k]) for k in keys])
+        found = _centres(fa, fb, np.concatenate([asks[k] for k in keys]), r, rounds=14 if min(np.diff(ends)) == 1 else 5)
+        for k, a, b in zip(keys, ends, ends[1:]):
+            try:
+                asks[k] = runs[k].send([x[a:b] for x in found])
+            except StopIteration as e:
+                rows[k] = e.value
+                del asks[k]
+                if k[1] > 0 and e.value[1] != 0:          # it did not come round: from the start the other way as well
+                    b = k[0], -1.0
+                    runs[b] = _walk(starts[k[0]], -1.0, r, tol, seam_long)
+                    asks[b] = next(runs[b])
+    out = []
+    for i, s in enumerate(starts):
+        on, back = rows[i, 1.0]
+        if back == 0:
+            row = [s, *on]
+            if len(row) > 3 and np.linalg.norm(row[-1][0] - row[0][0]) < 0.02 * r:
+                row.pop()
+            out.append([Way(*zip(*row), True)])
+            continue
+        off, there = rows[i, -1.0]
+        rounds = [x for x in ((on, back), (off[::-1], None if there is None else len(off) + 1 - there)) if x[1]]
+        ways = [Way(*zip(*(x[b - 1:] if x is on else x[:b])), True) for x, b in rounds]                      # a round it came into, and the branch up to there
+        row = [*off[:None if there is None else there + 1][::-1], s, *on[:None if back is None else back + 1]]
+        out.append([*ways, Way(*zip(*row), False)])
+    return out
 
 
-def _ways(fa: Field, fb: Field, S, Na, Nb, r: float, tol: float) -> list[Way]:
-    """All ways of the ball along the seam. S: middles of its pieces, with the directions of both surfaces there."""
+def _ways(fa: Field, fb: Field, S, Na, Nb, line, r: float, tol: float) -> list[Way]:
+    """All ways of the ball along the seam. S: middles of its pieces, with the directions of both surfaces there; line: which pieces hang together."""
     from scipy.spatial import cKDTree
 
     c = np.clip(dot(Na, Nb), -1, 1)
@@ -330,7 +397,7 @@ def _ways(fa: Field, fb: Field, S, Na, Nb, r: float, tol: float) -> list[Way]:
     some = angle > 8
     if not some.any():
         return []
-    S, Na, Nb, c, angle = S[some], Na[some], Nb[some], c[some], angle[some]
+    S, Na, Nb, line, c = S[some], Na[some], Nb[some], line[some], c[some]
     first = S + (Na + Nb) * (r / np.maximum(1 + c, 0.15))[:, None]
     C, Ga, Gb, ok = _centres(fa, fb, first, r, unit(cross(Na, Nb)))
     ok &= (long(C - S) < 8 * r) & (long(cross(Ga, Gb)) > FLAT)
@@ -338,12 +405,16 @@ def _ways(fa: Field, fb: Field, S, Na, Nb, r: float, tol: float) -> list[Way]:
     left = ok.copy()
     while left.any():
         i = np.flatnonzero(left)
-        i = i[np.abs(dot(Ga[i], Gb[i])).argmin()]        # begin where the two stand most squarely to each other
-        w = _roll(fa, fb, (C[i], Ga[i], Gb[i]), r, tol, total)
-        left[i] = False
-        out.append(w)
-        X = L.finer(np.concatenate([w.C, w.C[:1]]) if w.closed else w.C, 0.25 * r, closed=False) if len(w.C) > 1 else w.C
-        left &= cKDTree(X).query(C)[0] > 0.3 * r
+        i = i[np.argsort(np.abs(dot(Ga[i], Gb[i])), kind="stable")]              # begin where the two stand most squarely to each other, once on each line of the seam
+        i = i[np.sort(np.unique(line[i], return_index=True)[1])]
+        for k, ways in zip(i, _roll(fa, fb, [(C[k], Ga[k], Gb[k]) for k in i], r, tol, total)):
+            if not left[k]:                              # another one came by here
+                continue
+            left[k] = False
+            out += ways
+            for w in ways:
+                X = L.finer(np.concatenate([w.C, w.C[:1]]) if w.closed else w.C, 0.25 * r, closed=False) if len(w.C) > 1 else w.C
+                left &= cKDTree(X).query(C)[0] > 0.3 * r
     return [w for w in out if len(w.C) > 1]
 
 
@@ -411,8 +482,12 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
     y = dot(B[None] - w.C[:, None], w.t[:, None])
     s = np.clip(x / np.where(np.abs(x - y) > 1e-15, x - y, 1), 0, 1)[..., None]
     Q = A[None] * (1 - s) + B[None] * s
-    d = np.linalg.norm(Q - w.C[:, None], axis=2) + np.where(x * y <= 0, 0, 1e3 * r)
-    foot = Q[np.arange(n), d.argmin(1)]
+    c = np.maximum(1 + dot(w.Ga, w.Gb), 0.06)
+    due, deep_ = w.C - (w.Ga + w.Gb) * (r / c)[:, None], r * np.sqrt(2 / c)        # where two flat walls would meet, and how far from the ball that is
+    off = np.where(x * y <= 0, 0, 1e3 * r)
+    by = Q[np.arange(n), (np.linalg.norm(Q - w.C[:, None], axis=2) + off).argmin(1)]                # the seam it came by
+    d = np.linalg.norm(Q - due[:, None], axis=2) + off
+    foot = np.where((d.min(1) < np.maximum(r, 0.6 * deep_))[:, None], Q[np.arange(n), d.argmin(1)], due)                     # in a narrow gap the nearest seam may be another one, far off
     span = np.degrees(np.arccos(np.clip(dot(w.Ga, w.Gb), -1, 1)))
     k = max(L.steps(r, float(span.max()), 3), 3)
     qa, qb = fa.ask(w.C), fb.ask(w.C)
@@ -470,8 +545,58 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
                 more = Z[at].copy()
                 more[:, :3] += way * t[at] * (min(math.tan(a / 2), 3) * max(r, size[i[at]]) + e)
                 Z, o, t = (np.concatenate([x[None], y] if way < 0 else [y, x[None]]) for x, y in ((more, Z), (o[at], o), (t[at], t)))
-        out.append(_strip(_spread(Z, t), o, k, shut, names, inner))
-    return out, foot
+        out += _bodies(_spread(Z, t), o, k, shut, r, names, inner)
+    return out, by
+
+
+def _folded(Z, k: int, shut: bool, r: float) -> np.ndarray:
+    """Which of the pieces between two sections would be inside out: where the ball swings round in a narrow gap one section cuts through the next."""
+    P = Z[:, np.r_[np.arange(k + 1), np.arange(Z.shape[1] - 1, k, -1)], :3]
+    P = np.concatenate([P, P[:1]]) if shut else P
+    a, b, mid = P[:-1], P[1:], P.mean(1)[:, None]
+    o = (mid[:-1] + mid[1:]) / 2
+    a2, b2 = np.roll(a, -1, 1), np.roll(b, -1, 1)
+    v = sum(dot(x - o, cross(y - o, z - o)).sum(1) for x, y, z in ((a, a2, b2), (a, b2, b), (np.broadcast_to(mid[:-1], a.shape), a2, a), (np.broadcast_to(mid[1:], b.shape), b, b2))) / 6
+    return v * np.sign(v.sum()) < -1e-5 * r ** 3
+
+
+def _wedges(Z, own, k: int, r: float, names: Names, inner: bool) -> list:
+    """The space between two sections (2, m, columns) as convex wedges, one for each piece of the arc: they cannot turn inside out."""
+    M, m = _library(), Z.shape[1]
+    foot, ids = (k + 1 + m) // 2, {int(own): names.new(*names.of[int(own)][:3], not inner)}
+    out = []
+    for j in range(k):
+        i = np.r_[j, j + 1, foot, np.arange(k + 1, foot) if j == 0 else [], np.arange(foot + 1, m) if j == k - 1 else []].astype(int)
+        X = Z[:, i].reshape(-1, COLUMNS)
+        h = M.Manifold.hull_points(np.ascontiguousarray(X[:, :3], np.float64))
+        if h.is_empty() or h.volume() < 1e-7 * r ** 3:
+            continue
+        q = h.to_mesh64()
+        V, T = np.asarray(q.vert_properties, float)[:, :3], np.asarray(q.tri_verts, np.int64).reshape(-1, 3)
+        V = np.concatenate([V, X[long(X[None, :, :3] - V[:, None]).argmin(1)][:, 3:]], 1)
+        out.append(_solid(V, T, np.full(len(T), int(own)), ids, np.arange(len(V))))
+    return out
+
+
+def _bodies(Z, own, k: int, shut: bool, r: float, names: Names, inner: bool) -> list:
+    """The skin as one body, or as several that reach into each other where it would fold over itself."""
+    bad = _folded(Z, k, shut, r)
+    if not bad.any():
+        return [_strip(Z, own, k, shut, names, inner)]
+    n = len(bad)
+    if shut:                                             # begin at a fold; the last piece ends at the first section
+        f = int(np.flatnonzero(bad)[0])
+        i = np.r_[f:n, 0:f + 1]
+        Z, own, bad = Z[i], own[i], np.roll(bad, -f)
+    wide = bad | np.r_[bad[1:], False] | np.r_[False, bad[:-1]]
+    if shut:
+        wide[-1] = True
+    out = [w for i in np.flatnonzero(wide) for w in _wedges(Z[i:i + 2], own[i], k, r, names, inner)]
+    good = np.flatnonzero(~bad)
+    for run in np.split(good, np.flatnonzero(np.diff(good) > 1) + 1):
+        if len(run):
+            out.append(_strip(Z[run[0]:run[-1] + 2], own[run[0]:run[-1] + 2], k, False, names, inner))
+    return out
 
 
 def _strip(Z, own, k: int, shut: bool, names: Names, inner: bool):
@@ -526,16 +651,22 @@ def _seam(X, T, own, first: np.ndarray):
     return A[ok], B[ok], F[i[ok] // 3], F[j[ok] // 3]
 
 
-def _room(A, B, a, b, feet, r: float) -> None:
-    """Says where a ball of this size finds no place: a line of the seam that it never came by. a, b: numbers of its ends."""
+def _lines(a, b) -> np.ndarray:
+    """Which edges hang together. a, b: numbers of their ends."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
+
+    n = int(max(a.max(), b.max())) + 1
+    return connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False)[1][a]
+
+
+def _room(A, B, a, b, feet, r: float) -> None:
+    """Says where a ball of this size finds no place: a line of the seam that it never came by. a, b: numbers of its ends."""
     from scipy.spatial import cKDTree
 
     if not len(A):
         return
-    n = int(max(a.max(), b.max())) + 1
-    line = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False)[1][a]
+    line = _lines(a, b)
     M = (A + B) / 2
     far = cKDTree(feet).query(M)[0] if len(feet) else np.full(len(M), np.inf)
     by = np.zeros(int(line.max()) + 1, bool)
@@ -571,8 +702,8 @@ def _two(a, b, names: Names, r: float | None, inner: bool):
     fb = Field(Xb, Tb, S, 9 * r, r)
     flip = 1.0 if inner else -1.0                        # inside the material the skins of both look the other way
     strong = np.degrees(np.arccos(np.clip(dot(Na, Nb), -1, 1))) > 8
-    ways = _ways(fa, fb, S, Na[i] * flip, Nb[i] * flip, r, L.tolerance() / 2)
     g = welded(np.concatenate([A, B]), 1e-7)
+    ways = _ways(fa, fb, S, Na[i] * flip, Nb[i] * flip, _lines(g[:len(A)], g[len(A):])[i], r, L.tolerance() / 2)
     many = np.bincount(np.r_[g[:len(A)][strong], g[len(A):][strong]], minlength=int(g.max()) + 1)
     ends = [(X, unit(X - Y), Na[j] * flip, Nb[j] * flip) for j in np.flatnonzero(strong) for X, Y, k in ((A[j], B[j], g[j]), (B[j], A[j], g[len(A) + j])) if many[k] == 1]
     if ends:
@@ -612,27 +743,35 @@ def _most(part) -> str:
     return max(a, key=a.get) if a else ""
 
 
+def _at_once(bodies, gap: float) -> list[list[int]]:
+    """The bodies in lots: those of a lot are further than gap from each other, so their roundings know nothing of each other. Of two that are closer, the first one stays first."""
+    box, lot = [np.array(b.bounding_box()).reshape(2, 3) for b in bodies], []
+    for i, b in enumerate(bodies):
+        lot.append(max((lot[j] + 1 for j in range(i) if (box[i][0] - gap < box[j][1]).all() and (box[j][0] - gap < box[i][1]).all() and b.min_gap(bodies[j], gap) < gap), default=0))
+    return [[i for i, k in enumerate(lot) if k == n] for n in range(max(lot) + 1)]
+
+
 @kept
 def _joined(parts: list, r, inner: bool) -> Part:
     M = _library()
     names, what = Names(), "fuse" if inner else "carve"
     nth = lambda i: f"{what}: body {i + 1} of {len(parts)}"  # noqa: E731
     body = _body(parts[0], names, nth(0))
-    for i, p in enumerate(parts[1:], 1):
-        b = _body(p, names, nth(i), not inner, "" if inner else _most(parts[0]))
+    others = [_body(p, names, nth(i), not inner, "" if inner else _most(parts[0])) for i, p in enumerate(parts[1:], 1)]
+    for these in _at_once(others, 8 * r if r else 0.0):
         try:
-            body = _two(body, b, names, r, inner)
+            body = _two(body, others[these[0]] if len(these) == 1 else M.Manifold.batch_boolean([others[i] for i in these], M.OpType.Add), names, r, inner)
             if body.is_empty():
                 raise ShapeError(f"{what}: nothing is left of the first body")
         except M.ManifoldError as e:
-            raise ShapeError(f"{nth(i)} cannot be {'joined to' if inner else 'taken out of'} the others ({e})") from None
+            raise ShapeError(f"{nth(these[0] + 1)} cannot be {'joined to' if inner else 'taken out of'} the others ({e})") from None
     return _as_part(body, names)
 
 
 def fuse(*parts, round: float | None = None) -> Part:  # noqa: A002
     """Makes one closed body of several closed ones that stand in each other: what is inside goes, and the skin runs on over the line where they meet. (`a + b` only puts parts together.)
-    round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there. Materials, tints, textures and hard edges
-    stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid."""
+    round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there: a gap
+    between two parts that is narrower than the ball (twice the radius) gets a bridge, so leave it wider or let the parts meet. Materials, tints, textures and hard edges stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid."""
     return _joined(_checked("fuse", parts, round), round, True)
 
 

@@ -296,7 +296,7 @@ Links along a line, each turned by a quarter. long: outside length of a link, wi
 
 ### `fuse(*parts, round=None)`
 
-Makes one closed body of several closed ones that stand in each other: what is inside goes, and the skin runs on over the line where they meet. (`a + b` only puts parts together.) round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there. Materials, tints, textures and hard edges stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid.
+Makes one closed body of several closed ones that stand in each other: what is inside goes, and the skin runs on over the line where they meet. (`a + b` only puts parts together.) round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there: a gap between two parts that is narrower than the ball (twice the radius) gets a bridge, so leave it wider or let the parts meet. Materials, tints, textures and hard edges stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid.
 
 ### `carve(part, *tools, round=None)`
 

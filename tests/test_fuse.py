@@ -392,3 +392,15 @@ def test_edges_like_a_knife_and_corners_in_the_outline_are_named():
     assert [k for k, _ in said(pole(12))] == ["coarse"] and not said(pole(32))
     assert "same rounding" in said(*[box(.2, .1, .05, .003).move(.3 * i, 0, 0) for i in range(6)])[0][1]
     assert not said(*[box(.2, .1, .05, r).move(.3 * i, 0, 0) for i, r in enumerate((.001, .002, .003, .005, .008, .012))])
+
+
+@pytest.mark.parametrize("gap", [.001, .002, .003])
+def test_a_rounding_beside_a_narrow_gap_ends_and_is_not_inside_out(gap):
+    """At 3 mm the ball came from a side branch into a round and rolled on there until the memory was full; at 2 mm its skin folded over itself."""
+    p = fuse(slab(), post(.03, .08).move(0, 0, .04), box(.05, .05, .07, .006).move(.055 + gap, 0, .04), round=.004)
+    sound(p)
+    assert p.triangles < 8000
+    n = p.nets[0]                                        # seen from outside, no skin shows its back: every triangle lies the way its corners look
+    f = np.cross(n.P[n.T[:, 1]] - n.P[n.T[:, 0]], n.P[n.T[:, 2]] - n.P[n.T[:, 0]])
+    size = np.linalg.norm(f, axis=1) / 2
+    assert size[(f * n.N[n.T].sum(1)).sum(1) < 0].sum() < 4e-6
