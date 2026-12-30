@@ -242,5 +242,6 @@ def test_parse_focus():
     assert parse_focus("lid") == "lid"
     assert parse_focus("-0.1,0,0,0.1,0.2,0.3") == [-0.1, 0, 0, 0.1, 0.2, 0.3]
     assert parse_focus([0, 0, 0, 1, 1, 1]) == [0, 0, 0, 1, 1, 1]
+    assert parse_focus("0.1,-0.2,0.3") == pytest.approx([.07, -.23, .27, .13, -.17, .33])
     with pytest.raises(PL.PipelineError):
         parse_focus([0, 0, 0, 0, 1, 1])

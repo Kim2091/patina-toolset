@@ -2181,7 +2181,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--texture", help="for an .asset in textured mode: ao (default), edge_convex, edge_concave, or "
                                      "an image file laid on the atlas")
     c.add_argument("--figure", action="store_true", help="for an .asset: stand a 1.8 m figure beside it")
-    c.add_argument("--focus", help="for an .asset: a close-up of one part (its name) or of a box in metres "
+    c.add_argument("--focus", help="for an .asset: a close-up of one part (its name), of a place (x,y,z in metres, as seen from 10 cm away) or of a box "
                                    "(x0,y0,z0,x1,y1,z1); only those triangles are drawn")
     c.add_argument("--no-cache", action="store_true", help="for an .asset: rebuild and rebake")
     c.add_argument("--view", help="for a shape (.py): seen from front, back, left, right, top, below, corner, far_corner, or degrees round it and above: 40,20")

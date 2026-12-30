@@ -572,15 +572,18 @@ def scene_of(st, mode: str, texture: str | None, figure: bool):
     return sc
 
 
+NEAR = 0.03                                              # metres from a place to the sides of the box round it
+
+
 def parse_focus(v):
-    """--focus / focus=: a part name, or a box as six numbers x0, y0, z0, x1, y1, z1 (metres)."""
+    """--focus / focus=: a part name, a box as six numbers x0, y0, z0, x1, y1, z1 (metres), or a place as three: what one sees there from 10 cm away."""
     from patina.mesh import pipeline as PL
 
     if v is None or v == "":
         return None
     if isinstance(v, str):
         parts = [x for x in v.replace(";", ",").split(",") if x.strip()]
-        if len(parts) == 6:
+        if len(parts) in (3, 6):
             try:
                 v = [float(x) for x in parts]
             except ValueError:
@@ -591,8 +594,10 @@ def parse_focus(v):
         box = [float(x) for x in v]
     except (TypeError, ValueError):
         box = []
+    if len(box) == 3:
+        box = [*(x - NEAR for x in box), *(x + NEAR for x in box)]
     if len(box) != 6 or not all(np.isfinite(box)) or any(box[i] >= box[i + 3] for i in range(3)):
-        raise PL.PipelineError([Diagnostic("E205", f"focus {v!r} is not a part name or a box (x0, y0, z0, x1, "
+        raise PL.PipelineError([Diagnostic("E205", f"focus {v!r} is not a part name, a place (x, y, z) or a box (x0, y0, z0, x1, "
                                                    "y1, z1) in metres with x0 < x1, y0 < y1, z0 < z1",
                                            'focus="lid" or focus=[-0.1, -0.2, 0.3, 0.1, 0.0, 0.5]')])
     return box

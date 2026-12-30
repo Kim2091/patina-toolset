@@ -85,11 +85,13 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     under = w.under or ("steel" if (k.coat or rusts) and not metal else None)
     kind = "painted" if under else "bare" if metal else "solid"
     lines = {"base": one(k), "worn": f"{w.worn:g}", "dirt": f"{w.dirt:g}", "dust": f"{w.dust:g}", "rust": f"{w.rust:g}", "chip": f"{chip:.5f}", "big": f"{big:.3f}", "s": w.seed * 100}
+    if kind == "solid" or w.skin is not None:
+        lines["light"] = "0.3" if k.plain is None else f"{float(np.dot(k.plain[0], (0.2126, 0.7152, 0.0722))):.3f}"
     if under is not None:
         lines["under"] = one(stuff("under", under, 0.5) if under.startswith("#") else look(under))
     file = w.skin or FOLDER / f"{kind}.pat"
     if w.skin is not None:
-        lines = {n: v for n, v in lines.items() if n in w.said or n in ("chip", "big", "s")}
+        lines = {n: v for n, v in lines.items() if n in w.said or n in ("chip", "big", "s", "light")}
     return filled(file.read_text(encoding="utf-8"), w.skin is None, **lines), file
 
 

@@ -111,12 +111,18 @@ mottle = clamp(0.5 + 1.2 * (cloud(chip * 0.9, 94, 7, 0.88) - 0.5) + 0.35 * (grai
 ochre  = mix(mix("#8a5630", "#c98d4a", mottle), mix("#5f3420", "#a36a3c", mottle), clamp(crust * 0.9 + 0.35 * old, 0, 1))
 deep_  = mix(mix("#371812", "#5d2c1d", grain), "#5c4038", grey.smoothstep(0.5, 0.95) * 0.4)            # old rust in the middle of a hole
 vein   = (1 - (thing.film_crack / chip + (cloud(chip * 0.8, 95, 4, 0.7) - 0.5) * 0.10).smoothstep(0.01, 0.09)) * cloud(chip * 6, 96, 3).smoothstep(0.62, 0.85) * 0.8      # where a crack let the water in it is still wet and orange
-ferric = mix(mix(ochre, deep_, clamp(old * 1.0 + scale_ * 0.4 - flecks * 0.25 - 0.8 * vein, 0, 1)), "#2b1711", pepper * (0.15 + 0.75 * cloud(chip * 2.5, 93, 4, 0.6).smoothstep(0.35, 0.75))) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
-bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00012 * pit + 0.00004 * pepper
+ferric = mix(mix(ochre, deep_, clamp(old * 1.0 + scale_ * 0.4 - flecks * 0.25 - 0.8 * vein, 0, 1)), "#2b1711", pepper * (0.15 + 0.75 * cloud(chip * 2.5, 93, 4, 0.6).smoothstep(0.35, 0.75))) * (0.65 + 0.70 * grain) * (1 - 0.5 * pit)
+# old rust grows in thin plates; each has its own brown, and between them it is dark
+plates = worley3d(bent, scale=1.1 / chip, seed=s + 110)
+scaly  = cloud(chip * 3, 111, 5, 0.7).smoothstep(0.35, 0.7) * old
+gap_   = 1 - (plates.f2 - plates.f1 + (grit - 0.5) * 0.12).smoothstep(0.02, 0.16)
+ferric = mix(ferric, mix(mix("#2e1a14", "#7a3a1e", plates.id), "#9a5a2a", (cloud(chip * 1.3, 112, 6, 0.8) - 0.55).smoothstep(0, 0.3)) * (0.6 + 0.8 * grain), scaly * 0.55)
+ferric = mix(ferric, "#1f100b", gap_ * scaly * 0.6)
+bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00014 * pit + 0.00004 * pepper + scaly * (0.00016 * plates.id + 0.00009 * (1 - plates.f1) - 0.00014 * gap_)
 ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.07).smoothstep(0.015, 0.11)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
 bleed  = 0.8 * ring * (0.3 + 0.7 * grain) + (rot + 0.25 * (cloud(chip * 5, 46, 5, 0.6) - 0.5) - (0.84 - 0.60 * rust)).smoothstep(0, 0.35) * rust.smoothstep(0, 0.1) * (0.2 + 0.6 * dustr)   # brown shining through the paint
 
-faded  = thing.sky * worn * 0.22                                     # bleached by the sun from above
+faded  = (0.08 + 0.22 * thing.sky) * worn * (0.4 + 1.2 * cloud(big * 0.22, 101, 6, 0.65))                                     # bleached by the sun, most from above, and in patches
 peel_  = cloud(clamp(chip * 0.5, 0.0012, 0.003), 51, 3)               # the orange peel of a sprayed coat
 speck  = (1 - worley3d(p, scale=1.1 / chip, seed=s + 52).f1.smoothstep(0.03, 0.13)) * (cloud(chip * 8, 53, 4) - 0.35).smoothstep(0, 0.4) * clamp(worn + dirt, 0, 1)      # fly specks and pin holes
 chalk  = (cloud(big * 0.16, 54, 9, 0.80) + 0.25 * (grain - 0.5)).smoothstep(0.30, 0.80) * worn * (0.25 + 0.75 * thing.sky)     # the sun makes it, from above
