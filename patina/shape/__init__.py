@@ -17,11 +17,11 @@ from patina.shape.press import Rim, bead, crest, cut, groove, move, over, press,
 from patina.shape.read import read
 from patina.shape.remesh import remesh
 from patina.shape.sheet import Cage, Sheet, sheet
-from patina.shape.solids import ball, bellows, box, chain, loft, plate, rings, rope, spring, sweep, tube, turned
+from patina.shape.solids import ball, bellows, block, box, chain, loft, plate, rings, rope, spring, sweep, tube, turned
 
 mm, cm = 0.001, 0.01
 
-__all__ = ["Cage", "Ground", "Model", "Net", "Part", "Place", "Rim", "ShapeError", "Sheet", "Soup", "Surface", "along", "arc", "around", "area2", "ball", "bead", "bellows", "box", "carve", "chain", "circle", "cm",
+__all__ = ["Cage", "Ground", "Model", "Net", "Part", "Place", "Rim", "ShapeError", "Sheet", "Soup", "Surface", "along", "arc", "around", "area2", "ball", "bead", "bellows", "block", "box", "carve", "chain", "circle", "cm",
            "crest", "curve", "cut", "detail", "ellipse", "evenly", "faults", "fill", "finer", "fuse", "groove", "ground", "grown", "hanging", "helix", "inside", "join", "land", "length", "lighter", "loft",
            "math", "mend", "mirrored", "mm", "move", "nearest", "ngon", "np", "outline", "over", "place", "plate", "press", "punch", "read", "rect", "remesh", "rims", "ring", "rings", "rope", "rounded", "seam", "sheet", "slot", "spring", "step",
            "sweep", "thick", "tube", "turned", "unit", "wrapped", *_kit.__all__]

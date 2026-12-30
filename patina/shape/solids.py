@@ -98,6 +98,64 @@ def box(w: float, d: float, h: float, round=None, corner: float | None = None, b
     return plate(L.rect(w, d, max(r, corner or 0)), h, r, back=back)
 
 
+def block(corners=None, sides=None, round=None) -> Part:  # noqa: A002
+    """A solid body between flat sides that lie any way: hulls, turrets, armoured housings, wedges, cut stones. corners: places (x, y, z), the body is what a tight skin round them holds; or
+    sides: [(direction outwards, a place on that side), ...], it is what lies behind all of them. round: radius of all its edges; its sides stay truly flat, so a plate lies flat on
+    them: plate(...).on(land(body, at, towards))."""
+    from scipy.optimize import linprog
+    from scipy.spatial import ConvexHull, HalfspaceIntersection, QhullError
+
+    if (corners is None) == (sides is None):
+        raise ShapeError("block: give it corners= or sides=, one of the two")
+    try:
+        if sides is None:
+            E = ConvexHull(np.asarray(corners, float).reshape(-1, 3)).equations
+            A, d = E[:, :3], -E[:, 3]
+        else:
+            A = unit(np.array([n for n, _ in sides], float))
+            d = dot(A, np.array([p for _, p in sides], float))
+        far = max(float(np.abs(d).max()), 1e-6)
+        _, one = np.unique(np.round(np.c_[A, d / far], 6), axis=0, return_index=True)
+        A, d = A[np.sort(one)], d[np.sort(one)]
+        most = linprog([0, 0, 0, -1], np.c_[A, np.ones(len(A))], d, bounds=[(None, None)] * 3 + [(0, 1e3 * far)])      # the largest ball that fits in
+        if most.status != 0 or not 1e-7 * far < most.x[3] < 999 * far:
+            raise ShapeError("block: the sides leave no room between them; each direction must point away from the body" if most.status == 0 and most.x[3] <= 1e-7 * far or most.status == 2 else "block: the sides do not close; it needs one on every side")
+        r = min(_rounding(round, 2 * most.x[3]), 0.95 * most.x[3])
+        V = HalfspaceIntersection(np.c_[A, -(d - r)], most.x[:3]).intersections      # the body without its rounding: that rolls round this one like a ball
+    except QhullError:
+        raise ShapeError("block: that is flat, or the sides do not close; it needs corners that are not all in one plane, or a side in every direction") from None
+    if not np.isfinite(V).all() or np.abs(V).max() > 1e3 * far:
+        raise ShapeError("block: the sides do not close; it needs one on every side")
+    _, i, back = np.unique(np.round(V / far, 6), axis=0, return_index=True, return_inverse=True)
+    V = V[i]
+    s, faces, beside, at = Soup(), [], {}, {}
+    for k, (n, h) in enumerate(zip(A, d - r)):
+        on = np.flatnonzero(np.abs(V @ n - h) < 3e-6 * far)
+        if len(on) < 3:                                  # its rounding has eaten it
+            continue
+        q = V[on] - V[on].mean(0)
+        x = unit(q[np.linalg.norm(q, axis=1).argmax()])
+        ring = on[np.argsort(np.arctan2(q @ np.cross(n, x), q @ x))]
+        faces.append(k)
+        s.tris(V[ring] + r * n, [(0, j, j + 1) for j in range(1, len(ring) - 1)])
+        beside.update({(u, v): k for u, v in zip(ring, np.roll(ring, -1))})
+    for (u, v), k in beside.items():
+        if r <= 0 or u > v or (v, u) not in beside:
+            continue
+        a, b = A[k], A[beside[v, u]]
+        turn = math.acos(np.clip(a @ b, -1, 1))
+        t = np.linspace(0, 1, L.steps(r, math.degrees(turn), 1 + (turn > 0.8)) + 1)[:, None]
+        N = (np.sin((1 - t) * turn) * a + np.sin(t * turn) * b) / math.sin(turn)
+        s.grid(np.stack([V[u] + r * N, V[v] + r * N], 1))
+        for w, M in ((u, N[::-1]), (v, N)):
+            at.setdefault(w, []).append(M)
+    for w, arcs in at.items():
+        m = unit(sum(M.sum(0) for M in arcs))            # a corner is a piece of a ball
+        for M in arcs:
+            s.tris(V[w] + r * np.r_[M, m[None]], [(j, j + 1, len(M)) for j in range(len(M) - 1)])
+    return s.part(40 if r > 0 else 10)
+
+
 def _broken(Q: np.ndarray, ring: bool, outward: bool) -> np.ndarray:
     """A radius for each corner of a profile that sticks out by more than 40 degrees: what a lathe or a file leaves. Inner corners and points on the axis stay as they are."""
     P = Q[:-1] if ring else Q
@@ -468,4 +526,4 @@ def chain(path, long: float, wire: float, wide: float | None = None) -> Part:
     return Part(out)
 
 
-__all__ = ["ball", "bellows", "box", "chain", "frames", "loft", "plate", "rings", "rope", "spring", "sweep", "tube", "turned"]
+__all__ = ["ball", "bellows", "block", "box", "chain", "frames", "loft", "plate", "rings", "rope", "spring", "sweep", "tube", "turned"]

@@ -480,7 +480,7 @@ def cmd_export(a) -> int:
 GROUPS = {
     "the model": ["Model", "read", "mend", "faults", "detail"],
     "flat drawings": ["rect", "circle", "ellipse", "ngon", "slot", "arc", "outline", "mirrored", "rounded", "curve", "grown", "evenly", "finer", "length", "area2", "inside", "helix", "hanging", "fill"],
-    "solids": ["plate", "box", "turned", "ball", "tube", "sweep", "loft", "spring", "bellows", "rope", "chain"],
+    "solids": ["plate", "box", "block", "turned", "ball", "tube", "sweep", "loft", "spring", "bellows", "rope", "chain"],
     "solids joined and carved": ["fuse", "carve", "remesh"],
     "smooth bodies": ["ring", "rings", "Cage", "sheet"],
     "working on a surface": ["ground", "land", "nearest", "along", "around", "place", "press", "groove", "bead", "crest", "step", "seam", "cut", "punch", "rims", "thick", "move", "over", "wrapped", "lighter"],
@@ -531,7 +531,7 @@ def _first(o) -> str:
     return t
 
 
-KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, rubber, stone", "wood": "solid wood", "painted_wood": "paint on wood"}       # the ready recipes for worn stuffs
+KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, rubber, stone", "wood": "solid wood", "painted_wood": "paint on wood", "leather": "leather", "rubber": "rubber"}       # the ready recipes for worn stuffs
 
 
 def cmd_shape(a) -> int:

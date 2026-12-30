@@ -8,14 +8,14 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy.interpolate import PchipInterpolator
 
 from patina.shape import letters as LT
 from patina.shape import lines as L
 from patina.shape.fuse import fuse
-from patina.shape.ground import Ground, Surface
+from patina.shape.ground import Ground, Surface, ground
 from patina.shape.net import Net, Part, Place, ShapeError, Soup, place
 from patina.shape.press import move as bend
+from patina.shape.press import press
 from patina.shape.solids import ball, box, loft, plate, sweep, tube, turned
 
 # ------------------------------------------------------------------ fasteners
@@ -454,18 +454,22 @@ def cushion(outline, high: float, piping: float = 0.0, seams=(), step: float | N
     O = np.asarray(outline, float)  # noqa: E741
     s = step or float(np.ptp(O, axis=0).max()) / 34
     S = [np.asarray(q, float) for q in seams]
-    base = plate(O, 0.55 * high, min(0.42 * high, 0.2 * float(np.ptp(O, axis=0).min())), step=s, dome=0.45 * high, back="open")
+    n = plate(O, 0.55 * high, min(0.42 * high, 0.2 * float(np.ptp(O, axis=0).min())), step=s, dome=0.45 * high, back="open").nets[0]
+    P, foot = n.P.copy(), 0.13 * high
+    up = P[:, 2] > foot - 1e-9                           # one curve from the upright side to the middle: a rounded edge with a bulge set on it has a ditch between them
+    d = L.to_line(P[:, :2], O, True)
+    P[up, 2] = foot + (high - foot) * (1 - (1 - np.clip(d[up] / max(d.max(), 1e-12), 0, 1)) ** 2.6) ** (1 / 2.6)
     if S:
-        wide = 0.09 * float(np.ptp(O, axis=0).min())
-        n = base.nets[0]
-        d = np.min([L.to_line(n.P[:, :2], q) for q in S], 0)
-        top = n.P[:, 2] > 0.3 * high
-        P = n.P.copy()
-        P[:, 2] -= np.where(top, 0.34 * high * np.exp(-((d / wide) ** 1.1) * 2.2), 0)
-        base = Part([Net(P, n.N, n.T, n.UV, n.stuff)]).smooth(75)
-    out = base.of("leather")
+        d = np.min([L.to_line(P[:, :2], q) for q in S], 0)
+        wide = 0.12 * float(np.ptp(O, axis=0).min())     # it swells between the seams ..
+        P[up, 2] -= 0.36 * (P[up, 2] - foot) * np.exp(-((d[up] / wide) ** 2))
+    out = Part([Net(P, n.N, n.T, n.UV, n.stuff)]).smooth(75).of("leather")
+    for q in S:                                          # .. and each seam is a line pressed into it, that runs down to the lower edge
+        q = L.finer(q, s, closed=False)
+        q = q[L.inside(q, L.grown(O if L.area2(O) > 0 else O[::-1], -0.02 * high))]
+        out = press(out, ground(out, look=(0, 0, 1), up=(0, 1, 0)).line(q), [(-0.07 * high, 0), (0, -0.09 * high), (0.07 * high, 0)], ends=0.35 * high, round=0.025 * high)
     if piping:
-        out = out + tube(np.c_[L.grown(O if L.area2(O) > 0 else O[::-1], 0.95 * piping), np.full(len(O), 0.12 * high)], piping, closed=True, n=8).of("leather")
+        out = out + tube(np.c_[L.grown(O if L.area2(O) > 0 else O[::-1], 0.97 * piping), np.full(len(O), max(0.13 * high, piping))], piping, closed=True).of("leather")
     return out
 
 
@@ -500,55 +504,70 @@ def letters(text: str, high: float, thick: float, weight: float = 0.17, round: f
 # ------------------------------------------------------------------ wheels
 
 
-def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int = 44) -> Part:
-    """A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about and slits at the shoulders), "blocks" (off-road,
-    tractor), "slick"."""
+def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int | None = None) -> Part:
+    """A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about, and slanted ones across that run out over the
+    shoulders), "blocks" (off-road, tractor: tall bars, left and right in turn), "slick". blocks: how many of them round about. All of one skin."""
     if tread not in ("road", "blocks", "slick"):
         raise ShapeError(f'tyre: tread={tread!r}; one of "road", "blocks", "slick"')
-    w, s = wide / 2, r - rim
-    crown = 0.985 * r
-    groove = 0.035 * s + 0.004 * r
-    half = [(rim, 0.80 * w), (rim + 0.06 * s, 0.86 * w), (rim + 0.16 * s, 0.9 * w), (rim + 0.45 * s, 1.0 * w), (rim + 0.72 * s, 0.98 * w), (rim + 0.9 * s, 0.9 * w), (crown, 0.76 * w)]
-    top: list = []
-    if tread == "road":
-        for z in (0.56, 0.2):
-            top += [(r - 0.003 * r * (z > 0.4), (z + 0.055) * w), (r - groove, (z + 0.035) * w), (r - groove, (z - 0.035) * w), (r - 0.002 * r * (z > 0.4), (z - 0.055) * w)]
-    else:
-        top = [(r - (0.05 * s if tread == "blocks" else 0), 0.45 * w)]
-    P = [*half, *top]
-    P = [*P, *[(a, -b) for a, b in P[::-1]]]
-    P.append(P[0])                                       # closed on its inside too: the ribs and blocks become one skin with it
-    n = max(48, L.steps(r))
-    out = turned([(a, -b) for a, b in P], round=[0.02 * s if i in (1, 2) or i in (len(P) - 3, len(P) - 4) else 0 for i in range(len(P))], n=n)
-    side = Part()
-    if tread == "road":                                  # slits over the shoulders
-        side = _slit(r, w, s).round(blocks)
-    if tread == "blocks":
-        k = np.array([(0.0, 0.08), (0.95, 0.22), (0.95, 0.62), (0.0, 0.40)]) * [w, 2 * np.pi * r / blocks * 2]
-        b = plate(L.outline(k, 0.05 * w), 0.09 * s + 0.03 * r, 0.012 * r, step=0.12 * r).move(0, -0.35 * 2 * np.pi * r / blocks * 2)
-        b = _on_wheel(b, 0.95 * r)
-        m = max(8, blocks // 2)
-        side = b.round(m) + b.mirror("z").round(m, first=180 / m)
-    return (out + side).of("rubber")
+    w, s, rough = wide / 2, r - rim, tread == "blocks"
+    side = [(rim + 0.62 * s, 0.988 * w), (rim + 0.52 * s, w), (rim + 0.47 * s, w), (rim + 0.455 * s, 1.012 * w), (rim + 0.43 * s, 1.012 * w), (rim + 0.415 * s, 0.996 * w), (rim + 0.3 * s, 0.965 * w),
+            (rim + 0.17 * s, 0.91 * w), (rim + 0.13 * s, 0.905 * w), (rim + 0.05 * s, 0.9 * w), (rim, 0.86 * w), (rim, 0.8 * w)]
+    line = L.curve([(r, 0), (0.997 * r, 0.42 * w), (0.988 * r, 0.76 * w), (r - 0.13 * s, 0.93 * w), (r - 0.24 * s, 0.975 * w), side[0]], n=240)      # from the middle of the tread over the shoulder
+    if tread == "slick":
+        half = [*side[::-1], *line[::-24][1:]]
+        P = [*half, *[(a, -b) for a, b in half[-2::-1]]]
+        return turned([(a, -b) for a, b in [*P, P[0]]], round=0, n=max(48, L.steps(r))).smooth(60).of("rubber")
+    m = blocks or (24 if rough else 48)
+    pitch, deep, lip = 2 * np.pi / m, (0.062 if rough else 0.024) * r, (0.006 if rough else 0.0028) * r
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    end = far[-1]
 
+    def across(at, h):                                   # a groove, h: half its width: (place, share of the depth); its edges are broken
+        q = [(h + lip, 0.0), (h, 0.45 * lip / deep), (h - (0.3 * deep if rough else 0.35 * h), 1.0)]
+        return [(at - x, k) for x, k in q] + [(at + x, k) for x, k in q[::-1]]
 
-def _slit(r: float, w: float, s: float):
-    """A raised rib on the shoulder between two slits."""
-    p = plate(L.rect(0.17 * w, 0.045 * r, 0.004 * r), 0.022 * s + 0.014 * r, 0.002 * r)
-    a = math.radians(28)
-    at = np.array([r - 0.045 * s, 0, 0.82 * w])
-    out = np.array([math.cos(a), 0, math.sin(a)])
-    q = p.on(place(at - out * 0.014 * r, out, up=(0, 1, 0)))
-    return q + q.mirror("z")
-
-
-def _on_wheel(p: Part, r: float) -> Part:
-    """A flat part (x across the wheel, y round about, z out) onto a cylinder of radius r round the z axis."""
-
-    def to(P):
-        a, h = P[:, 1] / r, r + P[:, 2]
-        return np.stack([h * np.cos(a), h * np.sin(a), P[:, 0]], 1)
-    return bend(p, to, turn=14)
+    lines = across(0.0, 0.07 * w) if rough else [x for z in (-0.56, -0.19, 0.19, 0.56) for x in across(z * w, 0.05 * w)]
+    out = np.array([u for u in (np.r_[0.25:0.7:4j, 0.74:1:9j] if rough else np.r_[0.5, 0.7, 0.8, 0.88, 0.94, 1.0]) * end if u > max(x for x, _ in lines) + 0.03 * w])
+    lines = [*[(-u, 0.0) for u in out[::-1]], *lines, *[(u, 0.0) for u in out]]
+    u, ring = np.array(lines).T                          # rows of the grid, and how deep the grooves round about are there
+    g = across(0.0, 0.27 * pitch * r if rough else 0.0085 * r)
+    a, slot = np.array(g).T
+    a = a / r
+    more = [(x, 0.0) for x in np.linspace(a[-1], a[0] + pitch, 3)[1:-1]] + ([(0.0, 1.0)] if rough else [])
+    a, slot = np.array(sorted([*zip(a, slot), *more])).T
+    k, x = len(a), abs(u)
+    a, slot = (a + pitch * np.arange(m)[:, None]).ravel(), np.tile(slot, m)
+    share = np.ones(len(u)) if rough else np.where(x < 0.19 * w, 0.3, np.where(x < 0.56 * w, 0.75, 1.0))             # the middle rib is only notched
+    fade = np.clip((end - x) / (end - 0.8 * w), 0, 1) ** 0.7                                                       # on the shoulder the grooves run out
+    down = deep * fade * np.maximum(ring, slot[:, None] * share)
+    lean = pitch * ((1.1 if rough else 1.5) * (x / end) + (0.5 * (u < 0) if rough else 0))
+    T = np.gradient(line, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    R, Z, tr, tz = (np.interp(x, far, q) for q in (*line.T, *T.T))
+    R, Z = R - down * tz, (Z + down * tr) * np.where(u < 0, -1, 1)
+    A = a[:, None] + lean
+    V = np.stack([R * np.cos(A), R * np.sin(A), Z], -1)
+    S = Soup()
+    S.grid(V, np.stack(np.broadcast_arrays(A * r, u), -1), wrap=True, wrap_u=2 * np.pi * r)
+    some = np.flatnonzero(np.isin(np.arange(k), [0, k // 2]))                                                     # the side walls need fewer lines
+    n, some = len(a), (some + k * np.arange(m)[:, None]).ravel()
+    rows = []
+    for e, z in ((-1, 1), (0, -1)):
+        A_ = a[some] + lean[e]
+        way = np.r_[0, np.cumsum([math.hypot(p[0] - q[0], p[1] - q[1]) for p, q in zip(side[1:], side)])]
+        rows.append(np.stack([np.stack([q * np.cos(A_), q * np.sin(A_), np.full(len(A_), z * h)], 1) for q, h in side], 1))
+        G, uv = rows[-1], np.stack(np.broadcast_arrays(A_[:, None] * r, z * (end + way)), -1)
+        S.grid(G[:, 1:], uv[:, 1:], wrap=True, wrap_u=2 * np.pi * r, flip=z < 0)
+        for i, j in enumerate(some):                     # from the many lines of the tread to the few of the wall
+            j1 = some[(i + 1) % len(some)] + n * (i + 1 == len(some))
+            f = np.arange(j, j1 + 1)
+            far_, h = [G[i, 1], G[(i + 1) % len(some), 1]], len(f) // 2
+            P = np.concatenate([V[f % n, e], far_])
+            q = np.c_[(np.r_[a[f % n] + 2 * np.pi * (f // n), a[j], a[j1 % n] + 2 * np.pi * (j1 // n)] + lean[e]) * r, z * np.r_[np.full(len(f), end), np.full(2, end + way[1])]]
+            F = [(c, c + 1, len(f)) for c in range(h)] + [(c, c + 1, len(f) + 1) for c in range(h, len(f) - 1)] + [(h, len(f) + 1, len(f))]
+            S.tris(P, F if z > 0 else [t[::-1] for t in F], q)
+    S.grid(np.stack([rows[0][:, -1], rows[1][:, -1]], 1), np.stack([np.stack([a[some] * r, np.full(len(some), h)], 1) for h in (0.8 * w, -0.8 * w)], 1), wrap=True, wrap_u=2 * np.pi * r)
+    return S.part(50).of("rubber")
 
 
 def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind: str = "cast", tread: str = "road", nuts: int = 5, stuff: str = "aluminium") -> Part:
@@ -587,6 +606,8 @@ def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind
         at = 0.62 * R * np.c_[np.cos(a), np.sin(a)]
         disc = plate(L.circle(R - 2.5 * lip, n=n), 0.024 * R + 0.001, 0.004 * R, holes=[L.circle(0.068 * R, c, n=20) for c in at], step=0.05 * R)
         prof = np.array([(0, 0), (0.24 * R, 0), (0.29 * R, 0.015 * w), (0.38 * R, 0.17 * w), (0.47 * R, 0.21 * w), (0.6 * R, 0.13 * w), (0.74 * R, -0.08 * w), (0.84 * R, -0.2 * w), (R, -0.27 * w)])
+
+        from scipy.interpolate import PchipInterpolator
 
         high_at = PchipInterpolator(*prof.T)
 

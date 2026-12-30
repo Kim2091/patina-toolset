@@ -109,7 +109,7 @@ Collects the parts. Triangles, checks, pictures and files are made from it by ``
 
 ### `Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0, wood=False)`
 
-Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
+Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) for those two (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
 
 ### `Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)`
 
@@ -250,6 +250,10 @@ A flat piece of any outline with real holes, from z = 0 to z = thick. round: rad
 ### `box(w, d, h, round=None, corner=None, back='round')`
 
 A box w wide (x), d deep (y) and h high that stands on z = 0. round: radius of its edges; corner: of its four upright edges, if they are to be rounder. back: "round" also its lower edges, "flat" they are sharp, "open" no lower side.
+
+### `block(corners=None, sides=None, round=None)`
+
+A solid body between flat sides that lie any way: hulls, turrets, armoured housings, wedges, cut stones. corners: places (x, y, z), the body is what a tight skin round them holds; or sides: [(direction outwards, a place on that side), ...], it is what lies behind all of them. round: radius of all its edges; its sides stay truly flat, so a plate lies flat on them: plate(...).on(land(body, at, towards)).
 
 ### `turned(profile, round=None, n=None, span=360.0, inside=False, squash=1.0)`
 
@@ -535,9 +539,9 @@ A toggle switch: nut, collar and a lever that points up (or down).
 
 A threaded rod.
 
-### `tyre(r, wide, rim, tread='road', blocks=44)`
+### `tyre(r, wide, rim, tread='road', blocks=None)`
 
-A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about and slits at the shoulders), "blocks" (off-road, tractor), "slick".
+A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about, and slanted ones across that run out over the shoulders), "blocks" (off-road, tractor: tall bars, left and right in turn), "slick". blocks: how many of them round about. All of one skin.
 
 ### `valve_wheel(r, spokes=5, bar=None, high=None)`
 
@@ -671,7 +675,7 @@ The same directions, each 1 long.
 | `plastic` | black plastic | 0.014, 0.014, 0.016 | 0.5 | 0 | 0 | 0 | 0 |
 | `plastic_grey` | grey plastic | 0.15, 0.16, 0.17 | 0.5 | 0 | 0 | 0 | 0 |
 | `rubber` | black rubber: tyres, seals, hoses | 0.008, 0.008, 0.008 | 0.85 | 0 | 0 | 0 | 0 |
-| `leather` | brown leather | 0.044, 0.023, 0.014 | 0.6 | 0 | 0 | 0 | 0 |
+| `leather` | brown leather with its grain, wrinkled across each piece | 0.044, 0.023, 0.014 | 0.6 | 0 | 0 | 0 | 0 |
 | `cloth` | dark cloth | 0.047, 0.051, 0.061 | 0.95 | 0 | 0 | 0 | 0 |
 | `wood` | solid wood with its grain, each piece from another board | 0.19, 0.089, 0.033 | 0.6 | 0 | 0 | 0 | 0 |
 | `glass` | clear glass | 0.0037, 0.0056, 0.006 | 0.02 | 0 | 0 | 0.85 | 0 |

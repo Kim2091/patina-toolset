@@ -181,8 +181,8 @@ def aged(k, all_: Wear | None):
     if k.clear or k.glow or k.brought or k.name in ("dark", "mirror"):
         return replace(k, wear=None)
     if k.wear is None or not k.wear.given:
-        wood = k.wear is not None and k.wear.wood
-        return replace(k, wear=(k.wear if wood else None) if all_ is None else replace(all_, under=k.wear.under if k.wear else None, wood=wood))
+        kind = k.wear.kind if k.wear is not None else None
+        return replace(k, wear=(k.wear if kind in ("wood", "leather") else None) if all_ is None else replace(all_, under=k.wear.under if k.wear else None, kind=kind))
     return k
 
 

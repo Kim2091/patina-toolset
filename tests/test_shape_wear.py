@@ -373,6 +373,30 @@ def test_wood_is_sawn_from_a_log():
         Model().stuff("a", colour="#ffffff", metal=1, wood=True)
 
 
+def test_leather_and_rubber():
+    """Leather has its grain also when it is new and goes pale on its edges; new rubber is a plain colour, old rubber has cracks."""
+    def one(name, **kw):
+        m = Model()
+        m.stuff("a", colour="#2a1d16", skin=name, **kw)
+        m.add("strap", box(.12, .03, .004, .001), "a")
+        return m.build().meshes[0].skin
+
+    assert one("rubber") is None and Model().look("rubber").wear.kind == "rubber"
+    new, old = one("leather"), one("leather", worn=.8)
+    assert new.text.count("\nmaterial(") == 1 and new.evaluate(512).fields["height"][new.measured(512)["coverage"] > 0].std() > .02
+    d = old.measured(512)
+    on, F = d["coverage"] > 0, old.evaluate(512).fields["albedo"][..., :3].mean(-1)
+    assert F[on & (d["edges"] > .6)].mean() > 1.3 * F[on & (d["edges"] < .05)].mean()
+    deep = []                                            # the share that lies in cracks; heights run from 0 to 1 here
+    for w in (.2, .9):
+        r = one("rubber", worn=w)
+        H = r.evaluate(1024).fields["height"][r.measured(1024)["coverage"] > 0]
+        deep.append((H < np.median(H) - .4).mean())
+    assert deep[0] < .02 and .05 < deep[1] < .3
+    with pytest.raises(ShapeError, match="skin='leather'"):
+        Model().stuff("a", colour="#ffffff", metal=1, skin="leather")
+
+
 def test_many_stuffs_are_measured_together():
     """In one go, with the same result as one after the other."""
     from patina.shape.skin import measure_all
@@ -418,6 +442,6 @@ def test_paint_on_wood_comes_off_in_strips_along_the_grain():
 def test_ready_recipes_can_be_written_out(tmp_path):
     from patina.cli import main
 
-    for k in ("painted", "bare", "solid", "wood", "painted_wood"):
+    for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber"):
         assert main(["shape", k, "--new", str(tmp_path / f"{k}.pat")]) == 0
         assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]

@@ -44,6 +44,9 @@ PICTURES, NEAR = 6, 1.4                                  # so many at most for o
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
 GRID, PAD = 1024, 2                                      # the pieces are laid out on this many squares, with so many between them
 
+GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks"}      # ready recipes that m.stuff(skin=) knows by name
+ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid"}    # recipes that go on where another one ends
+
 
 @dataclass(frozen=True)
 class Wear:
@@ -59,7 +62,7 @@ class Wear:
     pixel: float | None = None                           # metres that one pixel covers
     given: bool = True                                   # False: only `under` is known, the model may still age it with wear()
     said: tuple[str, ...] = ()                           # what stuff() was told; only that goes into a recipe of one's own
-    wood: bool = False                                   # sawn out of a log: it has a grain also when it is new
+    kind: str | None = None                              # one of GROWN: it has a grain also when it is new
 
 
 # ------------------------------------------------------------------ the recipe
@@ -121,9 +124,9 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
 
 
 def ready(kind: str) -> str:
-    """The text of a ready recipe. Paint on wood lies on the recipe of the wood itself."""
+    """The text of a ready recipe. Paint on wood lies on the recipe of the wood itself, and so on (ON_TOP)."""
     text = (FOLDER / f"{kind}.pat").read_text(encoding="utf-8")
-    return (FOLDER / "wood.pat").read_text(encoding="utf-8").partition("\nmaterial(")[0] + text if kind == "painted_wood" else text
+    return ready(ON_TOP[kind]).partition("\nmaterial(")[0] + text if kind in ON_TOP else text
 
 
 def filled(text: str, all_of_them: bool = True, **values) -> str:
@@ -687,4 +690,4 @@ def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
     return full
 
 
-__all__ = ["FOLDER", "MAPS", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]
+__all__ = ["FOLDER", "GROWN", "MAPS", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]

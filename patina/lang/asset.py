@@ -1462,9 +1462,5 @@ def asset_hash(doc: dict) -> str:
     return sha256_hex(canonical({k: v for k, v in doc.items() if k not in ("source", "names")}))
 
 
-def is_asset_path(path: str | Path) -> bool:
-    return Path(path).suffix == ".asset"
-
-
-__all__ = ["AssetResult", "compile_asset", "compile_asset_file", "asset_hash", "is_asset_path", "SIGS",
+__all__ = ["AssetResult", "compile_asset", "compile_asset_file", "asset_hash", "SIGS",
            "signature", "BUILDERS", "PRIMITIVES", "COMBINERS", "PROFILES", "PATHS"]

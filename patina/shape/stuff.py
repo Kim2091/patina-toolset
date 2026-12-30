@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.model.looks import Look
 from patina.shape.net import ShapeError
-from patina.shape.skin import FOLDER, Wear, filled, ready
+from patina.shape.skin import FOLDER, GROWN, Wear, filled, ready
 
 
 def linear(colour) -> tuple[float, float, float]:
@@ -40,7 +40,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges
     and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another
     stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape
-    (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
+    (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) for those two (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
     covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends."""
     for k, v in {"rough": rough, "metal": metal, "coat": coat, "clear": clear, "worn": worn or 0, "dirt": dirt or 0, "dust": dust or 0, "rust": rust or 0}.items():
         if not 0 <= v <= 1:
@@ -57,18 +57,21 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         if colour is not None:
             raise ShapeError(f"stuff {name}: give it a picture or a colour, not both; tint the part instead: part.tint((r, g, b))")
         path = path.resolve()
-    elif colour is None and skin is None:
+    elif colour is None and (skin is None or skin in GROWN):
         raise ShapeError(f"stuff {name}: give it a colour or a picture")
     said = [k for k, v in (("base", colour if picture is None else picture), ("under", under), ("worn", worn), ("dirt", dirt), ("dust", dust), ("rust", rust)) if v is not None]
+    grown = "wood" if wood else skin if skin in GROWN else None
+    if skin in GROWN:
+        skin = None
     if skin is not None:
         skin = Path(skin) if Path(skin).is_absolute() else (base or Path.cwd()) / skin
         if not skin.is_file():
             raise ShapeError(f"stuff {name}: there is no file {skin}")
     aged = None if all(x is None for x in (worn, dirt, dust, rust, skin)) else Wear(worn or 0.0, dirt or 0.0, dust or 0.0, rust or 0.0, under, seed, skin, pixel, True, tuple(said))
-    if wood:
+    if grown:
         if metal or picture is not None:
-            raise ShapeError(f"stuff {name}: wood=True goes with a colour, not with metal= or a picture")
-        aged = replace(aged, wood=True) if aged else Wear(under=under, given=False, wood=True, pixel=pixel, seed=seed)
+            raise ShapeError(f"stuff {name}: {'wood=True' if wood else 'skin=' + repr(grown)} goes with a colour, not with metal= or a picture")
+        aged = replace(aged, kind=grown) if aged else Wear(under=under, given=False, kind=grown, pixel=pixel, seed=seed)
     elif aged is None and under is not None:
         aged = Wear(under=under, given=False)
     return Look(name, doc, s, "tiles", None, two_sided, path, None if path else (linear("#808080" if colour is None else colour), float(rough), float(metal)), None, float(coat), float(clear), float(glow), aged)
@@ -87,13 +90,13 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     metal = k.plain is not None and k.plain[2] > 0.5
     rusts = k.plain is not None and "rust" in w.said and w.rust > 0       # it was told to rust itself, not with the whole model: a colour that rusts is paint on steel
     under = w.under or ("steel" if (k.coat or rusts) and not metal else None)
-    kind = "painted" if under else "wood" if w.wood else "bare" if metal else "solid"
+    kind = "painted" if under else w.kind if w.kind else "bare" if metal else "solid"
     lines = {"base": one(k), "worn": f"{w.worn:g}", "dirt": f"{w.dirt:g}", "dust": f"{w.dust:g}", "rust": f"{w.rust:g}", "chip": f"{chip:.5f}", "big": f"{big:.3f}", "s": w.seed * 100}
-    if kind == "solid" or w.skin is not None:
+    if kind in ("solid", "leather", "rubber") or w.skin is not None:
         lines["light"] = "0.3" if k.plain is None else f"{float(np.dot(k.plain[0], (0.2126, 0.7152, 0.0722))):.3f}"
     if under is not None:
         below = stuff("under", under, 0.5) if under.startswith("#") else look(under)
-        if below.wear is not None and below.wear.wood and w.skin is None:
+        if below.wear is not None and below.wear.kind == "wood" and w.skin is None:
             kind, lines["paint"], lines["base"] = "painted_wood", lines["base"], one(below)
         else:
             lines["under"] = one(below)
@@ -119,8 +122,8 @@ READY: dict[str, Look] = {s.name: s for s in (
     stuff("gold", "#e2b23f", 0.2, 1, doc="gold"),
     stuff("plastic", "#1f2022", 0.5, doc="black plastic"),
     stuff("plastic_grey", "#6d6f72", 0.5, doc="grey plastic"),
-    stuff("rubber", "#161616", 0.85, doc="black rubber: tyres, seals, hoses"),
-    stuff("leather", "#3b2a20", 0.6, doc="brown leather"),
+    stuff("rubber", "#161616", 0.85, skin="rubber", doc="black rubber: tyres, seals, hoses"),
+    stuff("leather", "#3b2a20", 0.6, skin="leather", doc="brown leather with its grain, wrinkled across each piece"),
     stuff("cloth", "#3d4046", 0.95, doc="dark cloth"),
     stuff("wood", "#7a5433", 0.6, wood=True, doc="solid wood with its grain, each piece from another board"),
     stuff("glass", "#0c1112", 0.02, clear=0.85, doc="clear glass"),

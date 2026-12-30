@@ -83,6 +83,23 @@ def test_solids_are_closed_and_look_outwards(name):
         assert volume(p) == pytest.approx(v, rel=off)
 
 
+def test_a_block_between_flat_sides():
+    """From its corners or from its sides the same body, as large as told, flat sides flat, each edge a piece of a cylinder and each corner of a ball."""
+    from patina.shape import solids
+
+    at = [(x, y, z) for x in (0, 1) for y in (0, 1) for z in (0, 1)]
+    r, k = .1, 1 - 2 * .1
+    a = solids.block(at, round=r)
+    b = solids.block(sides=[(s * np.eye(3)[i], np.full(3, .5) + .5 * s * np.eye(3)[i]) for i in range(3) for s in (-1, 1)], round=r)
+    for p in (a, b, solids.block([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (.5, .5, .8)], round=.03), solids.block(at)):
+        sound(p)
+    assert volume(a) == pytest.approx(volume(b), rel=1e-6) == pytest.approx(k ** 3 + 6 * r * k ** 2 + 3 * np.pi * r * r * k + 4 / 3 * np.pi * r ** 3, rel=.002)
+    assert np.allclose(a.lo, 0) and np.allclose(a.hi, 1) and volume(solids.block(at, round=0)) == pytest.approx(1)
+    for kw, says in ((dict(corners=[(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0)]), "flat"), (dict(sides=[((0, 0, 1), (0, 0, 1)), ((1, 0, 0), (1, 0, 0))]), "do not close"), ({}, "one of the two")):
+        with pytest.raises(ShapeError, match=says):
+            solids.block(**kw)
+
+
 def test_parts_stay_as_they_are_and_move_as_told():
     a = box(.2, .2, .2)
     b = a.move(1, 0, 0).turn(90).scale(2)
@@ -309,7 +326,7 @@ KIT = {
 }
 
 
-def test_every_detail_is_tried_here():
+def test_every_kis_tried_here():
     assert set(KIT) == set(kit.__all__) - {"boss", "cells", "dark_room"}                         # boss: tests/test_fuse.py
 
 
