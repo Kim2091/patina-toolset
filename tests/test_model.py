@@ -171,6 +171,38 @@ def test_picture_shows_the_model(tiny):
 
 
 @pytest.mark.gpu
+def test_relief_of_a_worn_skin_throws_shadows(monkeypatch):
+    """A wall of 4 cm with an upright rib in its texture, 2 mm wide and 1 mm high; the sun stands 60 degrees to the left."""
+    from patina.model import view as V
+    from patina.model.looks import Look
+
+    n, half = 512, 0.02
+    P = np.array([[-half, 0, 0], [half, 0, 0], [half, 0, 2 * half], [-half, 0, 2 * half]], np.float32)
+    wall = B.Mesh("wall", {}, P, np.tile(np.float32([0, -1, 0]), (4, 1)), np.float32([[0, 1], [1, 1], [1, 0], [0, 0]]), np.uint32([[0, 1, 2], [0, 2, 3]]),
+                  np.ones((4, 3), np.float32), np.zeros(4, np.float32), B.Path("wall.pat"), kind=Look("wall", "", (1, 1), "", plain=((0.5,) * 3, 0.8, 0.0)))
+    rib = np.zeros((n, n), np.float16)
+    rib[:, n // 2 - 13:n // 2 + 13] = 1.0
+    flat = {"albedo": np.full((n, n, 3), 0.5, np.float16), "normal": np.tile(np.float16([0, 0, 1]), (n, n, 1)),
+            "roughness": np.full((n, n), 0.8, np.float16), "metallic": np.zeros((n, n), np.float16)}
+
+    def shot(relief, zoom=1.0):
+        monkeypatch.setattr(V, "pictures", lambda *a: flat | relief)
+        monkeypatch.setattr(V, "picture_key", lambda *a: ("a wall for a test", len(relief), float(sum(np.abs(np.float64(x)).sum() for x in relief.values()))))
+        return V.picture(B.Model([wall]), V.Shot(0, 0, zoom, ground=False, sun=(-60, 0)), 320, 240, frames=8, size=n)[..., 1].astype(float)
+
+    plain, ribbed = shot({}), shot({"relief": rib})
+    seen = np.flatnonzero(np.abs(shot({"relief": rib * 0 - 1000})[120] - plain[120]) > 0)
+    assert seen.size == 0                                                                        # a place beside the shape throws none
+    dark = np.flatnonzero((plain - ribbed)[110:130].mean(0) > 0.2 * plain[120, 160])
+    far = V.distance(*(f(P, 0) for f in (np.min, np.max)), V.Shot(0, 0), 320, 240)
+    mm = 1000 * 2 * V.TAN * far / 240                                                            # millimetres in a pixel
+    assert dark.size, (plain[120, 160], (plain - ribbed)[120, 150:190].round())
+    assert 160 + 0.7 / mm < dark.min() < 160 + 1.4 / mm                            # it begins where the rib ends, on the far side from the sun
+    assert abs(np.ptp(dark) * mm - np.tan(np.radians(60))) < 0.5                                 # and is as long as the sun says: 1.7 mm
+    assert np.abs(shot({"relief": rib}, 0.02) - shot({}, 0.02)).max() <= 2                       # from far away nothing of it is left
+
+
+@pytest.mark.gpu
 def test_export_holds_the_whole_model(tiny, tmp_path):
     from patina.model.export import export_model
 

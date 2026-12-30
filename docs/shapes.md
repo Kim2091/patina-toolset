@@ -67,7 +67,7 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `
 | `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through; for worn stuffs also how well the picture is used (W322), whether it is sharp enough (W323) and whether two places share a spot of it (W324) |
 | `patina bake FILE.py [--maps ...]` | the standard maps as pictures, flat and on the object: normal, world normal, ID, ambient occlusion, curvature, position, thickness ([mesh-bake.md](mesh-bake.md#the-standard-maps)) |
 | `patina mesh FILE.py [--only PART,PART] [--budget KIND] [-o FILE.npz]` | triangles, place and building time of every part, and how good the net is; `-o`: the raw arrays |
-| `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part or a box; `--only`; `--quick`; `--width`; `--each`; `--against FILE` or `original` |
+| `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part or a box; `--only`; `--quick`; `--width`; `--each`; `--against FILE` or `original`. Close up, the height of a worn stuff throws shadows: the lip of a chip, a lifted flake |
 | `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH] [--lods 1-4]` | glTF and RTX Remix files |
 
 All of them take `--json`. A shape file is a program and runs with your rights. `patina gui` and the MCP server do not run it.

@@ -36,8 +36,8 @@ struct V { @builtin(position) clip: vec4<f32>, @location(0) p: vec3<f32>, @locat
     return V(u.view * vec4<f32>(p, 1.0), p, n, uv, c);
 }
 // Which lights (one bit each) do not reach this place because the texture's own relief stands in the way: the lip of a chip, a lifted flake, a pit. A ray goes from here
-// towards the light over the height picture until it is above everything. Where such shadows are finer than half a pixel nothing is done.
-const STEPS: u32 = 14u;
+// towards the light over the height picture until it is above everything. Where such shadows are finer than half a pixel nothing is done. Every frame starts its steps
+// at another place, so a few are enough: 12 for the sun, 5 for the sky, whose lights stand elsewhere in every frame.
 fn hidden(i: V, n: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> u32 {
     let g = vec3<f32>(dot(dx, dx), dot(dx, dy), dot(dy, dy));
     let det = g.x * g.z - g.y * g.y;
@@ -58,8 +58,9 @@ fn hidden(i: V, n: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: v
         if (long * length(w) < 0.5 * pixel) { continue; }
         let r = vec2<f32>(dot(w, dx), dot(w, dy));
         let along = ((r.x * g.z - r.y * g.y) * ux + (r.y * g.x - r.x * g.y) * uy) / det;
-        for (var j = 0u; j < STEPS; j += 1u) {
-            let t = (f32(j) + start) / f32(STEPS);
+        let steps = select(5u, 12u, lights[k].colour.w > 0.5);
+        for (var j = 0u; j < steps; j += 1u) {
+            let t = (f32(j) + start) / f32(steps);
             let s = long * t * (0.35 + 0.65 * t);                     // closer together near by
             let h = textureSampleLevel(relief, smp, i.uv + along * s, lod).r;
             if (h < -0.001) { break; }                                // the piece of the picture ends here
