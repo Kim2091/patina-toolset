@@ -114,8 +114,11 @@ Each has settings (`patina shape lamp`) and brings its materials; `knob(0.01, 0.
 
 ## Materials
 
-Ready ones have names: `paint paint_white paint_dark enamel steel cast dark_steel chrome aluminium brass copper gold plastic plastic_grey rubber leather cloth wood glass glass_dark lens_red lens_amber lens_clear mirror lit dark grey`.
-Your own: `m.stuff("shell", colour="#c9d6cf", rough=0.35, metal=0, coat=1)`, glass `clear=0.8`, light `glow=3`. **A texture: `m.stuff("shell", picture="worn_paint.pat", size=0.5)`** takes any recipe of
+Ready ones have names: `paint paint_white paint_dark enamel steel cast dark_steel chrome aluminium brass copper gold plastic plastic_grey rubber leather cloth wood glass glass_dark lens_red lens_amber lens_clear mirror lit dark grey`; with their whole surface, for close looks: `anodised phosphated blued polymer rubber_matte lens_coated painted_steel cast_iron brass_polished chrome_plated webbing`.
+Your own: `m.stuff("shell", colour="#c9d6cf", rough=0.35, metal=0, coat=1)`, glass `clear=0.8`, light `glow=3`.
+**Each component its own surface.** Colour alone makes everything look like one plastic. Split where the material changes and say how each reflects, with the inputs of OpenPBR: `ior=1.7` a dull oxide, `coat=1, coat_rough=0.2` lacquer, `diffuse_rough=1, fuzz=0.1`
+rubber, `fuzz=0.5` webbing, `metal=1, anisotropy=0.7` what was turned or brushed, `film=1` a coated lens. All of them: "What a surface is like" in [shapes.md](../docs/shapes.md). They reach RTX Remix (Remix Plus) and glTF. Look at the result with `--studio`.
+ **A texture: `m.stuff("shell", picture="worn_paint.pat", size=0.5)`** takes any recipe of
 Patina (`patina guide`); one picture covers `size` metres. It lies on by itself, true to size; `part.picture(turn=90, shift=(0.1, 0))` moves it. `part.tint(lambda P: ...)` makes places darker or dirtier. First plain colours until the form is right, then textures.
 
 **Wear that follows the shape:** one line, `m.wear(0.4)`, ages everything but glass and lights, from 0 (new) over 0.2 looked after, 0.4 used daily, 0.7 left outside to 1 (a wreck); `dirt= dust= rust=` on their own. Paint chips
@@ -142,6 +145,7 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 `--mode clay` grey: the form alone, and **pink where one sees the back of a face**. `--mode stripes`: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
 `--mode wire`: the triangles. `--mode all`: all four. `--view 40,20` or `--view "front;left"` (sides: front back left right top below corner far_corner), `--focus lamp` or `--focus x0,y0,z0,x1,y1,z1` for close-ups,
 `--only lamp,lamp_glass` for a part alone, `--quick` while trying, `--width 2400 --each` for large pictures, each also in its own file.
+`--studio`: large soft lights in a dark room; dull metal, lacquer and rubber only show there how they differ. `--eye 0.3,-0.5,0.2 --to 0,0,0.1` from an exact place, `--picture 2560x1080` in any proportion, `--sun -20,60` other light.
 
 | What one sees | Why | What to do |
 |---|---|---|

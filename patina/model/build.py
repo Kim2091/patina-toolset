@@ -22,6 +22,7 @@ import numpy as np
 
 from patina.model import looks as looks_
 from patina.model.registry import Piece, builders
+from patina.model.surface import PLACES, places
 
 REMEMBERED = 600 << 20                                   # bytes of pictures in memory
 KEEP_BYTES = 1 << 30                                     # of built parts on disk, and as much of pictures; the oldest go first
@@ -218,7 +219,7 @@ def picture_key(mesh: Mesh, size: int) -> tuple:
     if k.plain:
         return "plain", k.plain
     st = mesh.file.stat()
-    return str(mesh.file), st.st_mtime_ns, st.st_size, json.dumps(mesh.tell, sort_keys=True), size
+    return str(mesh.file), st.st_mtime_ns, st.st_size, json.dumps(mesh.tell, sort_keys=True), size, k.surface is not None
 
 
 @lru_cache(1)
@@ -246,7 +247,7 @@ def ready(mesh: Mesh, size: int) -> bool:
 
 
 def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
-    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat, for one that came with an original and shines also emissive (linear); the last ones are remembered, those of Patina's own looks also on disk."""
+    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat, where the recipe says them the places of patina.model.surface, for one that came with an original and shines also emissive (linear); the last ones are remembered, those of Patina's own looks also on disk."""
     from patina.core.evaluator import get_evaluator
 
     if mesh.skin is None and (mesh.about.plain or mesh.about.brought):
@@ -263,11 +264,13 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
                 got = None
         if got is None and mesh.skin is not None:
             F = mesh.skin.evaluate(size, device).fields
-            got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(["coat"] if "coat" in F else []))}
+            got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(k for k in ("coat", *PLACES) if k in F))}
             del F
         if got is None:
             ev, _ = get_evaluator(device)
-            F = ev.evaluate(recipe(mesh), size=(size, size)).fields
+            ir = recipe(mesh)
+            names = (*names, *(places(ir["names"]) if mesh.about.surface is not None else []))
+            F = ev.evaluate(ir, size=(size, size), outputs=[*ir["outputs"], *names[4:]] if names[4:] else None).fields
             got = {k: np.asarray(F[k], np.float16) for k in names}
             if file is not None:
                 _store(file, got)

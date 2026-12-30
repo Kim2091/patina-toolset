@@ -52,6 +52,7 @@ class Wear:
     pixel: float | None = None                           # metres that one pixel covers
     given: bool = True                                   # False: only `under` is known, the model may still age it with wear()
     said: tuple[str, ...] = ()                           # what stuff() was told; only that goes into a recipe of one's own
+    finer: int = 1                                       # the recipe is worked out with so many times finer pixels and shrunk
 
 
 # ------------------------------------------------------------------ the recipe
@@ -134,6 +135,7 @@ class Skin:
     pixel: float
     side: int = 0                                        # pixels of the whole picture; 0 = as many as the pixel size asks for
     maps: dict = field(default_factory=dict, repr=False)
+    finer: int = 1                                       # 2 or 4: worked out at so many times the size and shrunk; bumps that are lost make it rougher
 
     @cached_property
     def shape_key(self) -> str:
@@ -147,7 +149,7 @@ class Skin:
 
     @cached_property
     def key(self) -> str:
-        h = hashlib.sha256((self.shape_key + self.text).encode())
+        h = hashlib.sha256((self.shape_key + self.text + (f"finer {self.finer}" if self.finer > 1 else "")).encode())
         for f in sorted(set(re.findall(r"""["']([^"'\n]+\.pat)["']""", self.text))):                 # the textures that it lays on
             try:
                 h.update((self.file.parent / f).read_bytes())
@@ -278,19 +280,43 @@ class Skin:
             raise SkinError(e.diagnostics, f"stuff {self.name}: ") from None
 
     def evaluate(self, size: int | None = None, device=None):
-        """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
+        """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there, and those of patina.model.surface.PLACES."""
+        from patina.model.surface import PLACES
         from patina.tex.atlas import evaluate_asset
 
-        size = min(size or self.pixels, self.pixels)
+        want = min(size or self.pixels, self.pixels)
+        size = min(want * self.finer, LARGEST)
         m = self.measured(size, device)
         state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=self.layout, mesh=self.layout.mesh, size=size, maps=m, ao=SimpleNamespace(ao=m["ao"]), edges=m if "edge_convex" in m else None)
-        more = ["coat"] if "coat" in self.ir["names"] else []
+        more = [k for k in ("coat", *PLACES) if k in self.ir["names"]]
         r = evaluate_asset(state, size, device=device, outputs=[*CHANNELS, *more])
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
             r.warnings = [w for w in r.warnings if w.get("code") != "W210"]
         if size > 1024:
             self.maps.clear()                            # a gigabyte at the largest size, for each stuff
+        if size > want:
+            r.fields = shrunk(r.fields, size // want)
         return r
+
+
+def shrunk(F: dict, k: int) -> dict:
+    """The fields of a material at 1/k of the size, as the mips of an export are made (patina/tex/wgsl/lib/surface.wgsl): what the normals lose becomes roughness."""
+    from patina.tex.reference.surface import box_down, shrink
+
+    n = len(F["roughness"])
+    out, step = {a: [] for a in F}, 256 * k                                                          # in strips: all at once would take gigabytes
+    for y in range(0, n, step):
+        part = {a: np.asarray(v[y:y + step], np.float32) for a, v in F.items()}
+        s = shrink({a: part[a] for a in ("albedo", "normal", "roughness", "metallic")}, k)
+        for a, v in part.items():
+            if a in s:
+                b = s[a]
+                if v.ndim == 3 and b.shape[2] < v.shape[2]:
+                    b = np.concatenate([b, box_down(v[..., b.shape[2]:], k)], 2)
+            else:
+                b = box_down(v, k)
+            out[a].append(b.astype(np.float32))
+    return {a: np.concatenate(v) for a, v in out.items()}
 
 
 _last: list = []

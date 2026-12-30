@@ -12,9 +12,9 @@ _RES = ("the harness's smooth test fields are no positions (they swing 0.9 units
     inputs={"position": Vec3},
     outputs={"out": Gray}, default_output="out",
     params={
-        "scale": Float(0.01, 1000.0, default=4.0,
+        "scale": Float(0.01, 40000.0, default=4.0,
                        doc="cycles per metre of the largest octave: 2-4 for blotches the size of a "
-                           "crate side, 20-50 for grain"),
+                           "crate side, 20-50 for grain, 5000-20000 for that of blasted metal and moulded plastic (0.2 to 0.05 mm)"),
         "octaves": Int(1, 10, default=5,
                        doc="number of layers, each with twice the frequency of the last; octaves "
                            "finer than the atlas texels fade out"),

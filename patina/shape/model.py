@@ -57,8 +57,12 @@ class Model:
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
-              worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0) -> str:
-        self.stuffs[name] = stuff(name, colour, rough, metal, coat, clear, glow, picture, size, two_sided, worn, dirt, dust, rust, under, skin, pixel, seed, base=here())
+              worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, finer: int = 1,
+              diffuse_rough: float | None = None, specular: float | None = None, specular_colour=None, ior: float | None = None,
+              anisotropy: float | None = None, anisotropy_turn: float | None = None, coat_rough: float | None = None, coat_colour=None, coat_ior: float | None = None, coat_darkening: float | None = None,
+              fuzz: float | None = None, fuzz_colour=None, fuzz_rough: float | None = None, film: float | None = None, film_thick: float | None = None, film_ior: float | None = None) -> str:
+        self.stuffs[name] = stuff(name, colour, rough, metal, coat, clear, glow, picture, size, two_sided, worn, dirt, dust, rust, under, skin, pixel, seed, finer, diffuse_rough, specular, specular_colour, ior, anisotropy, anisotropy_turn, coat_rough,
+                                  coat_colour, coat_ior, coat_darkening, fuzz, fuzz_colour, fuzz_rough, film, film_thick, film_ior, base=here())
         return name
 
     def wear(self, worn: float = 0.4, dirt: float | None = None, dust: float | None = None, rust: float = 0.0, seed: int = 0, pixel: float | None = None) -> None:
@@ -190,7 +194,7 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
             N, T = cat(lambda n: n.N), np.concatenate([n.T + o for (_, n), o in zip(l, first)])
             edge = float(np.clip(0.011 * big, 0.002, 0.014))
             text, file = skin_text(k, look, edge * 0.8, big)
-            skin = Skin(s, text, file, P, N, T, named, whole, shaded, edge, k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)))
+            skin = Skin(s, text, file, P, N, T, named, whole, shaded, edge, k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)), finer=k.wear.finer)
             skin.ir                                      # says what is wrong with the recipe
             if skins:
                 lay = skin.layout

@@ -22,6 +22,7 @@ from patina.export.asset import AssetExportResult, check_lods, no_library, place
 from patina.mesh import lean
 from patina.model.build import Model, brought, recipe
 from patina.model.looks import Look
+from patina.model.surface import PLACES, places as places_, to_gltf, to_remix
 from patina.usd import mesh as M
 from patina.usd.profiles import get_profile
 
@@ -74,17 +75,19 @@ def _asset_usda(name: str, prims: list[str], prof, comment: str) -> str:
 
 
 def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Group], source: str, extras: dict | None = None) -> int:
-    """pictures: per mesh {"albedo", "normal", "orm", "coat"} as PNG bytes, or as names of files beside this one; "normal" is missing where it cannot be right."""
+    """pictures: per mesh {"albedo", "normal", "orm", "coat"} as PNG bytes, or as names of files beside this one, of a stuff with a Surface also its extensions as "surface"; "normal" is missing where it cannot be right."""
     g = G.Glb(extras={"source": source, **(extras or {})})
     for m, pic in zip(model.meshes, pictures):
         k, more, mat = m.about, {}, {"name": m.name, "doubleSided": m.about.two_sided}
         if "normal" in pic:
             mat["normalTexture"] = g.image(pic["normal"])
         pbr = mat["pbrMetallicRoughness"] = {"baseColorTexture": g.image(pic["albedo"]), "metallicRoughnessTexture": g.image(pic["orm"]), "metallicFactor": 1.0, "roughnessFactor": 1.0}
-        if k.coat:
+        if k.surface is not None:
+            more |= {n: {a: g.image(pic[v]) if isinstance(v, str) else v for a, v in e.items()} for n, e in pic["surface"].items()}
+        elif k.coat:
             more["KHR_materials_clearcoat"] = {"clearcoatFactor": k.coat, "clearcoatRoughnessFactor": 0.03, **({"clearcoatTexture": g.image(pic["coat"])} if "coat" in pic else {})}
         if k.clear:
-            more |= {"KHR_materials_transmission": {"transmissionFactor": 1.0}, "KHR_materials_ior": {"ior": 1.5}}
+            more = {"KHR_materials_transmission": {"transmissionFactor": 1.0}, "KHR_materials_ior": {"ior": 1.5}, **more}
             pbr |= {"baseColorFactor": [*_light_through(k), 1.0], "metallicFactor": 0.0}
             if k.plain:                                  # the colour is that of the light that comes through
                 del pbr["baseColorTexture"]
@@ -100,6 +103,12 @@ def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Gr
         for name, M in x.places or [(x.name, None)]:
             g.node(name, n, M)
     return g.save(path)
+
+
+def _evaluated(ev, m, px: int):
+    ir = recipe(m)
+    more = places_(ir["names"]) if m.about.surface is not None else []
+    return ev.evaluate(ir, size=(px, px), outputs=[*ir["outputs"], *more] if more else None)
 
 
 def _prims(model: Model) -> list[S.Prim]:
@@ -157,14 +166,20 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             px = len(F["albedo"])
         elif k.plain:
             px = min(size, PLAIN)
-        res = SimpleNamespace(fields={"emissive": np.zeros((px, px, 4)), **F}, warnings=[], material=None) if k.brought and m.skin is None else m.skin.evaluate(px, device) if m.skin is not None else ev.evaluate(recipe(m), size=(px, px))
+        res = SimpleNamespace(fields={"emissive": np.zeros((px, px, 4)), **F}, warnings=[], material=None) if k.brought and m.skin is None else m.skin.evaluate(px, device) if m.skin is not None else _evaluated(ev, m, px)
         warnings += list(res.warnings)
         F, mat = {k_: np.asarray(v, np.float32) for k_, v in res.fields.items()}, dict(res.material or {})
         if m.skin is not None:
             F["emissive"] = np.zeros((px, px, 4), np.float32)
-        coat = k.coat * F.pop("coat", np.float32(1))
-        Q = F if not k.coat else {**F, "roughness": F["roughness"] * (1 - coat) + np.minimum(F["roughness"], COAT) * coat}                              # Remix has no clear coat: the paint itself is as glossy
-        mo = write_maps(ev.device, Q, mat, px, out, own, "remix", "octa", height=st["displacement"] and not k.plain and not k.clear and m.skin is None)
+        places = {n: F.pop(n) for n in ("coat", *PLACES) if n in F}
+        coat, inputs, more, lost = k.coat * places.get("coat", np.float32(1)), None, {}, []
+        if k.surface is not None and k.clear and (n := set(k.surface.changed()) - {"specular_ior"}):
+            lost = [f"Remix's glass has no {', '.join(sorted(n))}"]
+        if k.surface is not None and not k.clear:
+            rough, inputs, more, lost = to_remix(k, F["roughness"].reshape(px, px), places)
+        Q = {**F, "roughness": np.float32(rough)} if inputs is not None else F if not k.coat else {**F, "roughness": F["roughness"] * (1 - coat) + np.minimum(F["roughness"], COAT) * coat}                              # Remix has no clear coat: the paint itself is as glossy
+        mo = write_maps(ev.device, Q, mat, px, out, own, "remix", "octa", height=st["displacement"] and not k.plain and not k.clear and m.skin is None, more=more)
+        warnings += [_warn("W619", f"{own}: {x}", "the sheet and the GLB show it as it was asked for") for x in lost]
         warnings += mo.warnings
         files += mo.files
         textures = {f.channel: f"./textures/{f.path.name}" for f in mo.files if f.kind == "dds"}
@@ -173,7 +188,7 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             mo.emissive_intensity = 1.0
         glow = mo.emissive_intensity if mo.emissive_intensity is None else mo.emissive_intensity * (k.glow or 1.0)
         mats.append(U.RemixMaterial(own, textures if not (k.clear and k.plain) else {}, U.ENCODING["octa"], mo.displace_in, glow, comment, k.through,
-                                    (_light_through(k), 1.5, GLASS * prof.units_per_metre, k.two_sided) if k.clear else None))
+                                    (_light_through(k), k.surface.specular_ior if k.surface else 1.5, GLASS * prof.units_per_metre, k.two_sided) if k.clear else None, inputs))
         if glb:
             n = F["normal"].reshape(px, px, -1)[..., :3]
             if m.skin is None:                           # it repeats: its frame is that of the UVs in every program, only y points up in glTF
@@ -185,12 +200,16 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
                 n = frames.to_mikk(n, rasterize(m.skin.layout.mesh, px, ev.device)["triangle_id"], p.P, p.N, np.stack([p.UV[:, 0], 1 - p.UV[:, 1]], 1), p.T, p.G)
             else:
                 n = None
-            rough = np.round(np.clip(F["roughness"].reshape(px, px), 0, 1) * 255).astype(np.uint8) if k.coat else mo.packed["roughness"].levels[0].reshape(px, px)
+            rough, extra, pics = to_gltf(k, F["roughness"].reshape(px, px), places) if k.surface is not None else (F["roughness"].reshape(px, px), {}, {})
+            eight = lambda a: np.round(np.clip(a, 0, 1) * 255).astype(np.uint8)  # noqa: E731
+            rough = eight(rough) if k.coat or k.surface is not None else mo.packed["roughness"].levels[0].reshape(px, px)
             orm = np.stack([np.full((px, px), 255, np.uint8), rough, mo.packed["metallic"].levels[0].reshape(px, px)], 2)
             pictures.append({"albedo": G.png_bytes(mo.packed["albedo"].levels[0][..., :3]), "orm": G.png_bytes(orm), **({} if n is None else {"normal": G.png_bytes(frames.eight(n))})})
             if k.brought and "emissive" in mo.packed:
                 pictures[-1]["emissive"] = G.png_bytes(mo.packed["emissive"].levels[0][..., :3])
-            if k.coat and np.ndim(coat):
+            if k.surface is not None:
+                pictures[-1] |= {"surface": extra, **{n: G.png_bytes(eight(a)) for n, a in pics.items()}}
+            elif k.coat and np.ndim(coat):
                 pictures[-1]["coat"] = G.png_bytes(np.repeat(np.round(np.clip(coat.reshape(px, px, 1) / k.coat, 0, 1) * 255).astype(np.uint8), 3, 2))
         prims.append(own)
     placeholder = None
@@ -214,10 +233,12 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
         if lods:
             beside = []
             for own, pic in zip(prims, pictures):
-                beside.append({k: f"png/{own}_{k if k != 'normal' else 'normal_gltf'}.png" for k in pic})
+                beside.append({k: f"png/{own}_{k if k != 'normal' else 'normal_gltf'}.png" for k in pic if k != "surface"})
                 for k, f in beside[-1].items():
                     if k != "albedo":                    # that one is there already
                         files.append(ExportedFile(out / f, (out / f).write_bytes(pic[k]), "png", k))
+                if "surface" in pic:
+                    beside[-1]["surface"] = pic["surface"]
             far = write_levels(out, name, groups, lods, lambda p, l, x: _write_glb(p, model, beside, l.groups, source, x), files, warnings)
     parts = _parts(model, prims, groups, left)
     s = {**st, "size": size, "name": name, "mesh_hash": st["replaces"] or placeholder, "placeholder_hash": placeholder, "units_per_metre": prof.units_per_metre, "up_axis": prof.up_axis,

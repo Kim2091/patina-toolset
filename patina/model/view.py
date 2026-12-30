@@ -10,10 +10,12 @@ import math
 import struct
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
 from patina.model.build import Model, picture_key, pictures
+from patina.model.surface import table as surface_table
 
 FRAMES, SKIES = 40, 3                                    # frames of a finished picture; sky lights in each beside the sun
 SUN = (-52.0, 42.0)                                      # where it stands: degrees round from the front (-y), to the left; degrees above the ground
@@ -34,9 +36,15 @@ class Shot:
     bright: float = 0.0                                  # of the picture, in stops
     box: tuple | None = None                             # (lowest, highest corner) to frame instead of the model's own: two versions seen from the same place
     title: str = ""
+    eye: tuple[float, float, float] | None = None        # looks from here (metres) at `at`; yaw, pitch and zoom then say nothing
+    studio: bool = False                                 # a dark room with large soft lights in place of sun and sky: what dull metal, lacquer and rubber are like shows in what they mirror
+    turn: float | None = None                            # degrees that its lights are turned round the thing; None: they go along with the one who looks
 
 
 TAN = math.tan(math.radians(15))                         # half the height of what is seen, one metre away
+
+
+BOXES = (((-0.62, -0.50, 0.60), (0.55, 0.38), 5.0), ((0.93, -0.30, 0.22), (0.10, 0.70), 6.0), ((0.05, 0.10, 0.99), (0.60, 0.25), 2.5), ((0.35, 0.88, 0.32), (0.45, 0.12), 6.0))       # the lights of the studio: where, half its width and height one metre away, how bright
 
 
 def _out(shot: Shot) -> np.ndarray:
@@ -47,6 +55,8 @@ def _out(shot: Shot) -> np.ndarray:
 def distance(lo, hi, shot: Shot, width: int, height: int) -> float:
     """How far the eye is away: at zoom 1 all corners of the box lo..hi fit into the picture."""
     lo, hi, out = np.asarray(lo, float), np.asarray(hi, float), _out(shot)
+    if shot.eye is not None:
+        return max(float(np.linalg.norm(np.asarray(shot.eye, float) - ((lo + hi) / 2 if shot.at is None else shot.at))), 1e-3)
     x = np.array([math.cos(math.radians(shot.yaw)), math.sin(math.radians(shot.yaw)), 0.0])
     y, bottom = np.cross(out, x), max(lo[2], 0.0) if shot.ground else lo[2]
     C = np.array([[a, b, c] for a in (lo[0], hi[0]) for b in (lo[1], hi[1]) for c in (bottom, hi[2])]) - (lo + hi) / 2
@@ -61,6 +71,18 @@ def _halton(i: int, b: int) -> float:
         r += f * (i % b)
         i //= b
     return r
+
+
+def _on_box(k: int, a: float, b: float, turn: float):
+    """(direction to a place on a light of the studio, its light x solid angle)"""
+    to, half, light = BOXES[k]
+    to = _unit(np.array(to))
+    x = _unit(np.array([-to[1], to[0], 0.0]))
+    q = np.array([2 * a - 1, 2 * b - 1])
+    d = to + x * q[0] * half[0] + np.cross(to, x) * q[1] * half[1]
+    size = 4 * half[0] * half[1] / np.linalg.norm(d) ** 3 * light * (1 - 0.225 * (q @ q))
+    d, c, s = _unit(d), math.cos(turn), math.sin(turn)
+    return np.array([c * d[0] - s * d[1], s * d[0] + c * d[1], d[2]]), [size, size, size, 0.0]
 
 
 def _unit(v):
@@ -101,19 +123,22 @@ class View:
     def __init__(self, device):
         import wgpu
 
-        self.device, self.skins = device, {}
+        self.device, self.skins, self._full = device, {}, None
         d = device
-        mod = d.create_shader_module(label="patina-model-view", code=Path(__file__).with_name("view.wgsl").read_text(encoding="utf-8"))
+        code = Path(__file__).with_name("view.wgsl").read_text(encoding="utf-8")
+        mod = d.create_shader_module(label="patina-model-view", code=code)
         S, tex = wgpu.ShaderStage, lambda b, s, kind="float": {"binding": b, "visibility": s, "texture": {"sample_type": kind, "view_dimension": "2d"}}  # noqa: E731
         ub = lambda b, s: {"binding": b, "visibility": s, "buffer": {"type": "uniform"}}  # noqa: E731
         st = lambda b, ro=True: {"binding": b, "visibility": S.COMPUTE, "buffer": {"type": "read-only-storage" if ro else "storage"}}  # noqa: E731
         self.l_cam = d.create_bind_group_layout(entries=[ub(0, S.VERTEX | S.FRAGMENT)])
         self.l_light = d.create_bind_group_layout(entries=[ub(1, S.VERTEX)])
         self.l_look = d.create_bind_group_layout(entries=[ub(0, S.FRAGMENT), tex(1, S.FRAGMENT), tex(2, S.FRAGMENT), {"binding": 3, "visibility": S.FRAGMENT, "sampler": {"type": "filtering"}}, tex(4, S.FRAGMENT)])
-        self.l_shade = d.create_bind_group_layout(entries=[
+        shade = [
             ub(0, S.COMPUTE), tex(2, S.COMPUTE, "unfilterable-float"), tex(3, S.COMPUTE, "unfilterable-float"), tex(4, S.COMPUTE, "unfilterable-float"),
             {"binding": 5, "visibility": S.COMPUTE, "texture": {"sample_type": "depth", "view_dimension": "2d-array"}},
-            {"binding": 6, "visibility": S.COMPUTE, "sampler": {"type": "comparison"}}, st(7), st(8), st(9, False), st(10, False)])
+            {"binding": 6, "visibility": S.COMPUTE, "sampler": {"type": "comparison"}}, st(7), st(8), st(9, False), st(10, False)]
+        self.l_shade = d.create_bind_group_layout(entries=shade)
+        self._more = code, [*shade, st(11), st(12), *(tex(b, S.COMPUTE, "unfilterable-float") for b in (13, 14, 15))]
         place = {"array_stride": 12, "step_mode": "vertex", "attributes": [{"format": "float32x3", "offset": 0, "shader_location": 0}]}
         rest = {"array_stride": 24, "step_mode": "vertex", "attributes": [{"format": "float32x3", "offset": 0, "shader_location": 1}, {"format": "float32x2", "offset": 12, "shader_location": 2},
                                                                          {"format": "unorm8x4", "offset": 20, "shader_location": 3}]}
@@ -130,9 +155,31 @@ class View:
             depth_stencil={"format": "depth32float", "depth_write_enabled": False, "depth_compare": "less-equal"}, multisample={"count": 1},
             fragment={"module": mod, "entry_point": "fs_wire", "targets": [{"format": "rgba32float"}, {"format": "rgba16float"}, {"format": "rgba16float"}]})
         self.p_shade, self.p_show = (d.create_compute_pipeline(layout=layout(self.l_shade), compute={"module": mod, "entry_point": e}) for e in ("shade", "show"))
+        self._corners = [place, rest]
         self.repeat = d.create_sampler(mag_filter="linear", min_filter="linear", mipmap_filter="linear", address_mode_u="repeat", address_mode_v="repeat", max_anisotropy=8)
         self.whole = self.texture(np.ones((1, 1, 1)), "r8unorm")
         self.compare = d.create_sampler(mag_filter="linear", min_filter="linear", compare="less-equal")
+
+    @property
+    def full(self) -> SimpleNamespace:
+        """What stuffs with a Surface take in addition (view_surface.wgsl): made when there is one."""
+        if self._full is None:
+            import wgpu
+
+            from patina.preview import openpbr
+
+            d, (code, entries), table = self.device, self._more, openpbr.table()
+            code = openpbr.source() + code.replace("//+ ", "") + Path(__file__).with_name("view_surface.wgsl").read_text(encoding="utf-8")
+            mod, l_shade = d.create_shader_module(label="patina-model-surface", code=code), d.create_bind_group_layout(entries=entries)
+            layout = lambda *g: d.create_pipeline_layout(bind_group_layouts=list(g))  # noqa: E731
+            p_more = d.create_render_pipeline(
+                layout=layout(self.l_cam, self.l_look), vertex={"module": mod, "entry_point": "vs_main", "buffers": self._corners}, primitive={"topology": "triangle-list", "cull_mode": "none"},
+                depth_stencil={"format": "depth32float", "depth_write_enabled": True, "depth_compare": "less"}, multisample={"count": 1},
+                fragment={"module": mod, "entry_point": "fs_more", "targets": [{"format": "rgba16float"}] * 2})
+            t = d.create_texture(size=(table.shape[1], table.shape[0], 1), format="rgba32float", usage=wgpu.TextureUsage.TEXTURE_BINDING | wgpu.TextureUsage.COPY_DST)
+            d.queue.write_texture({"texture": t}, np.ascontiguousarray(table), {"offset": 0, "bytes_per_row": 16 * table.shape[1]}, (table.shape[1], table.shape[0], 1))
+            self._full = SimpleNamespace(l_shade=l_shade, p_more=p_more, table=t, p_shade=d.create_compute_pipeline(layout=layout(l_shade), compute={"module": mod, "entry_point": "shade"}))
+        return self._full
 
     def texture(self, a: np.ndarray, fmt: str):
         """a (h, w, 4) linear, or (h, w, 1) for r8unorm; with all smaller sizes."""
@@ -157,7 +204,7 @@ class View:
 
     def skin(self, mesh, size: int) -> list:
         """The textures of a mesh on the card, kept for the next model that has the same."""
-        key = picture_key(mesh, size)
+        key = (*picture_key(mesh, size), mesh.about.surface is not None)
         if key not in self.skins:
             f = pictures(mesh, size, self.device)
             one = lambda k: f[k].reshape(*f["albedo"].shape[:2], 1)  # noqa: E731
@@ -165,9 +212,14 @@ class View:
                 self.skins.pop(next(iter(self.skins)))   # not destroyed: a model that is still drawn holds on to it
             self.skins[key] = [self.texture(np.concatenate([f["albedo"][..., :3], one("metallic")], 2), "rgba8unorm-srgb"),
                                self.texture(np.concatenate([f["normal"][..., :3], one("roughness")], 2), "rgba16float"),
-                               self.texture(f["emissive"], "rgba8unorm-srgb") if "emissive" in f else self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole]
+                               self.texture(f["emissive"], "rgba8unorm-srgb") if "emissive" in f else self.shares(f) if key[-1] else self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole]
         self.skins[key] = self.skins.pop(key)            # used last
         return self.skins[key]
+
+    def shares(self, f: dict):
+        """Coat, anisotropy and specular weight as the recipe says them for every place."""
+        one = lambda k: np.asarray(f.get(k, 1.0), np.float32) * np.ones(f["albedo"].shape[:2], np.float32)  # noqa: E731
+        return self.texture(np.stack([one("coat") * one("coat_weight"), one("specular_roughness_anisotropy"), one("specular_weight"), one("")], 2), "rgba16float")
 
 
 class Loaded:
@@ -181,6 +233,7 @@ class Loaded:
         self.view, self.model, self.draws, self.keep = view, model, [], []
         buf = lambda a, use: d.create_buffer_with_data(data=np.ascontiguousarray(a).tobytes(), usage=use)  # noqa: E731
         through = []
+        self.described = not plain and any(m.about.surface is not None for m in model.meshes)
         for i, m in enumerate(model.meshes):
             rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
             rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
@@ -192,13 +245,14 @@ class Loaded:
             k = m.about
             shines = bool(k.maps and "emissive" in k.maps and not plain)
             solid = 1 - k.clear if k.clear and not plain else 1.0
-            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, 0, 0, 0], np.float32).tobytes(), U.UNIFORM)
+            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, math.radians(k.surface.geometry_tangent) if k.surface else 0, k.surface is not None and not plain, 0], np.float32).tobytes(), U.UNIFORM)
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
                                                                     {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()}])
             self.draws.append((buf(m.P, U.VERTEX), buf(rest, U.VERTEX), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
             self.keep.append(mine)
             through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1 / solid, k.glow, float(shines)])
         self.looks = buf(np.array(through, np.float32), U.STORAGE)
+        self.full = [buf(a, U.STORAGE) for a in surface_table([m.about for m in model.meshes])]
         self.lines = None
         self.lo, self.hi = model.lo.astype(float), model.hi.astype(float)
         self.middle, self.radius = (self.lo + self.hi) / 2, max(1e-3, float(np.linalg.norm(self.hi - self.lo)) / 2)
@@ -218,7 +272,7 @@ class Loaded:
         for p, r, t, *_ in self.draws:
             for b in (p, r, t):
                 b.destroy()
-        for x in (*self.keep, self.looks, *(b for b, _ in self.lines or [])):
+        for x in (*self.keep, *self.full, self.looks, *(b for b, _ in self.lines or [])):
             x.destroy()
 
 
@@ -242,22 +296,34 @@ class Drawing:
         whole = lambda b: {"buffer": b, "offset": 0, "size": b.size}  # noqa: E731
         self.g_cam = d.create_bind_group(layout=view.l_cam, entries=[{"binding": 0, "resource": whole(self.cam)}])
         self.g_light = [d.create_bind_group(layout=view.l_light, entries=[{"binding": 1, "resource": whole(b)}]) for b in self.light]
-        self.whole, self.frame, self.model = whole, 0, None
+        self.whole, self.frame, self.model, self.g2 = whole, 0, None, []
+        self._texture = tex
 
     def aim(self, model: Loaded, shot: Shot) -> None:
         """Starts the picture anew."""
         self.model, self.shot, self.frame = model, shot, 0
         v = self.view
-        self.group = v.device.create_bind_group(layout=v.l_shade, entries=[
+        full = model.described or shot.studio and not (shot.clay or shot.stripes)
+        if full and not self.g2:
+            self.g2 = [self._texture("rgba16float"), self._texture("rgba16float")]
+        entries = [
             {"binding": 0, "resource": self.whole(self.cam)}, *({"binding": 2 + i, "resource": t.create_view()} for i, t in enumerate(self.g)),
             {"binding": 5, "resource": self.shadows.create_view(dimension="2d-array")}, {"binding": 6, "resource": v.compare}, {"binding": 7, "resource": self.whole(self.all)},
-            {"binding": 8, "resource": self.whole(model.looks)}, {"binding": 9, "resource": self.whole(self.sum)}, {"binding": 10, "resource": self.whole(self.shown)}])
+            {"binding": 8, "resource": self.whole(model.looks)}, {"binding": 9, "resource": self.whole(self.sum)}, {"binding": 10, "resource": self.whole(self.shown)}]
+        self.group, self.group_full = v.device.create_bind_group(layout=v.l_shade, entries=entries), None
+        if full:
+            self.group_full = v.device.create_bind_group(layout=v.full.l_shade, entries=[
+                *entries, *({"binding": 11 + i, "resource": self.whole(b)} for i, b in enumerate(model.full)), *({"binding": 13 + i, "resource": t.create_view()} for i, t in enumerate((*self.g2, v.full.table)))])
         v.device.queue.write_buffer(self.sum, 0, bytes(self.sum.size))
         self.tan, out = TAN, _out(shot)
         lo, hi = (np.asarray(x, float) for x in shot.box or (model.lo, model.hi))
         self.to = (lo + hi) / 2 if shot.at is None else np.asarray(shot.at, float)
         self.far = distance(lo, hi, shot, self.w, self.h)
         self.eye = self.to + out * self.far
+        if shot.eye is not None:
+            self.eye = np.asarray(shot.eye, float)
+        d = self.eye - self.to
+        self.turn = math.atan2(d[0], -d[1]) if shot.turn is None else math.radians(shot.turn)      # of the lights of the studio
         self.span = self.far * self.tan * max(1.0, self.w / self.h)                                # half of what can be seen at the place looked at
 
     def _camera(self, jitter) -> np.ndarray:
@@ -278,7 +344,9 @@ class Drawing:
             size, mid = (self.span * 1.5, self.to) if close else (m.radius * 1.02, m.middle)
             back, all_ = m.radius * 2 + np.linalg.norm(mid - m.middle) + size, []
             for k in range(self.lights):
-                if k == 0:                                                                          # a point on the sun
+                if self.shot.studio:                                                                # a place on each soft light
+                    to, colour = _on_box(k, r[2 + k % 3] if k else r[2], _halton(i, 13 + 4 * (k % 2)), self.turn)
+                elif k == 0:                                                                        # a point on the sun
                     s, t = np.cross(sun, [0, 0, 1.0]), 2 * math.pi * r[2]
                     s = _unit(s)
                     to, colour = _unit(sun + 0.018 * math.sqrt(r[3]) * (s * math.cos(t) + np.cross(sun, s) * math.sin(t))), [*SUN_COLOUR, 1.0]
@@ -298,7 +366,7 @@ class Drawing:
             M = self._camera((r[0] - 0.5, r[1] - 0.5))
             ground = self.shot.ground and self.eye[2] > 0
             self._uniform = _flat(M) + _flat(np.linalg.inv(M)) + struct.pack("4f", *self.eye, 0) + struct.pack("4f", self.w, self.h, 0.0, float(ground)) \
-                + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, 0, 0)
+                + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, float(self.shot.studio), self.turn)
             d.queue.write_buffer(self.cam, 0, self._uniform)
             enc = d.create_command_encoder()
             for view_, g in zip(self.layers, self.g_light):
@@ -331,13 +399,27 @@ class Drawing:
                     p.set_index_buffer(edges, "uint32")
                     p.draw_indexed(n)
             p.end()
-            self._run(enc, v.p_shade)
+            if self.group_full is None:
+                self._run(enc, v.p_shade)
+            else:
+                p = enc.begin_render_pass(color_attachments=[{"view": t.create_view(), "clear_value": (0, 0, 0, 0), "load_op": "clear", "store_op": "store"} for t in self.g2],
+                                          depth_stencil_attachment={"view": self.depth.create_view(), "depth_clear_value": 1.0, "depth_load_op": "clear", "depth_store_op": "discard"})
+                p.set_pipeline(v.full.p_more)
+                p.set_bind_group(0, self.g_cam)
+                for place, rest, tri, n, look, _ in m.draws:
+                    p.set_bind_group(1, look)
+                    p.set_vertex_buffer(0, place)
+                    p.set_vertex_buffer(1, rest)
+                    p.set_index_buffer(tri, "uint32")
+                    p.draw_indexed(n)
+                p.end()
+                self._run(enc, v.full.p_shade, self.group_full)
             d.queue.submit([enc.finish()])
 
-    def _run(self, enc, pipe) -> None:
+    def _run(self, enc, pipe, group=None) -> None:
         p = enc.begin_compute_pass()
         p.set_pipeline(pipe)
-        p.set_bind_group(0, self.group)
+        p.set_bind_group(0, group or self.group)
         p.dispatch_workgroups((self.w + 7) // 8, (self.h + 7) // 8)
         p.end()
 
@@ -349,7 +431,7 @@ class Drawing:
         return np.frombuffer(d.queue.read_buffer(self.shown), np.uint8).reshape(self.h, self.w, 4)[..., :3].copy()
 
     def close(self) -> None:
-        for x in (*self.g, self.depth, self.shadows, self.sum, self.shown, self.cam, self.all, *self.light):
+        for x in (*self.g, *self.g2, self.depth, self.shadows, self.sum, self.shown, self.cam, self.all, *self.light):
             x.destroy()
 
 
