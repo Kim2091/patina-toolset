@@ -199,6 +199,27 @@ def test_the_closed_pieces_of_one_part_are_joined_at_the_end_by_themselves():
     assert abs(volume(solid) - whole) < 2e-3 * abs(whole)                                # nothing lost, nothing twice
 
 
+def test_open_pieces_that_stand_in_another_are_joined_and_hollow_things_stay_open():
+    from patina.shape import Model, bolt, rect
+
+    slab, pad = box(.12, .08, .02, .003), plate(rect(.05, .05), .006, back="open")
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    m = Model()
+    m.add("a", slab.of("chrome") + pad.move(z=top - .001).of("brass") + bolt(.012).move(z=top + .004))         # a screw on a pad on a slab, neither with an underside
+    m.add("hood", plate(rect(.1, .1), .04, back="open").of("chrome") + bolt(.012).move(z=.039))                  # a sheet with its open side down, and a screw in its lid
+    m.tidy()
+    p = m.parts[0].part
+    assert _said(p) == [] and not open_borders(p) and {n.stuff for n in p.nets} == {"chrome", "brass", "dark_steel"}
+    p = m.parts[1].part                                                                                          # joined, and as open below as it was
+    assert _said(p) == [] and abs(open_borders(p) - .4) < .02 and {n.stuff for n in p.nets} == {"chrome", "dark_steel"}
+    cup = plate(rect(.1, .1), .04, back="open").of("chrome")
+    m = Model()
+    m.add("cup", cup + box(.12, .01, .01).move(z=.02))                                                           # a bar through a hollow thing: seen from below, so it stays whole
+    m.tidy()
+    P = np.concatenate([n.P for n in m.parts[0].part.nets])
+    assert len(_said(m.parts[0].part)) == 1 and (np.abs(P[:, 0]) > .059).sum() >= 8
+
+
 def test_what_is_added_under_one_name_becomes_one_part():
     from patina.shape import Model
 

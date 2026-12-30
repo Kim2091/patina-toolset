@@ -16,7 +16,7 @@ import numpy as np
 from patina.shape import lines as L
 from patina.shape.ground import _closest
 from patina.shape.kept import kept
-from patina.shape.net import WELD, Part, ShapeError, cross, dot, long, unit, welded
+from patina.shape.net import WELD, Net, Part, ShapeError, cross, dot, long, unit, welded
 from patina.shape.press import Work, _part
 
 COLUMNS = 11                                             # of a corner: place, direction, UV, tint
@@ -645,9 +645,124 @@ def carve(part, *tools, round: float | None = None) -> Part:  # noqa: A002
 # ------------------------------------------------------------------ one skin for each part
 
 
+def _within(V, X) -> bool:
+    """Do all places V lie inside the closed skin X (n, 3, 3)?"""
+    from patina.shape.cross import pierced
+
+    lo, hi = X.reshape(-1, 3).min(0), X.reshape(-1, 3).max(0)
+    if (V < lo).any() or (V > hi).any():
+        return False
+    way = np.array([0.3717, 0.5571, 0.7424]) * 2 * float(np.linalg.norm(hi - lo))
+    for v in V:                                          # a line to the outside goes through the skin an odd number of times
+        near = X[(X.max(1) >= v).all(1)]                 # it runs towards larger numbers only
+        if pierced(np.repeat(v[None], len(near), 0), np.repeat(v[None] + way, len(near), 0), near).sum() % 2 == 0:
+            return False
+    return True
+
+
+def _lids(P, t):
+    """The triangles (n, 3, 3) that shut the open borders of one piece, its triangles t into the places P; None when that is not simple."""
+    a, b = t.ravel(), np.roll(t, -1, 1).ravel()
+    K = int(t.max()) + 1
+    lone = ~np.isin(a.astype(np.int64) * K + b, b.astype(np.int64) * K + a)
+    a, b = a[lone], b[lone]
+    if len(np.unique(a)) < len(a) or len(np.unique(b)) < len(b) or not np.array_equal(np.sort(a), np.sort(b)):
+        return None
+    after, loops = dict(zip(a.tolist(), b.tolist())), []
+    while after:
+        k, loop = next(iter(after)), []
+        while k in after:
+            loop.append(k)
+            k = after.pop(k)
+        loops.append(np.array(loop))
+    area = [0.5 * np.cross(P[q] - P[q[0]], np.roll(P[q], -1, 0) - P[q[0]]).sum(0) for q in loops]
+    out, left = [], list(range(len(loops)))
+    while left:                                          # borders in one plane belong together: a ring has two
+        k = max(left, key=lambda q: float(np.linalg.norm(area[q])))
+        n = unit(area[k][None])[0]
+        if np.linalg.norm(n) < 0.5:
+            return None
+        flat = [q for q in left if np.abs((P[loops[q]] - P[loops[k][0]]) @ n).max() < max(1e-4, 0.05 * float(np.sqrt(np.linalg.norm(area[k]))))]
+        if k not in flat:
+            return None
+        x = unit(np.cross(n, [0, 0, 1] if abs(n[2]) < 0.9 else [1, 0, 0])[None])[0]
+        y, ids = np.cross(n, x), np.concatenate([loops[q] for q in flat])
+        T = np.asarray(_library().triangulate([np.c_[P[loops[q]] @ x, P[loops[q]] @ y] for q in flat]), int).reshape(-1, 3)
+        if len(T) != len(ids) + 2 * (len(flat) - 2):     # borders that cross, or lie beside each other
+            return None
+        out.append(P[ids[T[:, ::-1]]])
+        left = [q for q in left if q not in flat]
+    return np.concatenate(out)
+
+
+LID = "\0lid"                                            # the stuff of a lid that is taken off again
+
+
+def _shut(nets, P, T, own, lab, good, apart) -> tuple[list, list]:
+    """Lids for open pieces that stand in another one with all of their open border, as the head of a screw without its underside: [(net, places (n, 3, 3), stays open), ...]. Joined with it, the lid is gone again.
+    The other one may be open itself, as a barrel where its rod comes out: then it gets a lid as well, only for the joining. Of these: [(a triangle of the body, a triangle of each piece that stands in it), ...]."""
+    from patina.shape.cross import closed, crossings
+
+    clear = np.isin(own, [j for j, n in enumerate(nets) if n.stuff in apart])
+    whole, X, t = closed(P, T, lab), P[T], welded(P)[T]
+    at = np.zeros((int(t.max()) + 1, 3))
+    at[t.ravel()] = X.reshape(-1, 3)
+    hits = np.unique(crossings(X[~clear], lab[~clear])[:, :2].astype(int), axis=0)
+    beside: dict[int, set] = {}
+    for a, b in hits.tolist():
+        beside.setdefault(a, set()).add(b)
+        beside.setdefault(b, set()).add(a)
+    todo = {k: None for k in beside if not whole[k]}
+    order = np.argsort(lab, kind="stable")
+    ends = np.searchsorted(lab[order], np.arange(len(whole) + 1))
+    of = lambda k: order[ends[k]:ends[k + 1]]  # noqa: E731
+    skin, edge, out, held = {k: X[of(k)] for k in beside if good[k]}, {}, [], []
+    for _ in range(3):                                   # a screw on a plate on the hull: first the plate, then the screw
+        now = []
+        for k in list(todo):
+            if todo[k] is None:
+                todo[k] = _lids(at, t[of(k)])
+                if todo[k] is None:
+                    del todo[k]
+                    continue
+            c = todo[k].mean(1, keepdims=True)           # a little smaller: a border may lie on the other skin, as that of a gland on its rod
+            V = np.concatenate([(c + 0.95 * (todo[k] - c)).reshape(-1, 3), c[:, 0]])
+            edge[k] = V
+            if any(b in skin and _within(V, skin[b]) for b in beside[k]):
+                now.append(k)
+        for k in now:
+            lid = todo.pop(k)
+            Y = np.concatenate([X[of(k)], lid])
+            if dot(Y[:, 0] - Y[0, 0], cross(Y[:, 1] - Y[0, 0], Y[:, 2] - Y[0, 0])).sum() > 0:
+                skin[k] = Y
+                out.append((int(own[of(k)[0]]), lid, False))
+        if not now:
+            break
+    size = {k: float(np.linalg.norm(np.ptp(X[of(k)].reshape(-1, 3), axis=0))) for k in todo}
+    for k in sorted(todo, key=size.get, reverse=True):   # the large ones first: they carry the small ones
+        if k not in todo:
+            continue
+        Y = np.concatenate([X[of(k)], todo[k]])
+        if dot(Y[:, 0] - Y[0, 0], cross(Y[:, 1] - Y[0, 0], Y[:, 2] - Y[0, 0])).sum() <= 0:
+            continue
+        on = [b for b in beside[k] if b in todo and size[b] < 0.5 * size[k] and _within(edge[b], Y)]
+        if on:                                           # what goes through the lid would lose what is behind it
+            Z = [np.concatenate([X[of(b)], todo[b]]) for b in on]
+            U = np.concatenate([todo[k], *Z])
+            hit = crossings(U, np.repeat(np.arange(len(on) + 1), [len(todo[k]), *map(len, Z)]))[:, :2].astype(int)
+            on = [b for i, b in enumerate(on, 1) if not ((hit == 0).any(1) & (hit == i).any(1)).any()]
+        if on:
+            out += [(int(own[of(b)[0]]), todo[b], b == k) for b in (k, *on)]
+            held.append([int(of(b)[0]) for b in (k, *on)])
+            for b in (k, *on):
+                del todo[b]
+    return out, held
+
+
 @kept
 def one_skin(part: Part, apart: list) -> Part:
-    """A finished part whose closed pieces run into each other, with those joined: no hidden faces, no two skins that cross. Open pieces, pieces that only touch and stuffs in apart (glass) stay as they are."""
+    """A finished part whose pieces run into each other, with those joined: no hidden faces, no two skins that cross. A piece counts as closed also when its open border lies inside another one (the head of a
+    screw, a weld); what was open to see stays open. Other open pieces, pieces that only touch and stuffs in apart (glass) stay as they are."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
@@ -656,34 +771,55 @@ def one_skin(part: Part, apart: list) -> Part:
     nets = [n for n in part.nets if len(n.T)]
     if not nets:
         return part
-    first = np.cumsum([0] + [len(n.P) for n in nets])
-    P, T = np.concatenate([n.P for n in nets]), np.concatenate([n.T + o for n, o in zip(nets, first)])
-    own = np.repeat(np.arange(len(nets)), [len(n.T) for n in nets])
-    lab = pieces_of(P, T)
-    k = int(lab.max()) + 1
+
+    def read(nets):
+        first = np.cumsum([0] + [len(n.P) for n in nets])
+        P, T = np.concatenate([n.P for n in nets]), np.concatenate([n.T + o for n, o in zip(nets, first)])
+        own = np.repeat(np.arange(len(nets)), [len(n.T) for n in nets])
+        lab = pieces_of(P, T)
+        k = int(lab.max()) + 1
+        X = P[T] - P.mean(0)
+        good = closed(P, T, lab) & (np.bincount(lab, dot(X[:, 0], cross(X[:, 1], X[:, 2])), k) > 0)          # not the inner skin of something hollow either
+        good[lab[np.isin(own, [j for j, n in enumerate(nets) if n.stuff in apart])]] = False
+        return P, T, own, lab, k, good
+
+    P, T, own, lab, k, good = read(nets)
     if k == 1:
         return part
-    X = P[T] - P.mean(0)
-    good = closed(P, T, lab) & (np.bincount(lab, dot(X[:, 0], cross(X[:, 1], X[:, 2])), k) > 0)              # not the inner skin of something hollow either
-    good[lab[np.isin(own, [j for j, n in enumerate(nets) if n.stuff in apart])]] = False
+    real = len(nets)                                     # what comes after these are lids
+    held = []
+    if not good.all():
+        lids, held = _shut(nets, P, T, own, lab, good, apart)
+        for j, Y, off in lids:
+            n = nets[j]
+            nets = [*nets, Net(Y.reshape(-1, 3), np.repeat(unit(cross(Y[:, 1] - Y[:, 0], Y[:, 2] - Y[:, 0])), 3, 0), np.arange(3 * len(Y)).reshape(-1, 3),
+                               None if n.UV is None else np.zeros((3 * len(Y), 2)), LID if off else n.stuff, None if n.C is None else np.repeat(n.C[:1], 3 * len(Y), 0))]
+        if lids:
+            P, T, own, lab, k, good = read(nets)
+    held = [lab[h] for h in held]                        # the lids came last: the triangles kept their numbers
+    for h in held:
+        good[h] = False
     of = good[lab]
     hits = crossings(P[T[of]], lab[of])[:, :2].astype(int)
-    if not len(hits):
+    if not len(hits) and not held:
         return part
     group = connected_components(coo_matrix((np.ones(len(hits), bool), (hits[:, 0], hits[:, 1])), shape=(k, k)), directed=False)[1]
-    group = np.where(np.isin(group, group[hits[:, 0]]), group, -1)[lab]
+    group = np.where(np.isin(group, group[hits[:, 0]]), group, -1)
+    for i, h in enumerate(held):
+        group[h] = k + i
+    group = group[lab]
 
-    def some(which) -> Part:
-        return Part([n.only(which[own == j]) for j, n in enumerate(nets) if which[own == j].any()])
+    def some(which, lids: bool = False) -> Part:
+        return Part([n.only(which[own == j]) for j, n in enumerate(nets) if (lids or j < real) and which[own == j].any()])
 
     out = some(group < 0)
     for g in np.unique(group[group >= 0]):
-        p = some(group == g)
         try:
             names = Names()
-            out = out + _as_part(_body(p, names, "part"), names)
+            whole = _as_part(_body(some(group == g, True), names, "part"), names)
+            out = out + Part([n for n in whole.nets if n.stuff != LID])
         except ShapeError:                               # not to be joined: as it was, and patina check names it
-            out = out + p
+            out = out + some(group == g)
     return out
 
 

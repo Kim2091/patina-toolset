@@ -327,9 +327,12 @@ def through(parts: list[tuple[str, Part]], meant=(), most: int = 6) -> list[Find
     pair = np.sort(of[hits[:, :2].astype(int)], axis=1)
     out = []
     for i, j in np.unique(pair, axis=0):
-        X = hits[(pair == [i, j]).all(1), 2:5]
+        here = (pair == [i, j]).all(1)
+        X = hits[here, 2:5]
+        ends = 0 if i != j else int((~whole[np.unique(hits[here, :2].astype(int))]).sum())
         what = f"{names[i]} and {names[j]} are" if i != j else f"{names[i]}: pieces of it are"
         out.append((len(X), Finding("through", f"{what} pushed into each other near {_where(X[len(X) // 2])}",
+                                    f"{ends} of these pieces {'is' if ends == 1 else 'are'} open (a tube without an end, a plate without an underside) and the opening is not hidden: close it, or sink all of it into the other piece; then they are joined without a call" if ends else
                                     "cast, moulded or welded on: one skin with fuse(body, ring, round=0.001), words with letters(..., back=\"flat\"); an open sheet first gets thick(body, 0.002) or a lid. Bolted on: set it on the surface. A pin or a cable: a real hole, or m.goes_into(NAME) where a collar hides the place")))
     out = [f for _, f in sorted(out, key=lambda x: -x[0])]
     if len(out) > most:
