@@ -44,7 +44,9 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 `1 - thing.edge_concave.smoothstep(0, 0.001)`. The measurement is a general one, [mesh-bake.md](mesh-bake.md#edge-distance-of-any-mesh-patinameshedge_linespy).
 
 The lines `base under worn dirt dust rust chip big s` at its top (those that are there) are filled in with what `stuff()` was told (`chip`: a typical chip, `big`: the size of the thing, both metres). A value named `coat` says where the clear coat still is.
-Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, W323 says so: split the stuff, one for each component. An export makes it at most `--size` large; `--size 4096` takes 4 GB on the graphics card for each stuff, more than 9 GB of memory on the processor. Pictures use 2048 at most.
+Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, W323 says so: split the stuff, one for each component. An export makes it at most `--size` large. Large ones are made in windows of 1024 pixels, so they need time, not memory; a close-up only makes the windows that show.
+
+**The maps say where, noise only breaks up the outline.** Chips belong where `edge_convex`, `edges` and `corners` are, dirt where `hollows` are and `ao` is dark, dust where `sky` is open, runs where `drips` are. Multiply such a map by noise; noise that is added puts wear where it has no cause. In the middle of an open face only a scratch or a pinhole starts rust.
 
 ## The commands
 
@@ -52,7 +54,7 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `
 |---|---|
 | `patina shape --new FILE.py` | writes a small shape to start from |
 | `patina shape painted --new FILE.pat` | writes the recipe of a worn stuff, to change; also `bare`, `solid` |
-| `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through |
+| `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through; for worn stuffs also how well the picture is used (W322), whether it is sharp enough (W323) and whether two places share a spot of it (W324) |
 | `patina mesh FILE.py [--only PART,PART] [--budget KIND] [-o FILE.npz]` | triangles, place and building time of every part, and how good the net is; `-o`: the raw arrays |
 | `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part or a box; `--only`; `--quick`; `--width`; `--each`; `--against FILE` or `original` |
 | `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH] [--lods 1-4]` | glTF and RTX Remix files |

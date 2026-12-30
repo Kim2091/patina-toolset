@@ -51,6 +51,7 @@ DENSITY_TOLERANCE = 0.20       # W320 when an island is more than 20% off nomina
 MIN_CHECKED_TEXELS = 64.0      # islands below this UV area (texels) are not checked for W320
 MIN_RESOLUTION, MAX_RESOLUTION = 64, 8192
 XATLAS_UNITS = 1000.0          # xatlas gets millimetres: it ignores triangles under about 1.2e-7 square units, 0.12 mm2 in metres
+MOST_SHARED = 0.002           # W324 when more of the used picture belongs to two places of the surface
 LEAST_FILLED = 0.35            # W322 when the islands cover less of the picture
 SEARCH_STEPS = 14              # bisection steps for the auto density (about 0.01% of the range)
 
@@ -494,3 +495,26 @@ def island_stats(mesh: FrozenMesh, nominal: float, resolution: int) -> tuple[lis
             hint="texture detail will look larger or smaller there; usually a stretched chart",
             data={"islands": [s.id for s in off][:20], "nominal": nominal}))
     return islands, warns
+
+
+def shared(mesh, size: int = 1024) -> tuple[float, list[int]]:
+    """How much of the used picture lies in two UV islands at once (0 to 1), and which islands. Two places of the surface then get the same paint.
+
+    Looks at the middle of each pixel, so islands that only touch do not count."""
+    uv, isl = np.asarray(mesh.uv, float)[mesh.triangles] * size, np.asarray(mesh.tri_island)
+    own, twice, who = np.zeros((size, size), np.int32), 0, set()
+    lo = np.maximum(np.ceil(uv.min(1) - 0.5).astype(int), 0)
+    hi = np.minimum(np.floor(uv.max(1) - 0.5).astype(int), size - 1)
+    for t in np.flatnonzero((hi >= lo).all(1) & (isl > 0)):
+        a, (x0, y0), (x1, y1) = uv[t], lo[t], hi[t]
+        X, Y = np.arange(x0, x1 + 1) + 0.5, (np.arange(y0, y1 + 1) + 0.5)[:, None]
+        e = [(a[(i + 1) % 3, 0] - a[i, 0]) * (Y - a[i, 1]) - (a[(i + 1) % 3, 1] - a[i, 1]) * (X - a[i, 0]) for i in range(3)]
+        inside = (np.minimum(np.minimum(e[0], e[1]), e[2]) > 1e-6) | (np.maximum(np.maximum(e[0], e[1]), e[2]) < -1e-6)
+        there = own[y0:y1 + 1, x0:x1 + 1]
+        both = inside & (there > 0) & (there != isl[t])
+        if both.any():
+            twice += int(both.sum())
+            who.update(int(k) for k in np.unique(there[both]))
+            who.add(int(isl[t]))
+        there[inside & (there == 0)] = isl[t]
+    return twice / max(int((own > 0).sum()), 1), sorted(who)

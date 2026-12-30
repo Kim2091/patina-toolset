@@ -295,6 +295,11 @@ class Skin:
             out.append(_warn("W323", f"stuff {self.name}: a pixel covers {real * 1000:.2g} mm at {self.pixels} px, {self.pixel * 1000:.2g} mm were asked for; finer grain and scratches do not show"
                              + (f" ({1000 / self.layout.density_at(size):.2g} mm at the {size} px written now)" if size < self.pixels else ""),
                              "split it into several stuffs, each gets a picture of its own; or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
+        twice, who = UV.shared(self.layout.mesh)
+        if twice > UV.MOST_SHARED:
+            of = sorted({self.layout.mesh.parts[int(k)] for k in np.asarray(self.layout.mesh.tri_part)[np.isin(self.layout.mesh.tri_island, who)]})
+            out.append(_warn("W324", f"stuff {self.name}: {twice:.1%} of its picture belongs to two places of the surface, on " + ", ".join(of[:4]),
+                             "a fault of the unwrapping, please report it with the file; until then give one of the parts a stuff of its own", {"shared": round(twice, 5), "parts": of}))
         return out
 
     def _wanted(self, maps: dict, size: int) -> np.ndarray:

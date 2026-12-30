@@ -312,3 +312,17 @@ def test_an_empty_picture_is_reported(monkeypatch):
     assert not [w for w in uv.pack(m, RES).warnings if w.code == "W322"]
     monkeypatch.setattr(uv, "LEAST_FILLED", 0.99)
     assert [w.code for w in uv.pack(m, RES).warnings if w.code == "W322"] == ["W322"]
+
+
+def test_islands_on_top_of_each_other_are_found():
+    from dataclasses import replace
+
+    m = uv.pack(mesh_samples.SAMPLES["cylinder"](), RES).mesh
+    assert uv.shared(m) == (0.0, [])
+    T, isl = np.asarray(m.triangles), np.asarray(m.tri_island)
+    a, b = np.argsort(-np.bincount(isl))[:2]
+    c = [np.asarray(m.uv)[np.unique(T[isl == k])] for k in (a, b)]
+    moved = np.array(m.uv, copy=True)
+    moved[np.unique(T[isl == b])] += c[0].mean(0) - c[1].mean(0)
+    much, who = uv.shared(replace(m, uv=moved))
+    assert much > 0.02 and {int(a), int(b)} <= set(who)

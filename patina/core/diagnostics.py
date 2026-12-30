@@ -487,6 +487,12 @@ CODES: dict[str, tuple[str, str]] = {
         "large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. Split it into several "
         "stuffs, one for each component: each gets a picture of its own.",
     ),
+    "W324": (
+        "two places share one spot of the picture",
+        "UV islands of an atlas, or of a worn stuff of a shape, lie on top of each other, so two places of the surface get the same "
+        "paint and one of them gets wear that belongs elsewhere. It is a fault of the unwrapping, not of your shape: please report it "
+        "with the file. Until then, give one of the two parts a stuff of its own.",
+    ),
     "W330": (
         "UV island narrower than the filter",
         "An atlas filter's radius (blur, morphology, warp, ao, ...) is wider than some UV islands, "

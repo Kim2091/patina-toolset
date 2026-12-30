@@ -147,6 +147,15 @@ def _parts(m) -> dict:
     return {k: sum((x.part for x in m.parts if x.name == k), type(m.parts[0].part)()) for k in dict.fromkeys(x.name for x in m.parts)}
 
 
+def about_pictures(m, a) -> list[Diagnostic]:
+    """What is wrong with the pictures of worn stuffs, as far as it shows before one is made: room, sharpness, places that share a spot."""
+    out = []
+    for x in _built(m, a).meshes:
+        if x.skin is not None:
+            out += [Diagnostic(w["code"], w["message"], w.get("hint"), a.file, data=w.get("data")) for w in x.skin.thin(x.skin.pixels)]
+    return out
+
+
 def cmd_check(a) -> int:
     try:
         m = _load(a)
@@ -158,7 +167,7 @@ def cmd_check(a) -> int:
                 recipe(x)
         except LookError as e:
             raise ShapeFailed(Diagnostic("E304", str(e), None, a.file)) from None
-        w = warnings(m, a) + about_net(topology(m, M), a)
+        w = warnings(m, a) + about_net(topology(m, M), a) + about_pictures(m, a)
     except ShapeFailed as e:
         return _failed(a, e)
     if a.json:

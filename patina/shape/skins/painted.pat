@@ -1,5 +1,5 @@
 # Paint on metal: chipped where this shape gets knocked, flaking and lifted where the steel below rusts, scratched, dirty
-# where nobody wipes, dusty where dust can lie. Built from below: metal, rust, primer, paint, each with a thickness.
+# where nobody wipes, dusty where dust can lie. The maps of the shape (edges, hollows, ambient occlusion, sky) say where; noise only breaks up the outline. Built from below: metal, rust, primer, paint, each with a thickness.
 # The lines up to "how it is made" are filled in by m.stuff(..., worn=, dirt=, dust=, rust=). Lengths in metres.
 base  = surface(albedo="#7c1f1a", roughness=0.36, metallic=0, height=0)     # the paint when it was new
 under = surface(albedo="#77767a", roughness=0.42, metallic=1)       # what a deep chip shows
@@ -50,15 +50,20 @@ fine   = cloud(chip * 0.7, 12, 6, 0.68)
 streak = fbm3d(vec3(P.x, P.y, P.z * 0.03), scale=1.6 / chip, octaves=5, gain=0.65, seed=s + 13).levels(0.32, 0.68) * wall
 runs_  = thing.drips * streak.smoothstep(0.25, 0.85) * (1 - thing.hollows.smoothstep(0.05, 0.4))                # below something that holds water
 seat   = (max(thing.hollows, (1 - thing.ao) * 0.75) + (cloud(chip * 3, 26, 5, 0.6) - 0.5) * 0.7 + (fine - 0.5) * 0.3).smoothstep(0.35, 1.05)      # with a ragged border, thick here and thin there
-grime  = (seat * (0.55 + 0.6 * film) + runs_ * 0.55 + (film - 0.5) * 0.5 + (streak - 0.35) * 0.35 * film * (1 - thing.hollows.smoothstep(0.05, 0.4)) + (fine - 0.5) * 0.5 + (cloud(chip * 4, 25, 5, 0.6) - 0.5) * 0.5 + dirt * 0.9 - 0.70).smoothstep(0.0, 0.55) * dirt.smoothstep(0, 0.15) * (0.45 + 0.4 * seat)
+place  = clamp(seat + runs_, 0, 1)                                    # hollows, dark corners and the runs below them: dirt has a cause, an open face has next to none
+grime  = (seat * (0.55 + 0.6 * film) + runs_ * 0.55 + ((film - 0.5) * 0.5 + (streak - 0.35) * 0.35 * film + (fine - 0.5) * 0.5 + (cloud(chip * 4, 25, 5, 0.6) - 0.5) * 0.5) * (0.15 + 0.85 * place) + dirt * 0.9 - 0.70).smoothstep(0.0, 0.55) * dirt.smoothstep(0, 0.15) * (0.45 + 0.4 * seat) * (0.2 + 0.8 * place)
 haze   = clamp(film * 0.5 + seat * 0.5 + runs_ * 0.6 + thing.drips * 0.15, 0, 1) * dirt * 0.45                          # thin and brown, the colour below still shows
 settle = (thing.sky * (0.75 + 0.5 * film) + thing.hollows * thing.sky * 0.6 + (fine - 0.5) * 0.18 - (0.95 - 0.75 * dust)).smoothstep(0, 0.6) * dust.smoothstep(0, 0.1)
 
 # ---- rust: it starts at edges, seams and round bolts, spreads under the paint and lifts it off in flakes
 patch  = cloud(big * 0.30, 31, 4)
 joint  = 1 - (thing.edge_concave + (cloud(0.004, 62, 5, 0.7) - 0.5) * 0.004).smoothstep(0.0002, 0.0035)      # where water sits: round bolts, along seams
-nest   = max(max(max(rim, thing.edges * 0.6), thing.corners * 0.45), max(joint, thing.hollows * 0.5) * (0.15 + 1.0 * cloud(chip * 9, 32, 5, 0.6)))
-rot    = 0.55 * patch + 0.65 * nest * (0.35 + 0.85 * cloud(chip * 14, 33, 4)) + 0.22 * (cloud(chip * 6, 34, 5, 0.6) - 0.5)
+reach  = chip * (0.6 + 5 * rust) * (0.15 + 1.7 * cloud(chip * 9, 72, 4))                                       # how far it has crept in from there
+creep  = max(1 - clamp((thing.edge_convex + (cloud(chip * 2.5, 70, 5, 0.6) - 0.5) * chip * 3) / reach, 0, 1), (thing.edges + (cloud(chip * 2.5, 70, 5, 0.6) - 0.5) * 0.5).smoothstep(0.15, 0.75) * (0.5 + 0.7 * cloud(chip * 11, 73, 4)))     # the second for wide roundings
+seep   = 1 - clamp((thing.edge_concave + (cloud(chip * 2.5, 71, 5, 0.6) - 0.5) * chip * 2) / (reach * 0.7), 0, 1)
+wound  = max(cut.smoothstep(0.35, 0.6) * 0.8, stray * worn * 0.75)          # on an open face it needs a deep scratch or a nick
+nest   = max(max(max(rim, 0.85 * creep), thing.corners * 0.45), max(max(joint, 0.85 * seep), wound))
+rot    = nest * (0.22 + 0.62 * cloud(chip * 14, 33, 4) + 0.35 * cloud(chip * 6, 34, 5, 0.6) + 0.15 * patch) * 1.05
 # enamel is brittle: rust swells under it, and it breaks into angular flakes of all sizes. Some are gone, some stand up, some are left as islands
 snap   = vec3(P.x + (cloud(chip * 1.6, 47, 4, 0.55) - 0.5) * chip * 0.9, P.y + (cloud(chip * 1.6, 48, 4, 0.55) - 0.5) * chip * 0.9, P.z + (cloud(chip * 1.6, 49, 4, 0.55) - 0.5) * chip * 0.9)
 f0     = worley3d(snap, scale=0.20 / chip, seed=s + 35)
@@ -73,10 +78,10 @@ corner = c0 * c0 * 0.15 + c1 * c1 * 0.11                             # it breaks
 gone_  = (f1.id - 0.62).smoothstep(0, 0.10) * 0.13 + (f0.id - 0.7).smoothstep(0, 0.1) * 0.07        # some flakes have dropped out whole
 lift   = spread + loose * (corner * (0.35 + 0.9 * f1.id) + gone_ + (f0.id - 0.5) * 0.06 - 0.045) + torn * 0.03 + (f2.id - 0.5) * 0.03 * loose + (f3.id - 0.5) * 0.015
 dots   = worley3d(bent, scale=0.075 / chip, seed=s + 63)
-pin    = (dots.f1 + (cloud(chip * 0.8, 64, 5, 0.7) - 0.5) * 0.10 - 0.09 * dots.id).smoothstep(0.02, 0.035)
+pin    = (dots.f1 + (cloud(chip * 0.5, 64, 5, 0.7) - 0.5) * 0.05 - 0.035 * f2.id).smoothstep(0.012, 0.020)
 pin_   = (1 - pin) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
 flaked = max(lift.smoothstep(-0.004, 0.004), pin_)                             # the paint is off
-eaten  = (lift + (cloud(chip * 1.5, 55, 6, 0.75) - 0.5) * 0.09 + (f3.id - 0.5) * 0.03).smoothstep(0.008, 0.05)      # the primer too, a little further in
+eaten  = max(pin_, (lift + (cloud(chip * 1.5, 55, 6, 0.75) - 0.5) * 0.09 + (f3.id - 0.5) * 0.03).smoothstep(0.008, 0.05))      # the primer too, a little further in
 red    = max(max(eaten, pin_), deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
 part_  = (cloud(chip * 2.5, 69, 4, 0.6) + 0.5 * loose - 0.55).smoothstep(0, 0.25)                    # a crack is open here and closed there
 split  = max((c0 - 0.988 + 0.012 * loose).smoothstep(0, 0.008), (c1 - 0.985 + 0.012 * loose).smoothstep(0, 0.008) * loose.smoothstep(0.3, 0.8)) * loose.smoothstep(0.10, 0.5) * part_      # hair cracks, 0.1 to 0.3 mm
@@ -100,13 +105,13 @@ ochre  = mix(mix("#8f5426", "#c07f3a", grain), mix("#7a3f1f", "#9c5a2b", grain),
 deep_  = mix(mix("#4a261b", "#6b3825", grain), "#6a4a40", grey.smoothstep(0.5, 0.95) * 0.5)            # old rust in the middle of a hole
 ferric = mix(mix(ochre, deep_, clamp(old * 0.75 + scale_ * 0.4 - flecks * 0.3, 0, 1)), "#2e1a14", pepper * 0.72) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
 bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00012 * pit + 0.00004 * pepper
-ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.18).smoothstep(0.02, 0.22)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
+ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.07).smoothstep(0.015, 0.11)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
 bleed  = 0.8 * ring * (0.3 + 0.7 * grain) + (rot + 0.25 * (cloud(chip * 5, 46, 5, 0.6) - 0.5) - (0.84 - 0.60 * rust)).smoothstep(0, 0.35) * rust.smoothstep(0, 0.1) * (0.2 + 0.6 * dustr)   # brown shining through the paint
 
 faded  = thing.sky * worn * 0.22                                     # bleached by the sun from above
 peel_  = cloud(clamp(chip * 0.5, 0.0012, 0.003), 51, 3)               # the orange peel of a sprayed coat
 speck  = (1 - worley3d(p, scale=1.1 / chip, seed=s + 52).f1.smoothstep(0.03, 0.13)) * (cloud(chip * 8, 53, 4) - 0.35).smoothstep(0, 0.4) * clamp(worn + dirt, 0, 1)      # fly specks and pin holes
-chalk  = (cloud(big * 0.16, 54, 9, 0.80) + 0.25 * (grain - 0.5)).smoothstep(0.30, 0.80) * worn
+chalk  = (cloud(big * 0.16, 54, 9, 0.80) + 0.25 * (grain - 0.5)).smoothstep(0.30, 0.80) * worn * (0.25 + 0.75 * thing.sky)     # the sun makes it, from above
 rubbed = (cloud(big * 0.10, 56, 9, 0.82) + 0.5 * rub + 0.6 * loose - 0.30).smoothstep(0.25, 0.62) * worn      # polished and worn thin: the ground coat shines through
 fuzz   = scratches3d(p, n, density=clamp(900 / (big * big), 200, 20000) * worn, length=(chip * 1.0, chip * 9), width=clamp(chip * 0.05, 0.00012, 0.0004), spread=180, bundle_size=6, bundle_width=chip * 1.5, seed=s + 57) * open_
 mott   = cloud(chip * 5, 58, 8, 0.85)       # gloss gone in patches
@@ -125,7 +130,7 @@ material(base=surface(albedo=mix(bare, ferric, red), roughness=clamp(mix(under.r
     layer("bleed", surface(albedo=mix("#6e4a22", "#a07a3c", dustr), roughness=0.75), mask=bleed * (1 - red) * 0.75, height=keep()),
     layer("cuts", surface(albedo=under.albedo * 0.8, roughness=0.5, metallic=under.metallic), mask=cut.smoothstep(0.35, 0.6) * (1 - red), height=subtract(depth=0.00006)),
     layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7), mask=haze * (1 - 0.6 * red), height=keep()),
-    layer("stain", surface(albedo=mix("#4f2a12", "#8a5226", fine), roughness=0.75), mask=clamp(runs_ * 1.3, 0, 1) * rust.smoothstep(0, 0.6) * (0.35 + 0.65 * dustr) * 0.8, height=keep()),
+    layer("stain", surface(albedo=mix("#4f2a12", "#8a5226", fine), roughness=0.75), mask=clamp(runs_ * 2.0, 0, 1) * rust.smoothstep(0, 0.6) * (0.35 + 0.65 * dustr) * 0.8, height=keep()),
     layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86), mask=grime * (1 - 0.5 * red), height=keep()),
     layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97), mask=settle * 0.65, height=keep()),
 ])
