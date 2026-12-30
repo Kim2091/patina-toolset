@@ -8,6 +8,7 @@
     thing.drips      1 right below something that holds water or dirt, fading further down the wall
     thing.ao         1 = open, 0 = in the dark        thing.sky   1 = an open top, 0 = nothing falls on it from above
     thing.part_mask("lid")   thing.piece_id           one part; a number for each loose piece
+    thing.pixel      metres that one pixel of the picture covers: a line that is thinner has to be drawn that wide and fainter, else it breaks up into dots
     thing.grain      thing.grain_end                 where in the log each piece was sawn from (x, y from the pith, z along the grain); 1 where the fibres are cut across
 
 The recipe is written like that of an ``.asset`` (``patina guide mesh``), only without a mesh of its own. A value called ``coat`` in it says where the clear coat still is.
@@ -34,7 +35,7 @@ from patina.shape.net import ShapeError, unit, welded
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
-        "edge_convex": "Gray", "edge_concave": "Gray", "grain": "Vec3", "grain_end": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
+        "edge_convex": "Gray", "edge_concave": "Gray", "grain": "Vec3", "grain_end": "Gray", "pixel": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
@@ -170,6 +171,7 @@ class Skin:
     shade: np.ndarray | None = field(default=None, repr=False)   # how open the shape is there, 1 to 0, -1 beside it, for the texture made last
     relief: np.ndarray | None = field(default=None, repr=False)  # millimetres above the lowest place of the texture made last, NOTHING beside the shape; the pictures throw shadows with it
     names: list[str] = field(default_factory=list)       # all parts of the stuff, also those on another of its pictures: a part keeps its number
+    every: tuple | None = field(default=None, repr=False)    # (P, T) of the whole stuff, when one piece of it goes over several pictures: what breaks off is decided for all of them together
     WINDOW = WINDOW
 
     @property
@@ -274,8 +276,15 @@ class Skin:
         return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]])
 
     def size_for(self, fine: float) -> int:
-        """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up needs the largest."""
+        """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up needs the largest, and only of what it shows."""
         s = SMALLEST
+        if self.seen and self.pixels > WINDOW:
+            from patina.mesh import raster
+
+            m = raster.rasterize(self.layout.mesh, WINDOW).maps
+            on = np.nonzero(np.asarray(m["coverage"]) > 0)
+            if not self.seen[1](*(np.asarray(m[k])[on][:, :3].astype(float) for k in ("position", "normal_ws"))).any():
+                return s
         while s < self.pixels and self.layout.density_at(s) < 0.6 * fine:
             s *= 2
         return s
@@ -393,7 +402,7 @@ class Skin:
         rust, chip, seed = said.get("rust", 0.0), said.get("chip", 0.004), int(said.get("s", 0))
         how = said.get("flake", 1.0), said.get("curl", 1.0)
         names, shape = [k for k in MAPS if k.startswith("film_")], m["coverage"].shape
-        what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed, how)).encode()).hexdigest()[:12]
+        what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed, how, self.every is None)).encode()).hexdigest()[:12]
         d = None if view else self._load(what)
         if d is None:
             on, d = np.nonzero(on), {}
@@ -445,7 +454,8 @@ class Skin:
         """Where the paint comes off, worked out on points spread evenly over the shape itself: the same for every size of the picture and every layout of the UVs."""
         from patina.mesh import pieces
 
-        rng, X = np.random.default_rng([seed, 9]), self.P[self.T]
+        P, T = self.every or (self.P, self.T)
+        rng, X = np.random.default_rng([seed, 9]), P[T]
         n = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
         area = np.linalg.norm(n, axis=1)
         t = np.sort(rng.choice(len(X), pieces.SAMPLE, p=area / area.sum()))
@@ -453,7 +463,7 @@ class Skin:
         P, N = np.einsum("nk,nkj->nj", np.c_[1 - u, u * (1 - v), u * v], X[t]), n[t] / area[t, None]
         lines = _lines(self.whole, self.shaded)
         edges, wood = lines.distance(P, N, lines.pieces(X[:, 0])[t]), "thing.grain" in self.text
-        few = {"points": 25 * (0.004 / chip) ** 2} if chip > 0.02 else {}
+        few = {"points": 25 * (0.004 / chip) ** 2, "thick": True} if chip > 0.02 else {}
         return pieces.Film(*(self._in_log(P, N, t) if wood else (P, N)), *edges, **few, rust=rust, chip=chip, seed=seed, long=4.0 if wood else 1.0, flake=flake, curl=curl)
 
     def asked(self, m: dict, keys: list[str], device=None) -> dict:
@@ -630,20 +640,25 @@ def windows(size: int, on: np.ndarray, end: tuple[int, int] | None = None) -> li
     return [(y, x) for y in rows for x in columns if on[y:y + WINDOW, x:x + WINDOW].any()]
 
 
-def pictures(P, T, pixel: float) -> list[np.ndarray]:
-    """The triangles for each picture of a stuff: one, or as many as it takes to get near the pixel size that was asked for, at most PICTURES. Loose pieces that lie near
-    each other go together, and none is ever divided, so no border between two pictures runs over a surface."""
+def pictures(P, T, pixel: float) -> tuple[list[np.ndarray], bool]:
+    """(The triangles for each picture of a stuff, is a piece divided): one picture, or as many as it takes to get near the pixel size that was asked for, at most PICTURES. Loose pieces that lie near
+    each other go together. One that is too large for a picture by itself (a wall) is divided by the six sides it has: a border between two pictures runs along its edges."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
     a = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2
-    n = min(PICTURES, math.ceil(float(a.sum()) / (0.5 * (LARGEST * NEAR * pixel) ** 2)))
+    room = 0.5 * (LARGEST * NEAR * pixel) ** 2           # square metres on one of them
+    n = min(PICTURES, math.ceil(float(a.sum()) / room))
     if n < 2:
-        return [np.arange(len(T))]
+        return [np.arange(len(T))], False
     w = welded(P)[T]
     k = int(w.max()) + 1
     piece = connected_components(coo_matrix((np.ones(2 * len(w)), (np.concatenate([w[:, 0], w[:, 1]]), np.concatenate([w[:, 1], w[:, 2]]))), (k, k)), directed=False)[1][w[:, 0]]
-    _, piece = np.unique(piece, return_inverse=True)
+    face = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    axis = np.abs(face).argmax(1)
+    side = 1 + axis + 3 * (face[np.arange(len(T)), axis] > 0)
+    large = np.bincount(piece, a)[piece] > min(room, a.sum() / n)
+    _, piece = np.unique(7 * piece + side * large, return_inverse=True)
     size = np.maximum(np.bincount(piece, a), 1e-20)
     middle = np.stack([np.bincount(piece, a * P[T].mean(1)[:, i]) for i in range(3)], 1) / size[:, None]
     lots = [np.arange(len(size))]
@@ -656,7 +671,7 @@ def pictures(P, T, pixel: float) -> list[np.ndarray]:
         sums = np.cumsum(size[lot])
         cut = int(np.abs(sums[:-1] - sums[-1] / 2).argmin()) + 1
         lots[i:i + 1] = [lot[:cut], lot[cut:]]
-    return [np.flatnonzero(np.isin(piece, lot)) for lot in lots]
+    return [np.flatnonzero(np.isin(piece, lot)) for lot in lots], bool(large.any())
 
 
 def _unwrap(mesh, size: int, coarse: float = 0.0):

@@ -35,34 +35,80 @@ struct V { @builtin(position) clip: vec4<f32>, @location(0) p: vec3<f32>, @locat
 @vertex fn vs_main(@location(0) p: vec3<f32>, @location(1) n: vec3<f32>, @location(2) uv: vec2<f32>, @location(3) c: vec4<f32>) -> V {
     return V(u.view * vec4<f32>(p, 1.0), p, n, uv, c);
 }
-// Which lights (one bit each) do not reach this place because the texture's own relief stands in the way: the lip of a chip, a lifted flake, a pit. A ray goes from here
-// towards the light over the height picture until it is above everything. Where such shadows are finer than half a pixel nothing is done. Every frame starts its steps
-// at another place, so a few are enough: 12 for the sun, 5 for the sky, whose lights stand elsewhere in every frame.
-fn hidden(i: V, n: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> u32 {
+// How far the picture runs for one metre along the surface in the direction w; dx, dy, ux, uy: one pixel further, in metres and on the picture.
+fn along_uv(w: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> vec2<f32> {
     let g = vec3<f32>(dot(dx, dx), dot(dx, dy), dot(dy, dy));
-    let det = g.x * g.z - g.y * g.y;
-    if (mine.solid.y <= 0.0 || det <= 1e-24) { return 0u; }
+    let r = vec2<f32>(dot(w, dx), dot(w, dy));
+    return ((r.x * g.z - r.y * g.y) * ux + (r.y * g.x - r.x * g.y) * uy) / max(g.x * g.z - g.y * g.y, 1e-30);
+}
+fn relief_level(ux: vec2<f32>, uy: vec2<f32>) -> f32 {
     let dim = vec2<f32>(textureDimensions(relief));
-    let lod = max(0.0, log2(max(max(length(ux * dim), length(uy * dim)), 1e-6)));
-    let here = textureSampleLevel(relief, smp, i.uv, lod).r;
+    return max(0.0, log2(max(max(length(ux * dim), length(uy * dim)), 1e-6)));
+}
+fn dither(i: V) -> f32 { return fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 0.569840)) + f32(u.num.y) * 0.618034); }      // another number in every frame
+
+// The place of the picture at which the eye really looks. The triangles are the highest place of the relief; what lies deeper shifts behind what stands before it, so the
+// edge of a hole in plaster has a side and a joint a bottom. Where that is less than a pixel nothing is done.
+fn sunk(i: V, n: vec3<f32>, pixel: f32, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> vec2<f32> {
+    if (mine.solid.y <= 0.0 || pixel <= 1e-9) { return i.uv; }
+    let v = normalize(u.eye.xyz - i.p);
+    let w = v - n * dot(n, v);
+    let deep = mine.solid.y * 0.001 / max(dot(n, v), 0.4);            // metres on the way from the triangle to the lowest place; seen flat along the surface less, or it would smear
+    let pixels = deep * length(w) / pixel;
+    if (pixels < 1.0) { return i.uv; }
+    var way = -along_uv(w, dx, dy, ux, uy) * deep;
+    let lod = relief_level(ux, uy);
+    let start = dither(i);
+    var end = 2.0;                                                    // where the way leaves this piece of the picture. Towards such an end the relief gets flatter, so that nothing is asked of what lies beyond it
+    for (var j = 1u; j <= 8u; j += 1u) {
+        if (textureSampleLevel(relief, smp, i.uv + way * f32(j) * 0.25, lod).r >= -0.001) { continue; }
+        end = f32(j) * 0.25;
+        for (var step = 0.125; step > 0.003; step *= 0.5) { end -= select(0.0, step, textureSampleLevel(relief, smp, i.uv + way * (end - step), lod).r < -0.001); }
+        break;
+    }
+    way *= min(1.0, 0.5 * end);
+    let steps = u32(clamp(pixels, 8.0, 64.0));
+    var t0 = 0.0;
+    for (var j = 0u; j <= steps; j += 1u) {
+        var t = min((f32(j) + start + 0.01) / f32(steps), 1.0);
+        let h = textureSampleLevel(relief, smp, i.uv + way * t, lod).r;
+        if (h < -0.001) { break; }
+        if (h >= mine.solid.y * (1.0 - t)) {                          // below it: the place lies between the last two
+            for (var k = 0u; k < 5u; k += 1u) {
+                let m = 0.5 * (t0 + t);
+                if (textureSampleLevel(relief, smp, i.uv + way * m, lod).r >= mine.solid.y * (1.0 - m)) { t = m; } else { t0 = m; }
+            }
+            return i.uv + way * t;
+        }
+        t0 = t;
+    }
+    return i.uv + way * t0;
+}
+
+// Which lights (one bit each) do not reach this place because the texture's own relief stands in the way: the lip of a chip, a lifted flake, a pit, a ledge of plaster. A ray
+// goes from here towards the light over the height picture until it is above everything. Where such shadows are finer than half a pixel nothing is done. Every frame starts
+// its steps at another place, so a few are enough: about one for two pixels for the sun, fewer for the sky, whose lights stand elsewhere in every frame.
+fn hidden(i: V, at: vec2<f32>, n: vec3<f32>, pixel: f32, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> u32 {
+    if (mine.solid.y <= 0.0 || pixel <= 1e-9) { return 0u; }
+    let lod = relief_level(ux, uy);
+    let here = textureSampleLevel(relief, smp, at, lod).r;
     if (here < -0.001) { return 0u; }
-    let pixel = sqrt(min(g.x, g.z));                                  // metres
-    let start = fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 0.569840)) + f32(u.num.y) * 0.618034);
+    let start = dither(i);
     var bits = 0u;
     for (var k = 0u; k < min(u.num.x, 4u); k += 1u) {
         let to = lights[k].to.xyz;
         let e = dot(n, to);
         if (e < 0.02) { continue; }
         let w = to - n * e;                                           // along the surface
-        let long = min((mine.solid.y - here) * 0.001 / e, 0.008 / max(length(w), 1e-6));      // metres on the way to the light, at most 8 mm along the surface
-        if (long * length(w) < 0.5 * pixel) { continue; }
-        let r = vec2<f32>(dot(w, dx), dot(w, dy));
-        let along = ((r.x * g.z - r.y * g.y) * ux + (r.y * g.x - r.x * g.y) * uy) / det;
-        let steps = select(5u, 12u, lights[k].colour.w > 0.5);
+        let long = min((mine.solid.y - here) * 0.001 / e, 0.08 / max(length(w), 1e-6));       // metres on the way to the light, at most 8 cm along the surface
+        let pixels = long * length(w) / pixel;
+        if (pixels < 0.5) { continue; }
+        let along = along_uv(w, dx, dy, ux, uy);
+        let steps = select(u32(clamp(pixels * 0.2, 5.0, 12.0)), u32(clamp(pixels * 0.5, 12.0, 40.0)), lights[k].colour.w > 0.5);
         for (var j = 0u; j < steps; j += 1u) {
             let t = (f32(j) + start) / f32(steps);
             let s = long * t * (0.35 + 0.65 * t);                     // closer together near by
-            let h = textureSampleLevel(relief, smp, i.uv + along * s, lod).r;
+            let h = textureSampleLevel(relief, smp, at + along * s, lod).r;
             if (h < -0.001) { break; }                                // the piece of the picture ends here
             if (h > here + s * e * 1000.0 + 0.012) { bits |= 1u << k; break; }
         }
@@ -76,10 +122,15 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
     let dy = dpdy(i.p);
     let ux = dpdx(i.uv);
     let uy = dpdy(i.uv);
-    let a = textureSample(colour_metal, smp, i.uv);
-    let b = textureSample(normal_rough, smp, i.uv);
     var face = normalize(cross(dy, dx));                              // the triangle's own side, turned to the viewer
     if (dot(face, u.eye.xyz - i.p) < 0.0) { face = -face; }
+    let up = normalize(i.n) * select(-1.0, 1.0, dot(i.n, face) >= 0.0);
+    let cell = dot(dx, dx) * dot(dy, dy) - dot(dx, dy) * dot(dx, dy);
+    let pixel = select(0.0, sqrt(min(dot(dx, dx), dot(dy, dy))), cell > 1e-24);                // metres
+    var at = i.uv;
+    if (u.num.z == 0u) { at = sunk(i, up, pixel, dx, dy, ux, uy); }
+    let a = textureSampleGrad(colour_metal, smp, at, ux, uy);
+    let b = textureSampleGrad(normal_rough, smp, at, ux, uy);
     var n = normalize(i.n);
     if (dot(n, face) < 0.0) { n = -n; }
     var rough = clamp(b.w, 0.03, 1.0);
@@ -97,7 +148,7 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
     var c = a.rgb * i.c.rgb;
     var metal = a.w;
     var shut = 0u;
-    if (u.num.z == 0u) { shut = hidden(i, normalize(i.n) * select(-1.0, 1.0, dot(i.n, face) >= 0.0), dx, dy, ux, uy); }
+    if (u.num.z == 0u) { shut = hidden(i, at, up, pixel, dx, dy, ux, uy); }
     if (u.num.z >= 1u) {
         c = vec3<f32>(0.5);
         metal = 0.0;
@@ -108,7 +159,7 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
         let k = dot(vec3<f32>(floor(i.clip.xy), f32(mine.num.x) * 7.0 + select(0.0, 3.0, front)), vec3<f32>(0.754877, 0.569840, 0.380277));
         if (fract(k + f32(u.num.y) * 0.618034) > mine.solid.x) { discard; }
     }
-    let more = textureSample(coated, smp, i.uv).rgb;
+    let more = textureSampleGrad(coated, smp, at, ux, uy).rgb;
     var behind = clamp(more.r, 0.0, 1.0);                             // goes along behind the point of the look's number
     if (mine.num.z == 1u) {                                           // light: three colours of 16 steps, and the frames together show what lies between the steps
         let k = fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 0.569840)) + f32(u.num.y) * 0.618034);

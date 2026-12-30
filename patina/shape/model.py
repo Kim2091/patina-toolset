@@ -238,12 +238,13 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
             pixel, names = k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)), list(dict.fromkeys(n for n, _, _ in named))
             Skin(s, text, file, P, N, T, named, whole, shaded, edge, pixel).ir                  # says what is wrong with the recipe
             if skins:
-                for i, t in enumerate(pictures(P, T, pixel)):
+                lots, divided = pictures(P, T, pixel)
+                for i, t in enumerate(lots):
                     own = s if not i else next(x for x in (f"{s}_{i + 1}" + "_" * j for j in range(99)) if x not in groups)
                     at = np.searchsorted(t, [x for _, a, b in named for x in (a, b)]).reshape(-1, 2)
                     has = [(n, int(a), int(b)) for (n, _, _), (a, b) in zip(named, at) if b > a]
                     v, F = np.unique(T[t], return_inverse=True)
-                    skin = Skin(own, text, file, P[v], N[v], F.reshape(-1, 3), has, whole, shaded, edge, pixel, names=names)
+                    skin = Skin(own, text, file, P[v], N[v], F.reshape(-1, 3), has, whole, shaded, edge, pixel, names=names, every=(P, T) if divided else None)
                     lay = skin.layout
                     uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
                     out.append(B.Mesh(own, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[v][lay.corner], np.zeros(len(uv), np.float32), k.file, has, k, skin))
