@@ -217,3 +217,18 @@ def test_rusty_water_runs_down_from_rust_and_from_nowhere_else():
 
     (new, _), (below, beside) = red(0), red(.8)
     assert below > new * 1.08 and below > beside
+
+
+def test_a_colour_that_rusts_is_paint_on_steel_but_not_when_the_whole_model_ages(tmp_path):
+    f = tmp_path / "two.py"
+    f.write_text("""from patina.shape import *
+def build():
+    m = Model()
+    m.stuff("own", colour="#3f6b4a", rust=0.5)
+    m.stuff("seal", colour="#161616")
+    m.wear(0.5, rust=0.5)
+    m.add("a", box(.02, .02, .02), "own")
+    m.add("b", box(.02, .02, .02).move(.05, 0, 0), "seal")
+    return m
+""")
+    assert {x.name: x.skin.file.stem for x in load(f).build().meshes} == {"own": "painted", "seal": "solid"}

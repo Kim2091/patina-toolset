@@ -25,7 +25,9 @@ Examples: [toaster.py](../examples/shapes/toaster.py), [fuel_pump.py](../example
 ## Worn stuffs
 
 `m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff. Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
-is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, or something `under` it), `bare` (metal), `solid` (everything else).
+is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `bare` (metal), `solid` (everything else).
+Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
+on the shape itself, so every size of the picture shows the same damage.
 `patina shape painted --new FILE.pat` writes one to change; `m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)` uses it. It is written like an `.asset` recipe ([asset-ops.md](asset-ops.md)): `fbm3d`, `worley3d`, `scratches3d`
 and `triplanar` run over the shape without seams, and `thing` knows:
 
@@ -45,6 +47,10 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
 | `thing.thickness(0.02)` | metres of material behind the surface, at most so many |
 | `thing.runs(0.1)`, `thing.run_start(0.1)` | 1 right below a ledge, a bolt, a seam or a top edge, fading to 0 that many metres further down; where that run comes from |
+| `thing.film_front` | what has become of a brittle film of paint on this shape, with the recipe's own `rust`, `chip` and `s`: **metres** that the rust has crept below it from edges, joints and points; below 0 it is still sound |
+| `thing.film_crack`, `thing.film_open` | metres to the nearest crack in it; how far that crack gapes, 0 to 1 |
+| `thing.film_bare`, `thing.film_primer` | 1 where the film has come off the metal; 1 where only its top coat has |
+| `thing.film_lift`, `thing.film_rim` | metres that a loose piece curls up; metres to where the film is gone |
 | `thing.position_normalized`, `thing.world_normal`, `thing.id` | 0 to 1 over the box round the whole; another word for `normal_ws`; a number for each part |
 
 **Ready wear**, one line each, with real sizes in metres:

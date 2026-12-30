@@ -288,7 +288,7 @@ class Skin:
         return m
 
     def film(self, m: dict) -> dict:
-        """What has become of the film of paint (patina.mesh.pieces.film), with the recipe's own chip, rust and s."""
+        """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
         from patina.mesh import pieces
 
         said = {k: float(v) for k, v in re.findall(r"^(chip|rust|s) *= *([0-9.eE+-]+)", self.text, re.M)}
@@ -298,12 +298,25 @@ class Skin:
         d = self._load(what)
         if d is None:
             on, d = np.nonzero(np.asarray(m["coverage"]) > 0), {}
-            got = pieces.film(*(np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")), m["edge_convex"][on], m["edge_concave"][on], rust=rust, chip=chip, seed=seed)
+            got = self._decided(rust, chip, seed).at(*(np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")), m["edge_convex"][on], m["edge_concave"][on])
             for k in names:
                 d[k] = np.zeros(shape, np.float32)
                 d[k][on] = got[k.removeprefix("film_")]
             self._save(what, d)
         return d
+
+    def _decided(self, rust: float, chip: float, seed: int):
+        """Where the paint comes off, worked out on points spread evenly over the shape itself: the same for every size of the picture and every layout of the UVs."""
+        from patina.mesh import pieces
+
+        rng, X = np.random.default_rng([seed, 9]), self.P[self.T]
+        n = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
+        area = np.linalg.norm(n, axis=1)
+        t = np.sort(rng.choice(len(X), pieces.SAMPLE, p=area / area.sum()))
+        u, v = np.sqrt(rng.random(len(t))), rng.random(len(t))
+        P, N = np.einsum("nk,nkj->nj", np.c_[1 - u, u * (1 - v), u * v], X[t]), n[t] / area[t, None]
+        lines = _lines(self.whole, self.shaded)
+        return pieces.Film(P, N, *lines.distance(P, N, lines.pieces(X[:, 0])[t]), rust=rust, chip=chip, seed=seed)
 
     def asked(self, m: dict, keys: list[str], device=None) -> dict:
         """Curvature, openness, thickness and so on (patina.mesh.maps), measured for the exact maps of one size, however large: a fine radius needs its own pixels."""

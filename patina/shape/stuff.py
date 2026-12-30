@@ -39,7 +39,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides.
     worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges
     and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another
-    stuff; paint with a coat has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape
+    stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape
     (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
     covers; seed: the same wear in other places."""
     for k, v in {"rough": rough, "metal": metal, "coat": coat, "clear": clear, "worn": worn or 0, "dirt": dirt or 0, "dust": dust or 0, "rust": rust or 0}.items():
@@ -81,7 +81,8 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
         return f"surface(albedo=color({r:.5g}, {g:.5g}, {b:.5g}), roughness={rough:g}, metallic={metal:g}, height=0)"
 
     metal = k.plain is not None and k.plain[2] > 0.5
-    under = w.under or ("steel" if k.coat and not metal else None)
+    rusts = k.plain is not None and "rust" in w.said and w.rust > 0       # it was told to rust itself, not with the whole model: a colour that rusts is paint on steel
+    under = w.under or ("steel" if (k.coat or rusts) and not metal else None)
     kind = "painted" if under else "bare" if metal else "solid"
     lines = {"base": one(k), "worn": f"{w.worn:g}", "dirt": f"{w.dirt:g}", "dust": f"{w.dust:g}", "rust": f"{w.rust:g}", "chip": f"{chip:.5f}", "big": f"{big:.3f}", "s": w.seed * 100}
     if under is not None:
