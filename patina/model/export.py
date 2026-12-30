@@ -9,6 +9,7 @@ import json
 import struct
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -17,7 +18,7 @@ from patina.export import ExportedFile, ExportError, _warn, _write_text, write_m
 from patina.export import glb as G
 from patina.export import usd as U
 from patina.export.asset import AssetExportResult, placeholder_hash, resolve_settings
-from patina.model.build import Model, recipe
+from patina.model.build import Model, brought, recipe
 from patina.model.looks import Look
 from patina.usd import mesh as M
 from patina.usd.profiles import get_profile
@@ -109,7 +110,7 @@ def _write_glb(path: Path, name: str, model: Model, pictures: list[dict], source
             if k.plain:                                  # the colour is that of the light that comes through
                 del mats[-1]["pbrMetallicRoughness"]["baseColorTexture"]
         if k.glow:
-            mats[-1] |= {"emissiveFactor": [min(k.glow, 1.0)] * 3, "emissiveTexture": mats[-1]["pbrMetallicRoughness"].get("baseColorTexture") or image(pic["albedo"])}
+            mats[-1] |= {"emissiveFactor": [min(k.glow, 1.0)] * 3, "emissiveTexture": image(pic["emissive"]) if "emissive" in pic else mats[-1]["pbrMetallicRoughness"].get("baseColorTexture") or image(pic["albedo"])}
             more["KHR_materials_emissive_strength"] = {"emissiveStrength": max(k.glow, 1.0)}
         if more:
             mats[-1]["extensions"] = more
@@ -153,9 +154,12 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
         k, px = m.about, size
         if m.skin is not None:
             px = min(size, m.skin.pixels)
+        elif k.brought:                                  # the pictures of an imported mesh go out as they came
+            F = brought(k, size)
+            px = len(F["albedo"])
         elif k.plain:
             px = min(size, PLAIN)
-        res = m.skin.evaluate(px, device) if m.skin is not None else ev.evaluate(recipe(m), size=(px, px))
+        res = SimpleNamespace(fields={"emissive": np.zeros((px, px, 4)), **F}, warnings=[], material=None) if k.brought and m.skin is None else m.skin.evaluate(px, device) if m.skin is not None else ev.evaluate(recipe(m), size=(px, px))
         warnings += list(res.warnings)
         F, mat = {k_: np.asarray(v, np.float32) for k_, v in res.fields.items()}, dict(res.material or {})
         if m.skin is not None:
@@ -177,6 +181,8 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             rough = np.round(np.clip(F["roughness"].reshape(px, px), 0, 1) * 255).astype(np.uint8) if k.coat else mo.packed["roughness"].levels[0].reshape(px, px)
             orm = np.stack([np.full((px, px), 255, np.uint8), rough, mo.packed["metallic"].levels[0].reshape(px, px)], 2)
             pictures.append({"albedo": G.png_bytes(mo.packed["albedo"].levels[0][..., :3]), "normal": G.png_bytes(n8), "orm": G.png_bytes(orm)})
+            if k.brought and "emissive" in mo.packed:
+                pictures[-1]["emissive"] = G.png_bytes(mo.packed["emissive"].levels[0][..., :3])
             if k.coat and np.ndim(coat):
                 pictures[-1]["coat"] = G.png_bytes(np.repeat(np.round(np.clip(coat.reshape(px, px, 1) / k.coat, 0, 1) * 255).astype(np.uint8), 3, 2))
         prims.append(own)

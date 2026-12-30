@@ -50,6 +50,8 @@ The parts of one stuff become one mesh, which is what games want. **Which triang
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.
 - A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
+- An imported mesh (`read`) may be part of a model, `m.add("crate", read("crate.glb", mend=True))`. Its textures (colour, roughness, metal, bumps, light) are shown in the sheet and written again, square and no larger than they came.
+  What does not come along: see-through places of a colour picture (leaves on cards become solid), clear coat, glass, textures that are shifted or turned by the file, bones and animation. A USD file brings its form only.
 
 ## The model
 
@@ -89,9 +91,17 @@ Adds a part under a name. part: a Part, a list of them, or a function that makes
 
 The old mesh that this one replaces: it is not part of the model, but ``--against original`` shows and measures both.
 
-### `read(file, scale=1.0, up=None, turn=0.0, prim=None)`
+### `read(file, scale=1.0, up=None, turn=0.0, prim=None, mend=False)`
 
-A mesh from a .glb, .gltf, .obj, .npz, .usd, .usda or .usdc, in metres with z up. scale: metres in one unit of the file (Fallout 4: 1 / 70, centimetres: 0.01). up: which axis points up in the file, "y" or "z" (None: y for glTF and OBJ, what the file says for USD, z for npz). turn: degrees round z, until its front looks to -y. prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ).
+A mesh from a .glb, .gltf, .obj, .npz, .usd, .usda or .usdc, in metres with z up. scale: metres in one unit of the file (Fallout 4: 1 / 70, centimetres: 0.01). up: which axis points up in the file, "y" or "z" (None: y for glTF and OBJ, what the file says for USD, z for npz). turn: degrees round z, until its front looks to -y. prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ): colour, roughness, metal, bumps, light, and the tint of the corners; a colour picture's see-through places do not. mend: cleans it, as mend() does. faults() says what is wrong with it.
+
+### `mend(part, near=1e-05)`
+
+Cleans a mesh from a file: corners closer together than near (metres) come to lie in one place, corners that are the same in everything become one, triangles without area go (without leaving a gap), and so does the second of two triangles that are the same. Texture layout, hard edges, materials and tints stay as they are, and so do open borders and a second face that looks the other way. What it cannot put right, faults() says.
+
+### `faults(part, near=1e-05)`
+
+What is wrong with a mesh: open borders (`.holes`), edges with more than two faces (`.crowded`), neighbours that look to different sides (`.turned`), triangles without area and double ones. `print(faults(part))` says it in words; `if faults(part):` asks whether there is anything.
 
 ### `detail(tol=0.0003)`
 

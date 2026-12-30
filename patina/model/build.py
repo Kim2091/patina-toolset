@@ -185,9 +185,7 @@ def recipe(mesh: Mesh) -> dict:
     from patina.lang import compile_recipe
 
     k = mesh.about
-    if k.image is not None:
-        raise LookError(f"{mesh.look} is a picture that came with an original mesh; give the model a material of its own (a .pat recipe or a plain colour)")
-    if k.plain:
+    if k.plain:                                          # also of a look that came with an original: its pictures are not a recipe, see brought()
         (r, g, b), rough, metal = k.plain
         return compile_recipe(plain_recipe((r, g, b), rough, metal, k.glow), mesh.look, require_material=True).ir
     text = mesh.file.read_text(encoding="utf-8")
@@ -215,8 +213,8 @@ def picture_key(mesh: Mesh, size: int) -> tuple:
     k = mesh.about
     if mesh.skin is not None:
         return "skin", mesh.skin.key, min(size, mesh.skin.pixels)
-    if k.image is not None:
-        return "image", id(k.image), k.plain
+    if k.brought:
+        return "brought", id(k.image), id(k.maps), k.plain, size
     if k.plain:
         return "plain", k.plain
     st = mesh.file.stat()
@@ -235,7 +233,7 @@ def _nodes() -> str:
 
 def _picture_file(mesh: Mesh, size: int) -> Path | None:
     """Where the picture is kept on disk. Only those of Patina's own looks: another recipe may use files that change."""
-    if mesh.skin is not None or size > 1024 or mesh.about.plain or mesh.about.image is not None or mesh.file.parent != looks_.FOLDER:
+    if mesh.skin is not None or size > 1024 or mesh.about.plain or mesh.about.brought or mesh.file.parent != looks_.FOLDER:
         return None
     key = hashlib.sha256(json.dumps([_nodes(), mesh.file.read_text(encoding="utf-8"), mesh.tell], sort_keys=True).encode()).hexdigest()[:24]
     return _folder() / "pictures" / f"{mesh.file.stem}-{size}-{key}.npz"
@@ -248,11 +246,11 @@ def ready(mesh: Mesh, size: int) -> bool:
 
 
 def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
-    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat; the last ones are remembered, those of Patina's own looks also on disk."""
+    """albedo (linear), normal (y down), roughness, metallic as half floats, for a worn one also coat, for one that came with an original and shines also emissive (linear); the last ones are remembered, those of Patina's own looks also on disk."""
     from patina.core.evaluator import get_evaluator
 
-    if mesh.skin is None and (mesh.about.plain or mesh.about.image is not None):
-        return _simple(mesh.about, size)
+    if mesh.skin is None and (mesh.about.plain or mesh.about.brought):
+        return {n: np.asarray(a, np.float16) for n, a in (brought(mesh.about, size) if mesh.about.brought else _simple(mesh.about)).items()}
     key, names = picture_key(mesh, size), ("albedo", "normal", "roughness", "metallic")
     if key not in _PICTURES:
         file, got = _picture_file(mesh, size), None
@@ -280,20 +278,47 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
     return _PICTURES[key]
 
 
-def _simple(k: looks_.Look, size: int) -> dict[str, np.ndarray]:
-    """The pictures of a plain colour, or of an original's own texture."""
-    colour, rough, metal = k.plain or ((0.5, 0.5, 0.5), 0.6, 0.0)
-    if k.image is not None:
-        from PIL import Image
-
-        n = max(16, min(size, 2 ** int(np.ceil(np.log2(max(np.shape(k.image)[:2]))))))
-        a = np.asarray(Image.fromarray(np.asarray(k.image, np.uint8)[..., :3]).resize((n, n), Image.Resampling.LANCZOS), np.float32) / 255
-        a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
-    else:
-        a = np.broadcast_to(np.asarray(colour, np.float32), (4, 4, 3))
-    n = a.shape[0]
-    full = lambda v: np.full((n, n), v, np.float16)  # noqa: E731
-    return {"albedo": np.concatenate([a, np.ones((n, n, 1))], 2).astype(np.float16), "normal": np.broadcast_to(np.array([0, 0, 1, 0], np.float16), (n, n, 4)).copy(), "roughness": full(rough), "metallic": full(metal)}
+def _simple(k: looks_.Look) -> dict[str, np.ndarray]:
+    """The pictures of a plain colour."""
+    colour, rough, metal = k.plain
+    full = lambda v, n=4: np.broadcast_to(np.asarray(v, np.float32), (n, n, *np.shape(v))).copy()  # noqa: E731
+    return {"albedo": full([*colour, 1]), "normal": full([0, 0, 1, 0]), "roughness": full(rough), "metallic": full(metal)}
 
 
-__all__ = ["LookError", "Mesh", "Model", "build", "make", "picture_key", "plain_recipe", "pictures", "ready", "recipe"]
+def _linear(a) -> np.ndarray:
+    return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+def brought(k: looks_.Look, size: int) -> dict[str, np.ndarray]:
+    """The pictures that came with an original mesh, all square and equally large (no larger than size, nor than they are): albedo and emissive linear, normal with y down, roughness, metallic."""
+    from PIL import Image
+
+    m, (colour, rough, metal) = k.maps or {}, k.plain or ((1.0, 1.0, 1.0), 0.6, 0.0)
+    big = max(max(np.shape(a)[:2]) for a in (k.image, *m.values()) if np.ndim(a) >= 2)
+    n = max(16, min(size, 2 ** int(np.ceil(np.log2(big)))))
+
+    def fit(a) -> np.ndarray:
+        """0 to 1, (n, n, channels)"""
+        a = np.asarray(a, np.uint8)
+        a = a[..., None] if a.ndim == 2 else a[..., :3]
+        if a.shape[:2] == (n, n):
+            return a.astype(np.float32) / 255
+        how = Image.Resampling.LANCZOS if min(a.shape[:2]) > 1 else Image.Resampling.NEAREST
+        return np.clip(np.stack([np.asarray(Image.fromarray(a[..., i].astype(np.float32), "F").resize((n, n), how)) for i in range(a.shape[2])], 2) / 255, 0, 1)
+
+    flat = np.ones((n, n, 1), np.float32)
+    c = np.asarray(colour, np.float32) * (flat if k.image is None else _linear(fit(k.image)))
+    out = {"albedo": np.concatenate([c, flat], 2), "roughness": (rough * fit(m["roughness"]) if "roughness" in m else rough * flat)[..., 0], "metallic": (metal * fit(m["metallic"]) if "metallic" in m else metal * flat)[..., 0],
+           "normal": flat * np.array([0, 0, 1, 0], np.float32)}
+    if "normal" in m:
+        N = fit(m["normal"]) * 2 - 1
+        N[np.abs(N) < 0.6 / 127.5] = 0                   # 8 bits have no middle: 127 and 128 both mean flat
+        N = N * [m.get("bumps", 1.0), -m.get("bumps", 1.0), 1]
+        N[..., 2] = np.maximum(N[..., 2], 1e-3)
+        out["normal"][..., :3] = N / np.linalg.norm(N, axis=2, keepdims=True)
+    if "emissive" in m:
+        out["emissive"] = np.concatenate([_linear(fit(m["emissive"])) * np.asarray(m.get("shine", (1, 1, 1)), np.float32), flat], 2)
+    return {i: a.astype(np.float32) for i, a in out.items()}
+
+
+__all__ = ["LookError", "Mesh", "Model", "brought", "build", "make", "picture_key", "plain_recipe", "pictures", "ready", "recipe"]

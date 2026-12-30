@@ -88,6 +88,8 @@ old = m.original(read("old.glb"))     # .glb .gltf .obj .usd .npz; a file in cen
 
 It is not part of your model. `patina sheet thing.py --against original` shows both from the same places and how far apart they are. Keep the outline and proportions; the rest may be better than before.
 
+A mesh from a file can also be a part of the model: `m.add("crate", read("crate.glb", mend=True))`. It keeps its own textures, and `mend` cleans it. `print(faults(part))` says what is wrong with a mesh, such as holes.
+
 ## The examples
 
 In [examples/shapes](../examples/shapes):

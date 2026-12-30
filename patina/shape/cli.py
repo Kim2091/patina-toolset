@@ -425,7 +425,7 @@ def cmd_export(a) -> int:
 
 
 GROUPS = {
-    "the model": ["Model", "read", "detail"],
+    "the model": ["Model", "read", "mend", "faults", "detail"],
     "flat drawings": ["rect", "circle", "ellipse", "ngon", "slot", "arc", "outline", "mirrored", "rounded", "curve", "grown", "evenly", "finer", "length", "area2", "inside", "helix", "hanging", "fill"],
     "solids": ["plate", "box", "turned", "ball", "tube", "sweep", "loft", "spring", "bellows", "rope", "chain"],
     "solids joined and carved": ["fuse", "carve", "remesh"],

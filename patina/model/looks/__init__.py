@@ -23,11 +23,17 @@ class Look:
     # what follows is for shapes (patina.shape), which bring looks of their own
     path: Path | None = None                             # its picture, when that is not in this folder
     plain: tuple | None = None                           # no picture at all: ((r, g, b) linear, roughness, metal)
-    image: object = None                                 # a colour picture as (h, w, 3 or 4) uint8, sRGB: an original's own texture
+    image: object = None                                 # a colour picture as (h, w, 3 or 4) uint8, sRGB: an original's own texture; the colour in plain is multiplied with it
     coat: float = 0.0                                    # a clear, glossy layer on top: car paint, varnish, glazed tiles
     clear: float = 0.0                                   # glass: the share of the light that goes straight through
     glow: float = 0.0                                    # how brightly it shines by itself, 1 = like a sunlit wall
     wear: object = None                                  # patina.shape.skin.Wear: how it has aged, laid onto the shape it is on
+    maps: dict | None = None                             # an original's other pictures (patina.shape.read); roughness and metal in plain are multiplied with theirs
+
+    @property
+    def brought(self) -> bool:
+        """Did it come with an original mesh, with pictures?"""
+        return self.image is not None or bool(self.maps)
 
     @property
     def file(self) -> Path:

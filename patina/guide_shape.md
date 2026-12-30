@@ -127,6 +127,9 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 
 ```python
 old = m.original(read("old.glb", scale=0.01, up="z", turn=90))         # lies beside the file; .glb .gltf .obj .usd .npz. It is not part of the model, only there to be measured and compared
+wrong = faults(old)                                                   # print it: holes, edges with three faces, faces turned round, triangles without area
+m.add("crate", read("crate.glb", mend=True))                          # or it is part of the model: with its own textures, texture layout and tints. mend makes one corner of those that are the same;
+                                                                      # without it a file of loose triangles does not get lighter
 ```
 - `old.size`, `old.lo`, `old.hi`, `land(old, ...)`, `ground(old, ...)` give you its measures: take proportions, places and outlines from them, not from memory.
 - `patina sheet thing.py --against original` (or `--against old.glb`): both from the same places, the three outlines over each other, and how far apart they are in millimetres.

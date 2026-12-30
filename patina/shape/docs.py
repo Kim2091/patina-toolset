@@ -64,6 +64,8 @@ The parts of one stuff become one mesh, which is what games want. **Which triang
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.
 - A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
+- An imported mesh (`read`) may be part of a model, `m.add("crate", read("crate.glb", mend=True))`. Its textures (colour, roughness, metal, bumps, light) are shown in the sheet and written again, square and no larger than they came.
+  What does not come along: see-through places of a colour picture (leaves on cards become solid), clear coat, glass, textures that are shifted or turned by the file, bones and animation. A USD file brings its form only.
 
 """
 
