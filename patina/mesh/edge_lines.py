@@ -16,7 +16,7 @@ Numpy and SciPy only: the same on every machine.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -235,6 +235,7 @@ class Marks:
     piece: np.ndarray                                    # (m,)
     at: np.ndarray                                       # (s, 3) places on them
     of: np.ndarray                                       # (s,) which one
+    _ready: tuple | None = field(default=None, repr=False)
 
     @classmethod
     def of_corners(cls, C, piece, step: float) -> Marks:
@@ -257,6 +258,14 @@ class Marks:
 
     def __len__(self) -> int:
         return len(self.C)
+
+    def ready(self, apart: float):
+        """(search tree of the places, with the pieces so far apart; the triangles): made once, a model with thirty stuffs asks thirty times."""
+        from scipy.spatial import cKDTree
+
+        if self._ready is None or self._ready[0] != apart:
+            self._ready = apart, cKDTree(np.c_[self.at, self.piece[self.of] * apart], balanced_tree=False), _Faces(self.C)
+        return self._ready[1:]
 
 
 @dataclass
@@ -311,14 +320,12 @@ class EdgeLines:
 
     def _nearest(self, m: Marks, p, n, piece, farthest: float, before) -> np.ndarray:
         """The nearest place on the marks; a place `farthest` away where there is none. before: what may lie in front of it."""
-        from scipy.spatial import cKDTree
-
         out = p + n * farthest * 2
         if not len(m):
             return out
         apart = 0.0 if piece is None else 4 * (self.size + farthest)                             # every piece in a world of its own
-        tree = cKDTree(np.c_[m.at, m.piece[m.of] * apart])
-        faces, left, k = _Faces(m.C), np.arange(len(p)), 6
+        tree, faces = m.ready(apart)
+        left, k = np.arange(len(p)), 6
         while len(left) and k <= 96:
             again = []
             for lot in np.array_split(left, max(1, len(left) * k // (6 * LOT))):
@@ -351,6 +358,21 @@ class EdgeLines:
         return out
 
 
+def _company(S, who, near: float) -> np.ndarray:
+    """Which places have one of another piece within `near`, or may have. Two that are so close share a cell in one of eight grids, each moved by half a cell."""
+    out, size, least, most = np.zeros(len(S), bool), 1 << 23, np.empty(1 << 23, who.dtype), np.empty(1 << 23, who.dtype)
+    X = (S - S.min(0)) / (2 * near)
+    for k in range(8):
+        c = (X + np.array([k & 1, k >> 1 & 1, k >> 2]) / 2).astype(np.int64)
+        c = (c[:, 0] * 73856093 ^ c[:, 1] * 19349663 ^ c[:, 2] * 83492791) & (size - 1)
+        least.fill(np.iinfo(who.dtype).max)
+        most.fill(-1)
+        np.minimum.at(least, c, who)
+        np.maximum.at(most, c, who)
+        out |= least[c] != most[c]
+    return out
+
+
 def touching(P, T, piece, step: float):
     """Where loose pieces touch or go into each other: (places on those lines, their direction, the one piece, the other)."""
     from scipy.spatial import cKDTree
@@ -372,6 +394,8 @@ def touching(P, T, piece, step: float):
     u, v = (a * 0.7548776662466927 + 0.5) % 1.0, (a * 0.5698402909980532 + 0.5) % 1.0
     u, v = np.where(u + v > 1, 1 - u, u), np.where(u + v > 1, 1 - v, v)
     S, who = C[i, 0] + e1[i] * u[:, None] + e2[i] * v[:, None], piece[i]
+    few = _company(S, who, 2.5 * step)                   # all others are far from every other piece
+    S, who, i = S[few], who[few], i[few]
     got, faces = [], _Faces(C)
     for bit in range(max(1, int(many - 1).bit_length())):                                        # two pieces differ in at least one bit of their numbers
         one = (who >> bit & 1) == 1
