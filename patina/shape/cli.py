@@ -279,6 +279,48 @@ def shots(m, M, view: str | None, focus, mode: str) -> list:
     return [replace(s, **look.get(mode, {})) for s in out]
 
 
+def _numbers(a, name: str, n: int):
+    text = getattr(a, name, None)
+    if text is None:
+        return None
+    try:
+        out = tuple(float(x) for x in text.split(","))
+    except ValueError:
+        out = ()
+    if len(out) != n or not np.isfinite(out).all():
+        raise ShapeFailed(Diagnostic("E205", f"--{name} {text}: {n} numbers with commas between them", {"eye": "--eye 0.3,-0.5,0.2 --to 0,0,0.1 (metres)", "to": "--to 0,0,0.1 (metres)", "sun": "--sun -52,42 (degrees round from the front, degrees above)"}[name]))
+    return out
+
+
+def _picture_size(a) -> tuple[int, int] | None:
+    text = getattr(a, "picture", None)
+    if text is None:
+        return None
+    n = text.lower().replace("x", ",").split(",")
+    if len(n) != 2 or not all(x.strip().isdigit() and 64 <= int(x) <= 3840 for x in n):
+        raise ShapeFailed(Diagnostic("E205", f"--picture {text}: width and height in pixels, each from 64 to 3840", "--picture 2560x1440"))
+    return int(n[0]), int(n[1])
+
+
+def _asked(s: list, a) -> list:
+    """The same shots with what --eye, --to, --sun and --studio say."""
+    from dataclasses import replace
+
+    eye, to, sun, studio = _numbers(a, "eye", 3), _numbers(a, "to", 3), _numbers(a, "sun", 2), getattr(a, "studio", False)
+    if to and not eye:
+        raise ShapeFailed(Diagnostic("E205", "--to says what is looked at from --eye", "--eye 0.3,-0.5,0.2 --to 0,0,0.1; or --view and --focus"))
+    if eye:
+        if to is not None and np.linalg.norm(np.subtract(eye, to)) < 1e-4:
+            raise ShapeFailed(Diagnostic("E205", "--eye and --to are the same place"))
+        if a.mode == "all":                              # one place in all modes, their names stay
+            s = [replace(x, eye=eye, at=to) for x in s]
+        else:
+            s = [replace(s[0], eye=eye, at=to, title=f"from {', '.join(f'{v:g}' for v in eye)}")]
+    if sun:
+        s = [replace(x, sun=sun, turn=sun[0] + 51 if studio else None) for x in s]
+    return [replace(x, studio=True) for x in s] if studio else s
+
+
 def _original(m, a):
     from patina.shape.net import Part, ShapeError
     from patina.shape.read import read
@@ -300,7 +342,7 @@ def sheet(m, a, focus=None):
     """(picture, [(name, picture)], lines of text)"""
     from dataclasses import replace
 
-    from patina.model.view import FRAMES, distance, pictures_of
+    from patina.model.view import FRAMES, View, distance, pictures_of
     from patina.shape.compare import coloured, difference, outline_picture
     from patina.shape.model import Model, as_model
     from patina.shape.net import join
@@ -312,15 +354,18 @@ def sheet(m, a, focus=None):
     width = a.width or 1536
     quick = getattr(a, "quick", False)
     frames, w = (10 if quick else FRAMES), width // 2
-    if not a.against and len(shots(m, m.build(skins=False), getattr(a, "view", None), focus, mode)) == 1:
+    if not a.against and len(_asked(shots(m, m.build(skins=False), getattr(a, "view", None), focus, mode), a)) == 1:
         w = min(width, 1600)
-    h = w * 3 // 4
+    w, h = _picture_size(a) or (w, w * 3 // 4)
+    most = View.of().device.limits["max-storage-buffer-binding-size"] // 16
+    if w * h > most:
+        raise ShapeFailed(Diagnostic("E205", f"{w} x {h} pixels are more than this graphics card takes at once ({most / 1e6:.1f} million)", "a smaller --picture"))
     M, text, pics = _built(m, a, m.seconds * 1000, skins=mode in ("material", "all")), [Path(a.file).name, *lines(m)], []
     if a.against:
         old = _original(m, a)
         O, oldpart = (old.build(), old.whole()) if isinstance(old, Model) else (as_model([("original", old)], m.look), old)
         box = np.minimum(M.lo, O.lo), np.maximum(M.hi, O.hi)
-        s = [replace(x, box=box) for x in shots(m, M, getattr(a, "view", None) or (None if focus is not None else "corner,far_corner"), focus, mode)]
+        s = [replace(x, box=box) for x in _asked(shots(m, M, getattr(a, "view", None) or (None if focus is not None else "corner,far_corner"), focus, mode), a)]
         for x, p, q in zip(s, pictures_of(O, s, w, h, frames=frames), pictures_of(M, s, w, h, frames=frames, size=a.size)):
             pics += [(f"old, {x.title}", p, None), (f"new, {x.title}", q, None)]
         d = difference(oldpart, m.whole())
@@ -340,12 +385,12 @@ def sheet(m, a, focus=None):
         o.paste(cells[2], (10, 46 + cells[0].height))
         pics.append(("outlines from front, left and above: grey in both, red only in the old, blue only in the new", np.asarray(o), None))
     else:
-        s = shots(m, M, getattr(a, "view", None), focus, mode)
+        s = _asked(shots(m, M, getattr(a, "view", None), focus, mode), a)
         for x, p in zip(s, pictures_of(M, s, w, h, frames=frames, size=a.size)):
             high = 2 * 0.2679 * distance(M.lo, M.hi, x, w, h)
             pics.append((x.title + (f", {high * 100:.3g} cm high" if x.at is not None else ""), p, None))
     del join
-    return _laid(pics, text, w, h, 2 if len(pics) > 1 else 1), pics, text
+    return _laid(pics, text, w, h, 2 if len(pics) > 1 and w <= 1920 else 1), pics, text
 
 
 def _laid(pics, text, w: int, h: int, cols: int):
