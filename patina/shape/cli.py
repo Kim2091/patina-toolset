@@ -413,7 +413,7 @@ def cmd_export(a) -> int:
             raise ShapeFailed(Diagnostic("E603", f"--{'interim-preset' if a.interim_preset else 'subsets'} is for .asset recipes; a shape has a mesh and a material for each of its stuffs", None, a.file))
         m = _load(a)
         try:
-            x = export_model(_built(m, a), {}, m.name or Path(a.file).stem, a.o, size=a.size, source=Path(a.file).name, format=a.format, profile=a.profile, replaces=a.replaces)
+            x = export_model(_built(m, a), {}, m.name or Path(a.file).stem, a.o, size=a.size, source=Path(a.file).name, format=a.format, profile=a.profile, replaces=a.replaces, lods=a.lods)
         except LookError as e:
             raise ShapeFailed(Diagnostic("E304", str(e), None, a.file)) from None
         except ExportError as e:

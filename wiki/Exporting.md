@@ -92,7 +92,11 @@ If the relief is very deep, Patina warns that Remix may show artefacts. `--clamp
 
 ## Meshes and models
 
+The normal maps in the glTF file are right for Blender, Unity, Unreal and Godot, those in `textures/` for RTX Remix. Do not swap them for worn meshes and props: the two look alike, but they are not the same.
+
 For a mesh, `export.json` also lists which triangles came from which of your parts, for your own tools and for giving single parts another material later.
+
+In the glTF file, pieces that repeat (bolts, wheels) are stored once and placed many times, so the file is smaller.
 
 Detailed meshes and models export as glTF and/or RTX Remix, see [Detailed meshes](Detailed-Meshes.md) and [Models and props](Models-and-Props.md).
 

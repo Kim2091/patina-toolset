@@ -224,7 +224,7 @@ def cmd_export(a, r: AssetResult) -> int:
         return _failed(a, [Diagnostic("E603", f"--{'interim-preset' if a.interim_preset else 'subsets'} is for meshes; a model has a mesh and a material for each of its textures", None, a.file)])
     try:
         m = make(r, use_cache=not a.no_cache, textures=True)
-        x = export_model(m, r.ir, Path(a.file).stem, a.o, size=a.size, source=Path(a.file).name, format=a.format, profile=a.profile, replaces=a.replaces)
+        x = export_model(m, r.ir, Path(a.file).stem, a.o, size=a.size, source=Path(a.file).name, format=a.format, profile=a.profile, replaces=a.replaces, lods=a.lods)
     except ModelError as e:
         return _failed(a, e.diagnostics)
     except ExportError as e:
@@ -234,6 +234,8 @@ def cmd_export(a, r: AssetResult) -> int:
 
 def exported(a, x, more: list[Diagnostic]) -> int:
     """Says what was written."""
+    from patina.export.asset import lod_lines
+
     diags = [Diagnostic(w["code"], w["message"], w.get("hint"), a.file) for w in x.warnings] + more
     if a.json:
         print(json.dumps({"ok": True, "files": [{"path": str(f.path), "bytes": f.bytes, "kind": f.kind, "channel": f.channel} for f in x.files], "settings": x.settings,
@@ -249,6 +251,10 @@ def exported(a, x, more: list[Diagnostic]) -> int:
     for f in x.files:
         if f.kind != "png":
             print(f"  {f.path.relative_to(out)!s:<48} {f.bytes:>12,d} bytes")
+    if s.get("glb_repeats"):
+        print(f"  the GLB stores {len(s['glb_repeats'])} repeated pieces once and places them {sum(len(r['nodes']) for r in s['glb_repeats'])} times: {s['glb_triangles_stored']:,} triangles in the file")
+    for line in lod_lines(s):
+        print(line)
     return EXIT_OK
 
 

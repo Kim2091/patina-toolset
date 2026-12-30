@@ -68,9 +68,11 @@ You can also age one material only: `m.stuff("hull", colour="#8c2a1c", coat=1, w
 ```
 patina export lamp.py -o lamp_out                                          # glTF, and an RTX Remix USD for Fallout 4
 patina export lamp.py -o lamp_m --profile remix:metres --format glb        # glTF only
+patina export lamp.py -o lamp_out --lods 3                                 # and three lighter ones for far away
 ```
 
 - The glTF file (`.glb`) is in metres.
+- `--lods 3` also writes `lamp_lod1.glb`, `lamp_lod2.glb`, `lamp_lod3.glb` with about a half, a quarter and an eighth of the triangles. The command says from which distance each one is good enough. They use the pictures in the `png` folder, so keep it beside them. Remix does not use them.
 - The Remix USD is made for Fallout 4 unless you say otherwise (70 units per metre). For other games use `--profile remix:metres`.
 - To replace a mesh in a game, give its captured hash: `--replaces mesh_<16 hex digits>`. Without it the export warns (W614) that the Remix mod matches no game mesh.
 

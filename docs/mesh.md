@@ -341,6 +341,13 @@ blender --background --factory-startup --python-exit-code 1 --python worker.py -
 
 Warm timings on this machine: crate 5-7 ms, barrel 16-18 ms per build; spawn to ready 0.35 s.
 
+## Tangents
+
+A `.asset` has one atlas, and its normal map is baked in the frame that RTX Remix builds. The GLB gets a map of its own in the MikkTSpace frame
+([asset-export.md](asset-export.md), "The GLB"); `patina.mesh.lean.tangents` makes the frames as Blender does.
+
+`patina export FILE.asset --lods 3` writes lighter GLBs for far away ([asset-export.md](asset-export.md#levels-of-detail)).
+
 ## Diagnostics
 
 E401 unknown part name, E402 boolean failed, E403 unknown material name, E404 part has no name, E405 duplicate

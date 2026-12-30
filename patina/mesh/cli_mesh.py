@@ -774,7 +774,7 @@ def cmd_export_asset(a) -> int:
 
     from patina.core.evaluator import EvaluationError
     from patina.export import ExportError
-    from patina.export.asset import export_asset
+    from patina.export.asset import export_asset, lod_lines
     from patina.mesh import pipeline as PL
 
     if (a.supersample or 1) > 1:
@@ -796,7 +796,7 @@ def cmd_export_asset(a) -> int:
     try:
         r = export_asset(a.file, a.o, size=a.size, format=a.format, profile=a.profile, replaces=a.replaces,
                          double_sided=a.double_sided, subsets=a.subsets, use_cache=not a.no_cache,
-                         fallback_preset=a.interim_preset, allow_blender_version=a.allow_blender_version)
+                         fallback_preset=a.interim_preset, allow_blender_version=a.allow_blender_version, lods=a.lods)
     except PL.PipelineError as e:
         return _fail(e.diagnostics, a, e.internal)
     except ExportError as e:
@@ -820,6 +820,8 @@ def cmd_export_asset(a) -> int:
           f"{s['up_axis']} up), replaces mesh_{s['mesh_hash']}{' (placeholder)' if s['placeholder_hash'] else ''}")
     for f in r.files:
         print(f"  {str(f.path.relative_to(out)):<40} {f.bytes:>12,d} bytes")
+    for line in lod_lines(s):
+        print(line)
     t = r.timings
     print("time " + " | ".join(f"{k[:-3]} {v:.0f} ms" for k, v in t.items()))
     return EXIT_OK

@@ -529,7 +529,7 @@ def _export_model(path: str, r, out: Path, kw: dict):
         raise ToolError([Diagnostic("E603", "subsets and interim_preset are for meshes; a model has a mesh and a material for each of its textures")])
     try:
         return export_model(_model(r, kw["use_cache"], textures=True), r.ir, kw["name"] or Path(path).stem, out, size=kw["size"], source=Path(path).name, format=kw["format"],
-                            profile=kw["profile"], replaces=kw["replaces"])
+                            profile=kw["profile"], replaces=kw["replaces"], lods=kw["lods"])
     except ExportError as e:
         raise ToolError([e.diagnostic]) from None
 
@@ -537,7 +537,7 @@ def _export_model(path: str, r, out: Path, kw: dict):
 def tool_export_asset(recipe: str, out_dir: str, format: str | None = None, profile: str | None = None,
                       replaces: str | None = None, size: int | None = None, subsets: str | None = None,
                       double_sided: bool | None = None, interim_preset: str | None = None,
-                      name: str | None = None, base_dir: str | None = None, no_cache: bool = False) -> str:
+                      name: str | None = None, base_dir: str | None = None, no_cache: bool = False, lods: int = 0) -> str:
     if not out_dir or not str(out_dir).strip():
         raise ToolError([Diagnostic("E601", "no out_dir given", "pass a folder for the exported files")])
     size = _size_or_none(size)
@@ -553,7 +553,7 @@ def tool_export_asset(recipe: str, out_dir: str, format: str | None = None, prof
         interim_preset = str(Path(interim_preset).expanduser().resolve())
     kw = dict(size=size, format=format, profile=profile, replaces=replaces, double_sided=double_sided,
               subsets=subsets, use_cache=not no_cache, fallback_preset=interim_preset,
-              name=name or ("asset" if was_text else None))
+              name=name or ("asset" if was_text else None), lods=int(lods or 0))
     r, waited = locked(_fix_tool_error, path, _export, path, out, kw)
     ds = _diags(r.warnings, path)
     s = r.settings
@@ -678,11 +678,13 @@ def register(mcp, ro, writes) -> None:
                                "asset name for prims and files; default the recipe file's name ('asset' for "
                                "recipe text)"))] = None,
                            base_dir: Annotated[str | None, Field(description=BASE_HELP)] = None,
-                           no_cache: Annotated[bool, Field(description="rebuild and rebake")] = False) -> str:
+                           no_cache: Annotated[bool, Field(description="rebuild and rebake")] = False,
+                           lods: Annotated[int, Field(description=(
+                               "1 to 4: so many lighter GLBs beside the full one (levels of detail); 0 = none"))] = 0) -> str:
         """Export the finished asset: the Remix mod (mod.usda, asset.usda, material.usda, DDS) and/or a GLB.
         JSON: the file list with sizes, the settings used, timings and export warnings."""
         return await in_worker(safe(tool_export_asset), recipe, out_dir, format, profile, replaces, size,
-                               subsets, double_sided, interim_preset, name, base_dir, no_cache)
+                               subsets, double_sided, interim_preset, name, base_dir, no_cache, lods)
 
 
 __all__ = ["register", "asset_file", "tool_check_asset", "tool_build_mesh", "tool_asset_sheet",

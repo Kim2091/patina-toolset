@@ -35,7 +35,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
 | `patina check yard.asset` | mistakes in the recipe |
 | `patina mesh yard.asset` | builds it: triangles, size, textures, how good the net is (thin triangles, surface that never shows, repeats), and what looks wrong (parts that hang in the air, stretched textures) |
 | `patina sheet yard.asset -o yard.png` | pictures of it with its textures: front, back and close-ups; `--mode clay` for the bare shape, `--focus x0,y0,z0,x1,y1,z1` for one place |
-| `patina export yard.asset -o yard --format usda+glb` | a glTF file (`.glb`) and an RTX Remix mod with its textures |
+| `patina export yard.asset -o yard --format usda+glb` | a glTF file (`.glb`) and an RTX Remix mod with its textures; `--lods 3` adds lighter glTF files for far away |
 | `patina gui yard.asset` | the page: turn it, change its settings, see it again |
 
 - Metres, degrees, +Z up; things stand on z = 0 and look towards -y.
@@ -46,6 +46,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
   What lies where on it is said in the first lines of the file and in the table at the end; keep to that.
 - The export writes the tint (dust, earth, single darker leaves) as vertex colours, and how far a point sways in the wind as `_SWAY` (glTF) and
   `primvars:sway` (USD).
+- Copies whose texture and tint agree too are stored once in the glTF file and placed by nodes, when that saves enough.
 '''
 
 OWN = '''## A builder of your own

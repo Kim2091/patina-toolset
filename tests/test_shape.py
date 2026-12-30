@@ -798,9 +798,13 @@ def test_places_with_a_minus_on_the_command_line():
     assert (a.focus, a.view, a.quick) == ("-0.2,0,1,0,1,2", "-30,8", True)
 
 
-@pytest.mark.parametrize("name, known", [("fuel_pump", {"W410", "W421"}), ("ray_gun", {"W421"})])
+@pytest.mark.parametrize("name, known", [("fuel_pump", set()), ("ray_gun", set())])
 def test_the_larger_examples(name, known, capsys):
-    """Sound, and nothing to report but what is known of their nets: too many triangles, too many thin ones."""
+    """Sound, and nothing to report of their nets, which are made lighter at the end."""
+    from patina.mesh import lean
+
+    if not lean.ready():
+        pytest.skip("meshoptimizer is not there")
     from patina.cli import main
 
     assert main(["check", str(ROOT / "examples" / "shapes" / f"{name}.py"), "--json"]) == 0

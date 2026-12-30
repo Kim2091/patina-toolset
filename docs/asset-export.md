@@ -7,7 +7,7 @@ RTX Remix mod that replaces one captured game mesh, plus a GLB for other tools.
 patina export tests/recipes_assets/ammo_crate.asset -o out/ammo_crate
 patina export FILE.asset -o DIR [--size N] [--profile remix:fallout4|remix:metres] [--replaces mesh_<16 hex>]
               [--format usda|glb|usda+glb] [--subsets none|parts|materials] [--double-sided]
-              [--interim-preset PRESET.pat] [--no-cache] [--allow-blender-version] [--device ...] [--json]
+              [--lods 1-4] [--interim-preset PRESET.pat] [--no-cache] [--allow-blender-version] [--device ...] [--json]
 ```
 
 To use the mod, copy `DIR` to `rtx-remix/mods/<your mod>/`. The game mesh named in `replaces` is then drawn as
@@ -46,7 +46,8 @@ DIR/material.usda            /Looks/mat_<name>: AperturePBR_Opacity
 DIR/textures/<name>_*.dds    albedo BC7_UNORM_SRGB, normal BC5_UNORM octahedral, roughness and metallic BC4_UNORM,
                              emissive BC7_UNORM_SRGB when the material emits light; full mip chains
 DIR/png/<name>_*.png         the same maps at level 0, plus ao
-DIR/<name>.glb               geometry, base colour, roughness/metallic and AO (one ORM image), no normal map
+DIR/<name>.glb               geometry, base colour, roughness/metallic and AO (one ORM image), normal map with tangents (MikkTSpace)
+DIR/<name>_lod1.glb ...      with --lods: lighter ones, which use pictures in png/
 DIR/export.json              settings, timings, warnings, the material record and the mesh report
 ```
 
@@ -110,10 +111,40 @@ mirrored and turned UV islands are right). It is written octahedral (`encoding =
 ### The GLB
 
 glTF 2.0 binary: metres, +Y up (`(x, y, z) -> (x, z, -y)`, a rotation, so winding is kept), counter-clockwise
-front faces, UV origin top-left (`v_gltf = 1 - v`). One mesh, one material: `baseColorTexture` (sRGB),
+front faces, UV origin top-left (`v_gltf = 1 - v`). One mesh, one material (pieces that repeat are stored once only for shapes
+and models: on an atlas every copy has its own place): `baseColorTexture` (sRGB),
 `metallicRoughnessTexture` (G roughness, B metallic) and, when the asset bakes AO, `occlusionTexture` (R of the
-same image). No normal map: patina's normals are in the Remix `genTangSpace` basis, and glTF viewers use
-MikkTSpace tangents, so the map would shade wrongly there; `asset.extras.normal_map` says so in the file.
+same image) and `normalTexture` (+y up).
+
+The normal map is not the one that Remix gets. Patina bakes it in the Remix `genTangSpace` frame (one per triangle), glTF
+tools use MikkTSpace (one per corner, smooth across triangles). `patina/export/frames.py` reads each texel the Remix way,
+which gives a direction in space, and writes it down in the MikkTSpace frame; the file carries those frames as `TANGENT`,
+and corners that need two are split. Both maps then show the same surface: within 0.4 degrees on turned, sheared and mirrored
+UV islands (`tests/test_mesh_export.py`; the 8 bits of the picture account for most of it). Outside of the islands every
+texel holds what the nearest one inside has. This needs meshoptimizer (`scripts/fetch_toolchain.sh meshoptimizer`);
+without it the GLB has no normal map (W617, and `asset.extras.normal_map` in the file). The Remix files never change.
+
+### Levels of detail
+
+`--lods N` (1 to 4) writes `<name>_lod1.glb` and so on, with about a half, a quarter, an eighth and a sixteenth of the triangles. For props,
+shapes and models. Each is made from the full mesh and uses some of its corners with their UVs, tangents and tint, so all levels share
+one set of textures. They do not hold the pictures again but name files in `png/` (`<name>_albedo.png`, `_orm.png`, `_normal_gltf.png`, `_coat.png`):
+keep that folder beside them. The full GLB has everything inside.
+
+The command and `export.json` (`settings.lods`) say for each level how many triangles it has, how far its surface is off, and from where on that is
+no more than a pixel (1440 lines, 60 degrees high):
+
+```
+level 2: 25,303 triangles (24%), off by about 2.35 mm: from 2.9 m away, or when the thing is smaller than 750 pixels on the screen
+```
+
+`error_m` is what 99 of 100 places keep to; single ones are up to 2.5 times as far off. The error may grow with the level to 0.4, 1, 2.5 and 6 % of the
+longest side. Large pieces keep their shading, small ones may lose it. Every material keeps most of its surface, so a tree does not lose its leaves; such
+things cannot be made much lighter this way. When a level would keep more than 80 % of the triangles of the one before, it takes the next larger of these errors; when none helps, it is not written (W618). An atlas
+of many small islands stops it early too: their borders stay where they are.
+
+Only GLB: the Remix runtime has no levels of detail for replacements. A game that has its own far-away mesh has another hash for it; replace that one with a
+separate export.
 
 ## Interim material (`--interim-preset`)
 
@@ -152,7 +183,7 @@ meshes with mirrored and turned UV islands:
 from patina.export.asset import export_asset
 
 r = export_asset("/abs/ammo_crate.asset", "/abs/out", size=None, format=None, profile=None, replaces=None,
-                 double_sided=None, subsets=None, device=None, fallback_preset=None)
+                 double_sided=None, subsets=None, device=None, fallback_preset=None, lods=0)
 r.files, r.warnings, r.timings, r.settings, r.material, r.state     # state: patina.mesh.pipeline.AssetState
 ```
 
