@@ -197,3 +197,33 @@ def test_the_closed_pieces_of_one_part_are_joined_at_the_end_by_themselves():
     assert {n.stuff for n in got.nets} == {"chrome", "brass", "clear"}
     whole = volume(fuse(body, band)) + volume(bare)
     assert abs(volume(solid) - whole) < 2e-3 * abs(whole)                                # nothing lost, nothing twice
+
+
+def test_what_lies_on_a_curve_is_not_named_but_what_is_sunk_in_is():
+    from patina.shape import bolt, chain, frame, ground, letters
+
+    pipe = tube([(0, 0, 0), (0, 0, .2)], .05)
+    front = ground(pipe, look=(0, -1, 0))
+    assert _said(pipe, letters("MK 2", .012, .002).over(front)) == [] == _said(pipe, frame(circle(.02), .004, .003).over(front))
+    slab = box(.1, .1, .02, .002)
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    disc = turned([(0, 0), (.01, 0), (.01, .004), (0, .004)])
+    assert _said(slab, disc.move(z=top)) == [] == _said(slab, disc.move(z=top - .0002)) and len(_said(slab, disc.move(z=top - .001))) == 1
+    assert len(_said(slab, tube([(0, 0, -.1), (0, 0, .2)], .005))) == 1                       # right through, with no corner inside
+    assert len(_said(slab, bolt(.01).move(z=top - .002))) == 1
+    assert _said(chain([(0, 0, 0), (.1, 0, 0)], .02, .002)) == []                              # links hang in each other without cutting
+
+
+def test_goes_into_names_what_ends_inside_on_purpose():
+    from patina.shape import Model
+    from patina.shape.check import everything
+
+    m = Model()
+    m.add("slab", box(.1, .1, .02, .002), "steel")
+    m.add("cable", tube([(0, 0, .01), (0, 0, .2)], .005), "rubber")
+    said = lambda: [k for k, *_ in ((f.kind,) for f in everything([(x.name, x.part) for x in m.parts], keep=False, into=m.into))]
+    assert "through" in said()
+    m.goes_into("cable")
+    assert "through" not in said()
+    with pytest.raises(ShapeError, match="no part is called"):
+        m.goes_into("wire")

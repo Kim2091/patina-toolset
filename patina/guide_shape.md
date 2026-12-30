@@ -23,7 +23,7 @@ Worked example, read it next to this page: `examples/shapes/toaster.py` (a smoot
 4. **No large face without a line.** Real things have seams, folds, ribs, welts, trims, vents, plates, screws. An empty face as large as a hand looks like a toy.
 5. **Every edge is round**, if only by half a millimetre: that is what catches the light. Blades and lips end blunt, not as a knife.
 6. **Openings are real**: cut out, with an inside. Gaps between panels are real gaps, **with something behind them**: a frame, a lip, a dark inside; else one sees daylight through the thing. Nothing is painted on.
-7. **Everything is fixed to something**: feet, brackets, screws, cable glands. Set parts a millimetre or two into the surface, never exactly on it.
+7. **Everything is fixed to something**: feet, brackets, screws, cable glands. Cast, moulded or welded on: `fuse` it, with a `round`. Bolted on: it sits flat on the surface, neither sunk in nor in the air; on a curve it needs a flat pad under it. A pin or a pipe goes into a real hole.
 8. **Look, do not believe.** After every change open the picture, whole and close up. Say what is wrong before you say what is good, fix the worst thing, look again.
 
 ## The file
@@ -55,7 +55,7 @@ out of a body and softens its rim. All of them must be closed; a sheet first get
 cast = fuse(box(0.2, 0.2, 0.05, 0.004), tube([(0, 0, 0.02), (0, 0, 0.14)], 0.04), round=0.008)
 cast = carve(cast, tube([(0, 0, -0.1), (0, 0, 0.2)], 0.025), round=0.001)
 ```
-`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). **Never push one part into another and leave it so** (W447): rings, ribs, lettering, pipes and bosses that belong to a body are fused with it into one closed skin; what is bolted on stays a part of its own and only touches.
+`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). **Never push one part into another and leave it so** (W447): rings, ribs, lettering, pipes and bosses that belong to a body are fused with it into one closed skin; what is bolted on stays a part of its own and lies on the surface. A `sheet` is open below: `thick(body, 0.002)` or a `cap` first, then `fuse`. Where a collar hides that a cable or a pipe ends inside: `m.goes_into("cable")`.
 
 `remesh(part, size=0.004)` draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
 edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open

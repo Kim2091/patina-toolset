@@ -516,7 +516,7 @@ From the front, the side or above, a narrow slit between two parts (under 3 mm w
 
 ## W447 two parts are pushed into each other
 
-The faces of one piece go through the faces of another: a ring, a word or a pipe that was only moved into a body. Hidden faces stay inside, the joint has a hard line without a rounding, wear and dirt do not know that it is there, and light leaks or flickers along it. What is cast, moulded or welded in one piece is made one closed skin: `fuse(body, ring, round=0.001)`, words with `fuse(body, letters(..., back="flat"))`, or cut in with `carve`. What is bolted on or can be taken off stays a part of its own and is set on the surface so that it only touches (`land`, `ground`).
+The faces of one piece go through the faces of another, deeper than two details() or 0.3 mm: a ring, a word or a pipe that was only moved into a body. Hidden faces stay inside, the joint has no rounding to catch the light, its line is jagged, and in glass the light goes wrong. What is cast, moulded or welded in one piece is made one closed skin: `fuse(body, ring, round=0.001)`, words with `fuse(body, letters(..., back="flat"))`, or cut in with `carve`; an open sheet first gets its thickness, `thick(body, 0.002)`, or a lid. What is bolted on stays a part of its own and lies on the surface (`land`, `ground`). A pin or a cable gets a real hole, or `m.goes_into("cable")` where a collar hides the place.
 
 ## W510 VRAM guard fell back to lavapipe
 

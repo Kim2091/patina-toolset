@@ -77,7 +77,7 @@ def warnings(m, a) -> list[Diagnostic]:
     out, told = [], set()
     clear = {n.stuff for x in m.parts for n in x.part.nets if m.look(n.stuff or "grey").clear}
     whole = set(m.asked) <= {x.name for x in m.parts}
-    for f in everything([(x.name, x.part) for x in m.parts], single, clear, m.open, whole, keep=not getattr(a, "no_cache", False)):
+    for f in everything([(x.name, x.part) for x in m.parts], single, clear, m.open, whole, keep=not getattr(a, "no_cache", False), into=m.into):
         out.append(Diagnostic(CODES[f.kind], f.what, None if f.kind in told else f.hint, a.file))     # the same advice once
         told.add(f.kind)
     return out

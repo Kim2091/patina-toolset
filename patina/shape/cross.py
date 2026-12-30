@@ -5,9 +5,10 @@ from __future__ import annotations
 import numpy as np
 
 from patina.shape import lines as L
+from patina.shape.ground import _closest
 from patina.shape.net import dot, unit, welded
 
-DEEP = 1e-4                                              # metres: so far an edge has to reach through a face on both sides; less is lying on it
+DEEP = 1e-4                                              # metres: so far the ends of an edge have to stand from the face that it goes through
 RIM = 2e-5
 
 
@@ -23,13 +24,24 @@ def pieces_of(P, T) -> np.ndarray:
     return np.unique(lab[t[:, 0]], return_inverse=True)[1].ravel()
 
 
+def closed(P, T, lab) -> np.ndarray:
+    """Which pieces have no open border."""
+    t = welded(P)[T]
+    a, b, m = t.ravel().astype(np.int64), np.roll(t, -1, 1).ravel().astype(np.int64), int(t.max()) + 1
+    u, i = np.unique(np.r_[a * m + b, b * m + a], return_inverse=True)
+    lone = np.bincount(i[:len(a)], minlength=len(u)) != np.bincount(i[len(a):], minlength=len(u))
+    out = np.ones(int(lab.max()) + 1, bool)
+    out[np.repeat(lab, 3)[lone[i[:len(a)]]]] = False
+    return out
+
+
 def crossings(X: np.ndarray, lab: np.ndarray, deep: float | None = None) -> np.ndarray:
-    """(piece, piece, place) wherever an edge of one piece goes through a face of another and reaches at least deep on both sides of it."""
+    """(piece, piece, place, step) wherever an edge of one piece goes through a face of another, with both ends at least deep from it. step: along the edge to its end below that face."""
     from scipy.spatial import cKDTree
 
     deep = deep if deep is not None else max(DEEP, 0.5 * L.tolerance())
     if not len(X):
-        return np.zeros((0, 5))
+        return np.zeros((0, 8))
     order = cKDTree(X.mean(1), leafsize=64).indices                                  # neighbours together: each lot has a small box
     X, lab = X[order], lab[order]
     lo, hi = X.min(1), X.max(1)
@@ -53,8 +65,28 @@ def crossings(X: np.ndarray, lab: np.ndarray, deep: float | None = None) -> np.n
                         x = p[s] + (q[s] - p[s]) * (u[s] / (u[s] - v[s]))[:, None]
                         rim = np.min([np.linalg.norm(np.cross(x - X[b[s], e], unit(X[b[s], (e + 1) % 3] - X[b[s], e])), axis=1) for e in range(3)], 0)
                         s, x = s[rim > RIM], x[rim > RIM]                             # along its very border: it stands on that face
-                        out.append(np.c_[lab[a[s]], lab[b[s]], x])
-    return np.concatenate(out) if out else np.zeros((0, 5))
+                        out.append(np.c_[lab[a[s]], lab[b[s]], x, np.where((u[s] < 0)[:, None], p[s], q[s]) - x])
+    return np.concatenate(out) if out else np.zeros((0, 8))
+
+
+def sunk(hits: np.ndarray, X: np.ndarray, far: float, most: int = 60) -> bool:
+    """Does one of these crossings lead to a place that lies at least far below the skin X (n, 3, 3) of the other piece? Else the two only lie on each other."""
+    lo, hi = X.min(1), X.max(1)
+    for h in hits[np.unique(np.linspace(0, len(hits) - 1, most).astype(int))]:
+        x, step = h[2:5], h[5:8]
+        long = float(np.linalg.norm(step))
+        if long < far:
+            continue
+        S = x + step * np.unique(np.clip(far * np.array([1.05, 1.5, 2.5, 5, 12]) / long, 0, 1))[:, None]
+        box = np.minimum(x, S[-1]) - far, np.maximum(x, S[-1]) + far
+        near = X[(lo <= box[1]).all(1) & (hi >= box[0]).all(1)]
+        a = x + step * (1e-5 / long)
+        for s in S:
+            if pierced(np.repeat(a[None], len(near), 0), np.repeat(s[None], len(near), 0), near).any():
+                break                                                                # out again on the other side
+            if (np.linalg.norm(_closest(np.repeat(s[None], len(near), 0), near)[0] - s, axis=1) >= far).all():
+                return True
+    return False
 
 
 def pierced(p, q, A) -> np.ndarray:

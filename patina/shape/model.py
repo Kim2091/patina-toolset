@@ -53,6 +53,7 @@ class Model:
     asked: list[str] = field(default_factory=list)       # every name that was added, also when only some are built
     seconds: float = 0.0
     open: list[str] = field(default_factory=list)        # see_through(): parts whose gaps are meant
+    into: list[str] = field(default_factory=list)        # goes_into(): parts that end inside others on purpose
     whole_: list[str] = field(default_factory=list)      # keep(): parts whose triangles stay as they were made
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
 
@@ -76,6 +77,14 @@ class Model:
             if not any(x == n or x.startswith(n + "_") for x in self.asked):
                 raise ShapeError(f'see_through("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
         self.open += names
+
+    def goes_into(self, *names: str) -> None:
+        """Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447).
+        Not for rings, ribs and words on a body: those become one skin with fuse(). A name also stands for all that begin with it. After the parts were added."""
+        for n in names:
+            if not any(x == n or x.startswith(n + "_") for x in self.asked):
+                raise ShapeError(f'goes_into("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
+        self.into += names
 
     def keep(self, *names: str) -> None:
         """Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, nearly everywhere by less than half of detail(). A name

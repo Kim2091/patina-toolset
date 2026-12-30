@@ -434,7 +434,7 @@ def chain(path, long: float, wire: float, wide: float | None = None) -> Part:
     if pitch <= 0:
         raise ShapeError("chain: the wire is too thick for links of this length")
     total = L.length(P)
-    k = max(1, int(total / pitch))
+    k = max(1, int(np.ceil(total / pitch - 1e-6)))       # pulled further apart the links would cut into each other
     P = L.evenly(P, n=k + 1)
     a = long / 2 - wire
     line = np.concatenate([L.arc(w, -90, 90, (a - w, 0), 6), L.arc(w, 90, 270, (w - a, 0), 6)])

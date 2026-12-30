@@ -650,7 +650,7 @@ def one_skin(part: Part, apart: list) -> Part:
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
-    from patina.shape.cross import crossings, pieces_of
+    from patina.shape.cross import closed, crossings, pieces_of
 
     nets = [n for n in part.nets if len(n.T)]
     if not nets:
@@ -662,13 +662,8 @@ def one_skin(part: Part, apart: list) -> Part:
     k = int(lab.max()) + 1
     if k == 1:
         return part
-    t = welded(P)[T]
-    a, b, m = t.ravel().astype(np.int64), np.roll(t, -1, 1).ravel().astype(np.int64), int(t.max()) + 1
-    u, i = np.unique(np.r_[a * m + b, b * m + a], return_inverse=True)
-    lone = np.bincount(i[:len(a)], minlength=len(u)) != np.bincount(i[len(a):], minlength=len(u))
     X = P[T] - P.mean(0)
-    good = np.bincount(lab, dot(X[:, 0], cross(X[:, 1], X[:, 2])), k) > 0                # closed, and not the inner skin of something hollow
-    good[np.repeat(lab, 3)[lone[i[:len(a)]]]] = False
+    good = closed(P, T, lab) & (np.bincount(lab, dot(X[:, 0], cross(X[:, 1], X[:, 2])), k) > 0)              # not the inner skin of something hollow either
     good[lab[np.isin(own, [j for j, n in enumerate(nets) if n.stuff in apart])]] = False
     of = good[lab]
     hits = crossings(P[T[of]], lab[of])[:, :2].astype(int)

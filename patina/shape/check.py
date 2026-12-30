@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.shape import lines as L
 from patina.shape import raster
-from patina.shape.cross import crossings, pieces_of, pierced
+from patina.shape.cross import closed, crossings, pieces_of, pierced, sunk
 from patina.shape.ground import _closest
 from patina.shape.net import Part, area_of, dot, unit, welded
 from patina.shape.raster import covered, seen, SIDES
@@ -183,11 +183,11 @@ def gaps(parts: list[tuple[str, Part]], meant=()) -> list[Finding]:
     return out
 
 
-def everything(parts: list[tuple[str, Part]], single=(), clear=(), meant=(), whole: bool = True, keep: bool = True) -> list[Finding]:
+def everything(parts: list[tuple[str, Part]], single=(), clear=(), meant=(), whole: bool = True, keep: bool = True, into=()) -> list[Finding]:
     """All checks. Kept on disk for a shape that is the same as before. whole: all parts are there; else gaps say nothing. keep=False: work it out anew."""
     if keep:
-        return [Finding(*x) for x in _remembered(_everything, parts, sorted(single), sorted(clear), sorted(meant), whole)]
-    return [Finding(*x) for x in _everything(parts, single, clear, meant, whole)]
+        return [Finding(*x) for x in _remembered(_everything, parts, sorted(single), sorted(clear), sorted(meant), whole, sorted(into))]
+    return [Finding(*x) for x in _everything(parts, single, clear, meant, whole, into)]
 
 
 def _remembered(fn, *args) -> list[tuple[str, ...]]:
@@ -220,8 +220,8 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
     return out
 
 
-def _everything(parts, single, clear, meant, whole) -> list[tuple[str, str, str]]:
-    found = findings(parts, single) + loose(parts, clear) + through(parts)
+def _everything(parts, single, clear, meant, whole, into=()) -> list[tuple[str, str, str]]:
+    found = findings(parts, single) + loose(parts, clear) + through(parts, into)
     if whole:
         found += gaps(parts, meant)
     if clear:                                            # glass hides nothing: once more without it
@@ -233,25 +233,37 @@ def _everything(parts, single, clear, meant, whole) -> list[tuple[str, str, str]
 
 # ------------------------------------------------------------------ pieces that run into each other
 
-def through(parts: list[tuple[str, Part]], deep: float | None = None, most: int = 6) -> list[Finding]:
-    """Pieces that are pushed into each other instead of being one skin or lying on each other."""
+def through(parts: list[tuple[str, Part]], meant=(), most: int = 6) -> list[Finding]:
+    """Pieces that are pushed into each other instead of being one skin or lying on each other. meant: names of parts that go into others where nobody sees it."""
     P, _, T, own = _all(parts)
     names = [n for n, _ in parts]
-    lab = pieces_of(P, T)
+    lab = np.unique(pieces_of(P, T) * len(parts) + own, return_inverse=True)[1].ravel()         # two parts may share corners
     if lab.max() == 0:
         return []
     of = np.zeros(int(lab.max()) + 1, int)
     of[lab] = own
-    hits = crossings(P[T], lab, deep)
-    if not len(hits):
+    X = P[T]
+    hits = crossings(X, lab)
+    ours = np.array([any(n == o or n.startswith(o + "_") for o in meant) for n in names])
+    hits = hits[~ours[of[hits[:, :2].astype(int)]].any(1)]
+    far, deep = max(3e-4, 2 * L.tolerance()), []                                     # what is laid on a curve goes in by about one detail()
+    whole, area = closed(P, T, lab), np.bincount(lab, area_of(P, T))
+    for a, b in np.unique(hits[:, :2].astype(int), axis=0):
+        if not whole[b] and area[b] < area[a]:             # letters without a back: how deep something is in them says nothing, how deep they are in it does
+            continue
+        some = hits[(hits[:, 0] == a) & (hits[:, 1] == b)]
+        if sunk(some, X[lab == b], far):
+            deep.append(some)
+    if not deep:
         return []
+    hits = np.concatenate(deep)
     pair = np.sort(of[hits[:, :2].astype(int)], axis=1)
     out = []
     for i, j in np.unique(pair, axis=0):
-        X = hits[(pair == [i, j]).all(1), 2:]
+        X = hits[(pair == [i, j]).all(1), 2:5]
         what = f"{names[i]} and {names[j]} are" if i != j else f"{names[i]}: pieces of it are"
         out.append((len(X), Finding("through", f"{what} pushed into each other near {_where(X[len(X) // 2])}",
-                                    "one skin instead: fuse(body, ring, round=0.001), and for words fuse(body, letters(..., back=\"flat\")); what is bolted on or can be taken off is set on the surface so that it only touches (land, ground)")))
+                                    "cast, moulded or welded on: one skin with fuse(body, ring, round=0.001), words with letters(..., back=\"flat\"); an open sheet first gets thick(body, 0.002) or a lid. Bolted on: set it on the surface. A pin or a cable: a real hole, or m.goes_into(NAME) where a collar hides the place")))
     out = [f for _, f in sorted(out, key=lambda x: -x[0])]
     if len(out) > most:
         out = [*out[:most], Finding("through", f"and {len(out) - most} more pairs of parts that are pushed into each other", out[0].hint)]
