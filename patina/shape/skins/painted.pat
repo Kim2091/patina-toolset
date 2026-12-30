@@ -48,7 +48,8 @@ cut    = scratches3d(p, n, density=clamp(40 / (big * big), 10, 1000) * worn * wo
 film   = cloud(big * 0.14, 11, 6, 0.6)
 fine   = cloud(chip * 0.7, 12, 6, 0.68)
 streak = fbm3d(vec3(P.x, P.y, P.z * 0.03), scale=1.6 / chip, octaves=5, gain=0.65, seed=s + 13).levels(0.32, 0.68) * wall
-runs_  = thing.drips * streak.smoothstep(0.25, 0.85) * (1 - thing.hollows.smoothstep(0.05, 0.4))                # below something that holds water
+lane   = fbm3d(vec3(P.x, P.y, P.z * 0.012), scale=0.32 / chip, octaves=2, gain=0.5, seed=s + 80).levels(0.30, 0.70) * 0.8 + 0.2 * fbm3d(vec3(P.x, P.y, P.z * 0.02), scale=1.3 / chip, octaves=3, gain=0.6, seed=s + 81).levels(0.3, 0.7)
+runs_  = (thing.drips - 0.95 + 1.15 * lane.smoothstep(0.35, 0.95)).smoothstep(0.0, 0.75) * (0.55 + 0.45 * streak) * wall * (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.drips.smoothstep(0, 0.1)     # below something that holds water: few, each of another strength, ending at another height
 seat   = (max(thing.hollows, (1 - thing.ao) * 0.75) + (cloud(chip * 3, 26, 5, 0.6) - 0.5) * 0.7 + (fine - 0.5) * 0.3).smoothstep(0.35, 1.05)      # with a ragged border, thick here and thin there
 place  = clamp(seat + runs_, 0, 1)                                    # hollows, dark corners and the runs below them: dirt has a cause, an open face has next to none
 grime  = (seat * (0.55 + 0.6 * film) + runs_ * 0.55 + ((film - 0.5) * 0.5 + (streak - 0.35) * 0.35 * film + (fine - 0.5) * 0.5 + (cloud(chip * 4, 25, 5, 0.6) - 0.5) * 0.5) * (0.15 + 0.85 * place) + dirt * 0.9 - 0.70).smoothstep(0.0, 0.55) * dirt.smoothstep(0, 0.15) * (0.45 + 0.4 * seat) * (0.2 + 0.8 * place)
@@ -87,6 +88,9 @@ part_  = (cloud(chip * 2.5, 69, 4, 0.6) + 0.5 * loose - 0.55).smoothstep(0, 0.25
 split  = max((c0 - 0.988 + 0.012 * loose).smoothstep(0, 0.008), (c1 - 0.985 + 0.012 * loose).smoothstep(0, 0.008) * loose.smoothstep(0.3, 0.8)) * loose.smoothstep(0.10, 0.5) * part_      # hair cracks, 0.1 to 0.3 mm
 tilt   = loose * (0.55 * f0.id * f0.f1.smoothstep(0.0, 0.8) + 0.45 * f1.id * f1.f1.smoothstep(0.0, 0.8))          # every flake stands up at its rim, each by another amount
 curl   = lift.smoothstep(-0.07, -0.004) * (0.2 + 0.8 * f1.id)       # the torn border highest
+halo   = (lift + (cloud(chip * 1.2, 82, 6, 0.7) - 0.5) * 0.10).smoothstep(-0.16, 0.0) * rust.smoothstep(0, 0.3) * (0.35 + 0.65 * cloud(chip * 3, 83, 4))     # rust that has got into the paint beside it, more here and less there
+blist  = worley3d(p, scale=0.55 / chip, seed=s + 84)
+swell  = (1 - blist.f1.smoothstep(0.05, 0.05 + 0.32)) * (blist.id - 0.45).smoothstep(0, 0.3) * lift.smoothstep(-0.20, -0.06) * rust.smoothstep(0, 0.3)       # blisters round it, 1 to 3 mm
 old    = lift.smoothstep(0.03, 0.20)                                # young and orange beside the paint, old and dark further in
 
 # what rust looks like: nearly flat and quite dry. Many browns that run into each other, about as strong at every size down to single grains;
@@ -101,9 +105,9 @@ flecks = (cloud(chip * 0.8, 50, 5, 0.85) + (dustr - 0.5) * 0.9).smoothstep(0.58,
 scale_ = (crust + old * 0.3 + (grain - 0.5) * 0.35).smoothstep(0.62, 1.0)
 pepper = 1 - (worley3d(p, scale=950, seed=s + 66).f1 + (grit - 0.5) * 0.25).smoothstep(0.14, 0.34)       # dark spots, about 0.5 mm, close together
 pepper = max(pepper, (1 - (worley3d(p, scale=420, seed=s + 67).f1 + (grit - 0.5) * 0.2).smoothstep(0.12, 0.30)) * crust.smoothstep(0.3, 0.7))
-ochre  = mix(mix("#8f5426", "#c07f3a", grain), mix("#7a3f1f", "#9c5a2b", grain), clamp(crust * 0.9 + 0.35 * old, 0, 1))
+ochre  = mix(mix("#8a5630", "#bd8650", grain), mix("#734026", "#99603a", grain), clamp(crust * 0.9 + 0.35 * old, 0, 1))
 deep_  = mix(mix("#4a261b", "#6b3825", grain), "#6a4a40", grey.smoothstep(0.5, 0.95) * 0.5)            # old rust in the middle of a hole
-ferric = mix(mix(ochre, deep_, clamp(old * 0.75 + scale_ * 0.4 - flecks * 0.3, 0, 1)), "#2e1a14", pepper * 0.72) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
+ferric = mix(mix(ochre, deep_, clamp(old * 0.75 + scale_ * 0.4 - flecks * 0.3, 0, 1)), "#2b1711", pepper * 0.85) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
 bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00012 * pit + 0.00004 * pepper
 ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.07).smoothstep(0.015, 0.11)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
 bleed  = 0.8 * ring * (0.3 + 0.7 * grain) + (rot + 0.25 * (cloud(chip * 5, 46, 5, 0.6) - 0.5) - (0.84 - 0.60 * rust)).smoothstep(0, 0.35) * rust.smoothstep(0, 0.1) * (0.2 + 0.6 * dustr)   # brown shining through the paint
@@ -124,13 +128,14 @@ bare   = mix(under.albedo * (0.6 + 0.4 * fine), mix("#3a2f27", "#6a5443", fine),
 
 material(base=surface(albedo=mix(bare, ferric, red), roughness=clamp(mix(under.roughness + 0.12 + 0.2 * (fine - 0.3), 0.90 + 0.16 * (grain - 0.5) - 0.12 * scale_ + 0.1 * flecks, red), 0.05, 1), metallic=under.metallic * (1 - red), height=bumps * red), layers=[
     layer("primer", surface(albedo=mix(mix("#5f5a53", "#8b8579", crust), "#7a4a2c", (0.35 * rust + 0.6 * lift.smoothstep(0, 0.12) + (dustr - 0.5) * 0.9 - 0.25).smoothstep(0, 0.7) * rust.smoothstep(0, 0.2)) * (0.8 + 0.4 * grain), roughness=0.82 + 0.16 * (grain - 0.5)), mask=(1 - deep) * (1 - eaten), height=add(thickness=0.00006 + 0.0001 * rust)),
-    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.84 + 0.18 * mott + 0.14 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic, height=base.height + 0.000025 * peel_ + 0.000008 * grain - 0.00004 * speck), mask=(1 - thin) * (1 - flaked), height=add(thickness=0.0001 + chip * (0.012 * rust + 0.10 * curl + 0.09 * tilt + 0.07 * loose * cloud(chip * 1.8, 68, 4, 0.55)))),
+    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.84 + 0.18 * mott + 0.14 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic, height=base.height + 0.000025 * peel_ + 0.000008 * grain - 0.00004 * speck), mask=(1 - thin) * (1 - flaked), height=add(thickness=0.0001 + chip * (0.012 * rust + 0.10 * curl + 0.09 * tilt + 0.07 * loose * cloud(chip * 1.8, 68, 4, 0.55) + 0.10 * swell))),
     layer("torn", surface(albedo=mix(base.albedo, "#d6d2c6", 0.5), roughness=0.78), mask=torn_ * (1 - thin) * (1 - flaked) * 0.45, height=keep()),
     layer("cracks", surface(albedo=mix("#2a1810", "#5a3018", fine), roughness=0.9), mask=split * (1 - flaked) * (1 - thin) * 0.85, height=subtract(depth=chip * 0.02)),
+    layer("halo", surface(albedo=mix(mix(base.albedo, "#8c7a4a", 0.62), "#8a5a30", (dustr - 0.3) * halo) * (0.85 + 0.3 * grain), roughness=0.72), mask=halo * (1 - flaked) * (1 - thin) * 0.70, height=keep()),
     layer("bleed", surface(albedo=mix("#6e4a22", "#a07a3c", dustr), roughness=0.75), mask=bleed * (1 - red) * 0.75, height=keep()),
     layer("cuts", surface(albedo=under.albedo * 0.8, roughness=0.5, metallic=under.metallic), mask=cut.smoothstep(0.35, 0.6) * (1 - red), height=subtract(depth=0.00006)),
     layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7), mask=haze * (1 - 0.6 * red), height=keep()),
-    layer("stain", surface(albedo=mix("#4f2a12", "#8a5226", fine), roughness=0.75), mask=clamp(runs_ * 2.0, 0, 1) * rust.smoothstep(0, 0.6) * (0.35 + 0.65 * dustr) * 0.8, height=keep()),
+    layer("stain", surface(albedo=mix("#5e3a1c", "#93632f", fine), roughness=0.75), mask=clamp(runs_ * 2.0, 0, 1) * rust.smoothstep(0, 0.6) * (0.35 + 0.65 * dustr) * 0.8, height=keep()),
     layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86), mask=grime * (1 - 0.5 * red), height=keep()),
     layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97), mask=settle * 0.65, height=keep()),
 ])
