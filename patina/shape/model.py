@@ -21,7 +21,7 @@ from patina.model import build as B
 from patina.shape import lines as L
 from patina.shape.net import Net, Part, ShapeError, boxed
 from patina.shape.read import BROUGHT
-from patina.shape.skin import Skin, Wear
+from patina.shape.skin import Skin, Wear, pictures
 from patina.shape.stuff import READY, skin_text, stuff
 
 stuff_doc = " ".join(stuff.__doc__.split())
@@ -190,12 +190,18 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
             N, T = cat(lambda n: n.N), np.concatenate([n.T + o for (_, n), o in zip(l, first)])
             edge = float(np.clip(0.011 * big, 0.002, 0.014))
             text, file = skin_text(k, look, edge * 0.8, big)
-            skin = Skin(s, text, file, P, N, T, named, whole, shaded, edge, k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)))
-            skin.ir                                      # says what is wrong with the recipe
+            pixel, names = k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)), list(dict.fromkeys(n for n, _, _ in named))
+            Skin(s, text, file, P, N, T, named, whole, shaded, edge, pixel).ir                  # says what is wrong with the recipe
             if skins:
-                lay = skin.layout
-                uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
-                out.append(B.Mesh(s, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[lay.corner], np.zeros(len(uv), np.float32), k.file, named, k, skin))
+                for i, t in enumerate(pictures(P, T, pixel)):
+                    own = s if not i else next(x for x in (f"{s}_{i + 1}" + "_" * j for j in range(99)) if x not in groups)
+                    at = np.searchsorted(t, [x for _, a, b in named for x in (a, b)]).reshape(-1, 2)
+                    has = [(n, int(a), int(b)) for (n, _, _), (a, b) in zip(named, at) if b > a]
+                    v, F = np.unique(T[t], return_inverse=True)
+                    skin = Skin(own, text, file, P[v], N[v], F.reshape(-1, 3), has, whole, shaded, edge, pixel, names=names)
+                    lay = skin.layout
+                    uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
+                    out.append(B.Mesh(own, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[v][lay.corner], np.zeros(len(uv), np.float32), k.file, has, k, skin))
                 continue
         out.append(B.Mesh(s, {}, P, cat(lambda n: n.N), cat(lambda n: n.UV) / np.asarray(k.size, np.float32), np.concatenate([n.T + o for (_, n), o in zip(l, first)]).astype(np.uint32),
                           C, np.zeros(len(P), np.float32), k.file, named, k))

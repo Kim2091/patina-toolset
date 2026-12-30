@@ -1,19 +1,19 @@
 {
-  "covered_texels": 139560,
-  "islands": 6,
+  "covered_texels": 141430,
+  "islands": 4,
   "maps_sha256": {
-    "coverage": "04c139fbf0fb29816f3a87a9d8b5e40315250bab3de99c331850a9ce0eaaedf4",
-    "island_id": "4b9c5fd1e5c6241df0f7dd5f03f4c0e90287b21f861bda1d8d62dbb03b653296",
-    "material_id": "b385d69299b4d90c82fb348415cb6d1ab3a6e247f9929ed278a1e04ff6993d85",
-    "normal_ws": "6b656293475ab9a0749aa5af1b5db13e0666e959f89174cab71a2ea2d49821a3",
-    "part_id": "b385d69299b4d90c82fb348415cb6d1ab3a6e247f9929ed278a1e04ff6993d85",
-    "position": "bf17b0f6c622f51bfe270e9444828e8dc0c59609d37dc01e225d84fd9c8c789b",
-    "triangle_id": "249f4389410d92955f98441f37f080c2d202a6b36920961ab2333862b59a295d"
+    "coverage": "557cbc26dcc70be501b80be1b5eb69effe439bcabbc450b5364673c27cd7ac27",
+    "island_id": "41d7c3a441edcbcc8ec4d059ec75871f187a1b8b2c338fb3e76a6fd5cfdf02cb",
+    "material_id": "7ddca5466c5ccd3ae985d367973c0b08c2606bc93b83a2c3342ac908d31164fe",
+    "normal_ws": "8568c2d742abeccae7a5eab5059c22254308d5f20ea99062a324d19534d2c886",
+    "part_id": "7ddca5466c5ccd3ae985d367973c0b08c2606bc93b83a2c3342ac908d31164fe",
+    "position": "777586d1ccb3ff5a4e1fcd0c740c4e62dfd1ab5c0c5d7ec40ad51f22d600fb83",
+    "triangle_id": "55eaa1796d8be24142100d03357383171a787d1216255eb0eb63d53209dc33d0"
   },
   "overlap_texels": 0,
-  "packed_mesh_sha256": "fabe597eb7f25a9d220f60cc419570a292dab57f8e33f9409f114b084c5b4a91",
+  "packed_mesh_sha256": "4535f8f5847172103f667997ac426d37baadd28fc1800ac1ba532183228e186e",
   "padding": 4,
   "resolution": 512,
   "sample": "cylinder",
-  "texel_density": 518.5305786132812
+  "texel_density": 521.9761962890625
 }

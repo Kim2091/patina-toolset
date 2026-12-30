@@ -358,6 +358,8 @@ def _runtime_view(c, rep):
     b1 = (dx[:, 0] * d2[:, 1] - dx[:, 1] * d2[:, 0]) / det
     b2 = (d1[:, 0] * dx[:, 1] - d1[:, 1] * dx[:, 0]) / det
     bary = np.stack([1 - b1 - b2, b1, b2], 1)
+    side = np.linalg.norm(q[:, [2, 0, 1]] - q[:, [1, 2, 0]], axis=2)                         # opposite each corner
+    inside = (bary * np.abs(det)[:, None] / side).min(1) * size                             # texels to the nearest side, negative: outside
     world = np.einsum("ni,nij->nj", bary, pts[t]) / 70.0
     n_interp = np.einsum("ni,nij->nj", bary, nrm[t])
     n_interp /= np.linalg.norm(n_interp, axis=1, keepdims=True)
@@ -366,7 +368,7 @@ def _runtime_view(c, rep):
     rg = img[c["rows"], c["cols"], :2]
     shaded = RT.shade_normal(T, B, n_interp, RT.octa_decode_hemisphere(rg))
     hand = np.sign(np.einsum("ij,ij->i", np.cross(T, B), n_interp))
-    return dict(m=m, pts=pts, nrm=nrm, st=st, idx=np.asarray(arr["faceVertexIndices"]).reshape(-1, 3), bary=bary,
+    return dict(m=m, pts=pts, nrm=nrm, st=st, idx=np.asarray(arr["faceVertexIndices"]).reshape(-1, 3), inside=inside,
                 world=world, shaded=shaded, bad=bad, hand=hand)
 
 
@@ -409,7 +411,7 @@ def test_offline_mod_chain(tmp_path, gpu_device, sample):
     assert RT.front_face(m["orientation"]) == "clockwise"
 
     # aligned: every covered texel centre lies in its triangle in the runtime's UVs, at the raster's 3D point
-    assert rv["bary"].min() > -1e-4
+    assert rv["inside"].min() > -1 / 256                       # the raster snaps corners to 1/256 texel
     err = np.linalg.norm(rv["world"] - c["P"], axis=1)
     assert err.max() < 1e-5, err.max()
 
