@@ -284,7 +284,7 @@ Strands twisted round each other along a line: rope, steel cable, twisted wires.
 
 ### `chain(path, long, wire, wide=None)`
 
-Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width.
+Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width. Real chains: long about 10 x wire.
 
 ## Solids joined and carved
 

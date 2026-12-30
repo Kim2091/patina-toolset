@@ -107,7 +107,8 @@ flecks = (cloud(chip * 0.8, 50, 5, 0.85) + (dustr - 0.5) * 0.9).smoothstep(0.58,
 scale_ = (crust + old * 0.3 + (grain - 0.5) * 0.35).smoothstep(0.62, 1.0)
 pepper = 1 - (worley3d(p, scale=950, seed=s + 66).f1 + (grit - 0.5) * 0.25).smoothstep(0.14, 0.34)       # dark spots, about 0.5 mm, close together
 pepper = max(pepper, (1 - (worley3d(p, scale=420, seed=s + 67).f1 + (grit - 0.5) * 0.2).smoothstep(0.12, 0.30)) * crust.smoothstep(0.3, 0.7))
-ochre  = mix(mix("#8a5630", "#bd8650", grain), mix("#734026", "#99603a", grain), clamp(crust * 0.9 + 0.35 * old, 0, 1))
+mottle = clamp(0.5 + 1.2 * (cloud(chip * 0.9, 94, 7, 0.88) - 0.5) + 0.35 * (grain - 0.5), 0, 1)       # straw to dark brown, at every size from 3 mm down
+ochre  = mix(mix("#8a5630", "#c98d4a", mottle), mix("#5f3420", "#a36a3c", mottle), clamp(crust * 0.9 + 0.35 * old, 0, 1))
 deep_  = mix(mix("#4a261b", "#6b3825", grain), "#6a4a40", grey.smoothstep(0.5, 0.95) * 0.5)            # old rust in the middle of a hole
 ferric = mix(mix(ochre, deep_, clamp(old * 0.75 + scale_ * 0.4 - flecks * 0.3, 0, 1)), "#2b1711", pepper * (0.15 + 0.75 * cloud(chip * 2.5, 93, 4, 0.6).smoothstep(0.35, 0.75))) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
 bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00012 * pit + 0.00004 * pepper

@@ -114,10 +114,13 @@ Use it for the shape of the things in the picture; let tools add what is close u
 
 ## What makes it look real
 
+**Make it in the order in which it happened, colour last.** 1. what it is built of, each layer with its thickness; 2. the pieces it breaks into; 3. where damage starts: edges, joints, hollows, points where water stays;
+4. how far it has crept from there, so that every place has an age; 5. whole pieces fall off or stand up; 6. water, dirt and dust follow that relief; 7. colour and gloss from layer, age and wetness.
+Noise never decides **where**: it only roughens an outline or makes a grain. A mask that is `fbm(..)` cut at a level looks like spilled oil.
 - **From a distance first**: whole pieces lighter, darker, higher, tilted, more or less worn; light and dark areas where the original has them.
 - **True size**: a blade, a grain, a crack is as large as it would be at that distance. Cracks are thin and not black.
 - **Edges of bricks, tiles, boards are straight**, with fine grit and a few single chips and whole edge between them: never wavy all along, never round, never with an even bright or dark line.
-- **One cause, several effects**: where an edge is chipped, height, colour and gloss change together.
+- **One cause, several effects**: height, colour and gloss change together, from one field (`gone`, `age`), not from three noises.
 - **Dirt lies where it is low** or where water runs, in torn patches; it does not lie everywhere.
 - **Close up** every piece has detail down to one pixel, in the height too, and none is like its neighbour.
 

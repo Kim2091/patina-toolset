@@ -445,15 +445,16 @@ def rope(path, r: float, strands: int = 3, lay: float | None = None, smooth: boo
 
 
 def chain(path, long: float, wire: float, wide: float | None = None) -> Part:
-    """Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width."""
-    P, w = np.asarray(path, float), (wide or 0.68 * long) / 2 - wire
-    pitch = long - 4 * wire
+    """Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width. Real chains: long about 10 x wire."""
+    P = np.asarray(path, float)
+    pitch = long - 4.1 * wire                            # the next link has a hair of play in this one
     if pitch <= 0:
         raise ShapeError("chain: the wire is too thick for links of this length")
     total = L.length(P)
     k = max(1, int(np.ceil(total / pitch - 1e-6)))       # pulled further apart the links would cut into each other
     P = L.evenly(P, n=k + 1)
     a = long / 2 - wire
+    w = min((wide or max(0.68 * long, 6.3 * wire)) / 2 - wire, 0.999 * a)      # wide enough for the wire of the next link
     line = np.concatenate([L.arc(w, -90, 90, (a - w, 0), 6), L.arc(w, 90, 270, (w - a, 0), 6)])
     link = tube(np.c_[line, np.zeros(len(line))], wire, closed=True, n=max(6, L.steps(wire)))          # lies along x
     out, up = [], np.array([0, 0, 1.0])

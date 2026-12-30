@@ -54,10 +54,12 @@ def dents(x, lo=0.2):                        # def: assignments, then exactly on
 
 ## Materials: base, layers, height modes
 ```python
-rock  = surface(albedo="#6b6259", roughness=0.8, height=fbm(freq=3, seed=2).levels(0.3, 0.7))
+wall  = fbm(freq=3, seed=2).levels(0.3, 0.7)
+off   = peel_off(wall, amount=0.35, seed=3)                       # where a coat has come off, in pieces
+rock  = surface(albedo="#6b6259", roughness=0.8, height=wall)
 paint = surface(albedo="#2f5d3a", roughness=0.45)
 material(relief=0.012, base=rock, layers=[
-    layer("paint", paint, mask=fbm(freq=6, seed=3).smoothstep(0.45, 0.55), height=add(thickness=0.05)),
+    layer("paint", paint, mask=1 - off.gone, height=add(thickness=0.05)),
 ])
 ```
 - `surface(...)` sets any of `albedo roughness metallic height emissive opacity`; a layer only touches the
