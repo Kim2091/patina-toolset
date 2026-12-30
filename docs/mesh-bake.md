@@ -191,6 +191,23 @@ three-quarter view of every mode.
   only, so bilinear sampling does not pull the black gutter into thin bevel strips. The baked maps are not
   changed.
 
+## Edge distance of any mesh (`patina/mesh/edge_lines.py`)
+
+The same two maps, `edge_convex` and `edge_concave` in metres, at most 0.05, for meshes without a list of sharp edges: shapes (`thing.edge_convex` in a skin) and whatever comes from a file.
+
+```python
+lines = EdgeLines.of([(P, N, T), ...])                                   # everything that stands together
+convex, concave = lines.distance(places, looks, lines.pieces(P[T[:, 0]])[triangle])
+```
+
+- **An edge** is a side where the surface turns by 35 degrees or more, or a rounding with a radius of at most 1.5 mm (`tight`) that turns that far and has something calmer on both sides. From every triangle that bends
+  so tightly a walk goes straight over the net to both sides until the surface is calm. The side of a 2 mm pin bends as tightly, but the walk finds no calm side: a pin has edges at its ends only. The kind of net does not matter:
+  three strips along a rounding, a remeshed one, a flat shaded one.
+- **Distance 0** is the whole rounding, not the middle of it, so that wear has the same width beside a hard edge and beside a round one.
+- **An inward corner** is the same turned inside out, and every line where two loose pieces touch (up to 0.3 mm apart, so with a small rounding at the foot) or go into each other.
+- An edge counts only for its own loose piece; not when it stands above the surface (the top of a step, seen from its foot), and not when an inward corner lies in front of it (the foot of a block on a plate).
+- It is a straight distance, not one along the surface. Numpy and SciPy, no graphics card; 0.1 s for a small thing, some seconds for 100,000 triangles and a picture of 2048.
+
 ## Caches (internals 7)
 
 | Kind | Key subgraph | Settings |

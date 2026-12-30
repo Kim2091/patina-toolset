@@ -16,12 +16,18 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 |---|---|
 | `thing.position`, `thing.normal_ws` | metres, and the way the surface looks; +z up |
 | `thing.edges` | 0 on a face, about 0.7 along an edge, 1 at a corner; round edges count when they are small against the thing |
+| `thing.edge_convex` | **metres** to the nearest outward edge of the same loose piece: a hard one, or a rounding of up to 1.5 mm, all of which is 0. At most 0.05 |
+| `thing.edge_concave` | **metres** to the nearest inward corner: a groove, the foot of a wall, the line where another part touches. At most 0.05 |
 | `thing.hollows` | 1 at the foot of a wall, round a bolt, in a groove |
 | `thing.corners` | like edges, in the large: what sticks out and is knocked first |
 | `thing.drips` | on a wall, 1 right below a hollow that holds water or dirt, fading further down |
 | `thing.ao` | 1 open, 0 in the dark |
 | `thing.sky` | 1 where nothing is above it, 0 where nothing falls on it |
 | `thing.part_mask("lid")`, `thing.piece_id` | one part; a number for each loose piece |
+
+**Wear of a real width** comes from `thing.edge_convex`: `rub = 1 - thing.edge_convex.smoothstep(0.0002, 0.0008)` is worn all over the rounding and up to 0.8 mm into the faces beside it, on a screw as on a door.
+`thing.edges` is made for large marks: it reaches 1.1 % of the thing's size into the faces (2 to 14 mm). Multiply the two for wear that is strongest at corners and stays narrow. A ring of dirt round every bolt:
+`1 - thing.edge_concave.smoothstep(0, 0.001)`. The measurement is a general one, [mesh-bake.md](mesh-bake.md#edge-distance-of-any-mesh-patinameshedge_linespy).
 
 The lines `base under worn dirt dust rust chip big s` at its top (those that are there) are filled in with what `stuff()` was told (`chip`: a typical chip, `big`: the size of the thing, both metres). A value named `coat` says where the clear coat still is.
 Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, W323 says so: split the stuff, one for each component. An export makes it at most `--size` large; `--size 4096` takes 4 GB on the graphics card for each stuff, more than 9 GB of memory on the processor. Pictures use 2048 at most.
