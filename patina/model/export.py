@@ -20,6 +20,7 @@ from patina.export import scene as S
 from patina.export import usd as U
 from patina.export.asset import AssetExportResult, check_lods, no_library, placeholder_hash, resolve_settings, write_levels
 from patina.mesh import lean
+from patina.mesh.baked import carried_on
 from patina.model.build import Model, brought, recipe
 from patina.model.looks import Look
 from patina.usd import mesh as M
@@ -81,6 +82,8 @@ def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Gr
         if "normal" in pic:
             mat["normalTexture"] = g.image(pic["normal"])
         pbr = mat["pbrMetallicRoughness"] = {"baseColorTexture": g.image(pic["albedo"]), "metallicRoughnessTexture": g.image(pic["orm"]), "metallicFactor": 1.0, "roughnessFactor": 1.0}
+        if m.skin is not None:                           # red of the same picture: how open the shape is
+            mat["occlusionTexture"] = dict(pbr["metallicRoughnessTexture"])
         if k.coat:
             more["KHR_materials_clearcoat"] = {"clearcoatFactor": k.coat, "clearcoatRoughnessFactor": 0.03, **({"clearcoatTexture": g.image(pic["coat"])} if "coat" in pic else {})}
         if k.clear:
@@ -186,7 +189,11 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             else:
                 n = None
             rough = np.round(np.clip(F["roughness"].reshape(px, px), 0, 1) * 255).astype(np.uint8) if k.coat else mo.packed["roughness"].levels[0].reshape(px, px)
-            orm = np.stack([np.full((px, px), 255, np.uint8), rough, mo.packed["metallic"].levels[0].reshape(px, px)], 2)
+            open_ = np.full((px, px), 255, np.uint8)
+            if m.skin is not None:
+                shade = carried_on(m.skin.shade, m.skin.shade >= 0, max(2, px // 128))
+                open_ = np.round(np.where(shade < 0, 1, shade) * 255).astype(np.uint8)
+            orm = np.stack([open_, rough, mo.packed["metallic"].levels[0].reshape(px, px)], 2)
             pictures.append({"albedo": G.png_bytes(mo.packed["albedo"].levels[0][..., :3]), "orm": G.png_bytes(orm), **({} if n is None else {"normal": G.png_bytes(frames.eight(n))})})
             if k.brought and "emissive" in mo.packed:
                 pictures[-1]["emissive"] = G.png_bytes(mo.packed["emissive"].levels[0][..., :3])

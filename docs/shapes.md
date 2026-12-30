@@ -7,7 +7,7 @@ Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 
 ## Worn stuffs
 
-`m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff (the others then age like the most worn one; `worn=0` keeps one new). Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
+`m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff (when most of the surface is worn, those that say nothing age along; `worn=0` keeps one new). Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
 is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `bare` (metal), `solid` (everything else).
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
 on the shape itself, so every size of the picture shows the same damage.
@@ -96,7 +96,7 @@ Not for worn stuffs: there every copy has its own place on the picture. Copies a
 
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.
-- A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; its normal map is written twice, in the frame of Remix and in that of glTF ([asset-export.md](asset-export.md), "The GLB"); the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
+- A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh, in the GLB also its ambient occlusion (red of the roughness and metal picture); its normal map is written twice, in the frame of Remix and in that of glTF ([asset-export.md](asset-export.md), "The GLB"); the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
 - An imported mesh (`read`) may be part of a model, `m.add("crate", read("crate.glb", mend=True))`. Its textures (colour, roughness, metal, bumps, light) are shown in the sheet and written again, square and no larger than they came.
   What does not come along: see-through places of a colour picture (leaves on cards become solid), clear coat, glass, textures that are shifted or turned by the file, bones and animation. A USD file brings its form only.
 
@@ -112,7 +112,7 @@ Adds a material to this model; one of the ready materials with the same name is 
 
 ### `Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)`
 
-Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are. Without this line the stuffs that say nothing age like the most worn one; worn=0 keeps a stuff new.
+Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are. Without this line, and when most of the surface is worn, the stuffs that say nothing age like the most worn one; worn=0 keeps a stuff new.
 
 ### `Model.see_through(*names)`
 

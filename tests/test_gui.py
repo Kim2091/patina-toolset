@@ -8,6 +8,7 @@ import struct
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -406,3 +407,18 @@ def test_the_page_asks_for_news(page, github):
     assert page.post("updates", choice="skip", version="1.10.0")[0] == 200
     assert not json.loads(page.ask("GET", "/api/updates")[1])["show"]
     assert page.post("updates", choice="nonsense")[0] == 400
+
+
+def test_a_taken_port_goes_on_to_the_next(tmp_path, monkeypatch):
+    import socket
+
+    with socket.socket() as a:
+        a.bind(("127.0.0.1", 0))
+        a.listen()
+        taken = a.getsockname()[1]
+        with pytest.raises(OSError):                                                 # asked for by number: said plainly
+            server.Server(SimpleNamespace(root=tmp_path), taken, "k")
+        monkeypatch.setattr(server, "PORT", taken)
+        srv = server.Server(SimpleNamespace(root=tmp_path), taken, "k")
+        assert srv.server_address[1] != taken
+        srv.server_close()

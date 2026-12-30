@@ -104,12 +104,12 @@ def test_a_normal_map_shows_the_same_in_remix_and_in_gltf(tmp_path, gpu_device, 
     print(sample, "degrees:", got.mean(), np.percentile(got, 99), got.max(), len(got), "texels, as it was:", off(frames.eight(baked[..., :3] * [1, -1, 1])).mean())
     assert (~bad).mean() > 0.99 and got.mean() < 0.5 and got.max() < 2
     if sample == "cylinder":                             # what would be wrong without it: the frame of a triangle is not that of its corners
-        assert off(frames.eight(baked[..., :3] * [1, -1, 1])).max() > 3 * got.max()
+        assert off(frames.eight(baked[..., :3] * [1, -1, 1])).max() > 2 * got.max()
     assert off(frames.eight(baked[..., :3])).mean() > 10                                               # and with y the wrong way
     out = np.argwhere(owner == 0)[::97]                  # outside of the islands: what the nearest place inside has
     d = ((out[:, None] - np.stack([y, x], 1)[None]) ** 2).sum(2)
     near = [picture[y, x][r == r.min()] for r in d]
-    assert all((picture[i, j] == c).all(1).any() for (i, j), c in zip(out, near))
+    assert all((np.abs(picture[i, j].astype(int) - c) <= 1).all(1).any() for (i, j), c in zip(out, near))   # each pixel is rounded by its own grain
 
 
 @needs

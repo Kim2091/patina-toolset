@@ -266,15 +266,52 @@ def test_no_window_is_made_for_a_narrow_strip():
 
 
 def test_what_says_nothing_ages_like_the_most_worn():
-    def looks(**screws):
+    def looks(big=.02, **screws):
         m = Model()
         m.stuff("paint", colour="#2f6b46", worn=.6, rust=.5)
         m.stuff("lid", colour="#806040", worn=.1)
         if screws:
             m.stuff("dark_steel", colour="#58595d", rough=.4, metal=1, **screws)
         for i, n in enumerate(("paint", "lid", "dark_steel", "glass")):
-            m.add(n, box(.02, .02, .02).move(.05 * i, 0, 0), n)
+            m.add(n, box(.02, .02, big if n == "dark_steel" else .02).move(.05 * i, 0, 0), n)
         return {x.name: x.about.wear for x in m.build(skins=False).meshes}
     k = looks()
     assert (k["dark_steel"].worn, k["dark_steel"].rust) == (.6, .5) and k["lid"].worn == .1 and k["glass"] is None
-    assert looks(worn=0)["dark_steel"].worn == 0
+    assert looks(worn=0)["dark_steel"].worn == 0 and looks(big=.2)["dark_steel"] is None                 # there most of it is new
+
+
+def test_the_glb_knows_how_open_a_worn_shape_is(tmp_path):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from patina.model.export import export_model
+
+    m = Model()
+    m.stuff("paint", colour="#2f6b46", worn=.4)
+    m.add("plate", box(.05, .05, .01), "paint")
+    m.add("knob", box(.02, .02, .02).move(0, 0, .01), "paint")
+    m.add("light", box(.01, .01, .01).move(0, 0, .03), "glass")
+    export_model(m.build(), {}, "thing", tmp_path, size=256, format="glb")
+    raw = (tmp_path / "thing.glb").read_bytes()
+    n = int.from_bytes(raw[12:16], "little")
+    doc, data = json.loads(raw[20:20 + n]), raw[28 + n:]
+    mats = {x["name"]: x for x in doc["materials"]}
+    assert "occlusionTexture" not in mats["glass"]
+    at = mats["paint"]["occlusionTexture"]["index"]
+    assert at == mats["paint"]["pbrMetallicRoughness"]["metallicRoughnessTexture"]["index"]
+    v = doc["bufferViews"][doc["images"][doc["textures"][at]["source"]]["bufferView"]]
+    red = np.asarray(Image.open(BytesIO(data[v.get("byteOffset", 0):][:v["byteLength"]])))[..., 0]
+    assert red.min() < 170 and np.median(red) > 240                                    # dark at the knob's foot, open elsewhere
+
+
+def test_a_bent_normal_is_rounded_up_and_down():
+    from patina.export.frames import eight
+
+    n = np.zeros((64, 64, 3))
+    n[:, :32, 0] = .3 / 127.5 + .1                                                  # between two steps of 8 bits
+    n[..., 2] = np.sqrt(1 - n[..., 0] ** 2)
+    a = eight(n)
+    want = (n[0, 0, 0] * .5 + .5) * 255
+    assert set(np.unique(a[:, :32, 0])) == {int(want), int(want) + 1} and abs(a[:, :32, 0].mean() - want) < .03
+    assert (a[:, 32:, :2] == 128).all()

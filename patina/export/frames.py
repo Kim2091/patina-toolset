@@ -82,8 +82,11 @@ def to_mikk(normal, owner, P, N, UV, T, tangent) -> np.ndarray:
 
 
 def eight(n: np.ndarray) -> np.ndarray:
-    """Unit normals as a picture of 8 bits."""
-    return np.round(np.clip(n * 0.5 + 0.5, 0, 1) * 255).astype(np.uint8)
+    """Unit normals (h, w, 3) as a picture of 8 bits. Where they bend they are rounded up or down by a fine even grain, else a gently curved, glossy face shows steps; flat places stay flat."""
+    y, x = np.mgrid[:n.shape[0], :n.shape[1]].astype(np.float32)
+    grain = np.stack([np.modf(52.9829189 * np.modf(0.06711056 * (x + 5.588238 * i) + 0.00583715 * (y + 5.588238 * i))[0])[0] - 0.5 for i in range(3)], 2)      # interleaved gradient noise (J. Jimenez, 2014)
+    bent = np.abs(n[..., :2]).max(-1, keepdims=True) > 1e-3
+    return np.round(np.clip((n * 0.5 + 0.5) * 255 + grain * bent, 0, 255)).astype(np.uint8)
 
 
 __all__ = ["corners", "eight", "to_mikk"]

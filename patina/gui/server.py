@@ -236,6 +236,7 @@ class Server(ThreadingHTTPServer):
     daemon_threads, allow_reuse_address = True, os.name != "nt"      # on Windows it would let two servers share a port
 
     def __init__(self, session: SE.Session, port: int = PORT, key: str | None = None):
+        self.entry = None                                # a taken port closes the server before there is one
         self.session, self.key, self._light, self._once = session, key or load_key(), None, threading.Lock()
         for p in ([port] if port != PORT else [*range(PORT, PORT + 20), 0]):
             try:
@@ -252,7 +253,8 @@ class Server(ThreadingHTTPServer):
 
     def server_close(self) -> None:
         super().server_close()
-        self.entry.remove()
+        if self.entry is not None:
+            self.entry.remove()
 
     def light(self) -> bytes:
         with self._once:
@@ -283,7 +285,10 @@ def run(target: str | None = None, original: str | None = None, port: int = PORT
         s = SE.Session(root, recipe, Path(original) if original else None, size, follow)
     except SE.Refused as e:
         raise RecipeErrors([Diagnostic("E601", str(e))]) from None
-    srv = Server(s, port)
+    try:
+        srv = Server(s, port)
+    except OSError as e:
+        raise RecipeErrors([Diagnostic("E601", f"port {port} cannot be used: {e.strerror or e}", "leave --port out: then it takes the next free one")]) from None
     s.start()
     inside = os.environ.get("TERM_PROGRAM") == "vscode"
     print(f"Patina shows {recipe or root}\n\n  {srv.url}\n")

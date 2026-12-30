@@ -148,6 +148,7 @@ class Skin:
     side: int = 0                                        # pixels of the whole picture; 0 = as many as the pixel size asks for
     maps: dict = field(default_factory=dict, repr=False)
     seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions, is it a draft): only for looking at it, never for an export
+    shade: np.ndarray | None = field(default=None, repr=False)   # how open the shape is there, 1 to 0, -1 beside it, for the texture made last
     relief: np.ndarray | None = field(default=None, repr=False)  # millimetres above the lowest place of the texture made last, NOTHING beside the shape; the pictures throw shadows with it
     names: list[str] = field(default_factory=list)       # all parts of the stuff, also those on another of its pictures: a part keeps its number
     WINDOW = WINDOW
@@ -439,6 +440,7 @@ class Skin:
             lo, hi = (float(h[on].min()), float(h[on].max())) if on.any() else (lo, hi)
             total["height"] = np.clip((h - lo) / max(hi - lo, 1e-9), 0, 1)
             r.material["height_range"], r.material["depth"] = [lo, hi], hi - lo
+        self.shade = np.where(np.asarray(m["coverage"])[::k, ::k] > 0, np.asarray(m["ao"])[::k, ::k], -1)
         self.relief = None
         if "height" in total and hi > lo:
             self.relief = np.where(np.asarray(m["coverage"])[::k, ::k] > 0, total["height"] * (hi - lo) * 1000, NOTHING).astype(np.float16)
