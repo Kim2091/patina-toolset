@@ -172,7 +172,8 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
     out = []
     P = np.concatenate([n.P for l in groups.values() for _, n in l])  # noqa: E741
     big = float(np.linalg.norm(np.ptp(P, axis=0)))
-    whole = [(n.P, n.T) for s, l in groups.items() if not look(s).clear for _, n in l]  # noqa: E741
+    solid = [n for s, l in groups.items() if not look(s).clear for _, n in l]  # noqa: E741
+    whole, shaded = [(n.P, n.T) for n in solid], [n.N for n in solid]
     for s, l in groups.items():  # noqa: E741
         k = aged(look(s), wear)
         first, ends = np.cumsum([0] + [len(n.P) for _, n in l]), np.cumsum([0] + [len(n.T) for _, n in l])
@@ -189,7 +190,7 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
             N, T = cat(lambda n: n.N), np.concatenate([n.T + o for (_, n), o in zip(l, first)])
             edge = float(np.clip(0.011 * big, 0.002, 0.014))
             text, file = skin_text(k, look, edge * 0.8, big)
-            skin = Skin(s, text, file, P, N, T, named, whole, edge, k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)))
+            skin = Skin(s, text, file, P, N, T, named, whole, shaded, edge, k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)))
             skin.ir                                      # says what is wrong with the recipe
             if skins:
                 lay = skin.layout

@@ -21,6 +21,8 @@ The distance is the minimum over single segments; ``sharp_group`` is not used (i
 rails of a bevel strip each count, so the strip reads as near-zero distance and the face distance starts at the
 strip's outer rail; joining strips through corner patches changes nothing for a minimum).
 
+``patina.mesh.edge_lines`` measures the same two maps on any triangles, with roundings and with pieces that touch.
+
 ``reference_edge_distance`` is a brute-force numpy version of the same rule for tests.
 """
 

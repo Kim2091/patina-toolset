@@ -2,6 +2,7 @@
 
     thing.position   thing.normal_ws        metres, and which way the surface looks (+z up): for fbm3d, worley3d, scratches3d, triplanar
     thing.edges      0 on a face, about 0.7 along an edge, 1 at a corner; round edges count as well as sharp ones
+    thing.edge_convex   thing.edge_concave  metres to the next outward edge (0 all over a tight rounding) and to the next inward corner, at most 0.05: for wear of a real width
     thing.hollows    1 at the foot of a wall, round a bolt, in a groove
     thing.corners    like edges, but in the large: what sticks out of the whole thing and is knocked first
     thing.drips      1 right below something that holds water or dirt, fading further down the wall
@@ -29,7 +30,8 @@ from patina.shape.net import ShapeError, unit
 
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
-        "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray"}
+        "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
+        "edge_convex": "Gray", "edge_concave": "Gray"}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
@@ -127,6 +129,7 @@ class Skin:
     T: np.ndarray
     parts: list[tuple[str, int, int]]                    # (name, first triangle, end)
     whole: list                                          # [(P, T), ...]: everything of the model that hides light, with this stuff
+    shaded: list = field(repr=False)                     # [N, ...]: the directions of the corners of the same
     edge: float
     pixel: float
     side: int = 0                                        # pixels of the whole picture; 0 = as many as the pixel size asks for
@@ -138,7 +141,7 @@ class Skin:
         for f in ("bake.py", "bake.wgsl"):
             h.update(Path(__file__).with_name(f).read_bytes())
         h.update((Path(__file__).parents[1] / "mesh" / "uv.py").read_bytes())                        # the unwrap is kept too
-        for a in (self.P, self.N, self.T, *(x for w in self.whole for x in w)):
+        for a in (self.P, self.N, self.T, *(x for w in self.whole for x in w), *self.shaded):
             h.update(np.ascontiguousarray(a).tobytes())
         return h.hexdigest()[:32]
 
@@ -215,8 +218,27 @@ class Skin:
             s *= 2
         return s
 
+    def edge_distance(self, m: dict) -> dict:
+        """edge_convex and edge_concave (metres) for the exact maps of one size: a general measurement (patina.mesh.edge_lines), for every recipe and tool that asks for it."""
+        from patina.mesh.edge_lines import FARTHEST
+
+        on = np.nonzero(np.asarray(m["coverage"]) > 0)
+        what = f"edges{len(m['coverage'])}"
+        d = self._load(what)
+        if d is None:
+            lines = _lines(self.whole, self.shaded)
+            of = lines.pieces(self.P[self.T[:, 0]])[np.asarray(m["triangle_id"])[on].astype(np.int64) - 1]
+            got = lines.distance(m["position"][on][:, :3], m["normal_ws"][on][:, :3], of)
+            d = {}
+            for k, v in zip(("edge_convex", "edge_concave"), got):
+                a = np.zeros(m["coverage"].shape, np.uint16)
+                a[on] = np.round(v / FARTHEST * 65535)
+                d[k] = a
+            self._save(what, d)
+        return {k: v.astype(np.float32) / 65535 * FARTHEST for k, v in d.items()}
+
     def measured(self, size: int, device=None) -> dict:
-        """All maps at size x size pixels."""
+        """All maps at size x size pixels; the distances to edges only when the recipe asks for them."""
         from patina.mesh import raster
         from patina.shape.bake import drips, measure
 
@@ -238,9 +260,11 @@ class Skin:
                     d[k] = a
                 self._save(what, d)
             m |= {k: v.astype(np.float32) / 65535 for k, v in d.items()}
+            if "thing.edge_con" in self.text:
+                m |= self.edge_distance(m)
         else:
             small = self.measured(MEASURED, device)
-            m |= between(small, m["island_id"], ("edges", "hollows", "corners", "ao", "sky", "drips"))
+            m |= between(small, m["island_id"], [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
         while len(self.maps) >= 2:
             self.maps.pop(next(iter(self.maps)))
         self.maps[size] = m
@@ -259,7 +283,7 @@ class Skin:
 
         size = min(size or self.pixels, self.pixels)
         m = self.measured(size, device)
-        state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=self.layout, mesh=self.layout.mesh, size=size, maps=m, ao=SimpleNamespace(ao=m["ao"]), edges=None)
+        state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=self.layout, mesh=self.layout.mesh, size=size, maps=m, ao=SimpleNamespace(ao=m["ao"]), edges=m if "edge_convex" in m else None)
         more = ["coat"] if "coat" in self.ir["names"] else []
         r = evaluate_asset(state, size, device=device, outputs=[*CHANNELS, *more])
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
@@ -267,6 +291,18 @@ class Skin:
         if size > 1024:
             self.maps.clear()                            # a gigabyte at the largest size, for each stuff
         return r
+
+
+_last: list = []
+
+
+def _lines(whole: list, shaded: list):
+    """The edges of a whole thing; its stuffs ask for them one after the other."""
+    from patina.mesh.edge_lines import EdgeLines
+
+    if not _last or _last[0] is not whole:
+        _last[:] = [whole, EdgeLines.of([(P, N, T) for (P, T), N in zip(whole, shaded, strict=True)])]
+    return _last[1]
 
 
 def _unwrap(mesh, grid: int):
