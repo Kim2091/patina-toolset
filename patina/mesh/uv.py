@@ -364,7 +364,7 @@ def _tuck(uv, idx, position, chart, placed) -> np.ndarray:
         there.setdefault(int(at[v]), {}).setdefault(int(owner[v]), int(v))
     for v in idx[~placed]:
         near = [there.get(int(at[c]), {}) for c in v]
-        islands = [i for n in near for i in n]
+        islands = [int(owner[c]) for c in v if owner[c]] or [i for n in near for i in n]      # a corner that already lies on an island decides: the others go there too, or the triangle would reach from one island to another
         if islands:
             i = max(sorted(set(islands)), key=islands.count)
             have = [n.get(i) for n in near]

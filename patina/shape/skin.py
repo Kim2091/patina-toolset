@@ -33,6 +33,7 @@ MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
         "edge_convex": "Gray", "edge_concave": "Gray"}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
+WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
@@ -213,7 +214,7 @@ class Skin:
         return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]])
 
     def size_for(self, fine: float) -> int:
-        """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up gets the largest."""
+        """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up needs the largest."""
         s = SMALLEST
         while s < self.pixels and self.layout.density_at(s) < 0.6 * fine:
             s *= 2
@@ -294,35 +295,62 @@ class Skin:
                              "split it into several stuffs, each gets a picture of its own; or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
         return out
 
-    def evaluate(self, size: int | None = None, device=None):
-        """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
+    def _piece(self, maps: dict, size: int, y: int, x: int, total: dict, weight: np.ndarray, more: list, device, first):
+        """Makes one window of the picture and adds it to `total`. A large picture in one go would need many gigabytes."""
         from patina.tex.atlas import evaluate_asset
 
+        n, whole = min(size, WINDOW), size <= WINDOW
+        cut = (slice(y, y + n), slice(x, x + n))
+        part = {k: np.ascontiguousarray(np.asarray(a)[cut]) if np.ndim(a) >= 2 else a for k, a in maps.items()}
+        lay = self.layout
+        near = SimpleNamespace(mesh=lay.mesh, resolution=lay.resolution, texel_density=lay.texel_density, density_at=lambda s: lay.density_at(size))
+        state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=near, mesh=lay.mesh, size=n, maps=part, ao=SimpleNamespace(ao=part["ao"]), edges=part if "edge_convex" in part else None)
+        got = evaluate_asset(state, n, device=device, outputs=[*CHANNELS, *more])
+        # the rim of a window knows nothing of what lies beyond it: only its inner part counts, but at the border of the picture
+        a, b = (0 if y == 0 else EDGE, 0 if x == 0 else EDGE), (n if y + n == size else n - EDGE, n if x + n == size else n - EDGE)
+        inner = (slice(a[0], b[0]), slice(a[1], b[1]))
+        there = (slice(y + a[0], y + b[0]), slice(x + a[1], x + b[1]))
+        w = np.where(part["coverage"][inner] > 0, 1, 1e-4).astype(np.float32)      # a point beside the shape counts only where all are beside it
+        weight[there] += w
+        for k, v in got.fields.items():
+            v = np.asarray(v)[inner].astype(np.float32)
+            if k == "height" and not whole:
+                lo, hi = got.material["height_range"]
+                v = lo + v * (hi - lo)
+            if k not in total:
+                total[k] = np.zeros((size, size, *v.shape[2:]), np.float32)
+            total[k][there] += v * (w if v.ndim == 2 else w[..., None])
+        if first is None:
+            return got
+        said = {(q.get("code"), q.get("message")) for q in first.warnings}
+        first.warnings += [q for q in got.warnings if whole and (q.get("code"), q.get("message")) not in said]
+        return first
+
+    def evaluate(self, size: int | None = None, device=None):
+        """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
         size = min(size or self.pixels, self.pixels)
         k = 2 if 2 * size <= LARGEST else 1              # a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
         m = self.measured(size * k, device)
         more = ["coat"] if "coat" in self.ir["names"] else []
-        total, weight, r = {}, None, None
+        total, weight, r = {}, np.zeros((size, size), np.float32), None
         for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
-            part = m if k == 1 else {n: np.ascontiguousarray(np.asarray(a)[at[0]::k, at[1]::k]) if np.ndim(a) >= 2 else a for n, a in m.items()}
-            state = SimpleNamespace(ir=self.ir, file=str(self.file), layout=self.layout, mesh=self.layout.mesh, size=size, maps=part, ao=SimpleNamespace(ao=part["ao"]), edges=part if "edge_convex" in part else None)
-            got = evaluate_asset(state, size, device=device, outputs=[*CHANNELS, *more])
-            if k == 1:
-                r = got
-                break
-            w = np.where(np.asarray(part["coverage"]) > 0, 1, 1e-4).astype(np.float32)      # a point beside the shape counts only where all are beside it
-            weight = w if weight is None else weight + w
-            for n, a in got.fields.items():
-                a = np.asarray(a)
-                v = a.astype(np.float32) * (w if a.ndim == 2 else w[..., None])
-                total[n] = v if n not in total else total[n] + v
-            r = r or got
-        if k > 1:
-            for n, v in total.items():
-                v /= weight if v.ndim == 2 else weight[..., None]
-                if n == "normal":
-                    v[..., :3] /= np.maximum(np.linalg.norm(v[..., :3], axis=-1, keepdims=True), 1e-6)
-                r.fields[n] = v.astype(np.asarray(r.fields[n]).dtype)
+            part = m if k == 1 else {n: np.asarray(a)[at[0]::k, at[1]::k] if np.ndim(a) >= 2 else a for n, a in m.items()}
+            for y, x in windows(size, np.asarray(part["coverage"]) > 0):
+                r = self._piece(part, size, y, x, total, weight, more, device, r)
+        for n, v in total.items():
+            v /= np.maximum(weight if v.ndim == 2 else weight[..., None], 1e-9)
+            if (weight == 0).any():                      # where no window was made there is nothing of the shape: the mean colour, so that smaller sizes do not darken at the islands
+                v[weight == 0] = v[weight > 0.5].mean(0)
+            if n == "normal":
+                v[..., :3] /= np.maximum(np.linalg.norm(v[..., :3], axis=-1, keepdims=True), 1e-6)
+        lo, hi = r.material["height_range"] if r.material and "height" in total else (0, 0)
+        if "height" in total and size > WINDOW:           # each window came in its own range; now one for all
+            on = np.asarray(m["coverage"])[::k, ::k] > 0
+            h = total["height"]
+            lo, hi = (float(h[on].min()), float(h[on].max())) if on.any() else (lo, hi)
+            total["height"] = np.clip((h - lo) / max(hi - lo, 1e-9), 0, 1)
+            r.material["height_range"], r.material["depth"] = [lo, hi], hi - lo
+        r.fields.update({n: v.astype(np.asarray(r.fields[n]).dtype) for n, v in total.items()})
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
             r.warnings = [w for w in r.warnings if w.get("code") != "W210"]
         r.warnings = [*r.warnings, *self.thin(size)]
@@ -341,6 +369,15 @@ def _lines(whole: list, shaded: list):
     if not _last or _last[0] is not whole:
         _last[:] = [whole, EdgeLines.of([(P, N, T) for (P, T), N in zip(whole, shaded, strict=True)])]
     return _last[1]
+
+
+def windows(size: int, on: np.ndarray) -> list[tuple[int, int]]:
+    """The upper left corners of the windows in which a picture is made; those with nothing in them are left out."""
+    if size <= WINDOW:
+        return [(0, 0)]
+    step = WINDOW - 2 * EDGE
+    starts = sorted({min(i * step, size - WINDOW) for i in range(math.ceil((size - 2 * EDGE) / step))})
+    return [(y, x) for y in starts for x in starts if on[y:y + WINDOW, x:x + WINDOW].any()]
 
 
 def _unwrap(mesh, grid: int):

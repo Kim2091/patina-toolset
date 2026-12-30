@@ -21,7 +21,8 @@ def cloud(size, k, octaves=5, gain=0.5):                            # patches ab
     return fbm3d(p, scale=0.6 / size, octaves=octaves, gain=gain, seed=s + k).levels(0.28, 0.72)
 
 # where it gets knocked: edges and what sticks out, in runs, with clean stretches between them
-out    = max(thing.edges, 0.68 * thing.corners.smoothstep(0.15, 0.95))
+rim    = 1 - (thing.edge_convex + (cloud(0.003, 61, 5, 0.7) - 0.5) * 0.0022).smoothstep(0.0003, 0.0022)     # the edge itself, about 1 mm wide and ragged
+out    = max(max(rim, 0.55 * thing.edges), 0.6 * thing.corners.smoothstep(0.15, 0.95))
 runs   = 0.65 * cloud(chip * 11, 1, 4, 0.55) + 0.45 * cloud(big * 0.22, 17, 2)
 knock  = out * (runs.smoothstep(0.25, 0.85) * 1.15 + 0.12)
 
@@ -55,7 +56,8 @@ settle = (thing.sky * (0.75 + 0.5 * film) + thing.hollows * thing.sky * 0.6 + (f
 
 # ---- rust: it starts at edges, seams and round bolts, spreads under the paint and lifts it off in flakes
 patch  = cloud(big * 0.30, 31, 4)
-nest   = max(max(thing.edges * 0.8, thing.corners * 0.45), thing.hollows * (0.25 + 0.95 * cloud(chip * 9, 32, 5, 0.6)))
+joint  = 1 - (thing.edge_concave + (cloud(0.004, 62, 5, 0.7) - 0.5) * 0.004).smoothstep(0.0002, 0.0035)      # where water sits: round bolts, along seams
+nest   = max(max(max(rim, thing.edges * 0.6), thing.corners * 0.45), max(joint, thing.hollows * 0.5) * (0.15 + 1.0 * cloud(chip * 9, 32, 5, 0.6)))
 rot    = 0.55 * patch + 0.65 * nest * (0.35 + 0.85 * cloud(chip * 14, 33, 4)) + 0.22 * (cloud(chip * 6, 34, 5, 0.6) - 0.5)
 # enamel is brittle: rust swells under it, and it breaks into angular flakes of all sizes. Some are gone, some stand up, some are left as islands
 snap   = vec3(P.x + (cloud(chip * 1.6, 47, 4, 0.55) - 0.5) * chip * 0.9, P.y + (cloud(chip * 1.6, 48, 4, 0.55) - 0.5) * chip * 0.9, P.z + (cloud(chip * 1.6, 49, 4, 0.55) - 0.5) * chip * 0.9)
@@ -67,9 +69,12 @@ spread = rot - (0.98 - 0.60 * rust) - 2 * (1 - rust.smoothstep(0, 0.1))      # h
 loose  = spread.smoothstep(-0.24, -0.02)                            # nothing holds the film here any more
 seam   = max(1 - clamp((f0.f2 - f0.f1) / 0.16, 0, 1), (1 - clamp((f1.f2 - f1.f1) / 0.20, 0, 1)) * 0.8) * loose   # along breaks small bits go first
 lift   = spread + (f0.id - 0.5) * 0.30 * loose + (f1.id - 0.5) * 0.26 * loose + (f2.id - 0.5) * 0.14 + (f3.id - 0.5) * 0.07 + seam * (f2.id * 0.20 + f3.id * 0.10)
-flaked = lift.smoothstep(-0.004, 0.004)                             # the paint is off
+dots   = worley3d(bent, scale=0.075 / chip, seed=s + 63)
+pin    = (dots.f1 + (cloud(chip * 0.8, 64, 5, 0.7) - 0.5) * 0.10 - 0.09 * dots.id).smoothstep(0.02, 0.035)
+pin_   = (1 - pin) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
+flaked = max(lift.smoothstep(-0.004, 0.004), pin_)                             # the paint is off
 eaten  = (lift + (cloud(chip * 1.5, 55, 6, 0.75) - 0.5) * 0.22 + (f3.id - 0.5) * 0.05).smoothstep(0.045, 0.13)      # the primer too
-red    = max(eaten, deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
+red    = max(max(eaten, pin_), deep * (rust * 1.3 + torn * 0.9 - 0.45).smoothstep(0, 0.3))   # bare metal that has rusted
 split  = (1 - clamp((f1.f2 - f1.f1) / 0.05, 0, 1)) * (f1.id * 0.6 + f2.id * 0.6 - 0.35).smoothstep(0, 0.3) * loose.smoothstep(0.35, 0.8)     # hairline breaks, open only here and there
 tilt   = loose * (0.55 * f0.id * f0.f1.smoothstep(0.0, 0.8) + 0.45 * f1.id * f1.f1.smoothstep(0.0, 0.8))          # every flake stands up at its rim, each by another amount
 curl   = lift.smoothstep(-0.07, -0.004) * (0.2 + 0.8 * f1.id)       # the torn border highest
@@ -78,16 +83,18 @@ old    = lift.smoothstep(0.05, 0.30)                                # young and 
 # what rust looks like: nearly flat and quite dry. Many browns that run into each other, about as strong at every size down to single grains;
 # dark pin pricks, orange powder in specks, thin plates of scale only where it is old
 crust  = cloud(chip * 4, 41, 7, 0.80)
-grain  = cloud(chip * 0.30, 42, 4, 0.90)
+grit   = fbm3d(p, scale=3200, octaves=2, gain=0.9, seed=s + 60).levels(0.25, 0.75)      # single grains, 0.1 to 0.3 mm
+grain  = clamp(0.5 + 0.9 * (cloud(0.0011, 42, 4, 0.95) - 0.5) + 0.7 * (grit - 0.5), 0, 1)
 dustr  = cloud(chip * 7, 43, 8, 0.78)
 grey   = cloud(chip * 11, 47, 7, 0.75)
 pit    = (1 - worley3d(bent, scale=3.4 / chip, seed=s + 44).f1.smoothstep(0.04, 0.30)) * cloud(chip * 4, 45, 5, 0.7).smoothstep(0.42, 0.75)
 flecks = (cloud(chip * 0.8, 50, 5, 0.85) + (dustr - 0.5) * 0.9).smoothstep(0.58, 0.88)
-scale_ = (crust + old * 0.3 + (grain - 0.5) * 0.2).smoothstep(0.72, 0.92)
+scale_ = (crust + old * 0.3 + (grain - 0.5) * 0.35).smoothstep(0.62, 1.0)
 brown  = mix(mix("#5c3322", "#94552f", crust), "#75574a", grey.smoothstep(0.45, 0.95) * 0.55)
-ferric = mix(mix(brown, "#b8692a", flecks * 0.75 * (1 - 0.6 * old)), "#38231b", scale_ * 0.55) * (0.72 + 0.56 * grain) * (1 - 0.6 * pit)
-bumps  = chip * (0.012 * crust + 0.010 * grain + 0.012 * scale_ - 0.030 * pit)
-bleed  = (rot + 0.25 * (cloud(chip * 5, 46, 5, 0.6) - 0.5) - (0.84 - 0.60 * rust)).smoothstep(0, 0.35) * rust.smoothstep(0, 0.1) * (0.2 + 0.6 * dustr)   # brown shining through the paint
+ferric = mix(mix(brown, "#b8692a", flecks * 0.75 * (1 - 0.6 * old)), "#38231b", scale_ * 0.55) * (0.55 + 0.90 * grain) * (1 - 0.6 * pit)
+bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00012 * pit
+ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.18).smoothstep(0.02, 0.22)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
+bleed  = 0.8 * ring * (0.3 + 0.7 * grain) + (rot + 0.25 * (cloud(chip * 5, 46, 5, 0.6) - 0.5) - (0.84 - 0.60 * rust)).smoothstep(0, 0.35) * rust.smoothstep(0, 0.1) * (0.2 + 0.6 * dustr)   # brown shining through the paint
 
 faded  = thing.sky * worn * 0.22                                     # bleached by the sun from above
 peel_  = cloud(clamp(chip * 0.5, 0.0012, 0.003), 51, 3)               # the orange peel of a sprayed coat
@@ -105,7 +112,7 @@ bare   = mix(under.albedo * (0.6 + 0.4 * fine), mix("#3a2f27", "#6a5443", fine),
 
 material(base=surface(albedo=mix(bare, ferric, red), roughness=clamp(mix(under.roughness + 0.12 + 0.2 * (fine - 0.3), 0.90 + 0.16 * (grain - 0.5) - 0.12 * scale_ + 0.1 * flecks, red), 0.05, 1), metallic=under.metallic * (1 - red), height=bumps * red), layers=[
     layer("primer", surface(albedo=mix(mix("#5f5a53", "#8b8579", crust), "#7a4a2c", (0.35 * rust + 0.6 * lift.smoothstep(0, 0.12) + (dustr - 0.5) * 0.9 - 0.25).smoothstep(0, 0.7) * rust.smoothstep(0, 0.2)) * (0.8 + 0.4 * grain), roughness=0.82 + 0.16 * (grain - 0.5)), mask=(1 - deep) * (1 - eaten), height=add(thickness=0.00006 + 0.0001 * rust)),
-    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.88 + 0.14 * mott + 0.10 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic, height=base.height + 0.000025 * peel_ + 0.000008 * grain - 0.00004 * speck), mask=(1 - thin) * (1 - flaked), height=add(thickness=0.0001 + chip * (0.012 * rust + 0.05 * curl + 0.12 * tilt))),
+    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.84 + 0.18 * mott + 0.14 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic, height=base.height + 0.000025 * peel_ + 0.000008 * grain - 0.00004 * speck), mask=(1 - thin) * (1 - flaked), height=add(thickness=0.0001 + chip * (0.012 * rust + 0.05 * curl + 0.12 * tilt))),
     layer("torn", surface(albedo=mix(base.albedo, "#d6d2c6", 0.5), roughness=0.78), mask=torn_ * (1 - thin) * (1 - flaked) * 0.22, height=keep()),
     layer("cracks", surface(albedo=mix("#2a1810", "#5a3018", fine), roughness=0.9), mask=split * (1 - flaked) * (1 - thin) * 0.85, height=subtract(depth=chip * 0.02)),
     layer("bleed", surface(albedo=mix("#6b3a1c", "#9c6236", fine), roughness=0.8), mask=bleed * (1 - red) * 0.75, height=keep()),
