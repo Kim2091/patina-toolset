@@ -128,3 +128,18 @@ def test_the_material_repeats_the_way_the_original_does():
     for s in starts().values():
         said = {k: re.findall(r'\nmaterial\(.*', s.recipe("m.pat", k))[-1] for k in ("both", "x", "none")}
         assert 'tile="' not in said["both"] and said["x"].count('tile="x"') == 1 and said["none"].count('tile="none"') == 1, s.name
+
+
+def test_a_start_without_a_picture_or_a_folder_says_so(tmp_path, monkeypatch, capsys):
+    from patina.cli import main
+    from patina.start import starts
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "start").write_text("a script of somebody's")
+    (tmp_path / "wall.png").write_bytes(b"")
+    name = next(iter(starts()))
+    for args, words in ((["start", name], "needs a picture"), (["start", name, "wall.png", "-o", "start"], "is a file"), (["start", name, "none.png", "-o", "new"], "no such file")):
+        assert main(args) != 0
+        got = capsys.readouterr()
+        assert words in got.out + got.err
+    assert sorted(x.name for x in tmp_path.iterdir()) == ["start", "wall.png"]                    # and nothing was written

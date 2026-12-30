@@ -1445,13 +1445,17 @@ def cmd_start(a) -> int:
     if a.name not in known:
         raise RecipeErrors([Diagnostic("E100", f"no start called '{a.name}'", "there are: " + ", ".join(known))])
     s, out = known[a.name], Path(a.o)
-    out.mkdir(parents=True, exist_ok=True)
+    if not a.original:
+        raise RecipeErrors([Diagnostic("E100", f"'{a.name}' needs a picture of the original to measure", f"patina start {a.name} ORIGINAL.png -o FOLDER; without a picture: patina describe, or for a worn shape patina shape painted --new FILE.pat")])
+    if (way := next((q for q in (out, *out.parents) if q.exists()), out)).is_file():
+        raise RecipeErrors([Diagnostic("E100", f"{way} is a file, not a folder", "give another folder with -o")])
     recipe = out / "recipe.pat"
     if recipe.exists() and not a.force:
         raise RecipeErrors([Diagnostic("E100", f"{recipe} exists already", "give another folder with -o, or --force to write it anew (the old recipe is lost)")])
     src = Path(a.original)
     if not src.is_file():
         raise RecipeErrors([Diagnostic("E100", f"no such file: {src}", None)])
+    out.mkdir(parents=True, exist_ok=True)
     parse = lambda options: build_parser().parse_args(["measure", str(src), "-o", str(out / "original.measured.pat"), *options])
     args, plain = parse(s.measure.split()), vars(parse([]))
     for k, v in vars(a).items():                                                  # what the user gives counts more than the start's own settings
