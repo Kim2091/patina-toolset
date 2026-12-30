@@ -397,6 +397,25 @@ def test_leather_and_rubber():
         Model().stuff("a", colour="#ffffff", metal=1, skin="leather")
 
 
+def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
+    from patina.shape.skin import settings
+    from patina.cli import main
+
+    def text(**kw):
+        m = Model()
+        m.stuff("a", colour="#803020", coat=1, **kw)
+        m.add("a", box(.05, .04, .03), "a")
+        return m.build().meshes[0].skin.text
+
+    got = settings(text(worn=.5, tune={"flake": 2, "chip": .01}))
+    assert (got["flake"][0], got["chip"][0], got["curl"][0]) == (2, .01, 1)
+    with pytest.raises(ShapeError, match="flake"):
+        text(worn=.5, tune={"flakes": 2})
+    assert main(["shape", "painted"]) == 0
+    said = capsys.readouterr().out
+    assert all(k in said for k in ("chip", "flake", "curl", "craze"))
+
+
 def test_many_stuffs_are_measured_together():
     """In one go, with the same result as one after the other."""
     from patina.shape.skin import measure_all

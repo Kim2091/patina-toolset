@@ -63,6 +63,7 @@ class Wear:
     given: bool = True                                   # False: only `under` is known, the model may still age it with wear()
     said: tuple[str, ...] = ()                           # what stuff() was told; only that goes into a recipe of one's own
     kind: str | None = None                              # one of GROWN: it has a grain also when it is new
+    tune: tuple[tuple[str, float], ...] = ()             # other values for lines of the recipe, see settings()
 
 
 # ------------------------------------------------------------------ the recipe
@@ -127,6 +128,12 @@ def ready(kind: str) -> str:
     """The text of a ready recipe. Paint on wood lies on the recipe of the wood itself, and so on (ON_TOP)."""
     text = (FOLDER / f"{kind}.pat").read_text(encoding="utf-8")
     return ready(ON_TOP[kind]).partition("\nmaterial(")[0] + text if kind in ON_TOP else text
+
+
+def settings(text: str) -> dict[str, tuple[float, str]]:
+    """What tune= can set in a recipe: its lines `name = number  # what it is`, but not those that stuff() fills in itself."""
+    own = ("worn", "dirt", "dust", "rust", "big", "light", "s")
+    return {n: (float(v), says) for n, v, says in re.findall(r"(?m)^(\w+)[ \t]*=[ \t]*(-?[\d.]+)[ \t]*#[ \t]*(.+)$", text) if n not in own}
 
 
 def filled(text: str, all_of_them: bool = True, **values) -> str:
@@ -690,4 +697,4 @@ def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
     return full
 
 
-__all__ = ["FOLDER", "GROWN", "MAPS", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]
+__all__ = ["settings", "FOLDER", "GROWN", "MAPS", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]

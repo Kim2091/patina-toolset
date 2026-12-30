@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.model.looks import Look
 from patina.shape.net import ShapeError
-from patina.shape.skin import FOLDER, GROWN, Wear, filled, ready
+from patina.shape.skin import FOLDER, GROWN, Wear, filled, ready, settings
 
 
 def linear(colour) -> tuple[float, float, float]:
@@ -32,7 +32,7 @@ def linear(colour) -> tuple[float, float, float]:
 
 
 def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
-          worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, wood: bool = False,
+          worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, wood: bool = False, tune: dict | None = None,
           doc: str = "", base: Path | None = None) -> Look:
     """A material. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish);
     clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain
@@ -41,7 +41,8 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another
     stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape
     (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) for those two (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
-    covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends."""
+    covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
+    tune: other values for the numbers of its recipe, {"flake": 2, "chip": 0.01}; `patina shape painted` (or bare, solid, wood, painted_wood, leather, rubber) lists them."""
     for k, v in {"rough": rough, "metal": metal, "coat": coat, "clear": clear, "worn": worn or 0, "dirt": dirt or 0, "dust": dust or 0, "rust": rust or 0}.items():
         if not 0 <= v <= 1:
             raise ShapeError(f"stuff {name}: {k}={v}, from 0 to 1")
@@ -72,8 +73,10 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         if metal or picture is not None:
             raise ShapeError(f"stuff {name}: {'wood=True' if wood else 'skin=' + repr(grown)} goes with a colour, not with metal= or a picture")
         aged = replace(aged, kind=grown) if aged else Wear(under=under, given=False, kind=grown, pixel=pixel, seed=seed)
-    elif aged is None and under is not None:
+    elif aged is None and (under is not None or tune):
         aged = Wear(under=under, given=False)
+    if tune:
+        aged = replace(aged, tune=tuple((k, float(v)) for k, v in tune.items()))
     return Look(name, doc, s, "tiles", None, two_sided, path, None if path else (linear("#808080" if colour is None else colour), float(rough), float(metal)), None, float(coat), float(clear), float(glow), aged)
 
 
@@ -103,7 +106,11 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     file = w.skin or FOLDER / f"{kind}.pat"
     if w.skin is not None:
         lines = {n: v for n, v in lines.items() if n in w.said or n in ("chip", "big", "s", "light")}
-    return filled(file.read_text(encoding="utf-8") if w.skin else ready(kind), w.skin is None, **lines), file
+    text = file.read_text(encoding="utf-8") if w.skin else ready(kind)
+    can = settings(text)
+    if wrong := [n for n, _ in w.tune if n not in can]:
+        raise ShapeError(f"stuff {k.name}: tune={{{wrong[0]!r}: ..}}, but {'its recipe' if w.skin else 'the recipe `' + kind + '`'} has: " + ", ".join(f"{n} ({v:g})" for n, (v, _) in can.items()))
+    return filled(text, w.skin is None, **{**lines, **{n: f"{v:g}" for n, v in w.tune}}), file
 
 
 READY: dict[str, Look] = {s.name: s for s in (

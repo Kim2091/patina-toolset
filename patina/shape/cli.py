@@ -531,7 +531,7 @@ def _first(o) -> str:
     return t
 
 
-KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, rubber, stone", "wood": "solid wood", "painted_wood": "paint on wood", "leather": "leather", "rubber": "rubber"}       # the ready recipes for worn stuffs
+KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, stone and other things that are the same all through", "wood": "solid wood", "painted_wood": "paint on wood", "leather": "leather", "rubber": "rubber"}       # the ready recipes for worn stuffs
 
 
 def cmd_shape(a) -> int:
@@ -561,6 +561,13 @@ def cmd_shape(a) -> int:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(STARTER, encoding="utf-8")
         print(f"wrote {f}; look at it with: patina sheet {f}")
+        return EXIT_OK
+    if a.name in KINDS:
+        from patina.shape.skin import ready, settings
+
+        print(f'the recipe for {KINDS[a.name]}. These numbers can be set with m.stuff(..., tune={{"name": value}}); for more, --new FILE.pat writes the whole recipe. Unless it is set, chip goes by the size of the thing\n')
+        for n, (v, says) in settings(ready(a.name)).items():
+            print(f"    {n:<8} {v:<8g} {says}")
         return EXIT_OK
     c = catalogue()
     if a.name:
