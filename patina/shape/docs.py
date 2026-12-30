@@ -49,7 +49,7 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `
 | `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through |
 | `patina mesh FILE.py [--only PART,PART] [--budget KIND] [-o FILE.npz]` | triangles, place and building time of every part, and how good the net is; `-o`: the raw arrays |
 | `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part or a box; `--only`; `--quick`; `--width`; `--each`; `--against FILE` or `original` |
-| `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH]` | glTF and RTX Remix files |
+| `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH] [--lods 1-4]` | glTF and RTX Remix files |
 
 All of them take `--json`. A shape file is a program and runs with your rights. `patina gui` and the MCP server do not run it.
 
@@ -59,11 +59,19 @@ One mesh and one material for each stuff. The glTF file is in metres, y up. The 
 For another game say `--profile remix:metres` (1 unit per metre, z up).
 
 The parts of one stuff become one mesh, which is what games want. **Which triangle came from which part** is in `export.json` under `parts`: `{"name": "lid", "mesh": 0, "material": "toaster_shell", "first_triangle": 1200, "triangles": 340}`.
-`mesh` counts the primitives of the glTF file and the meshes of `asset.usda` from 0; the triangles are in the file's own order. A part of two stuffs has a line for each.
+`mesh` counts the meshes of `asset.usda` from 0; the triangles are in the file's own order. The glTF file has the same materials in the same order. A part of two stuffs has a line for each.
+
+**Pieces that repeat** (bolts, wheels, letters on both sides) are stored once in the glTF file and placed by nodes, `bolt`, `bolt_2`, ..., when their shape, texture and tint agree.
+A node has to save at least 96 triangles, all of them together 500. The fuel pump of `examples/shapes` holds 85,080 instead of 105,665 triangles, the van 222,452 instead of 317,282.
+Not for worn stuffs: there every copy has its own place on the picture. Copies are found best when they are made in one part (`m.add("bolt", [bolt(.01).move(x=x) for x in ...])`).
+`export.json` lists them under `settings.glb_repeats`, and each line of `parts` says under `glb` which triangles are left in the first node.
+`asset.usda` always holds every triangle: Remix does read USD point instancers, but it gives each one a ray tracing structure of its own, which it avoids for small meshes on purpose.
+
+**Levels of detail**: `--lods 3` writes `thing_lod1.glb`, `thing_lod2.glb`, `thing_lod3.glb` beside `thing.glb`, see [asset-export.md](asset-export.md#levels-of-detail).
 
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.
-- A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
+- A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; its normal map is written twice, in the frame of Remix and in that of glTF ([asset-export.md](asset-export.md), "The GLB"); the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
 
 """
 

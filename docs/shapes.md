@@ -77,6 +77,14 @@ Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.
 
 Says that one may look through the narrow gaps at these parts (vents, slats, a loose lid), so that `patina check` does not name them (W446). A name also stands for all that begin with it: `lamp` for `lamp_rim`. After the parts were added.
 
+### `Model.keep(*names)`
+
+Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, by no more than half of detail(). A name also stands for all that begin with it: `door` for `door_handle`. After the parts were added.
+
+### `Model.tidy()`
+
+Every part gets the triangles that it needs; load() does it at the end.
+
 ### `Model.wants(name)`
 
 Is this part to be built? No, when `--only` asks for others: a way round slow steps.
