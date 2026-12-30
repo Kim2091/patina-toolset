@@ -1,0 +1,138 @@
+"""fuse and carve (patina/shape/fuse.py): closed results, exact fillets, materials that survive, plain words for what does not work."""
+
+import numpy as np
+import pytest
+
+from patina.shape import ShapeError, ball, bead, box, carve, circle, curve, detail, fuse, plate, press, ring, sheet, thick, tube, turned, Cage, around
+from patina.shape.check import open_borders
+from patina.shape.compare import scattered
+
+R = 0.008
+
+
+@pytest.fixture(autouse=True)
+def _own_cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATINA_CACHE_DIR", str(tmp_path / "cache"))
+    detail(0.0002)
+    yield
+    detail()
+
+
+def volume(p):
+    return float(sum((n.P[n.T[:, 0]] * np.cross(n.P[n.T[:, 1]], n.P[n.T[:, 2]])).sum() for n in p.nets) / 6)
+
+
+def sound(p):
+    bad = 0
+    for n in p.nets:
+        assert np.isfinite(n.P).all() and np.allclose(np.linalg.norm(n.N, axis=1), 1, atol=1e-6)
+        f = np.cross(n.P[n.T[:, 1]] - n.P[n.T[:, 0]], n.P[n.T[:, 2]] - n.P[n.T[:, 0]])
+        bad += int((((f * n.N[n.T].sum(1)).sum(1) < 0) & (np.linalg.norm(f, axis=1) > 1e-8)).sum())
+    assert bad <= 0.002 * p.triangles
+    assert open_borders(p) < 1e-9 and volume(p) > 0
+
+
+def post(r=.04, h=.12):
+    return turned([(0, 0), (r, 0), (r, h), (0, h)], round=0)
+
+
+slab = lambda: box(.2, .2, .05, 0)  # noqa: E731
+
+JOINTS = {
+    "post": lambda r: fuse(slab(), post().move(z=.02), round=r),
+    "box": lambda r: fuse(slab(), box(.08, .06, .12, 0).turn(20).move(z=.02), round=r),
+    "leaning box": lambda r: fuse(slab(), box(.06, .06, .16, 0).turn(20).turn(35, "x").move(z=.01), round=r),
+    "pipe on pipe": lambda r: fuse(post(.04, .2), post(.025).turn(90, "x").move(z=.1), round=r),
+    "in a corner": lambda r: fuse(fuse(slab(), box(.03, .2, .15, 0).move(x=-.085)), box(.06, .06, .06, 0).move(x=-.05, z=.03), round=r),
+    "side by side": lambda r: fuse(box(.1, .1, .05, 0), box(.1, .1, .08, 0).move(x=.08), round=r),
+    "balls": lambda r: fuse(ball(.05), ball(.04).move(z=.05), tube([(0, 0, 0), (.12, 0, 0)], .012), round=r),
+}
+
+
+@pytest.mark.parametrize("name", JOINTS)
+def test_a_joint_is_closed_and_a_fillet_adds_a_little(name):
+    a, b = JOINTS[name](None), JOINTS[name](R)
+    sound(a)
+    sound(b)
+    assert 1.0005 < volume(b) / volume(a) < 1.05
+
+
+def test_the_fillet_is_an_exact_arc_and_the_rest_stays():
+    p = fuse(slab(), post().move(z=.02), round=R)
+    X = scattered(p, 60_000)
+    q = np.hypot(X[:, 0], X[:, 1])
+    top = (X[:, 2] > .0505) & (X[:, 2] < .0575) & (q > .0405) & (q < .0475)
+    assert top.sum() > 300
+    assert np.abs(np.hypot(q[top] - .048, X[top, 2] - .058) - R).max() < 0.0003, "a ball of 8 mm lies in it"
+    n = p.nets[0]
+    q = np.hypot(n.P[:, 0], n.P[:, 1])
+    m = (n.P[:, 2] > .0505) & (n.P[:, 2] < .0575) & (q > .0405) & (q < .0475)
+    want = np.stack([(.048 - q[m]) * n.P[m, 0] / q[m], (.048 - q[m]) * n.P[m, 1] / q[m], .058 - n.P[m, 2]], 1) / R
+    assert (np.einsum("ij,ij->i", n.N[m], want) > np.cos(np.radians(4))).all(), "and is shaded like it"
+    far = (X[:, 2] > .06) & (X[:, 2] < .13)
+    assert np.abs(np.hypot(X[far, 0], X[far, 1]) - .04).max() < 0.0004 and np.isclose(p.hi[2], .14)
+    assert volume(p) - volume(fuse(slab(), post().move(z=.02))) == pytest.approx(2 * np.pi * (.04 + .223 * R) * R**2 * (1 - np.pi / 4), rel=0.06)
+
+
+def test_a_bore_with_a_soft_rim():
+    a, b = (carve(slab(), post().move(z=-.02), round=r) for r in (None, R / 2))
+    sound(a)
+    sound(b)
+    assert volume(a) == pytest.approx((.04 - np.pi * .0016) * .05, rel=0.01)
+    assert volume(a) - volume(b) == pytest.approx(2 * 2 * np.pi * .041 * (R / 2) ** 2 * (1 - np.pi / 4), rel=0.12), "rounded above and below"
+    pocket = carve(slab(), box(.1, .06, .12, 0).move(z=.02), round=.004)
+    sound(pocket)
+    assert volume(pocket) < volume(slab()) - .1 * .06 * .03
+
+
+def test_what_it_is_made_of_survives():
+    a = slab().of("wood").picture(turn=30).tint((.5, .6, .7))
+    p = fuse(a, post().move(z=.02).of("steel"), round=R)
+    assert {n.stuff for n in p.nets} == {"wood", "steel"}
+    wood = p.pick("wood").nets[0]
+    assert wood.UV is not None and np.allclose(wood.C, (.5, .6, .7), atol=1e-6), "the fillet too"
+    n = a.nets[0]
+    top = lambda x: (x.N[:, 2] > .999) & (np.abs(x.P[:, 2] - .05) < 1e-9)  # noqa: E731
+    M = np.linalg.lstsq(np.c_[n.P[top(n)][:, :2], np.ones(top(n).sum())], n.UV[top(n)], rcond=None)[0]
+    assert np.allclose(np.c_[wood.P[top(wood)][:, :2], np.ones(top(wood).sum())] @ M, wood.UV[top(wood)], atol=2e-4), "the picture lies as before"
+    assert {n.stuff for n in carve(a, post().move(z=.02)).nets} == {"wood"}, "a tool of no stuff"
+    assert {n.stuff for n in carve(a, post().move(z=.02).of("brass")).nets} == {"wood", "brass"}
+
+
+def test_hard_edges_stay_hard():
+    p = fuse(slab(), box(.05, .05, .1, 0).move(z=.02))
+    for n in p.nets:
+        assert np.allclose(np.abs(n.N).max(1), 1, atol=1e-6)
+    assert p.triangles < 60
+
+
+def test_many_bodies_and_lists():
+    p = fuse(slab(), [ball(.02).move(x, 0, .05) for x in (-.05, .05)], round=.004)
+    sound(p)
+    assert volume(p) > .002
+    crossed = box(.1, .02, .02, 0) + box(.02, .1, .02, 0)        # two boxes in each other are one body
+    assert volume(fuse(crossed, box(.01, .01, .05, 0))) == pytest.approx(.00004 * 2 - .000008 + .0001 * .03, rel=1e-3)
+
+
+def test_a_fused_body_can_be_worked_on():
+    lines = [ring(.3, .2, z, square=3.2, n=16) for z in (0, .02, .05, .1, .15, .18)]
+    body = sheet(Cage().rows(lines, closed=True).cap(lines[-1]).cap(lines[0], flip=True), sharp=70)
+    p = fuse(body, tube([(0, -.05, .1), (0, -.2, .1)], .03), round=.006)
+    sound(p)
+    sound(press(p, around(p, (0, 0, .03)), bead(.005, .0016)))
+
+
+def test_what_does_not_work_is_said_plainly():
+    a = slab()
+    for f, words in (
+        (lambda: fuse(a, plate(circle(.02), .01).where(lambda p: p[:, 2] > .001)), "not closed.*open border.*thick"),
+        (lambda: fuse(a, post().flip()), "inside out"),
+        (lambda: carve(a, box(1, 1, 1).move(z=-.5)), "nothing is left"),
+        (lambda: fuse(a), "at least two"),
+        (lambda: fuse(a, "post"), "not a part"),
+        (lambda: fuse(a, post(), round=-1), "radius"),
+        (lambda: fuse(a, tube([(0, 0, .04), (0, 0, .15)], .006, inner=.003), round=.004), "finds no room"),
+    ):
+        with pytest.raises(ShapeError, match=words):
+            f()
+    assert open_borders(thick(sheet(Cage().rows([np.c_[curve([(0, 0), (.1, 0)], n=5), np.full(5, z)] for z in (0, .05, .1)])), .002)) < 1e-6

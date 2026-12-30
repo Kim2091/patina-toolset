@@ -2,6 +2,7 @@
 
     old = m.original(read("old/barrel.glb"))             # in metres, z up, front to -y
     print(old, old.lo, old.hi)
+    print(faults(old))                                   # holes and the like; read(.., mend=True) first cleans it
     lid = old.where(lambda p: p[:, 2] > 0.8)             # a part like any other
 """
 
@@ -20,18 +21,21 @@ from patina.shape.net import Net, Part, ShapeError, unit
 BROUGHT: dict[str, Look] = {}                            # the stuffs that came with files
 
 
-def _stuff(file: Path, name: str, colour, image, two_sided: bool = False) -> str:
+def _stuff(file: Path, name: str, colour, image, two_sided: bool = False, rough: float = 0.6, metal: float = 0.0, maps: dict | None = None, glow: float = 0.0) -> str:
+    """maps: further pictures as the file has them, uint8: "roughness", "metallic" (h, w), "normal" (h, w, 3) with green up, "emissive" (h, w, 3) sRGB; and "bumps", "shine": what the last two are multiplied by."""
     key, n = f"{file.stem}:{name}", 2
     while key in BROUGHT and (BROUGHT[key].path != file or BROUGHT[key].layout != name):
         key, n = f"{file.stem}:{name}:{n}", n + 1
-    BROUGHT[key] = Look(key, f"from {file.name}", (1.0, 1.0), name, None, two_sided, file, (tuple(np.clip(np.asarray(colour, float)[:3], 0, 1).tolist()), 0.6, 0.0), image)
+    BROUGHT[key] = Look(key, f"from {file.name}", (1.0, 1.0), name, None, two_sided, file, (tuple(np.clip(np.asarray(colour, float)[:3], 0, 1).tolist()), float(np.clip(rough, 0, 1)), float(np.clip(metal, 0, 1))),
+                        image, glow=glow, maps=maps or None)
     return key
 
 
-def _shaded(P, T, N, uv, name) -> Part:
+def _shaded(P, T, N, uv, name, tint=None) -> Part:
+    C = None if tint is None or np.all(np.asarray(tint)[:, :3] > 0.999) else np.clip(np.asarray(tint, float)[:, :3], 0, 1)
     if N is None:
-        return Part([Net(P, np.zeros_like(P) + [0, 0, 1.0], T, uv, name)]).smooth(45)
-    return Part([Net(P, unit(N), T, uv, name)])
+        return Part([Net(P, np.zeros_like(P) + [0, 0, 1.0], T, uv, name, C)]).smooth(45)
+    return Part([Net(P, unit(N), T, uv, name, C)])
 
 
 def _picture(data: bytes):
@@ -39,6 +43,8 @@ def _picture(data: bytes):
 
     try:
         with Image.open(io.BytesIO(data)) as im:
+            if im.mode.startswith("I"):                  # 16 bits, grey
+                return np.repeat((np.clip(np.asarray(im, np.int64), 0, 65535) // 257).astype(np.uint8)[..., None], 4, 2)
             return np.asarray(im.convert("RGBA"))
     except OSError:                                      # a kind that cannot be read: the shape is what counts
         return None
@@ -99,9 +105,18 @@ def _gltf(file: Path) -> Part:
     def stuff(i):
         if i not in names:
             m = doc["materials"][i] if i is not None else {}
-            pbr = m.get("pbrMetallicRoughness", {})
-            names[i] = _stuff(file, m.get("name") or f"material{i if i is not None else ''}", pbr.get("baseColorFactor", (0.8, 0.8, 0.8)),
-                              picture(pbr["baseColorTexture"]) if "baseColorTexture" in pbr else None, m.get("doubleSided", False))
+            pbr, maps, get = m.get("pbrMetallicRoughness", {}), {}, lambda d, k: picture(d[k]) if k in d else None
+            image = get(pbr, "baseColorTexture")
+            if (a := get(pbr, "metallicRoughnessTexture")) is not None:
+                maps |= {"roughness": a[..., 1], "metallic": a[..., 2]}
+            if (a := get(m, "normalTexture")) is not None:
+                maps |= {"normal": a[..., :3], "bumps": float(m["normalTexture"].get("scale", 1.0))}
+            shine, glow = np.array(m.get("emissiveFactor", (0, 0, 0)), float), 0.0
+            if shine.max() > 0:
+                a, glow = get(m, "emissiveTexture"), float(m.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1.0))
+                maps |= {"emissive": np.full((1, 1, 3), 255, np.uint8) if a is None else a[..., :3], "shine": shine.tolist()}
+            names[i] = _stuff(file, m.get("name") or f"material{i if i is not None else ''}", pbr.get("baseColorFactor", (0.8, 0.8, 0.8) if image is None else (1, 1, 1)), image, m.get("doubleSided", False),
+                              pbr.get("roughnessFactor", 1.0) if m else 0.6, pbr.get("metallicFactor", 1.0) if m else 0.0, maps, glow)
         return names[i]
 
     out = Part()
@@ -134,7 +149,10 @@ def _gltf(file: Path) -> Part:
                 else:                                                             # a fan
                     T = np.stack([T[1:-1], T[2:], np.full(len(T) - 2, T[0])], 1)
                 T = T[(T != np.roll(T, 1, 1)).all(1)]
-                out = out + _shaded(P, T, numbers(a["NORMAL"]) if "NORMAL" in a else None, numbers(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((len(P), 2)), stuff(p.get("material"))).put(M)
+                m = doc["materials"][p["material"]] if "material" in p else {}
+                layout = f"TEXCOORD_{(m.get('pbrMetallicRoughness', {}).get('baseColorTexture') or m.get('normalTexture') or {}).get('texCoord', 0)}"
+                out = out + _shaded(P, T, numbers(a["NORMAL"]) if "NORMAL" in a else None, numbers(a[layout]) if layout in a else np.zeros((len(P), 2)), stuff(p.get("material")),
+                                    numbers(a["COLOR_0"]) if "COLOR_0" in a else None).put(M)
         for c in n.get("children", []):
             node(c, M)
 
@@ -142,6 +160,41 @@ def _gltf(file: Path) -> Part:
     for i in s[doc.get("scene", 0)].get("nodes", []) if s else range(len(doc.get("nodes", []))):
         node(i, np.eye(4))
     return out
+
+
+def _mtl(file: Path, name: str, m: dict) -> str:
+    """The stuff of a material of an .mtl file. m: its lines, the first word in small letters: the rest."""
+    def picture(*keys):
+        for k in keys:
+            w = list(m.get(k, []))
+            while w and w[0].startswith("-"):            # -bm 0.5, -s 1 1 1, -clamp on
+                w.pop(0)
+                while len(w) > 1 and (w[0] in ("on", "off", "r", "g", "b", "m", "l", "z") or w[0].lstrip("+-").replace(".", "", 1).isdigit()):
+                    w.pop(0)
+            for p in (" ".join(w), w[-1] if w else ""):
+                f = file.parent / p.replace("\\", "/")
+                if p and f.is_file():
+                    return _picture(f.read_bytes())
+        return None
+
+    number = lambda k, d: float(m[k][0]) if m.get(k) else d  # noqa: E731
+    rough, metal, image, maps = picture("map_pr"), picture("map_pm"), picture("map_kd"), {}
+    if rough is not None:
+        maps["roughness"] = rough[..., 0]
+    if metal is not None:
+        maps["metallic"] = metal[..., 0]
+    bumps = picture("norm", "map_kn")
+    if bumps is None and (b := picture("map_bump", "bump")) is not None and b[..., 2].mean() > 170 and np.abs(b[..., :2].mean((0, 1)) - 128).max() < 25:       # not a grey height map
+        bumps = b
+    if bumps is not None:
+        maps |= {"normal": bumps[..., :3], "bumps": 1.0}
+    shine, glows = np.array([float(x) for x in m.get("ke", [])[:3]] or [0.0]), picture("map_ke")
+    if glows is not None or shine.max() > 0:
+        maps |= {"emissive": np.full((1, 1, 3), 255, np.uint8) if glows is None else glows[..., :3], "shine": np.broadcast_to(shine if shine.max() > 0 else [1.0], 3).tolist()}
+    kd = [float(x) for x in m.get("kd", (0.7, 0.7, 0.7))]
+    shiny = 1 - min(number("ns", 160.0), 1000.0) ** 0.5 / 1000**0.5                                 # as Blender writes it; without: 0.6
+    return _stuff(file, name or "material", kd if image is None else (1, 1, 1), image, False, 1.0 if rough is not None else number("pr", shiny), 1.0 if metal is not None else number("pm", 0.0),
+                  maps, float("emissive" in maps))
 
 
 def _obj(file: Path) -> Part:
@@ -166,8 +219,8 @@ def _obj(file: Path) -> Part:
                     q = m.split()
                     if q and q[0] == "newmtl":
                         k = mats.setdefault(" ".join(q[1:]), {})
-                    elif q and k is not None and q[0] in ("Kd", "map_Kd"):
-                        k[q[0]] = q[1:]
+                    elif q and k is not None:
+                        k[q[0].lower()] = q[1:]
         elif w[0] == "f":
             c = []
             for x in w[1:]:
@@ -182,10 +235,7 @@ def _obj(file: Path) -> Part:
         p = P[[x[0] for x in c]]
         uv = U[[x[1] for x in c]] * [1, -1] + [0, 1] if len(U) and all(x[1] is not None for x in c) else np.zeros((len(c), 2))
         n = N[[x[2] for x in c]] if len(N) and all(x[2] is not None for x in c) else None
-        m, image = mats.get(name, {}), None
-        if m.get("map_Kd") and (file.parent / m["map_Kd"][-1].replace("\\", "/")).is_file():
-            image = _picture((file.parent / m["map_Kd"][-1].replace("\\", "/")).read_bytes())
-        out = out + _shaded(p, np.arange(len(p)).reshape(-1, 3), n, uv, _stuff(file, name or "material", [float(x) for x in m.get("Kd", (0.7, 0.7, 0.7))], image))
+        out = out + _shaded(p, np.arange(len(p)).reshape(-1, 3), n, uv, _mtl(file, name, mats.get(name, {})))
     return out
 
 
@@ -225,10 +275,12 @@ def _usd(file: Path, prim: str | None) -> Part:
     return out
 
 
-def read(file, scale: float = 1.0, up: str | None = None, turn: float = 0.0, prim: str | None = None) -> Part:
+def read(file, scale: float = 1.0, up: str | None = None, turn: float = 0.0, prim: str | None = None, mend: bool = False) -> Part:
     """A mesh from a .glb, .gltf, .obj, .npz, .usd, .usda or .usdc, in metres with z up. scale: metres in one unit of the file (Fallout 4: 1 / 70, centimetres: 0.01). up: which axis
     points up in the file, "y" or "z" (None: y for glTF and OBJ, what the file says for USD, z for npz). turn: degrees round z, until its front looks to -y.
-    prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ)."""
+    prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ): colour, roughness, metal, bumps, light, and the tint of the corners;
+    a colour picture's see-through places do not. mend: cleans it, as mend() does. faults() says what is wrong with it."""
+    from patina.shape.mend import mend as clean
     from patina.shape.model import here
 
     f = Path(file)
@@ -255,6 +307,7 @@ def read(file, scale: float = 1.0, up: str | None = None, turn: float = 0.0, pri
         M[:3, :3] = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
     M[:3] *= scale
     p = p.put(M)
+    p = clean(p) if mend else p
     return p.turn(turn) if turn else p
 
 

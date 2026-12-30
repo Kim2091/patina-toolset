@@ -165,7 +165,7 @@ class View:
                 self.skins.pop(next(iter(self.skins)))   # not destroyed: a model that is still drawn holds on to it
             self.skins[key] = [self.texture(np.concatenate([f["albedo"][..., :3], one("metallic")], 2), "rgba8unorm-srgb"),
                                self.texture(np.concatenate([f["normal"][..., :3], one("roughness")], 2), "rgba16float"),
-                               self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole]
+                               self.texture(f["emissive"], "rgba8unorm-srgb") if "emissive" in f else self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole]
         self.skins[key] = self.skins.pop(key)            # used last
         return self.skins[key]
 
@@ -190,13 +190,14 @@ class Loaded:
             else:
                 tx = view.skin(m, m.skin.size_for(fine) if m.skin is not None and fine else size)
             k = m.about
+            shines = bool(k.maps and "emissive" in k.maps and not plain)
             solid = 1 - k.clear if k.clear and not plain else 1.0
-            mine = buf(np.array([(i, k.two_sided, 0, 0)], np.uint32).tobytes() + np.array([solid, 0, 0, 0], np.float32).tobytes(), U.UNIFORM)
+            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, 0, 0, 0], np.float32).tobytes(), U.UNIFORM)
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
                                                                     {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()}])
             self.draws.append((buf(m.P, U.VERTEX), buf(rest, U.VERTEX), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
             self.keep.append(mine)
-            through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1 / solid, k.glow, 0.0])
+            through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1 / solid, k.glow, float(shines)])
         self.looks = buf(np.array(through, np.float32), U.STORAGE)
         self.lines = None
         self.lo, self.hi = model.lo.astype(float), model.hi.astype(float)

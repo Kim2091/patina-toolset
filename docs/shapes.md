@@ -58,6 +58,8 @@ Not for worn stuffs: there every copy has its own place on the picture. Copies a
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.
 - A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; its normal map is written twice, in the frame of Remix and in that of glTF ([asset-export.md](asset-export.md), "The GLB"); the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
+- An imported mesh (`read`) may be part of a model, `m.add("crate", read("crate.glb", mend=True))`. Its textures (colour, roughness, metal, bumps, light) are shown in the sheet and written again, square and no larger than they came.
+  What does not come along: see-through places of a colour picture (leaves on cards become solid), clear coat, glass, textures that are shifted or turned by the file, bones and animation. A USD file brings its form only.
 
 ## The model
 
@@ -97,9 +99,17 @@ Adds a part under a name. part: a Part, a list of them, or a function that makes
 
 The old mesh that this one replaces: it is not part of the model, but ``--against original`` shows and measures both.
 
-### `read(file, scale=1.0, up=None, turn=0.0, prim=None)`
+### `read(file, scale=1.0, up=None, turn=0.0, prim=None, mend=False)`
 
-A mesh from a .glb, .gltf, .obj, .npz, .usd, .usda or .usdc, in metres with z up. scale: metres in one unit of the file (Fallout 4: 1 / 70, centimetres: 0.01). up: which axis points up in the file, "y" or "z" (None: y for glTF and OBJ, what the file says for USD, z for npz). turn: degrees round z, until its front looks to -y. prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ).
+A mesh from a .glb, .gltf, .obj, .npz, .usd, .usda or .usdc, in metres with z up. scale: metres in one unit of the file (Fallout 4: 1 / 70, centimetres: 0.01). up: which axis points up in the file, "y" or "z" (None: y for glTF and OBJ, what the file says for USD, z for npz). turn: degrees round z, until its front looks to -y. prim: one mesh of a USD file (None: all of them, each where it stands). Its textures come along where the file has them (glTF, OBJ): colour, roughness, metal, bumps, light, and the tint of the corners; a colour picture's see-through places do not. mend: cleans it, as mend() does. faults() says what is wrong with it.
+
+### `mend(part, near=1e-05)`
+
+Cleans a mesh from a file: corners closer together than near (metres) come to lie in one place, corners that are the same in everything become one, triangles without area go (without leaving a gap), and so does the second of two triangles that are the same. Texture layout, hard edges, materials and tints stay as they are, and so do open borders and a second face that looks the other way. What it cannot put right, faults() says.
+
+### `faults(part, near=1e-05)`
+
+What is wrong with a mesh: open borders (`.holes`), edges with more than two faces (`.crowded`), neighbours that look to different sides (`.turned`), triangles without area and double ones. `print(faults(part))` says it in words; `if faults(part):` asks whether there is anything.
 
 ### `detail(tol=0.0003)`
 
@@ -228,6 +238,20 @@ Strands twisted round each other along a line: rope, steel cable, twisted wires.
 ### `chain(path, long, wire, wide=None)`
 
 Links along a line, each turned by a quarter. long: outside length of a link, wire: radius of its wire, wide: outside width.
+
+## Solids joined and carved
+
+### `fuse(*parts, round=None)`
+
+Makes one closed body of several closed ones that stand in each other: what is inside goes, and the skin runs on over the line where they meet. (`a + b` only puts parts together.) round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there. Materials, tints, textures and hard edges stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid.
+
+### `carve(part, *tools, round=None)`
+
+Takes closed bodies out of a closed body: bores, slots, pockets, a bite of any form, all the way through or not. The new walls are made of what the tool is made of; a tool without a stuff leaves the stuff of the part. round: radius of the rounding along the rim, where the tool's surface leaves the part's. For an opening in a sheet that is not closed: punch().
+
+### `remesh(part, size=None, error=None, sharp=30.0, thick=None)`
+
+Makes a new, clean, closed net of a part, whatever state the old one is in: pieces that stand in each other, holes, faces that do not fit, a tangle from a scan. For a sound part that only has too many triangles, take lighter(). size: metres of a cell (None: a hundredth of the longest side; at most 256 along it). What is thinner than two cells, or closer to each other, can grow together or vanish; a line five cells wide stays crisp. error: how far the new surface may lie from the old one, metres (None: detail()); single spots along sharp edges can lie a little further off. sharp: edges whose sides turn by more degrees stay hard. thick: an open sheet becomes a closed plate this thick, inwards; at least two and a half cells. Stuffs, tints and the shading of the old surface are taken over. Lost are the old layout of the textures (UV): they are laid on anew from six sides, so a picture that was painted for this mesh no longer fits; and all that lies inside.
 
 ## Smooth bodies
 

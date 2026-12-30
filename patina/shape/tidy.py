@@ -21,11 +21,13 @@ def lightened(part: Part, tol: float, turn: float = lean.TURN) -> Part:
         return part
     w = Work(part)
     P, N, U = w.P, unit(w.N), w.X[:, 6:11]
-    slip = max(2 * tol, 2e-4)
+    slip = max(2 * tol, 1e-3)                            # finer than that is lost in the 32 bit numbers of the library, and flat faces would keep triangles for it
     of_corner = np.zeros(len(P), int)
     of_corner[w.T.ravel()] = np.repeat(w.own, 3)
+    stuffs = [n.stuff for n in part.nets]
+    of_stuff = np.array([stuffs.index(s) for s in stuffs])[of_corner]                         # not the number of the net: copies may be nets of their own
     new = []
-    for t, copies in lean.repeats(P, N, w.T, lean.pieces(P, w.T), np.column_stack([U, of_corner])):
+    for t, copies in lean.repeats(P, N, w.T, lean.pieces(P, w.T), np.column_stack([U, of_stuff])):
         used, T = np.unique(w.T[t], return_inverse=True)
         T, p, n, u = T.reshape(-1, 3), P[used], N[used], U[used]
         F = T

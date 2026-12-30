@@ -154,7 +154,7 @@ Model.wanted = None
 
 def aged(k, all_: Wear | None):
     """The look with the wear it has in this model: its own, or that of the whole model."""
-    if k.clear or k.glow or k.image is not None or k.name in ("dark", "mirror"):
+    if k.clear or k.glow or k.brought or k.name in ("dark", "mirror"):
         return replace(k, wear=None)
     if k.wear is None or not k.wear.given:
         return replace(k, wear=None if all_ is None else replace(all_, under=k.wear.under if k.wear else None))

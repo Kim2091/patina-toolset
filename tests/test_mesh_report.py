@@ -121,7 +121,7 @@ def test_fewer_triangles_same_form_and_copies_stay_alike():
     one = plate(rect(0.2, 0.1, 0.02), 0.02, 0.003, step=0.004)
     p = sum((one.turn(37 * i).move(0.4 * i, 0, 0) for i in range(4)), Part())
     q = lightened(p, 0.0002)
-    assert q.triangles < 0.6 * p.triangles and q.triangles % 4 == 0
+    assert q.triangles < 0.6 * p.triangles and len({len(n.T) for n in q.nets}) == 1 and all(np.array_equal(n.T, q.nets[0].T) for n in q.nets)
     for a, b in ((p, q), (q, p)):
         off = Surface(a).near(np.concatenate([np.r_[n.P, n.P[n.T].mean(1)] for n in b.nets]))[2]
         assert np.percentile(off, 99) < 0.0003 and off.max() < 0.0008

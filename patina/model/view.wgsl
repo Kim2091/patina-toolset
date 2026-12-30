@@ -12,7 +12,7 @@ struct U {
     tone: vec4<f32>,             // exposure, weight of this frame
 };
 struct Light { m: mat4x4<f32>, to: vec4<f32>, colour: vec4<f32> };                      // to.w: size of a texel in metres; colour.w: 1 = the sun
-struct Look { through: vec4<f32>, more: vec4<f32> };                                    // more: clear coat, how much brighter glass mirrors (it is drawn in some frames only), glow
+struct Look { through: vec4<f32>, more: vec4<f32> };                                    // more: clear coat, how much brighter glass mirrors (it is drawn in some frames only), glow, 1 = its light is a picture of its own
 
 const PI: f32 = 3.14159265;
 
@@ -23,12 +23,12 @@ const PI: f32 = 3.14159265;
 @vertex fn vs_shadow(@location(0) p: vec3<f32>) -> @builtin(position) vec4<f32> { return light.m * vec4<f32>(p, 1.0); }
 
 // ------------------------------------------------------------------ what each pixel shows
-struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides; solid.x: share of the frames in which it is there (glass)
+struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light; solid.x: share of the frames in which it is there (glass)
 @group(1) @binding(0) var<uniform> mine: Mine;
 @group(1) @binding(1) var colour_metal: texture_2d<f32>;
 @group(1) @binding(2) var normal_rough: texture_2d<f32>;
 @group(1) @binding(3) var smp: sampler;
-@group(1) @binding(4) var coated: texture_2d<f32>;                                      // where the clear coat still is
+@group(1) @binding(4) var coated: texture_2d<f32>;                                      // where the clear coat still is, or the light of a look that has a picture of it
 
 struct V { @builtin(position) clip: vec4<f32>, @location(0) p: vec3<f32>, @location(1) n: vec3<f32>, @location(2) uv: vec2<f32>, @location(3) c: vec4<f32> };
 @vertex fn vs_main(@location(0) p: vec3<f32>, @location(1) n: vec3<f32>, @location(2) uv: vec2<f32>, @location(3) c: vec4<f32>) -> V {
@@ -70,8 +70,14 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
         let k = dot(vec3<f32>(floor(i.clip.xy), f32(mine.num.x) * 7.0 + select(0.0, 3.0, front)), vec3<f32>(0.754877, 0.569840, 0.380277));
         if (fract(k + f32(u.num.y) * 0.618034) > mine.solid.x) { discard; }
     }
-    let coat = textureSample(coated, smp, i.uv).r;                    // goes along behind the point of the look's number
-    return G(vec4<f32>(i.p, f32(mine.num.x) + 1.0 + 0.9 * clamp(coat, 0.0, 1.0)), vec4<f32>(n, rough), vec4<f32>(c, metal));
+    let more = textureSample(coated, smp, i.uv).rgb;
+    var behind = clamp(more.r, 0.0, 1.0);                             // goes along behind the point of the look's number
+    if (mine.num.z == 1u) {                                           // light: three colours of 16 steps, and the frames together show what lies between the steps
+        let k = fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 0.569840)) + f32(u.num.y) * 0.618034);
+        let q = floor(pow(clamp(more, vec3<f32>(0.0), vec3<f32>(1.0)), vec3<f32>(0.5)) * 15.0 + k * 0.999);
+        behind = (q.x * 256.0 + q.y * 16.0 + q.z + 0.5) / 4096.0;
+    }
+    return G(vec4<f32>(i.p, f32(mine.num.x) + 1.0 + 0.9 * behind), vec4<f32>(n, rough), vec4<f32>(c, metal));
 }
 
 // the edges of the triangles, a little nearer to the eye than the faces
@@ -154,8 +160,13 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
         let body = cm.rgb * (1.0 - metal) / PI;
         var through = vec3<f32>(0.0);
         var more = vec4<f32>(0.0, 1.0, 0.0, 0.0);
+        var light = cm.rgb;
         if (g.w < 999.0) {
             let look = looks[u32(g.w) - 1u];
+            if (look.more.w > 0.5) {
+                let q = u32(fract(g.w) / 0.9 * 4096.0);
+                light = pow(vec3<f32>(vec3<u32>(q >> 8u, (q >> 4u) & 15u, q & 15u)) / 15.0, vec3<f32>(2.0));
+            }
             through = look.through.rgb * (1.0 - metal) / PI;
             if (u.num.z == 0u) { more = look.more * vec4<f32>(fract(g.w) / 0.9, 1.0, 1.0, 1.0); }
         }
@@ -191,7 +202,7 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
         let nv = max(dot(n, v), 0.0);
         let f = f0 + (max(vec3<f32>(1.0 - nr.w), f0) - f0) * pow(1.0 - nv, 5.0);
         let mirrored = mix(open, near_open / max(near, 1e-6), 0.7) * 0.9;
-        c += (sky(r, nr.w) * f * more.y * under + sky(r, 0.02) * coat) * mirrored + cm.rgb * more.z;
+        c += (sky(r, nr.w) * f * more.y * under + sky(r, 0.02) * coat) * mirrored + light * more.z;
         if (u.num.z == 2u && g.w < 999.0) {                            // tubes of light all round, one above the other
             let s = sin(asin(clamp(r.z, -1.0, 1.0)) * 30.0);
             c = mix(vec3<f32>(0.015), vec3<f32>(0.95), smoothstep(-0.12, 0.12, s)) * (0.35 + 0.65 * open);
