@@ -112,9 +112,11 @@ def step(x, lo, hi):
 class Film:
     """A film of paint on steel that rusts. P, N: points all over the shape and their normals; convex, concave: metres from them to the nearest outer edge and inner corner.
     chip: how wide a typical loss is. points: rust that starts on open faces, per 100 cm2. long: more than 1 for paint on wood, whose pieces are so many times longer than wide;
-    P and N are then places in the log (patina.mesh.timber), rust is how far it has weathered, and it also starts at the ends of the boards and in patches."""
+    P and N are then places in the log (patina.mesh.timber), rust is how far it has weathered, and it also starts at the ends of the boards and in patches.
+    flake: pieces so many times as wide. curl: they stand up so many times as high."""
 
-    def __init__(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, *, rust: float = 0.5, chip: float = 0.004, points: float = 25.0, seed: int = 0, long: float = 1.0):
+    def __init__(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, *, rust: float = 0.5, chip: float = 0.004, points: float = 25.0, seed: int = 0, long: float = 1.0,
+                 flake: float = 1.0, curl: float = 1.0):
         from scipy.spatial import cKDTree
 
         rng = np.random.default_rng([seed, 5])
@@ -129,13 +131,14 @@ class Film:
             r = np.minimum(chip * rng.pareto(1.5, k) * 0.28 + chip * 0.10, chip * 3.4) * (0.4 + 1.2 * rust)
             self.spots = cKDTree(P[rng.choice(len(P), k)]), r
         front, _ = self._front(P, N, convex[some], concave[some])
-        size = chip * (3.4 - 2.2 * step(front, -1.8 * chip, 0.5 * chip))
+        self.far = 5 * chip * max(1.0, flake)                                                      # no piece that comes off reaches further
+        size = flake * chip * (3.4 - 2.2 * step(front, -1.8 * chip, 0.5 * chip))
         self.cuts = Cuts(P, N, size, seed=seed + 20) if long == 1 else Cuts(P, N, 0.7 * size, seed=seed + 20, bend=0.6, most=12_000, long=long)
         number, m = self.cuts.number, self.cuts.count
         hold = of_each(number, (front > 0.25 * chip).astype(float), m)                             # the share of a piece that has no hold
         self.gone = hold > (rng.uniform(0.38, 0.95, m) if long == 1 else rng.uniform(0.45, 1.35, m))        # on wood single strips stay on where all round them has gone
         self.primer = ~self.gone & (hold > 0.04) & (hold < 0.5) & (rng.random(m) < 0.18)
-        self.curl, self.lean = rng.gamma(1.6, 0.32, m), rng.normal(0, 1, (m, 3))                    # it stands up along its cracks, each by another amount, and more on one side
+        self.curl, self.lean = curl * rng.gamma(1.6, 0.32, m), curl * rng.normal(0, 1, (m, 3))                    # it stands up along its cracks, each by another amount, and more on one side
         self.mid = np.stack([of_each(number, P[:, i], m) for i in range(3)], 1)
 
     def _front(self, P, N, convex, concave):
@@ -162,7 +165,7 @@ class Film:
         P = P * self.squeeze
         front, small = self._front(P, N, convex, concave)
         out = {"front": front, "crack": np.full(len(P), chip), **{k: np.zeros(len(P)) for k in ("open", "bare", "primer", "lift")}}
-        near = np.flatnonzero(front > -5 * chip)                                                   # no piece that comes off reaches further
+        near = np.flatnonzero(front > -self.far)
         if not len(near):
             return out
         P, front, small = P[near], front[near], small[near]
@@ -213,7 +216,7 @@ class Film:
             rim[on] = ask(lost, on)
         on = np.flatnonzero(bare)
         if len(on) and not bare.all():
-            rim[on] = -ask(~bare & (out["front"] > -5 * chip), on)
+            rim[on] = -ask(~bare & (out["front"] > -self.far), on)
         return {**out, "rim": rim}
 
 

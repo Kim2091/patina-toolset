@@ -3,6 +3,8 @@
 # Wood swells and shrinks across its grain, old paint cannot: it tears along the fibres, short cracks across join these in steps, water gets in at edges, joints and ends, and strips come off.
 # What happens to the film is worked out on the shape itself (patina/mesh/pieces.py). Above this line is the wood, which has greyed only where the paint has gone.
 paint  = surface(albedo="#2f6b8a", roughness=0.45, metallic=0, height=0)     # the paint when it was new
+flake  = 1.0                                                         # how large the strips are that it breaks into: 0.5 small, 2 large
+curl   = 1.0                                                         # how far they stand up: 0 flat, 2 rolled up
 behind = thing.film_front / chip                                     # how far the damage has got, in chips: below 0 it is still sound
 loose  = behind.smoothstep(-0.65, 0.45)
 streaky = ((ridge - 0.62) * 1.1 + (hair - 0.5) * 0.5 + behind * 0.22 + 0.5 * (band - 0.5) - 0.28).smoothstep(0, 0.12) * behind.smoothstep(-0.6, 0.3) * worn.smoothstep(0, 0.2)      # thin paint wears off the tops of the fibres

@@ -368,16 +368,17 @@ class Skin:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
         from patina.mesh import pieces
 
-        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|worn|s) *= *([0-9.eE+-]+)", self.text, re.M)}
+        said = {k: float(v) for k, v in re.findall(r"^(chip|rust|worn|s|flake|curl) *= *([0-9.eE+-]+)", self.text, re.M)}
         if "thing.grain" in self.text:                   # paint on wood
             said["rust"] = said.get("worn", 0.0)
         rust, chip, seed = said.get("rust", 0.0), said.get("chip", 0.004), int(said.get("s", 0))
+        how = said.get("flake", 1.0), said.get("curl", 1.0)
         names, shape = [k for k in MAPS if k.startswith("film_")], m["coverage"].shape
-        what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed)).encode()).hexdigest()[:12]
+        what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed, how)).encode()).hexdigest()[:12]
         d = None if view else self._load(what)
         if d is None:
             on, d = np.nonzero(on), {}
-            film, at = self._decided(rust, chip, seed), [np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")] + [m[k][on] for k in ("edge_convex", "edge_concave")]
+            film, at = self._decided(rust, chip, seed, *how), [np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")] + [m[k][on] for k in ("edge_convex", "edge_concave")]
             if "thing.grain" in self.text:
                 at[:2] = self._in_log(*at[:2], np.asarray(m["triangle_id"])[on].astype(np.int64) - 1)
             got = film.at(*at)
@@ -421,7 +422,7 @@ class Skin:
         for k in two:
             d[k][y, x] = got[k.removeprefix("film_")].reshape(4, -1).mean(0)
 
-    def _decided(self, rust: float, chip: float, seed: int):
+    def _decided(self, rust: float, chip: float, seed: int, flake: float = 1.0, curl: float = 1.0):
         """Where the paint comes off, worked out on points spread evenly over the shape itself: the same for every size of the picture and every layout of the UVs."""
         from patina.mesh import pieces
 
@@ -433,7 +434,7 @@ class Skin:
         P, N = np.einsum("nk,nkj->nj", np.c_[1 - u, u * (1 - v), u * v], X[t]), n[t] / area[t, None]
         lines = _lines(self.whole, self.shaded)
         edges, wood = lines.distance(P, N, lines.pieces(X[:, 0])[t]), "thing.grain" in self.text
-        return pieces.Film(*(self._in_log(P, N, t) if wood else (P, N)), *edges, rust=rust, chip=chip, seed=seed, long=4.0 if wood else 1.0)
+        return pieces.Film(*(self._in_log(P, N, t) if wood else (P, N)), *edges, rust=rust, chip=chip, seed=seed, long=4.0 if wood else 1.0, flake=flake, curl=curl)
 
     def asked(self, m: dict, keys: list[str], device=None) -> dict:
         """Curvature, openness, thickness and so on (patina.mesh.maps), measured for the exact maps of one size, however large: a fine radius needs its own pixels."""

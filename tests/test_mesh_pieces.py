@@ -61,3 +61,10 @@ def test_pieces_are_about_as_large_as_asked_for():
 def test_noise_is_even():
     x = noise(plate(300)[0], 0.01, 4, 0.5, 1)
     assert abs(x.mean()) < 0.25 and 0.7 < x.std() < 1.3
+
+
+def test_flake_and_curl_turn_what_they_say(film):
+    q = plate(300)
+    large, flat = (Film(*plate(300), rust=0.6, chip=CHIP, seed=3, **k) for k in ({"flake": 2.0}, {"curl": 0.0}))
+    assert large.cuts.count < 0.5 * film.cuts.count
+    assert flat.at(*q)["lift"].max() == 0 < film.at(*q)["lift"].max() and np.array_equal(flat.at(*q)["bare"], film.at(*q)["bare"])
