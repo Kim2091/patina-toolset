@@ -33,7 +33,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
 |---|---|
 | `patina ops --group model`, `patina describe chain_link` | the builders, one with all its settings |
 | `patina check yard.asset` | mistakes in the recipe |
-| `patina mesh yard.asset` | builds it: triangles, size, textures, and what looks wrong (parts that hang in the air, stretched textures) |
+| `patina mesh yard.asset` | builds it: triangles, size, textures, how good the net is (thin triangles, surface that never shows, repeats), and what looks wrong (parts that hang in the air, stretched textures) |
 | `patina sheet yard.asset -o yard.png` | pictures of it with its textures: front, back and close-ups; `--mode clay` for the bare shape, `--focus x0,y0,z0,x1,y1,z1` for one place |
 | `patina export yard.asset -o yard --format usda+glb` | a glTF file (`.glb`) and an RTX Remix mod with its textures |
 | `patina gui yard.asset` | the page: turn it, change its settings, see it again |

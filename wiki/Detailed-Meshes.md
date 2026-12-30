@@ -14,7 +14,7 @@ patina shape press              # one tool in full
 patina shape --new lamp.py      # writes a small wall lamp to start from
 patina sheet lamp.py            # pictures: from two corners and close up
 patina check lamp.py            # what pictures hide: holes, inside-out faces, pieces in the air, slits one sees through
-patina mesh lamp.py             # triangles and size of each part
+patina mesh lamp.py             # triangles and size of each part, thin triangles, hidden surface
 ```
 
 Open the picture after every change.

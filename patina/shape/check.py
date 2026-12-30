@@ -194,8 +194,10 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
     from patina.model import build as B
     from patina.shape import kept as K
 
+    from patina.mesh import report
+
     h = hashlib.sha256(K._sources() + fn.__name__.encode() + repr(L.tolerance()).encode())
-    for f in (__file__, raster.__file__):
+    for f in (__file__, raster.__file__, report.__file__):
         h.update(Path(f).read_bytes())
     if not K._fed(h, args, {}):
         return fn(*args)

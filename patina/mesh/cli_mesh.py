@@ -224,14 +224,14 @@ def facet_warnings(b, file: str) -> list[Diagnostic]:
     return out
 
 
-def mesh_warnings(s: dict, file: str, b=None) -> list[Diagnostic]:
-    from patina.mesh.build import TRIANGLE_BUDGET
+def mesh_warnings(s: dict, file: str, b=None, kind: str = "prop") -> list[Diagnostic]:
+    from patina.mesh.report import BUDGET, MEANT
 
     out = []
-    if s["triangles"] > TRIANGLE_BUDGET:
+    if s["triangles"] > BUDGET[kind]:
         out.append(Diagnostic("W410", f"the mesh has {s['triangles']} triangles, over the budget of "
-                                      f"{TRIANGLE_BUDGET}", "lower segment counts or subdivision levels", file,
-                              data={"triangles": s["triangles"], "budget": TRIANGLE_BUDGET}))
+                                      f"{BUDGET[kind]} for {MEANT[kind]}", "lower segment counts or subdivision levels", file,
+                              data={"triangles": s["triangles"], "budget": BUDGET[kind]}))
     if not s["manifold"]:
         out.append(Diagnostic("W411", f"the mesh is not closed: {s['boundary_edges']} open edges, "
                                       f"{s['nonmanifold_edges']} edges shared by more than two triangles",
@@ -304,18 +304,24 @@ def cmd_mesh(a) -> int:
             print(format_text(blocking + [d]), file=sys.stderr)
         return EXIT_INTERNAL if d.code in ("E504", "E506", "E413") else EXIT_RECIPE
     s = b.summary()
-    warns = blocking + mesh_warnings(s, a.file, b) + [Diagnostic(c, m, None, a.file) for c, m in b.warnings]
+    from patina.mesh import report
+    from patina.mesh.build import topology
+
+    net, kind = topology(b), a.budget or "prop"
+    warns = (blocking + mesh_warnings(s, a.file, b, kind) + [Diagnostic(c, m, None, a.file) for c, m in b.warnings]
+             + [Diagnostic(c, what, hint, a.file) for c, what, hint in report.findings(net, kind)])
     out_path = None
     if a.o:
         out_path = b.save_npz(a.o)
     if a.json:
         doc = to_json(warns)
         doc.update({"file": a.file, "mesh_hash": r.mesh_hash, "cached": b.cached, "ms": round(b.ms, 1),
-                    "summary": s, "npz": str(out_path) if out_path else None,
+                    "summary": s, "topology": net, "npz": str(out_path) if out_path else None,
                     "not_yet": [d.to_json() for d in later]})
         print(json.dumps(doc, indent=2))
         return EXIT_OK
     print(summary_text(a.file, b, s))
+    print("\n".join(report.lines(net, kind)))
     if warns:
         print(format_text(warns))
     if later:
@@ -849,6 +855,8 @@ def add_parsers(sub) -> None:
     c.add_argument("--allow-blender-version", action="store_true",
                    help="use a Blender other than the pinned 5.2 LTS")
     c.add_argument("--only", metavar="PART,PART", help="for a shape (.py): builds only these parts")
+    c.add_argument("--budget", choices=("background", "prop", "hero", "wide"), help="what it is, for the number of triangles it may have: background 10,000, "
+                   "prop 50,000, hero 100,000 (seen from near), wide 400,000 (wire, leaves); default: hero for a shape, prop for an .asset, wide for a model")
     c.set_defaults(fn=cmd_mesh)
 
     c = sub.add_parser("bake", help="bake an asset's maps (AO, edge distance) and write them with the UV-space maps")

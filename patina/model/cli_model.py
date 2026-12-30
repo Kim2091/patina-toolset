@@ -52,10 +52,10 @@ def make(r: AssetResult, use_cache: bool = True, textures: bool = False) -> Mode
     return model
 
 
-def warnings(model: Model, file: str) -> list[Diagnostic]:
+def warnings(model: Model, file: str, kind: str | None = None) -> list[Diagnostic]:
     from patina.model.check import findings
 
-    return [Diagnostic(c, what, hint, file) for c, what, hint in findings(model)]
+    return [Diagnostic(c, what, hint, file) for c, what, hint in findings(model, kind or "wide")]
 
 
 def lines(model: Model) -> list[str]:
@@ -95,15 +95,19 @@ def cmd_mesh(a, r: AssetResult) -> int:
         m = make(r, use_cache=not a.no_cache)
     except ModelError as e:
         return _failed(a, e.diagnostics)
-    w = warnings(m, a.file)
+    from patina.mesh import report
+    from patina.model.check import topology
+
+    net, kind = topology(m), a.budget or "wide"
+    w = warnings(m, a.file, kind) + [Diagnostic(c, what, hint, a.file) for c, what, hint in report.findings(net, kind)]
     if a.o:
         Path(a.o).parent.mkdir(parents=True, exist_ok=True)
         np.savez(a.o, looks=np.array([x.name for x in m.meshes]), **{f"{k}{i}": getattr(x, k) for i, x in enumerate(m.meshes) for k in ("P", "N", "UV", "T", "C", "W")})
     if a.json:
-        print(json.dumps({**to_json(w), "file": a.file, "cached": m.cached, "ms": round(m.ms, 1), "summary": m.summary(), "npz": a.o}, indent=2))
+        print(json.dumps({**to_json(w), "file": a.file, "cached": m.cached, "ms": round(m.ms, 1), "summary": m.summary(), "topology": net, "npz": a.o}, indent=2))
         return EXIT_OK
     print(f"{a.file}: a model, built in {m.ms:.0f} ms" + (" (kept from before)" if m.cached else ""))
-    print("\n".join("  " + x for x in lines(m)))
+    print("\n".join("  " + x for x in lines(m) + report.lines(net, kind)))
     if w:
         print(format_text(w))
     if a.o:

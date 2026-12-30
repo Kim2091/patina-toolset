@@ -45,7 +45,8 @@ Common asset errors:
 | E402 / E411 | Blender could not build a shape (boolean of open shapes) | booleans need closed shapes that overlap |
 | E304 | triplanar tile not found, or it does not compile (`check_asset` compiles it; the message quotes the tile's errors) | `base_dir`, or an absolute path (a preset's path from `list_presets`); fix the tile with `check` |
 | E432 | UV islands do not fit at the given `texel_density` | lower it or raise `atlas(resolution=...)` |
-| W410 / W411 | over the triangle budget / mesh not closed | fewer segments; fine for a plane, but AO and booleans expect closed parts |
+| W410 / W411 | over the triangle budget / mesh not closed | fewer segments (`patina mesh --budget hero` for something seen from near); fine for a plane, but AO and booleans expect closed parts |
+| W421 / W422 / W423 | many thin triangles / surface that never shows, but takes its share of the atlas / corners that nobody shares | fewer cuts through each other; leave away faces inside other parts; smooth shading on round things |
 | W416 | a boolean cutter has no material and the cut shape has several slots | give the cutter `material=`; with one slot it takes that one |
 | W417 | a part's facets turn more than `edge_angle`: it looks faceted and edge wear covers all of it | more segments (the hint says how many) or a larger `mesh(edge_angle=...)` |
 | W420 | UV overlap | a patina bug; report it |

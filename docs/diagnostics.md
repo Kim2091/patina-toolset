@@ -294,6 +294,18 @@ An atlas filter's radius is more than 96 texels at the render size; the island-a
 
 Texel centres of the atlas are covered by more than one triangle. At the pack resolution a packed atlas has none (a patina bug if it happens); when the atlas is rendered smaller than it was packed, islands closer than the shrunken padding can share texels.
 
+## W421 many thin triangles
+
+More than 5 000 triangles, and more than a tenth of all, have a corner under 5 degrees. Long thin triangles shade badly and slow down ray tracing. Narrow bevels always have some; many of them come from cuts and pressed lines. `--mode wire` shows them.
+
+## W422 much of the surface is never seen
+
+From 32 sides around the object this much of its surface never shows, because it lies inside other parts. It costs triangles, and in a prop also its share of the texture atlas. Measured with samples, so an inside that shows only through a narrow opening can be among it: look before you leave faces away, and keep what a moving part uncovers.
+
+## W423 nearly every triangle has corners of its own
+
+Two or more corners per triangle: graphics cards work on corners, so such a mesh costs far more than its number of triangles says. Corners are doubled where the shading breaks, where the texture has a seam and where the material changes.
+
 ## E430 malformed frozen mesh
 
 A frozen mesh (internals 6) is missing an array, has a wrong dtype or shape, indices past the vertex count, NaN/Inf values, non-unit normals, ids past the part or material names, or a header that is not metres, +Z up, right-handed, counter-clockwise. The message names the array and the first bad rows.
@@ -376,7 +388,7 @@ The pinned Blender was not found (set `PATINA_BLENDER` or run `scripts/fetch_too
 
 ## W410 triangle count over budget
 
-The mesh has more than 50 000 triangles (the default budget for a prop). Lower segment counts or subdivision levels.
+More triangles than one object of its kind should have: 10 000 for something in the background, 50 000 for a prop (`.asset` with a mesh), 100 000 for something looked at from near (shapes), 400 000 for a wide thing of wire or leaves (`model(...)`). `--budget background|prop|hero|wide` says what it is. Lower segment counts or subdivision levels; in a shape a larger `detail()`.
 
 ## W411 mesh not closed
 

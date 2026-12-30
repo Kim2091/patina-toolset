@@ -2078,6 +2078,7 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("check", help="validate a recipe and print diagnostics; a .usda file or a folder of them: material names that RTX Remix would mix up")
     c.add_argument("file")
     c.add_argument("--json", action="store_true", help="structured output (internals 8.2)")
+    c.add_argument("--budget", choices=("background", "prop", "hero", "wide"), help="for a shape (.py): what it is, for the number of triangles it may have (default: hero, 100,000)")
     c.set_defaults(fn=cmd_check)
 
     c = sub.add_parser("shape", help="detailed meshes written as Python: the list of tools, one tool in full, or a starter file (the page: patina guide shape)")

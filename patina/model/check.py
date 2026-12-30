@@ -6,7 +6,17 @@ import numpy as np
 
 from patina.model.build import Mesh, Model
 
-MANY = 400_000                                           # triangles: more than one prop should cost in a game
+
+def topology(model: Model) -> dict:
+    """The report about its net (patina/mesh/report.py), all its looks together."""
+    from patina.mesh.report import measure
+
+    first = np.cumsum([0] + [len(m.P) for m in model.meshes])
+    named = [(n, b - a) for m in model.meshes for n, a, b in (m.parts or [(m.name, 0, len(m.T))])]
+    names = list(dict.fromkeys(n for n, _ in named))
+    return measure(np.concatenate([m.P for m in model.meshes]), np.concatenate([m.N for m in model.meshes]), np.concatenate([m.T.astype(np.int64) + a for m, a in zip(model.meshes, first)]),
+                   np.concatenate([m.UV for m in model.meshes]), np.repeat([names.index(n) for n, _ in named], [k for _, k in named]), names,
+                   clear=np.concatenate([np.full(len(m.T), bool(m.about.clear)) for m in model.meshes]))
 
 
 def turned(m: Mesh) -> float:
@@ -99,12 +109,11 @@ def floating(model: Model, gap: float = 0.005, ground: float = 0.0) -> list[tupl
     return [(look[i], int((g == i).sum()), P[g == i].mean(0)) for i in np.unique(g) if i != big and low[i] > ground + gap]
 
 
-def findings(model: Model) -> list[tuple[str, str, str]]:
-    """(code, what, what to do) for the person who writes the recipe."""
-    out = []
-    if model.triangles > MANY:
-        out.append(("W410", f"the model has {model.triangles:,} triangles; that is a lot for one object in a game",
-                    "detail=0.5 halves it, and larger openings or fewer blades cost less"))
+def findings(model: Model, kind: str = "wide") -> list[tuple[str, str, str]]:
+    """(code, what, what to do) for the person who writes the recipe. kind: what it is, for the budget (patina/mesh/report.py)."""
+    from patina.mesh.report import over_budget
+
+    out = [(c, "the model has " + what, "detail=0.5 halves it, and larger openings or fewer blades cost less") for c, what, _ in over_budget(model.triangles, kind)]
     for m in model.meshes:
         for what, a in (("places", m.P), ("normals", m.N), ("texture places", m.UV)):
             if not np.isfinite(a).all():
@@ -113,4 +122,4 @@ def findings(model: Model) -> list[tuple[str, str, str]]:
     return out
 
 
-__all__ = ["findings", "floating", "pieces", "stretched", "turned"]
+__all__ = ["findings", "floating", "pieces", "stretched", "topology", "turned"]

@@ -296,6 +296,8 @@ def _model(r, use_cache: bool = True, textures: bool = False):
 def _build(path: str, no_cache: bool, save_npz: bool):
     from patina.core.diagnostics import Diagnostic as D
     from patina.mesh import pipeline as PL
+    from patina.mesh import report
+    from patina.mesh.build import topology as net_of
     from patina.mesh.cli_mesh import compile_any, summary_text
 
     r = compile_any(path)
@@ -303,8 +305,11 @@ def _build(path: str, no_cache: bool, save_npz: bool):
         from patina.model import cli_model as C
 
         m = _model(r, not no_cache)
-        s = m.summary()
-        return {"summary": s, "cached": m.cached, "build_ms": round(m.ms, 1), "text": f"{path}: a model\n" + "\n".join(C.lines(m))}, C.warnings(m, path)
+        from patina.model.check import topology
+
+        s, net = m.summary(), topology(m)
+        return ({"summary": s, "topology": net, "cached": m.cached, "build_ms": round(m.ms, 1), "text": f"{path}: a model\n" + "\n".join(C.lines(m) + report.lines(net, "wide"))},
+                C.warnings(m, path) + [D(c, what, hint, path) for c, what, hint in report.findings(net, "wide")])
     w = worker()
     st = PL.prepare(r, size=None, bakes=(), worker=w, use_cache=not no_cache, raster=True, uv_fallback=True)
     b = st.build
@@ -313,7 +318,8 @@ def _build(path: str, no_cache: bool, save_npz: bool):
     ratios = [i.ratio for i in lay.islands if i.uv_area_texels >= 64]
     worst = max(ratios, key=lambda x: abs(x - 1)) if ratios else 1.0
     overlap = int(st.maps.overlap_texels)
-    warns = list(st.warnings)
+    net = net_of(b)
+    warns = list(st.warnings) + [D(c, what, hint, path) for c, what, hint in report.findings(net, "prop")]
     if overlap:
         warns.append(D("W420", f"UV overlap: {overlap} texel centres are covered by more than one triangle at the "
                                f"pack resolution {lay.resolution}", "this is a patina bug at the pack resolution",
@@ -322,7 +328,7 @@ def _build(path: str, no_cache: bool, save_npz: bool):
           "texel_density_px_per_m": round(float(lay.texel_density), 2),
           "utilisation": round(float(lay.utilization), 4), "worst_island_density_ratio": round(float(worst), 3),
           "overlap_texels": overlap, "covered_texels": int(st.maps.covered_texels)}
-    text = summary_text(path, b, s) + (
+    text = summary_text(path, b, s) + "\n" + "\n".join(report.lines(net, "prop")) + (
         f"\nuv         atlas {lay.resolution} px, padding {lay.settings.padding}, {len(lay.islands)} islands, "
         f"{lay.texel_density:.1f} px/m, utilisation {lay.utilization:.2f}, worst island density x{worst:.2f}, "
         f"overlap {overlap} texels")
@@ -333,7 +339,7 @@ def _build(path: str, no_cache: bool, save_npz: bool):
         g = st.ghost_report
         text += (f"\nghost      {g['file']}: size difference " +
                  ", ".join(f"{'xyz'[i]} {g['size_difference'][i]:+.4f} m" for i in range(3)))
-    return {"summary": s, "uv": uv, "mesh_hash": r.mesh_hash, "cached": b.cached, "build_ms": round(b.ms, 1),
+    return {"summary": s, "topology": net, "uv": uv, "mesh_hash": r.mesh_hash, "cached": b.cached, "build_ms": round(b.ms, 1),
             "timings_ms": {k: round(v, 1) for k, v in st.timings.items()},
             "align_offset": [round(float(x), 6) for x in st.offset], "ghost": st.ghost_report, "npz": npz,
             "worker": _worker_info(w), "text": text}, warns
@@ -604,7 +610,8 @@ def register(mcp, ro, writes) -> None:
                          save_npz: Annotated[bool, Field(description="also write the frozen mesh as .npz")]
                          = False) -> str:
         """Build the mesh in Blender and pack its UV atlas: triangles, parts, materials, bounds (metres),
-        manifold, sharp edges, UV utilisation, texel density and overlap, and warnings."""
+        manifold, sharp edges, thin triangles, hidden surface, repeated pieces, UV utilisation, texel density and
+        overlap, and warnings."""
         return await in_worker(safe(tool_build_mesh), recipe, base_dir, no_cache, save_npz)
 
     @mcp.tool(annotations=writes, structured_output=False)

@@ -51,7 +51,7 @@ For the game replacement key and other choices see [Exporting](Exporting.md).
 | `patina shape lamp` | one shape tool in full |
 | `patina sheet lamp.py` | pictures of it |
 | `patina check lamp.py` | holes and other faults |
-| `patina mesh lamp.py` | triangles and sizes |
+| `patina mesh lamp.py` | triangles, sizes, and how good the mesh is: thin triangles, hidden surface, repeats |
 | `patina export lamp.py -o lamp_out` | glTF and Remix USD |
 | `patina ops --group model` | ready-made fences and gratings |
 | `patina sheet presets/assets/crate.asset --mode textured -o crate.png` | a prop (Linux, needs Blender) |

@@ -83,6 +83,26 @@ def warnings(m, a) -> list[Diagnostic]:
     return out
 
 
+def topology(m, M, keep: bool = True) -> dict:
+    """The report about its net, remembered on disk for a shape that is the same as before."""
+    from patina.model.check import topology as measured
+    from patina.shape.check import _remembered
+
+    def net(parts, clear):                               # what it depends on is in its arguments: the parts, and which stuffs are clear
+        return [(json.dumps(measured(M)),)]
+
+    parts, clear = [(x.name, x.part) for x in m.parts], sorted({x.name for x in M.meshes if x.about.clear})
+    return json.loads((_remembered(net, parts, clear) if keep else net(parts, clear))[0][0])
+
+
+def about_net(net: dict, a) -> list[Diagnostic]:
+    from patina.mesh import report
+
+    kind = getattr(a, "budget", None) or "hero"
+    over = [(c, what, "a larger detail(), lighter(part), fewer copies; `patina mesh` lists the triangles of each part") for c, what, _ in report.over_budget(net["triangles"], kind)]
+    return [Diagnostic(c, what, hint, a.file) for c, what, hint in over + report.findings(net, kind)]
+
+
 def lines(m) -> list[str]:
     w = m.whole()
     s = " x ".join(f"{x:.3g}" for x in w.size)
@@ -129,11 +149,12 @@ def cmd_check(a) -> int:
         from patina.model.build import LookError, recipe
 
         try:
-            for x in _built(m, a, skins=False).meshes:
+            M = _built(m, a, skins=False)
+            for x in M.meshes:
                 recipe(x)
         except LookError as e:
             raise ShapeFailed(Diagnostic("E304", str(e), None, a.file)) from None
-        w = warnings(m, a)
+        w = warnings(m, a) + about_net(topology(m, M), a)
     except ShapeFailed as e:
         return _failed(a, e)
     if a.json:
@@ -151,16 +172,19 @@ def cmd_mesh(a) -> int:
         M = _built(m, a, skins=False)
     except ShapeFailed as e:
         return _failed(a, e)
-    w = warnings(m, a)
+    from patina.mesh import report
+
+    net = topology(m, M, keep=not getattr(a, "no_cache", False))
+    w = warnings(m, a) + about_net(net, a)
     if a.o:
         Path(a.o).parent.mkdir(parents=True, exist_ok=True)
         np.savez(a.o, looks=np.array([x.name for x in M.meshes]), **{f"{k}{i}": getattr(x, k) for i, x in enumerate(M.meshes) for k in ("P", "N", "UV", "T", "C", "W")})
     if a.json:
         parts = {k: {"triangles": p.triangles, "lo": p.lo.round(5).tolist(), "hi": p.hi.round(5).tolist()} for k, p in _parts(m).items() if p.nets}
-        print(json.dumps({**to_json(w), "file": a.file, "ms": round(m.seconds * 1000), "summary": M.summary(), "parts": parts, "npz": a.o}, indent=2))
+        print(json.dumps({**to_json(w), "file": a.file, "ms": round(m.seconds * 1000), "summary": M.summary(), "parts": parts, "topology": net, "npz": a.o}, indent=2))
         return EXIT_OK
     print(f"{a.file}: built in {m.seconds:.1f} s")
-    print("\n".join("  " + x for x in lines(m) + table(m)))
+    print("\n".join("  " + x for x in lines(m) + table(m) + report.lines(net, getattr(a, "budget", None) or "hero")))
     if w:
         print(format_text(w))
     if a.o:

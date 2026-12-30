@@ -20,6 +20,7 @@ import numpy as np
 import patina
 from patina.lang.ir import canonical, sha256_hex
 from patina.mesh.client import Worker, WorkerError, cache_root, find_blender, new_job_id
+from patina.mesh.report import BUDGET
 
 FROZEN_ARRAYS = ("position", "normal", "triangles", "tri_part", "tri_material", "sharp_segments",
                  "sharp_convex", "sharp_part", "sharp_normals", "sharp_group")
@@ -27,7 +28,7 @@ CACHE_VERSION = 1
 # Bumped when the worker builds a record differently, so stale cached meshes are not reused
 # (2: fix of .array/.mirror on bevelled shapes, append_mesh).
 WORKER_REVISION = 2
-TRIANGLE_BUDGET = 50_000       # W410 (MESH-STUDY 2: warn above 50k)
+TRIANGLE_BUDGET = BUDGET["prop"]   # W410
 
 
 @dataclass
@@ -96,6 +97,14 @@ class MeshBuild:
                  **{k: self.arrays[k] for k in FROZEN_ARRAYS})
         os.replace(tmp, path)
         return path
+
+
+def topology(b: MeshBuild) -> dict:
+    """The report about its net (patina/mesh/report.py), before the texture atlas cuts it."""
+    from patina.mesh.report import measure
+
+    a = b.arrays
+    return measure(a["position"], a["normal"], a["triangles"], None, a["tri_part"], b.parts)
 
 
 def load_npz(path: str | Path) -> MeshBuild:

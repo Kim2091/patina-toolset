@@ -343,5 +343,6 @@ Warm timings on this machine: crate 5-7 ms, barrel 16-18 ms per build; spawn to 
 E401 unknown part name, E402 boolean failed, E403 unknown material name, E404 part has no name, E405 duplicate
 part name, E406 bad name, E407 bad profile, E408 transform given twice, E409 bad or missing mesh, E410 unknown
 or missing mesh map, E411 geometry op failed, E412 wrong Blender version, E413 worker cannot start, E504
-worker crashed; W410 over the triangle budget (50 000), W411 mesh not closed, W412 triangles without area.
+worker crashed; W410 over the triangle budget (50 000; `--budget`), W411 mesh not closed, W412 triangles without area, W421 many thin
+triangles, W422 much hidden surface, W423 corners that are not shared. The report behind them is `patina/mesh/report.py`, the same for shapes, props and models.
 Bakes and ghosts: E414-E416, W413-W415 ([mesh-bake.md](mesh-bake.md)). Details: [diagnostics.md](diagnostics.md). E430-E449 and W430-W449 belong to the UV atlas stage.

@@ -47,7 +47,7 @@ Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `
 | `patina shape --new FILE.py` | writes a small shape to start from |
 | `patina shape painted --new FILE.pat` | writes the recipe of a worn stuff, to change; also `bare`, `solid` |
 | `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through |
-| `patina mesh FILE.py [--only PART,PART] [-o FILE.npz]` | triangles, place and building time of every part; `-o`: the raw arrays |
+| `patina mesh FILE.py [--only PART,PART] [--budget KIND] [-o FILE.npz]` | triangles, place and building time of every part, and how good the net is; `-o`: the raw arrays |
 | `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part or a box; `--only`; `--quick`; `--width`; `--each`; `--against FILE` or `original` |
 | `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH]` | glTF and RTX Remix files |
 

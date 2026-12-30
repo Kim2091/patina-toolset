@@ -798,13 +798,14 @@ def test_places_with_a_minus_on_the_command_line():
     assert (a.focus, a.view, a.quick) == ("-0.2,0,1,0,1,2", "-30,8", True)
 
 
-@pytest.mark.parametrize("name", ["fuel_pump", "ray_gun"])
-def test_the_larger_examples(name, capsys):
+@pytest.mark.parametrize("name, known", [("fuel_pump", {"W410", "W421"}), ("ray_gun", {"W421"})])
+def test_the_larger_examples(name, known, capsys):
+    """Sound, and nothing to report but what is known of their nets: too many triangles, too many thin ones."""
     from patina.cli import main
 
     assert main(["check", str(ROOT / "examples" / "shapes" / f"{name}.py"), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert not [d for d in out.get("diagnostics", []) if d["code"] != "W444"], out
+    assert {d["code"] for d in out.get("diagnostics", [])} - {"W444"} == known, out
 
 
 def test_the_van_in_a_rough_version(tmp_path):
