@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import time
 import zipfile
 import zlib
@@ -250,6 +251,8 @@ def measured(model: Model, sizes: list[int], device=None, pictures: bool = True)
     if len(todo) > 1:
         from patina.shape.skin import measure_all
 
+        if len(todo) > 4:
+            print(f"{len(todo)} worn stuffs get their pictures; they are kept, only what changes is made again", file=sys.stderr, flush=True)
         measure_all([(m.skin, m.skin.fine(n)) for m, n in todo], device)
 
 
@@ -276,7 +279,10 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
             except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, zlib.error):
                 got = None
         if got is None and mesh.skin is not None:
+            t = time.perf_counter()
             F = mesh.skin.evaluate(size, device).fields
+            if time.perf_counter() - t > 3:
+                print(f"picture of {mesh.name}, {size} px: {time.perf_counter() - t:.0f} s", file=sys.stderr, flush=True)
             got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(["coat"] if "coat" in F else []))}
             if mesh.skin.relief is not None:
                 got["relief"], mesh.skin.relief = mesh.skin.relief, None

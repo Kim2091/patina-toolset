@@ -407,6 +407,15 @@ def test_many_small_pieces_get_a_picture_that_is_sharp_enough():
     assert not [w for w in x.thin(x.pixels) if w["code"] in ("W322", "W323")]
 
 
+def test_a_stuff_is_not_replaced_without_a_word():
+    m = Model()
+    m.stuff("steel", colour="#777777", metal=1)              # one of the ready ones may be
+    for _ in range(2):
+        m.stuff("pipe", colour="#803020", worn=.4)           # said again in the same words
+    with pytest.raises(ShapeError, match="there already"):
+        m.stuff("pipe", colour="#803020", worn=.5)
+
+
 def test_a_sheet_says_how_to_look_closer(tmp_path, capsys):
     from patina.cli import main
 

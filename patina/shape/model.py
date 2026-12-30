@@ -60,7 +60,10 @@ class Model:
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
               worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, wood: bool = False, tune: dict | None = None) -> str:
-        self.stuffs[name] = stuff(name, colour, rough, metal, coat, clear, glow, picture, size, two_sided, worn, dirt, dust, rust, under, skin, pixel, seed, wood, tune, base=here())
+        k = stuff(name, colour, rough, metal, coat, clear, glow, picture, size, two_sided, worn, dirt, dust, rust, under, skin, pixel, seed, wood, tune, base=here())
+        if name in self.stuffs and repr(self.stuffs[name]) != repr(k):
+            raise ShapeError(f'stuff("{name}") is there already and looks different; the first would be lost without a word. Give one of them another name')
+        self.stuffs[name] = k
         return name
 
     def wear(self, worn: float = 0.4, dirt: float | None = None, dust: float | None = None, rust: float = 0.0, seed: int = 0, pixel: float | None = None) -> None:

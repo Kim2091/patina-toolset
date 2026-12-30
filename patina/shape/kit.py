@@ -89,7 +89,7 @@ def _floor(outline, z: float, up: bool = True) -> Part:
 def washer(d: float, hole: float, thick: float | None = None) -> Part:
     """A flat ring. d: outer, hole: inner diameter."""
     t = thick or 0.06 * d
-    return turned([(hole / 2, 0), (d / 2, 0), (d / 2, t), (hole / 2, t), (hole / 2, 0)], round=0.25 * t, n=L.steps(d / 2, 360, 14)).of("steel")
+    return turned([(hole / 2, 0), (d / 2, 0), (d / 2, 0.75 * t), (d / 2 - 0.25 * t, t), (hole / 2, t), (hole / 2, 0)], n=L.steps(d / 2, 360, 14)).of("steel")
 
 
 def nut(d: float, high: float | None = None, turn: float = 11.0) -> Part:
