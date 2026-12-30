@@ -10,9 +10,9 @@ Now I know what you're thinking: this is just another way to generate slop for g
 
 Each texture is made from scratch, procedurally, like you would do in InstaMAT or Substance Designer. Instead of generating pixels, the LLM writes a short, readable recipe. You can go in and edit any part of it yourself, write the whole thing by hand, or collaborate with the LLM on the same file.
 
-22 materials come with Patina, 20 of them are below. The LLM made them with my guidance and control.
+24 materials come with Patina, 20 of them are below. The LLM made them with my guidance and control.
 
-![20 of the 22 materials that come with Patina](docs/gallery.png)
+![20 of the 24 materials that come with Patina](docs/gallery.png)
 
 - **Everything is procedural (up to 8K, seamless).** No photos and no diffusion: bricks are laid, chipped and smeared with mortar, cloth is woven thread by thread, rust grows out of bare steel. Any size up to 8K, repeating without a seam.
 - **All the PBR maps & exports:** Color, normal, roughness, metallic, height, and AO, exported as PNG, DDS, ready-to-use **RTX Remix** mods, **glTF**, and **Substance Designer** (`.sbs`) files.
@@ -115,7 +115,7 @@ uv run patina export tiles.pat -o tiles --size 2048
 
 ## The included materials
 
-[docs/cookbook.md](docs/cookbook.md) shows the 22 materials in `presets/` with what makes each of them work. Copy one and change it: size, colours,
+[docs/cookbook.md](docs/cookbook.md) shows the 24 materials in `presets/` with what makes each of them work. Copy one and change it: size, colours,
 wear and random seed are ordinary numbers in the text.
 
 `patina start` has ten more, made for remaking pictures: they take places, colours and wear from the original.
