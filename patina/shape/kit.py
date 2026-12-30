@@ -191,9 +191,13 @@ def slats(outline, step: float, thick: float, wide: float, lean: float = 30.0, t
     S = L.rounded(np.array([(-wide / 2, -thick / 2), (wide / 2, -thick / 2), (wide / 2, thick / 2), (-wide / 2, thick / 2)]), 0.45 * thick)
     S = S @ np.array([[math.sin(a), math.cos(a)], [-math.cos(a), math.sin(a)]])                       # along the slat's section: up the board, out of it
     S[:, 1] -= S[:, 1].min()
-    out = []
+    out, half = [], float(np.ptp(S[:, 0])) / 2
     for i in range(n):
         for x0, x1 in _spans(Q, y0 + i * step):
+            for y in (-half, half):                      # at a round corner the slat's upper or lower edge has less room than its middle
+                for a0, a1 in _spans(Q, y0 + i * step + y):
+                    if a0 < x1 and a1 > x0:
+                        x0, x1 = max(x0, a0), min(x1, a1)
             if x1 - x0 > 2 * thick:
                 out += sweep(S * [-1, 1], [(x0, y0 + i * step, 0), (x1, y0 + i * step, 0)], up=(0, 0, 1)).nets
     return Part(out).turn(turn)
@@ -297,7 +301,8 @@ def lamp(r: float, deep: float | None = None, lens: str = "lens_clear", ribs: in
     bowl = turned([(q * (r - 0.8 * k), -d + (d * 0.95) * q**2) for q in t], n=n, inside=True).of("mirror") + turned([(0.12 * (r - 0.8 * k), -d), (0, -d)], n=n).of("dark")
     h = 0.16 * r if dome is None else dome
     q = np.linspace(1, 0, 7)
-    lens_ = turned([*((x * (r - 0.5 * k), 0.75 * k + h * (1 - x * x)) for x in q), *((x * (r - 0.5 * k), 0.35 * k + h * (1 - x * x)) for x in q[::-1])], n=n).of(lens)
+    g = r - 0.92 * k                                     # the glass ends where the rim begins
+    lens_ = turned([*((x * g, 0.75 * k + h * (1 - x * x)) for x in q), *((x * g, 0.35 * k + h * (1 - x * x)) for x in q[::-1])], n=n).of(lens)
     out = rim + bowl + lens_
     if ribs:
         w = 2 * (r - k) / ribs
@@ -306,7 +311,8 @@ def lamp(r: float, deep: float | None = None, lens: str = "lens_clear", ribs: in
             x = -r + k + (i + 1) * w
             y = math.sqrt(max((0.93 * (r - k)) ** 2 - x * x, 0))
             if y > w:
-                rows.append(tube([(x, -y, 0.3 * k + h * (1 - (x * x + y * y) / r**2)), (x, 0, 0.3 * k + h * (1 - x * x / r**2)), (x, y, 0.3 * k + h * (1 - (x * x + y * y) / r**2))], 0.1 * w, smooth=True, n=5, ends="open"))
+                low = lambda v, x=x: 0.35 * k - 0.1 * w + h * (1 - (x * x + v * v) / g**2)       # they lie on its back
+                rows.append(tube([(x, v, low(v)) for v in (-y, 0, y)], 0.1 * w, smooth=True, n=5, ends="open"))
         out = out + join_row(rows).of(lens)
     b = 0.13 * r
     if shell:

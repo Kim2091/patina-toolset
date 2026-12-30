@@ -114,7 +114,11 @@ Says that one may look through the narrow gaps at these parts (vents, slats, a l
 
 ### `Model.goes_into(*names)`
 
-Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447). Not for rings, ribs and words on a body: those become one skin with fuse(). A name also stands for all that begin with it. After the parts were added.
+Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447). Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added.
+
+### `Model.measures(sizes, source='')`
+
+The real measures in metres (wide, deep, high), written down before the first line is drawn: m.measures({"whole": (0.54, 0.42, 1.75), "nozzle": (None, None, 0.21)}, source="data sheet"). None: not known. `patina check` says what was built differently (W448): the whole by more than 5 %, a part by more than 10 %. source: where they come from.
 
 ### `Model.keep(*names)`
 
@@ -582,9 +586,9 @@ The mirror image alone; ``at``: where the mirror stands.
 
 This and its mirror image.
 
-### `Part.on(where)`
+### `Part.on(where, onto=None)`
 
-Set onto a place, or one copy onto each place of a list: its own z points out of the surface.
+Set onto a place, or one copy onto each place of a list: its own z points out of the surface. onto: the body it stands on; on a curve its flat underside (all that lies at z = 0) is then drawn down, or up, to the skin, so that it neither hangs over nor sinks in: bolt(0.01).on(places, body).
 
 ### `Part.row(n, step)`
 

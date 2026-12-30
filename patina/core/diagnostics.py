@@ -794,6 +794,11 @@ CODES: dict[str, tuple[str, str]] = {
         "`fuse(body, letters(..., back=\"flat\"))`, or cut in with `carve`; an open sheet first gets its thickness, `thick(body, 0.002)`, or a lid. What is bolted on stays a part of its own and lies on the surface "
         "(`land`, `ground`). A pin or a cable gets a real hole, or `m.goes_into(\"cable\")` where a collar hides the place.",
     ),
+    "W448": (
+        "built in other measures than the real ones",
+        "`m.measures()` holds the real size of the thing and its parts; the whole is off by more than 5 %, or a part by more than 10 %. Wrong proportions are the first thing an eye finds, and no "
+        "detail hides them. Correct the form, unless the measure itself was wrong.",
+    ),
     "W510": ("VRAM guard fell back to lavapipe", "The NVIDIA GPU had too little free memory; the CPU renderer was used."),
     "W511": ("free VRAM unknown", "`nvidia-smi` was unavailable or failed, so free video memory is unknown."),
     "W512": (

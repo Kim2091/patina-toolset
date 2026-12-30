@@ -80,6 +80,24 @@ def warnings(m, a) -> list[Diagnostic]:
     for f in everything([(x.name, x.part) for x in m.parts], single, clear, m.open, whole, keep=not getattr(a, "no_cache", False), into=m.into):
         out.append(Diagnostic(CODES[f.kind], f.what, None if f.kind in told else f.hint, a.file))     # the same advice once
         told.add(f.kind)
+    return out + about_sizes(m, a, whole)
+
+
+def about_sizes(m, a, whole: bool = True) -> list[Diagnostic]:
+    """What was built in other measures than m.measures() says."""
+    out = []
+    for n, (want, source) in m.sizes.items():
+        parts = [x.part for x in m.parts if n == "whole" or x.name == n or x.name.startswith(n + "_")]
+        if not parts:
+            if n != "whole" and whole:
+                out.append(Diagnostic("W448", f'measures: no part is called "{n}"', "the names are those of m.add(), or \"whole\"", a.file))
+            continue
+        if n == "whole" and not whole:                   # only some parts were built
+            continue
+        got = np.max([p.hi for p in parts if p.nets], 0) - np.min([p.lo for p in parts if p.nets], 0)
+        off = [f"{w} {g:.4g} m instead of {x:.4g} ({g / x - 1:+.0%})" for w, g, x in zip(("wide", "deep", "high"), got, want) if x and abs(g / x - 1) > (0.05 if n == "whole" else 0.10)]
+        if off:
+            out.append(Diagnostic("W448", f"{n}: " + ", ".join(off) + (f", by {source}" if source else ""), "correct the form, not the number: proportions are the first thing an eye finds wrong", a.file))
     return out
 
 

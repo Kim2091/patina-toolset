@@ -55,6 +55,7 @@ class Model:
     open: list[str] = field(default_factory=list)        # see_through(): parts whose gaps are meant
     into: list[str] = field(default_factory=list)        # goes_into(): parts that end inside others on purpose
     whole_: list[str] = field(default_factory=list)      # keep(): parts whose triangles stay as they were made
+    sizes: dict = field(default_factory=dict)            # measures(): {part: ((wide, deep, high), where that comes from)}
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
@@ -80,11 +81,19 @@ class Model:
 
     def goes_into(self, *names: str) -> None:
         """Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447).
-        Not for rings, ribs and words on a body: those become one skin with fuse(). A name also stands for all that begin with it. After the parts were added."""
+        Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added."""
         for n in names:
             if not any(x == n or x.startswith(n + "_") for x in self.asked):
                 raise ShapeError(f'goes_into("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
         self.into += names
+
+    def measures(self, sizes: dict, source: str = "") -> None:
+        """The real measures in metres (wide, deep, high), written down before the first line is drawn: m.measures({"whole": (0.54, 0.42, 1.75), "nozzle": (None, None, 0.21)}, source="data sheet").
+        None: not known. `patina check` says what was built differently (W448): the whole by more than 5 %, a part by more than 10 %. source: where they come from."""
+        for n, v in sizes.items():
+            if len(v) != 3 or not any(v) or any(x is not None and not x > 0 for x in v):
+                raise ShapeError(f'measures: "{n}" is {v!r}; three numbers in metres (wide, deep, high), None for what is not known')
+        self.sizes.update({n: (tuple(v), source) for n, v in sizes.items()})
 
     def keep(self, *names: str) -> None:
         """Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, nearly everywhere by less than half of detail(). A name

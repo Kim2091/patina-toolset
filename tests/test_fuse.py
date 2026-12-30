@@ -227,3 +227,47 @@ def test_goes_into_names_what_ends_inside_on_purpose():
     assert "through" not in said()
     with pytest.raises(ShapeError, match="no part is called"):
         m.goes_into("wire")
+
+
+def test_slats_stay_inside_round_corners_and_a_lamp_glass_inside_its_rim():
+    from patina.shape import lamp, rect, slats
+
+    hole = rect(.24, .075, .012)
+    wall = plate(rect(.4, .2), .02, holes=[hole])
+    p = slats(hole, .013, .0015, .015, lean=40)
+    assert _said(wall, p.move(z=.002)) == [] and p.size[0] > .2395
+    assert _said(lamp(.088, ribs=9)) == []
+
+
+def test_a_bolt_on_a_pipe_sits_on_its_skin():
+    """Neither in the air at its sides nor pushed in: every corner of the underside lies on the pipe."""
+    from patina.shape import bolt, land
+    from patina.shape.ground import Surface
+
+    pipe = tube([(0, 0, 0), (0, 0, 0.2)], 0.02)
+    at = [land(pipe, (0, -1, z), (0, 1, 0)) for z in (0.05, 0.1)]
+    flat, own = bolt(0.012, turn=0), bolt(0.012, turn=0).on(at, pipe)
+    low = np.concatenate([a.P[np.abs(b.P[:, 2]) < 1e-9] for a, b in zip(own.nets, flat.nets * 2)])
+    assert len(low) >= 24 and Surface.of(pipe).near(low)[2].max() < 1e-6
+    assert Surface.of(pipe).near(flat.on(at[0]).nets[0].P)[2].max() > 5e-4                       # what it would have been
+    assert _said(pipe, own) == [] and own.triangles == 2 * flat.triangles
+    with pytest.raises(ShapeError, match="edge of the body"):
+        bolt(0.012).on(land(pipe, (0, -1, 0.198), (0, 1, 0)), pipe)
+
+
+def test_real_measures_are_compared():
+    from types import SimpleNamespace
+
+    from patina.shape import Model
+    from patina.shape.cli import about_sizes
+
+    m, a = Model(), SimpleNamespace(file="x.py")
+    m.add("lid", box(0.2, 0.1, 0.02))
+    m.add("lid_knob", box(0.02, 0.02, 0.02).move(z=0.02))
+    m.measures({"whole": (0.2, 0.1, None), "lid": (0.2, 0.1, 0.05)}, source="data sheet")
+    said = about_sizes(m, a)
+    assert [d.code for d in said] == ["W448"] and "high 0.04 m instead of 0.05 (-20%), by data sheet" in said[0].message
+    m.measures({"lid": (None, None, 0.041), "leg": (1, None, None)})
+    assert ['"leg"' in d.message for d in about_sizes(m, a)] == [True]
+    with pytest.raises(ShapeError, match="three numbers"):
+        m.measures({"whole": (1, 2)})

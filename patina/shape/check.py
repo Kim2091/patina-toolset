@@ -244,7 +244,7 @@ def through(parts: list[tuple[str, Part]], meant=(), most: int = 6) -> list[Find
     of[lab] = own
     X = P[T]
     hits = crossings(X, lab)
-    ours = np.array([any(n == o or n.startswith(o + "_") for o in meant) for n in names])
+    ours = np.array([any(n == o or (o not in names and n.startswith(o + "_")) for o in meant) for n in names])
     hits = hits[~ours[of[hits[:, :2].astype(int)]].any(1)]
     far, deep = max(3e-4, 2 * L.tolerance()), []                                     # what is laid on a curve goes in by about one detail()
     whole, area = closed(P, T, lab), np.bincount(lab, area_of(P, T))
