@@ -50,7 +50,7 @@ coat   = clamp((1 - scuff) * (1 - nick) * (1 - cut) * (1 - hair * 0.5) * (1 - gr
 material(base=surface(albedo=mix(tone, chalk, clamp(scuff * 0.6 + hair * 0.35, 0, 1)), roughness=gloss, metallic=base.metallic, height=base.height), layers=[
     layer("nicks", surface(albedo=chalk * (0.8 + 0.4 * fine), roughness=0.85), mask=nick * 0.8, height=subtract(depth=0.0001)),
     layer("cuts", surface(albedo=chalk, roughness=0.8), mask=cut.smoothstep(0.35, 0.6), height=subtract(depth=0.00008)),
-    layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7), mask=haze, height=keep()),
-    layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86), mask=grime, height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97), mask=settle * 0.6, height=keep()),
+    layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7, metallic=0), mask=haze, height=keep()),
+    layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86, metallic=0), mask=grime, height=keep()),
+    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.6, height=keep()),
 ])

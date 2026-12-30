@@ -54,9 +54,9 @@ coat   = clamp((1 - bright * worn) * (1 - cut) * (1 - hair * 0.5) * (1 - grime) 
 
 material(base=surface(albedo=tone * (1 + 0.2 * hair - 0.08 * drops), roughness=gloss, metallic=base.metallic, height=base.height), layers=[
     layer("cuts", surface(albedo=clamp(base.albedo * 1.2, 0, 0.95), roughness=clamp(base.roughness - 0.05, 0.1, 1), metallic=base.metallic), mask=cut.smoothstep(0.35, 0.6), height=subtract(depth=0.00006)),
-    layer("stain", surface(albedo=mix("#33241a", "#4f3522", fine), roughness=0.8), mask=halo * 0.85, height=keep()),
-    layer("rust", surface(albedo=mix(mix("#3d1f12", "#7a3d1a", scale_), "#a9612a", scale_.smoothstep(0.6, 0.95) * 0.6), roughness=0.93), mask=red, height=add(thickness=0.0002)),
-    layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7), mask=haze, height=keep()),
-    layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86), mask=grime, height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97), mask=settle * 0.6, height=keep()),
+    layer("stain", surface(albedo=mix("#33241a", "#4f3522", fine), roughness=0.8, metallic=0), mask=halo * 0.85, height=keep()),
+    layer("rust", surface(albedo=mix(mix("#3d1f12", "#7a3d1a", scale_), "#a9612a", scale_.smoothstep(0.6, 0.95) * 0.6), roughness=0.93, metallic=0), mask=red, height=add(thickness=0.0002)),
+    layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7, metallic=0), mask=haze, height=keep()),
+    layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86, metallic=0), mask=grime, height=keep()),
+    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.6, height=keep()),
 ])

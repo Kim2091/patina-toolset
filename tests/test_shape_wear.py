@@ -180,3 +180,40 @@ def test_a_plain_stuff_has_the_colour_that_was_asked_for():
     r = evaluate(compile_recipe(plain_recipe(want, 0.6, 0.0, 2.0), "plain", require_material=True).ir, size=(16, 16))
     for channel in ("albedo", "emissive"):
         assert np.asarray(r.fields[channel])[..., :3].reshape(-1, 3).mean(0) == pytest.approx(want, abs=2e-3)
+
+
+@pytest.mark.parametrize("kind", ["painted", "bare"])
+def test_rust_and_dirt_on_metal_are_no_metal(kind):
+    """What lies on steel hides it: a layer that says nothing about metal would keep that of the steel below."""
+    def metal(**wear):
+        m = Model()
+        m.stuff("a", colour=(.2, .3, .4), rough=.4, **{"worn": .7, "dirt": 0, "dust": 0, "rust": 0} | wear, **({"coat": 1} if kind == "painted" else {"metal": 1}))
+        m.add("b", box(.16, .08, .055, round=.0025), "a")
+        s = m.build().meshes[0].skin
+        F, on = s.evaluate(256).fields, s.measured(256)["coverage"] > 0
+        A = np.asarray(F["albedo"])
+        rusty = on & (A[..., 0] > 1.6 * A[..., 2]) & (np.asarray(F["roughness"]) > .8)       # the stuff itself is blue
+        return float(F["metallic"][on].mean()), F["metallic"][rusty]
+
+    clean, _ = metal()
+    _, rust = metal(rust=1)
+    assert clean > (.02 if kind == "painted" else .98)
+    assert len(rust) > 500 and rust.mean() < .05 and (rust > .5).mean() < .01
+    assert metal(dust=1)[0] < .9 * clean and metal(dirt=1)[0] < .97 * clean
+
+
+def test_rusty_water_runs_down_from_rust_and_from_nowhere_else():
+    def red(rust):
+        m = Model()
+        m.stuff("a", colour="#5fa08f", rough=.36, coat=1, worn=.3, dirt=0, dust=0, rust=rust)
+        m.add("wall", [box(.2, .01, .2, round=.002), box(.1, .02, .015, round=.001).move(0, -.013, .12)], "a")
+        s = m.build().meshes[0].skin
+        F, M = s.evaluate(1024).fields, s.measured(1024)
+        x, y, z = np.moveaxis(np.asarray(M["position"])[..., :3], -1, 0)
+        face = (M["coverage"] > 0) & (np.asarray(M["normal_ws"])[..., 1] < -.99) & (abs(y + .005) < 1e-4)
+        c = np.asarray(F["albedo"])[..., 0] / np.maximum(np.asarray(F["albedo"])[..., 1], 1e-3)
+        below, beside = face & (abs(x) < .045) & (z > .085) & (z < .11), face & (abs(x) > .06) & (abs(x) < .085) & (z > .02) & (z < .05)
+        return c[below].mean(), c[beside].mean()
+
+    (new, _), (below, beside) = red(0), red(.8)
+    assert below > new * 1.08 and below > beside
