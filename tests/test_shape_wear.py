@@ -232,3 +232,21 @@ def build():
     return m
 """)
     assert {x.name: x.skin.file.stem for x in load(f).build().meshes} == {"own": "painted", "seal": "solid"}
+
+
+def test_a_draft_and_a_part_of_the_picture_show_the_same_damage(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATINA_CACHE_DIR", str(tmp_path / "cache"))
+    m = Model()
+    m.stuff("paint", colour="#2f6b46", worn=.6, rust=.5, pixel=.0001)
+    m.add("plate", box(.12, .02, .12, round=.002), "paint")
+    s = m.build().meshes[0].skin
+    assert s.pixels > s.WINDOW
+    whole = s.evaluate(2048).fields["albedo"]
+    for draft in (False, True):
+        s.seen = (("left", draft), lambda P, N: (P[:, 0] < -.03) & (N[:, 1] < -.9), draft)
+        assert s.draft == draft
+        part = s.evaluate(2048).fields["albedo"]
+        g = s.measured(2048)
+        at = (np.asarray(g["coverage"]) > 0) & (g["position"][..., 0] < -.031) & (g["normal_ws"][..., 1] < -.95)
+        off = np.abs(part[at] - whole[at]).max(-1)
+        assert at.sum() > 10000 and (off.max() < 2e-3 if not draft else off.mean() < .02), (draft, off.max(), off.mean())

@@ -93,7 +93,7 @@ weeps  = (0.22 + 0.62 * fbm3d(q, scale=0.6 / (chip * 14), octaves=4, seed=s + 33
 thread = fbm3d(vec3(Q.x, Q.y, P.z * 0.02), scale=0.5 / chip, octaves=4, gain=0.6, seed=s + 90).levels(0.34, 0.70)      # its lanes, 2 to 6 mm wide, each of another strength
 down   = thing.runs(long_)
 weep   = (down * 1.25 - 0.75 + 0.85 * thread).smoothstep(0, 0.8) * weeps * rust.smoothstep(0, 0.4) * (0.75 + 0.25 * cloud(chip * 1.5, 91, 5, 0.6))      # strong at its source, thinning out, each lane ending at another height
-old    = lift.smoothstep(0.03, 0.20)                                # young and orange beside the paint, old and dark further in
+old    = lift.smoothstep(0.01, 0.10)                                # young and orange beside the paint, old and dark further in
 
 # what rust looks like: nearly flat and quite dry. Many browns that run into each other, about as strong at every size down to single grains;
 # dark pin pricks, orange powder in specks, thin plates of scale only where it is old
@@ -109,8 +109,9 @@ pepper = 1 - (worley3d(p, scale=950, seed=s + 66).f1 + (grit - 0.5) * 0.25).smoo
 pepper = max(pepper, (1 - (worley3d(p, scale=420, seed=s + 67).f1 + (grit - 0.5) * 0.2).smoothstep(0.12, 0.30)) * crust.smoothstep(0.3, 0.7))
 mottle = clamp(0.5 + 1.2 * (cloud(chip * 0.9, 94, 7, 0.88) - 0.5) + 0.35 * (grain - 0.5), 0, 1)       # straw to dark brown, at every size from 3 mm down
 ochre  = mix(mix("#8a5630", "#c98d4a", mottle), mix("#5f3420", "#a36a3c", mottle), clamp(crust * 0.9 + 0.35 * old, 0, 1))
-deep_  = mix(mix("#4a261b", "#6b3825", grain), "#6a4a40", grey.smoothstep(0.5, 0.95) * 0.5)            # old rust in the middle of a hole
-ferric = mix(mix(ochre, deep_, clamp(old * 0.75 + scale_ * 0.4 - flecks * 0.3, 0, 1)), "#2b1711", pepper * (0.15 + 0.75 * cloud(chip * 2.5, 93, 4, 0.6).smoothstep(0.35, 0.75))) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
+deep_  = mix(mix("#371812", "#5d2c1d", grain), "#5c4038", grey.smoothstep(0.5, 0.95) * 0.4)            # old rust in the middle of a hole
+vein   = (1 - (thing.film_crack / chip + (cloud(chip * 0.8, 95, 4, 0.7) - 0.5) * 0.10).smoothstep(0.01, 0.09)) * cloud(chip * 6, 96, 3).smoothstep(0.62, 0.85) * 0.8      # where a crack let the water in it is still wet and orange
+ferric = mix(mix(ochre, deep_, clamp(old * 1.0 + scale_ * 0.4 - flecks * 0.25 - 0.8 * vein, 0, 1)), "#2b1711", pepper * (0.15 + 0.75 * cloud(chip * 2.5, 93, 4, 0.6).smoothstep(0.35, 0.75))) * (0.70 + 0.60 * grain) * (1 - 0.5 * pit)
 bumps  = 0.00005 * crust + 0.000035 * grain + 0.00005 * scale_ - 0.00012 * pit + 0.00004 * pepper
 ring   = (1 - (dots.f1 + (cloud(chip * 1.5, 65, 6, 0.75) - 0.5) * 0.07).smoothstep(0.015, 0.11)) * (dots.id + 0.5 * patch - 0.75).smoothstep(0, 0.05) * rust.smoothstep(0.1, 0.6)
 bleed  = 0.8 * ring * (0.3 + 0.7 * grain) + (rot + 0.25 * (cloud(chip * 5, 46, 5, 0.6) - 0.5) - (0.84 - 0.60 * rust)).smoothstep(0, 0.35) * rust.smoothstep(0, 0.1) * (0.2 + 0.6 * dustr)   # brown shining through the paint

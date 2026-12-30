@@ -378,7 +378,8 @@ def pictures_of(model: Model, shots: list[Shot], width: int = 1280, height: int 
     """size: of the textures; None: 1024, and as large as it takes from so near for one that was made for its mesh."""
     view = View.of(device)
     fine = None if size else max(height / (2 * TAN * distance(*(s.box or (model.lo, model.hi)), s, width, height)) for s in shots) * min(1.0, frames / 20)
-    seen = None if size else (tuple(repr((s, width, height)) for s in shots), lambda P, N: _in_view(P, N, model, shots, width, height))
+    draft = frames < 20
+    seen = None if size else ((draft, *(repr((s, width, height)) for s in shots)), lambda P, N: _in_view(P, N, model, shots, width, height), draft)
     for m in model.meshes:
         if m.skin is not None:
             m.skin.seen = seen                           # of a texture larger than one window only the windows that show are made

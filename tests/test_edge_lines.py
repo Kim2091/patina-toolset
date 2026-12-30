@@ -79,7 +79,8 @@ def test_a_skin_can_ask_for_it(tmp_path, monkeypatch):
     top = on & (n[..., 2] > .999) & (np.abs(p[..., 2] - .01) < 1e-5)
     far = .0245 - np.abs(p[..., :2]).max(-1)                                # metres to where the plate's rounding begins
     assert F[top & (far < .0007)][:, 0].min() > .95 and F[top & (far > .0014)][:, 0].max() < .05
-    assert F[top & (np.abs(p[..., :2]).max(-1) < .0056) & (np.abs(p[..., :2]).max(-1) > .0051)][:, 1].min() > .95 and F[top & (np.abs(p[..., :2]).max(-1) > .0065)][:, 1].max() < .05
+    side = np.abs(p[..., :2]).min(-1) < .0045                               # beside the knob, not off its rounded corners, which are further away
+    assert F[top & side & (np.abs(p[..., :2]).max(-1) < .0056) & (np.abs(p[..., :2]).max(-1) > .0051)][:, 1].min() > .95 and F[top & (np.abs(p[..., :2]).max(-1) > .0065)][:, 1].max() < .05
     assert "edge_convex" not in Model_without(r).measured(256)
 
 

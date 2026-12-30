@@ -2187,7 +2187,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--view", help="for a shape (.py): seen from front, back, left, right, top, below, corner, far_corner, or degrees round it and above: 40,20")
     c.add_argument("--only", metavar="PART,PART", help="for a shape: builds and shows only these parts")
     c.add_argument("--cut", metavar="x=0.1", help="for a shape: cut open there (x, y or z alone: in the middle); shows how thick walls are, what is buried and what runs into each other")
-    c.add_argument("--quick", action="store_true", help="for a shape: rougher pictures in a third of the time")
+    c.add_argument("--quick", action="store_true", help="for a shape: a draft, several times as fast on worn stuffs; the same damage and colours, edges a little rougher")
     c.add_argument("--each", action="store_true", help="for a shape: also every picture on its own, in a folder beside the sheet")
     c.set_defaults(fn=cmd_sheet)
 

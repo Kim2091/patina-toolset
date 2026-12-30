@@ -49,10 +49,10 @@ class Cuts:
             X = Q[few]
             mid = X.mean(0)
             v = np.linalg.eigh(np.cov((X - mid).T))[1]
-            a = rng.normal(0, 0.38)
+            a = rng.normal(0, 0.55)
             n = v[:, 2] * np.cos(a) + v[:, 1] * np.sin(a)                                          # a crack runs the short way, more or less
             c = 0.72 * mid + 0.28 * X[rng.integers(len(X))]
-            bow = min(1.0, np.sqrt(area) / (3 * self.typical)) * rng.choice([-1, 1])
+            bow = min(1.0, np.sqrt(area) / (1.6 * self.typical)) * rng.uniform(0.6, 1.4) * rng.choice([-1, 1])
             side = (X - c) @ n + bow * curve[few] > 0
             if side.all() or not side.any():
                 continue
@@ -63,7 +63,7 @@ class Cuts:
 
     def _bent(self, P, N):
         t, b, s = self.typical, self.bend, self.seed
-        curve = t * b * (0.10 * noise(P, t * 1.4, 2, 0.5, s + 11) + 0.035 * noise(P, t * 0.45, 2, 0.5, s + 12)) + min(t * 0.010, 1e-4) * noise(P, t * 0.12, 3, 0.6, s + 13)
+        curve = t * b * (0.26 * noise(P, t * 1.5, 2, 0.45, s + 11) + 0.03 * noise(P, t * 0.45, 2, 0.5, s + 12)) + min(t * 0.010, 1e-4) * noise(P, t * 0.12, 3, 0.6, s + 13)
         return P + N * t * 0.5, curve                                                              # moved outward: two sides of a sheet are no neighbours
 
     def at(self, P: np.ndarray, N: np.ndarray):

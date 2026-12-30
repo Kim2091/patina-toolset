@@ -146,10 +146,14 @@ class Skin:
     pixel: float
     side: int = 0                                        # pixels of the whole picture; 0 = as many as the pixel size asks for
     maps: dict = field(default_factory=dict, repr=False)
-    seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions): only for looking at it, never for an export
+    seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions, is it a draft): only for looking at it, never for an export
     relief: np.ndarray | None = field(default=None, repr=False)  # millimetres above the lowest place of the texture made last, NOTHING beside the shape; the pictures throw shadows with it
     names: list[str] = field(default_factory=list)       # all parts of the stuff, also those on another of its pictures: a part keeps its number
     WINDOW = WINDOW
+
+    @property
+    def draft(self) -> bool:
+        return bool(self.seen and self.seen[2])
 
     @cached_property
     def shape_key(self) -> str:
@@ -254,43 +258,51 @@ class Skin:
             self._save(what, d)
         return {k: v.astype(np.float32) / 65535 * FARTHEST for k, v in d.items()}
 
-    def measured(self, size: int, device=None) -> dict:
-        """All maps at size x size pixels; the distances to edges and the measured maps (patina.mesh.maps) only when the recipe asks for them."""
+    def measured(self, size: int, device=None, view: bool = False) -> dict:
+        """All maps at size x size pixels; the distances to edges and the measured maps (patina.mesh.maps) only when the recipe asks for them. view: what takes long only where it shows."""
         from patina.mesh import raster
         from patina.shape.bake import drips, measure
 
-        if size in self.maps:
-            return self.maps[size]
+        view = view and self.seen is not None and size > WINDOW
+        key = (size, self.seen[0]) if view else size
+        if key in self.maps:
+            return self.maps[key]
         m = dict(raster.rasterize(self.layout.mesh, size, device).maps)
+        on = np.asarray(m["coverage"]) > 0
+        if view:                                         # and a little round it, for what looks at its neighbours
+            b = np.add.reduceat(np.add.reduceat(self._wanted(m, size), np.arange(0, size, EDGE), 0), np.arange(0, size, EDGE), 1) > 0
+            b = np.pad(b, 2)
+            near = np.logical_or.reduce([np.roll(b, (y, x), (0, 1)) for y in range(-2, 3) for x in range(-2, 3)])[2:-2, 2:-2]
+            on &= np.repeat(np.repeat(near, EDGE, 0), EDGE, 1)[:size, :size]
         fine = size <= MEASURED
         if fine:
             what = f"maps{size}"
             d = self._load(what)
             if d is None:
-                on = np.nonzero(np.asarray(m["coverage"]) > 0)
-                got = measure(m["position"][on][:, :3], m["normal_ws"][on][:, :3], self.whole, self.edge, device=device)
-                got["drips"] = drips(m["position"][on][:, :3], m["normal_ws"][on][:, :3], got["hollows"], 24 * self.edge, max(1.2 / self.layout.density_at(size), 0.06 * self.edge))
+                at = np.nonzero(np.asarray(m["coverage"]) > 0)
+                got = measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, device=device)
+                got["drips"] = drips(m["position"][at][:, :3], m["normal_ws"][at][:, :3], got["hollows"], 24 * self.edge, max(1.2 / self.layout.density_at(size), 0.06 * self.edge))
                 d = {}
                 for k, v in got.items():
                     a = np.zeros((size, size), np.uint16)
-                    a[on] = np.round(v * 65535)
+                    a[at] = np.round(v * 65535)
                     d[k] = a
                 self._save(what, d)
             m |= {k: v.astype(np.float32) / 65535 for k, v in d.items()}
-            if "thing.edge_con" in self.text:
+            if "thing.edge_con" in self.text or "thing.film_" in self.text:          # the film starts to fail along them
                 m |= self.edge_distance(m)
         else:
             small = self.measured(MEASURED, device)
-            m |= between(small, m["island_id"], [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
+            m |= between(small, m["island_id"], on, [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
         m |= self.asked(m, MM.keys_of(self.ir) if "thing" in self.text else [], device)
         if "thing.film_" in self.text:
-            m |= self.film(m)
+            m |= self.film(m, on, view)
         while len(self.maps) >= 2:
             self.maps.pop(next(iter(self.maps)))
-        self.maps[size] = m
+        self.maps[key] = m
         return m
 
-    def film(self, m: dict) -> dict:
+    def film(self, m: dict, on: np.ndarray, view: bool = False) -> dict:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
         from patina.mesh import pieces
 
@@ -298,14 +310,15 @@ class Skin:
         rust, chip, seed = said.get("rust", 0.0), said.get("chip", 0.004), int(said.get("s", 0))
         names, shape = [k for k in MAPS if k.startswith("film_")], m["coverage"].shape
         what = f"film{len(m['coverage'])}-" + hashlib.sha256(Path(pieces.__file__).read_bytes() + repr((rust, chip, seed)).encode()).hexdigest()[:12]
-        d = self._load(what)
+        d = None if view else self._load(what)
         if d is None:
-            on, d = np.nonzero(np.asarray(m["coverage"]) > 0), {}
+            on, d = np.nonzero(on), {}
             got = self._decided(rust, chip, seed).at(*(np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")), m["edge_convex"][on], m["edge_concave"][on])
             for k in names:
                 d[k] = np.zeros(shape, np.float32)
                 d[k][on] = got[k.removeprefix("film_")]
-            self._save(what, d)
+            if not view:
+                self._save(what, d)
         return d
 
     def _decided(self, rust: float, chip: float, seed: int):
@@ -400,8 +413,8 @@ class Skin:
     def evaluate(self, size: int | None = None, device=None):
         """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
         size = min(size or self.pixels, self.pixels)
-        k = 2 if 2 * size <= LARGEST else 1              # a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
-        m = self.measured(size * k, device)
+        k = 2 if 2 * size <= LARGEST and not self.draft else 1              # a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
+        m = self.measured(size * k, device, view=True)
         more = ["coat"] if "coat" in self.ir["names"] else []
         total, weight, r = {}, np.zeros((size, size), np.float32), None
         for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
@@ -505,23 +518,25 @@ def _unwrap(mesh, grid: int):
     return UV._assemble(mesh, UV.AtlasSettings(grid, None, PAD), best[0], best[1], ch)
 
 
-def between(small: dict, island: np.ndarray, names) -> dict:
-    """Maps at a finer size, each pixel from the four around it that belong to the same piece."""
+def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
+    """Maps at a finer size where `on` says so, each pixel from the four around it that belong to the same piece."""
     n, s = island.shape[0], np.asarray(small["island_id"]).shape[0]
-    old = np.asarray(small["island_id"])
+    old, at = np.asarray(small["island_id"]).ravel(), np.nonzero(on)
     x = (np.arange(n) + 0.5) * s / n - 0.5
     a = np.floor(x).astype(int)
     f = (x - a).astype(np.float32)
-    total, out = np.full((n, n), 1e-6, np.float32), {k: np.zeros((n, n), np.float32) for k in names}
+    mine, total, out = island[at], np.full(len(at[0]), 1e-6, np.float32), {k: np.zeros(len(at[0]), np.float32) for k in names}
     for dy in (0, 1):
         for dx in (0, 1):
-            j, i = np.clip(a + dy, 0, s - 1), np.clip(a + dx, 0, s - 1)
-            w = np.abs(1 - dy - f)[:, None] * np.abs(1 - dx - f)[None] + 1e-4
-            w = np.where(old[np.ix_(j, i)] == island, w, 0).astype(np.float32)
+            i = (np.clip(a + dy, 0, s - 1) * s)[at[0]] + np.clip(a + dx, 0, s - 1)[at[1]]
+            w = (np.abs(1 - dy - f)[at[0]] * np.abs(1 - dx - f)[at[1]] + 1e-4) * (old[i] == mine)
             total += w
             for k in names:
-                out[k] += w * np.asarray(small[k])[np.ix_(j, i)]
-    return {k: v / total for k, v in out.items()}
+                out[k] += w * np.asarray(small[k]).ravel()[i]
+    full = {k: np.zeros(island.shape, np.float32) for k in names}
+    for k in names:
+        full[k][at] = out[k] / total
+    return full
 
 
 __all__ = ["FOLDER", "MAPS", "Skin", "Wear", "compile_skin", "filled", "replace"]
