@@ -407,6 +407,17 @@ def test_many_small_pieces_get_a_picture_that_is_sharp_enough():
     assert not [w for w in x.thin(x.pixels) if w["code"] in ("W322", "W323")]
 
 
+def test_a_sheet_says_how_to_look_closer(tmp_path, capsys):
+    from patina.cli import main
+
+    f = tmp_path / "a.py"
+    for worn, side, want in ((.5, (.2, .01, .1), "--view 0,0"), (.5, (.2, .2, .01), "--view 20,60"), (0, (.2, .01, .1), None)):
+        f.write_text(f"from patina.shape import *\ndef build():\n    m = Model()\n    m.stuff('a', colour='#803020', coat=1, worn={worn})\n    m.add('a', box(*{side}, .002), 'a')\n    return m\n")
+        assert main(["sheet", str(f), "--quick", "--width", "512", "-o", str(tmp_path / "a.png")]) == 0
+        last = capsys.readouterr().out.strip().splitlines()[-1]
+        assert last.startswith("closer") == bool(want) and (not want or want in last)
+
+
 def test_plaster_and_asphalt():
     """Plaster falls off its bricks, more the older it is, and what is left keeps its colour. Asphalt is black when new; then pale stones come out of the tar."""
     def one(name, colour, body, **kw):

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import inspect
 import json
+import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
 from patina.core.diagnostics import Diagnostic, dumps_json, format_text, summary, to_json
+from patina.shape.net import area_of, unit
 from patina.shape.run import ShapeFailed, load
 
 EXIT_OK, EXIT_RECIPE = 0, 1
@@ -420,6 +422,30 @@ def _laid(pics, text, w: int, h: int, cols: int):
     return out
 
 
+def closer(m, a) -> str:
+    """The command for a look from 10 cm at the largest side of the largest worn part, near its edge where the wear is; "" when there is none or one looks at a place already."""
+    if a.focus or a.mode not in (None, "material", "all"):
+        return ""
+    worn = [x.part for x in m.parts if any((k := m.look(n.stuff or "grey").wear) and k.worn for n in x.part.nets)]
+    if not worn:
+        return ""
+    p = max(worn, key=lambda p: sum(area_of(n.P, n.T).sum() for n in p.nets))
+    X = np.concatenate([n.P[n.T] for n in p.nets])
+    N = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
+    A, C = np.linalg.norm(N, axis=1), X.mean(1)
+    D = unit(N)
+    seen = D[:, 2] > -0.3                                # not from below
+    sides = np.array([(0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1)], float)
+    n = sides[int((((D @ sides.T > 0.9) * (A * seen)[:, None]).sum(0) * [1.5, 1, 1, 1, 1]).argmax())]    # the front rather than an equal back
+    on = np.flatnonzero(D @ n > 0.9)
+    if not len(on):
+        return ""
+    far = X[on].reshape(-1, 3)
+    place = C[on][np.linalg.norm(C[on] - (0.65 * far[np.linalg.norm(far - far.mean(0), axis=1).argmax()] + 0.35 * far.mean(0)), axis=1).argmin()]
+    view = "20,60" if n[2] else f"{math.degrees(math.atan2(n[0], -n[1])) + 0:.0f},0"
+    return f"closer, from 10 cm: patina sheet {a.file} --mode material --view {view} --focus=" + ",".join(f"{x:.3f}" for x in place)
+
+
 def cmd_sheet(a) -> int:
     from PIL import Image
 
@@ -454,6 +480,8 @@ def cmd_sheet(a) -> int:
     if w:
         print(format_text(w))
     print(f"wrote {out} ({im.width} x {im.height})" + (f" and {len(each)} single pictures in {out.with_suffix('')}" if each else ""))
+    if near := closer(m, a):
+        print(near)
     return EXIT_OK
 
 
