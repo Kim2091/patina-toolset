@@ -1,8 +1,9 @@
-"""What goes into a GLB beside the plain triangles: normal maps in glTF's own frame."""
+"""What goes into a GLB beside the plain triangles: normal maps in glTF's own frame, pieces that repeat."""
 
 from __future__ import annotations
 
 import dataclasses
+import json
 
 import numpy as np
 import pytest
@@ -10,8 +11,11 @@ import pytest
 from patina import cli
 from patina.export import frames
 from patina.export import glb as G
+from patina.export import scene as S
 from patina.mesh import lean, uv
 from patina.mesh.raster import rasterize
+from patina.shape import read
+from patina.shape.run import load
 from patina.testing import mesh_samples
 from patina.usd import runtime_model as RT
 
@@ -124,6 +128,69 @@ def made(tmp_path):
         return tmp_path / out
 
     return f, export
+
+
+@needs
+@pytest.mark.gpu
+def test_pieces_that_repeat_are_stored_once(made):
+    f, export = made
+    out = export()
+    doc, data = G.read_glb(out / "thing.glb")
+    whole = load(f).whole()
+    bolt = next(x.part for x in load(f).parts if x.name == "bolt").triangles // 6
+    names = [n["name"] for n in doc["nodes"]]
+    assert names == ["thing", "bolt", "bolt_2", "bolt_3", "bolt_4", "bolt_5", "bolt_6"] and doc["nodes"][0]["children"] == [1, 2, 3, 4, 5, 6]
+    assert len({n["mesh"] for n in doc["nodes"][1:]}) == 1 and len(doc["meshes"]) == 2
+    stored = sum(len(G.accessor_array(doc, data, p["indices"])) // 3 for m in doc["meshes"] for p in m["primitives"])
+    assert stored == whole.triangles - 5 * bolt                                                        # the worn knobs have an atlas: all stay
+    back = read(out / "thing.glb")
+    a, b = (np.sort(np.concatenate([n.P[n.T].mean(1) for n in p.nets]).sum(1)) for p in (back, whole))
+    assert back.triangles == whole.triangles and np.abs(a - b).max() < 1e-5 and np.allclose(back.lo, whole.lo, atol=1e-5) and np.allclose(back.hi, whole.hi, atol=1e-5)
+    said = json.loads((out / "export.json").read_text())
+    assert said["settings"]["glb_repeats"] == [{"mesh": "bolt", "triangles": bolt, "nodes": names[1:]}] and said["settings"]["glb_triangles_stored"] == stored
+    row = {r["name"]: r for r in said["parts"]}
+    assert row["bolt"]["glb"]["triangles"] == 0 and row["body"]["glb"]["triangles"] == row["body"]["triangles"]
+    assert (out / "asset.usda").read_text().count("def Mesh") == 3 and "Instancer" not in (out / "asset.usda").read_text()
+    mats = {m["name"]: m for m in doc["materials"]}
+    of = {mats_["name"]: p for m in doc["meshes"] for p in m["primitives"] for mats_ in [doc["materials"][p["material"]]]}
+    assert "TANGENT" in of["old"]["attributes"] and "normalTexture" in mats["old"] and "TANGENT" not in of["rubber"]["attributes"]
+
+
+def _balls(n, copies):
+    """A ball of about n triangles, so many times."""
+    a = int(np.sqrt(n / 2))
+    u, v = np.meshgrid(np.linspace(0, 2 * np.pi, a, endpoint=False), np.linspace(0, np.pi, a + 1))
+    N = np.stack([np.sin(v) * np.cos(u), np.sin(v) * np.sin(u), np.cos(v)], 2).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(a), np.arange(a))
+    c = lambda i, j: (j * a + i % a).ravel()  # noqa: E731
+    T = np.concatenate([np.stack([c(i, j), c(i, j + 1), c(i + 1, j + 1)], 1), np.stack([c(i, j), c(i + 1, j + 1), c(i + 1, j)], 1)])
+    T = T[np.linalg.norm(np.cross(N[T[:, 1]] - N[T[:, 0]], N[T[:, 2]] - N[T[:, 0]]), axis=1) > 1e-9]
+    k = np.arange(copies)
+    P = np.concatenate([N * 0.1 + [0.3 * x, 0, 0] for x in k])
+    return S.Prim(0, P, np.tile(N, (copies, 1)), np.tile(N[:, :2], (copies, 1)), np.concatenate([T + len(N) * x for x in k]))
+
+
+def test_copies_with_their_triangles_in_another_order_are_found():
+    ball, turn = _balls(400, 1), np.array([[0.36, 0.48, -0.8], [-0.8, 0.6, 0], [0.48, 0.64, 0.6]])
+    P = ball.P * [1, 1.3, 0.7] + [0, 0.02, 0] * (ball.P[:, :1] > 0)
+    mixed = np.random.default_rng(1).permutation(len(ball.T))
+    T = np.stack([np.roll(t, i % 3) for i, t in enumerate(ball.T[mixed])]) + len(P)
+    p = S.Prim(0, np.concatenate([P, P @ turn.T + 1]), np.concatenate([ball.N, ball.N @ turn.T]), np.tile(ball.UV, (2, 1)), np.concatenate([ball.T, T]))
+    big = dataclasses.replace(p, P=np.concatenate([p.P, p.P + [3, 0, 0]]), N=np.tile(p.N, (2, 1)), UV=np.tile(p.UV, (2, 1)), T=np.concatenate([p.T, p.T + len(p.P)]))
+    g, _ = S.repeated("a", [big])
+    assert g[0].triangles == g[1].triangles == len(ball.T) and len(g[1].places) == 3
+    M = g[1].places[0][1]
+    assert np.allclose(np.linalg.det(M[:3, :3]), 1)
+
+
+def test_a_node_has_to_be_worth_it():
+    small, few, many = _balls(60, 40), _balls(400, 2), _balls(400, 5)
+    assert len(S.repeated("a", [small])[0]) == 1 and len(S.repeated("a", [few])[0]) == 1
+    g, left = S.repeated("a", [many])
+    assert len(g) == 2 and len(g[1].places) == 4 and len(left[0]) == g[0].triangles and S.drawn(g) == len(many.T)    # all of it repeats: the first is the root
+    assert len(S.repeated("a", [many], keep=[0])[0]) == 1
+    turned = dataclasses.replace(many, UV=many.UV + np.repeat(np.arange(5), len(many.P) // 5)[:, None] * 0.1)
+    assert len(S.repeated("a", [turned])[0]) == 1 and len(S.repeated("a", [dataclasses.replace(turned, plain=True)])[0]) == 2
 
 
 @pytest.mark.gpu

@@ -45,7 +45,13 @@ One mesh and one material for each stuff. The glTF file is in metres, y up. The 
 For another game say `--profile remix:metres` (1 unit per metre, z up).
 
 The parts of one stuff become one mesh, which is what games want. **Which triangle came from which part** is in `export.json` under `parts`: `{"name": "lid", "mesh": 0, "material": "toaster_shell", "first_triangle": 1200, "triangles": 340}`.
-`mesh` counts the primitives of the glTF file and the meshes of `asset.usda` from 0; the triangles are in the file's own order. A part of two stuffs has a line for each.
+`mesh` counts the meshes of `asset.usda` from 0; the triangles are in the file's own order. The glTF file has the same materials in the same order. A part of two stuffs has a line for each.
+
+**Pieces that repeat** (bolts, wheels, letters on both sides) are stored once in the glTF file and placed by nodes, `bolt`, `bolt_2`, ..., when their shape, texture and tint agree.
+A node has to save at least 96 triangles, all of them together 500. The fuel pump of `examples/shapes` holds 85,080 instead of 105,665 triangles, the van 222,452 instead of 317,282.
+Not for worn stuffs: there every copy has its own place on the picture. Copies are found best when they are made in one part (`m.add("bolt", [bolt(.01).move(x=x) for x in ...])`).
+`export.json` lists them under `settings.glb_repeats`, and each line of `parts` says under `glb` which triangles are left in the first node.
+`asset.usda` always holds every triangle: Remix does read USD point instancers, but it gives each one a ray tracing structure of its own, which it avoids for small meshes on purpose.
 
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.

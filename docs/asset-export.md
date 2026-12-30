@@ -110,7 +110,8 @@ mirrored and turned UV islands are right). It is written octahedral (`encoding =
 ### The GLB
 
 glTF 2.0 binary: metres, +Y up (`(x, y, z) -> (x, z, -y)`, a rotation, so winding is kept), counter-clockwise
-front faces, UV origin top-left (`v_gltf = 1 - v`). One mesh, one material: `baseColorTexture` (sRGB),
+front faces, UV origin top-left (`v_gltf = 1 - v`). One mesh, one material (pieces that repeat are stored once only for shapes
+and models: on an atlas every copy has its own place): `baseColorTexture` (sRGB),
 `metallicRoughnessTexture` (G roughness, B metallic) and, when the asset bakes AO, `occlusionTexture` (R of the
 same image) and `normalTexture` (+y up).
 

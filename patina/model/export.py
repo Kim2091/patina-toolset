@@ -1,6 +1,6 @@
 """A model as files: a GLB (Blender, Unity, Unreal, Godot, web) and an RTX Remix mod. Several materials; pictures that repeat, or an atlas for a worn stuff.
 
-The tint of a corner (dirt, age) goes along as COLOR_0 and displayColor, its sway in the wind as ``primvars:sway`` (USD) and ``_SWAY`` (GLB).
+In the GLB, pieces that repeat are stored once and placed by nodes; the USD holds every triangle. The tint of a corner (dirt, age) goes along as COLOR_0 and displayColor, its sway in the wind as ``primvars:sway`` (USD) and ``_SWAY`` (GLB).
 """
 
 from __future__ import annotations
@@ -96,7 +96,8 @@ def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Gr
         g.materials.append(mat)
     for x in groups:
         n = g.mesh(x.name, [g.primitive(p.P, p.N, p.UV, p.T, p.material, p.G, p.C, p.W) for p in x.prims])
-        g.node(x.name, n)
+        for name, M in x.places or [(x.name, None)]:
+            g.node(name, n, M)
     return g.save(path)
 
 
@@ -109,6 +110,16 @@ def _prims(model: Model) -> list[S.Prim]:
             old, T, tangent = frames.corners(P, N, np.stack([UV[:, 0], 1 - UV[:, 1]], 1), T)
             P, N, UV, C, W = (a[old] for a in (P, N, UV, C, W))
         out.append(S.Prim(i, P, N, UV, T, tangent, C, W, bool(m.about.plain) and m.skin is None))
+    return out
+
+
+def _parts(model: Model, names: list[str], groups: list[S.Group], left: list[np.ndarray]) -> list[dict]:
+    """Which triangles are whose. first_triangle counts in the mesh as the USD has it; when the GLB has nodes for pieces that repeat, glb says what is left in its first node."""
+    out = [{"name": n, "mesh": i, "material": own, "first_triangle": int(a), "triangles": int(b - a)} for i, (own, m) in enumerate(zip(names, model.meshes)) for n, a, b in m.parts]
+    if len(groups) > 1:
+        for r in out:
+            a, b = np.searchsorted(left[r["mesh"]], [r["first_triangle"], r["first_triangle"] + r["triangles"]])
+            r["glb"] = {"first_triangle": int(a), "triangles": int(b - a)}
     return out
 
 
@@ -186,14 +197,19 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             warnings.append(_warn("W614", f"no mesh hash to replace: mod.usda uses mesh_{h}, which matches no game mesh",
                                   'add export(replaces="mesh_<16 hex>") or --replaces with the captured mesh\'s hash', {"placeholder": h}))
         files.append(_write_text(out / "mod.usda", M.mod_usda(h, "asset.usda", name, stage_metadata=prof.stage_metadata(), comment=comment), "usda"))
+    groups, left = [], []
     if glb:
         if (bare := [m.name for m, pic in zip(model.meshes, pictures) if "normal" not in pic]):
             warnings.append(no_library(f"the GLB has no normal map for {', '.join(bare)}: it was made for Remix and has to be turned over for other programs"))
+        groups, left = S.repeated(name, shape, [i for i, m in enumerate(model.meshes) if m.skin is not None], [m.parts for m in model.meshes])
         p = out / f"{name}.glb"
-        files.append(ExportedFile(p, _write_glb(p, model, pictures, [S.Group(name, shape)], source), "glb", None))
-    parts = [{"name": n, "mesh": i, "material": own, "first_triangle": int(a), "triangles": int(b - a)} for i, (own, m) in enumerate(zip(prims, model.meshes)) for n, a, b in m.parts]
+        files.append(ExportedFile(p, _write_glb(p, model, pictures, groups, source), "glb", None))
+    parts = _parts(model, prims, groups, left)
     s = {**st, "size": size, "name": name, "mesh_hash": st["replaces"] or placeholder, "placeholder_hash": placeholder, "units_per_metre": prof.units_per_metre, "up_axis": prof.up_axis,
          "triangles": model.triangles, "materials": prims, "kind": "model"}
+    if len(groups) > 1:
+        s["glb_repeats"] = [{"mesh": g.name, "triangles": g.triangles, "nodes": [n for n, _ in g.places]} for g in groups[1:]]
+        s["glb_triangles_stored"] = sum(g.triangles for g in groups)
     times = {"total_ms": round((time.perf_counter() - t0) * 1000, 1)}
     files.append(_write_text(out / "export.json", json.dumps({"patina_model_export": 1, "settings": s, "timings": times, "warnings": warnings, "model": model.summary(), "parts": parts,
                                                               "files": [{"path": str(f.path.relative_to(out)), "bytes": f.bytes, "kind": f.kind, "channel": f.channel} for f in files]},

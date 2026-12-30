@@ -96,6 +96,8 @@ The normal maps in the glTF file are right for Blender, Unity, Unreal and Godot,
 
 For a mesh, `export.json` also lists which triangles came from which of your parts, for your own tools and for giving single parts another material later.
 
+In the glTF file, pieces that repeat (bolts, wheels) are stored once and placed many times, so the file is smaller.
+
 Detailed meshes and models export as glTF and/or RTX Remix, see [Detailed meshes](Detailed-Meshes.md) and [Models and props](Models-and-Props.md).
 
 All options and details: [docs/export.md](../docs/export.md).

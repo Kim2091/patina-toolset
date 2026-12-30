@@ -30,6 +30,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
   What lies where on it is said in the first lines of the file and in the table at the end; keep to that.
 - The export writes the tint (dust, earth, single darker leaves) as vertex colours, and how far a point sways in the wind as `_SWAY` (glTF) and
   `primvars:sway` (USD).
+- Copies whose texture and tint agree too are stored once in the glTF file and placed by nodes, when that saves enough.
 
 ## Fences and nets
 

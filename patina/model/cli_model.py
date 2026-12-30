@@ -249,6 +249,8 @@ def exported(a, x, more: list[Diagnostic]) -> int:
     for f in x.files:
         if f.kind != "png":
             print(f"  {f.path.relative_to(out)!s:<48} {f.bytes:>12,d} bytes")
+    if s.get("glb_repeats"):
+        print(f"  the GLB stores {len(s['glb_repeats'])} repeated pieces once and places them {sum(len(r['nodes']) for r in s['glb_repeats'])} times: {s['glb_triangles_stored']:,} triangles in the file")
     return EXIT_OK
 
 
