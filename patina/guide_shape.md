@@ -43,7 +43,7 @@ def build():
 - Parts are made lying on z = 0 and growing towards +z, then set on a surface. A part never changes: `.move .turn .scale .mirror .both .row .round .of .tint` each give a new one; `a + b` is both.
 - Names with a common beginning belong together: `--only lamp` builds `lamp`, `lamp_glass`, `lamp_rim`. `m.add("engine", lambda: engine())` is not even made when it is not wanted.
 - Numbers that belong together go to the top or into a function; for two of a kind write a function, not a copy.
-- Slow steps (`sheet press seam cut punch over lighter fuse carve`) are kept on disk: change one thing and only what follows from it is made again. The first build of a large thing takes minutes; the command names each line that takes long while it works.
+- Slow steps (`sheet press seam cut punch over lighter fuse carve remesh`) are kept on disk: change one thing and only what follows from it is made again. The first build of a large thing takes minutes; the command names each line that takes long while it works.
 
 ## The body
 
@@ -56,6 +56,10 @@ cast = fuse(box(0.2, 0.2, 0.05, 0.004), tube([(0, 0, 0.02), (0, 0, 0.14)], 0.04)
 cast = carve(cast, tube([(0, 0, -0.1), (0, 0, 0.2)], 0.025), round=0.001)
 ```
 `round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). Fuse what is cast, welded or moulded in one piece; what is bolted on stays a part of its own.
+
+`remesh(part, size=0.004)` draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
+edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open
+sheet becomes a plate, two and a half cells thick. For a sound part that only has too many triangles, `lighter(part)` is the right tool.
 
 **Smooth forms:** a `Cage` is a sketch of few places; `sheet` lays a calm skin over it, with round edges where you say so.
 ```python
@@ -92,6 +96,7 @@ m.add("screws", [bolt(0.006, "cross", turn=70 * i).on(front.place(x, 0.04)) for 
 | lines in the skin | `press` with `groove(wide, deep)`, `bead(wide, high)`, `crest(high, left, right)` (the crisp line along a car's side), `step(high, wide)` for all that lies inside, or your own `[(distance, height), ...]` |
 | gaps between panels | `seam(part, line, wide)` |
 | openings | `punch(part, ground, outline)`: straight in like a cookie cutter, also over steps, ribs and round corners. Then `thick(part, 0.002)` if one sees how thick the sheet is |
+| one clean skin round a tangle | `remesh(part, size=0.004)` |
 | a bore, slot or pocket in a closed body | `carve(part, tool, round=0.001)` |
 | two parts from one | `cut(part, around(part, (0, 0, 0.9)))`: along a line that lies on the surface, for two colours or a lid. Not along a line that runs over a pressed step: cut first, then `low.of("red") + up.of("cream")` is one part again and lines may be pressed across both. A piece cut out of it later keeps its paint; `pane.of({"cream": "glass_dark"})` turns it into glass |
 | a whole piece bent onto a curve | `part.over(ground)`; round a pipe or bottle `part.wrapped(radius)` |

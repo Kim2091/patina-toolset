@@ -168,12 +168,12 @@ def _as_part(body, names: Names) -> Part:
 class Field:
     """The distance to a closed skin near some places: exact, plus outside, minus inside."""
 
-    def __init__(self, X, T, near, reach: float, r: float, sign: float = 1.0):
+    def __init__(self, X, T, near, reach: float, r: float, sign: float = 1.0, own=None):
         from scipy.spatial import cKDTree
 
         A = X[T][..., :3]
         ok = long(cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0])) > 1e-16
-        self.X, self.A, self.sign = X[T][ok], A[ok], sign
+        self.X, self.A, self.sign, self.own = X[T][ok], A[ok], sign, None if own is None else own[ok]
         self.F = unit(cross(self.A[:, 1] - self.A[:, 0], self.A[:, 2] - self.A[:, 0]))
         tree = cKDTree(near)
         Q, who, done, owner = self.A, np.arange(len(self.A)), [], []
@@ -199,22 +199,31 @@ class Field:
         P = np.atleast_2d(P)
         n = len(P)
         d, Y, J, W = np.full(n, np.inf), P.copy(), np.zeros(n, int), np.zeros((n, 3))
+        count = len(self.owner)
+        e, j = self.tree.query(P, k=min(4, count))       # a first guess, then only what could be nearer
+        e, j = np.asarray(e).reshape(n, -1), np.asarray(j).reshape(n, -1)
+        first = long(_closest(P[:, None], self.A[self.owner[j]])[0] - P[:, None]).min(1)
         left, k = np.arange(n), self.many if n < 8 else 24
         while len(left):
-            k = min(k, len(self.owner))
-            e, j = self.tree.query(P[left], k=k)
+            k = last = min(k, count)
+            Q = P[left]
+            e, j = self.tree.query(Q, k=k)
             e, j = np.asarray(e).reshape(len(left), -1), np.asarray(j).reshape(len(left), -1)
-            row, col = np.nonzero(e - self.R[j] <= e[:, :1])                       # no other piece can be the nearest
-            t = self.owner[j[row, col]]
-            y, s = _closest(P[left][row], self.A[t])
-            q = long(y - P[left][row])
-            best = np.minimum.reduceat(q, np.flatnonzero(np.r_[True, row[1:] != row[:-1]]))
-            face = np.where(q <= best[row] + 1e-9, np.abs(dot(P[left][row] - y, self.F[t])), -1.0)
-            o = np.lexsort((face, row))                  # of those that are as near: the one that it stands over most squarely tells the side
-            i = o[np.r_[row[1:] != row[:-1], True]]
-            d[left], Y[left], J[left], W[left] = best, y[i], t[i], s[i]
-            more = (e[:, -1] - self.wide < best) & (k < len(self.owner))
-            left, last, k = left[more], k, k * 2
+            enough = (e[:, -1] - self.wide >= first[left]) | (k == count)
+            left, Q, e, j = left[enough], Q[enough], e[enough], j[enough]
+            if len(left):
+                row, col = np.nonzero(e - self.R[j] <= first[left][:, None] + 2e-9)
+                t = self.owner[j[row, col]]
+                _, o = np.unique(row * len(self.A) + t, return_index=True)         # each triangle once
+                row, t = row[o], t[o]
+                y, s = _closest(Q[row], self.A[t])
+                q = long(y - Q[row])
+                best = np.minimum.reduceat(q, np.flatnonzero(np.r_[True, row[1:] != row[:-1]]))
+                face = np.where(q <= best[row] + 1e-9, np.abs(dot(Q[row] - y, self.F[t])), -1.0)
+                o = np.lexsort((face, row))              # of those that are as near: the one that it stands over most squarely tells the side
+                i = o[np.r_[row[1:] != row[:-1], True]]
+                d[left], Y[left], J[left], W[left] = best, y[i], t[i], s[i]
+            left, k = np.flatnonzero(np.isinf(d)), k * 2
         if n < 8:
             self.many = max(24, last // 2)               # the next question is much like this one
         E = P - Y
@@ -555,12 +564,10 @@ def _two(a, b, names: Names, r: float | None, inner: bool):
     i = np.repeat(np.arange(len(A)), k)
     s = ((np.arange(len(i)) - np.repeat(np.cumsum(k) - k, k) + 0.5) / k[i])[:, None]
     S = A[i] * (1 - s) + B[i] * s
-    fa = Field(Xa, Ta, S, 9 * r, r, 1.0 if inner else -1.0)
+    fa = Field(Xa, Ta, S, 9 * r, r, 1.0 if inner else -1.0, oa)
     if not inner:                                        # the skin of b as a says it: looking away from b
         Xb = Xb * np.r_[np.ones(3), -np.ones(3), np.ones(COLUMNS - 6)]
     fb = Field(Xb, Tb, S, 9 * r, r)
-    ok = long(cross(Xa[Ta[:, 1], :3] - Xa[Ta[:, 0], :3], Xa[Ta[:, 2], :3] - Xa[Ta[:, 0], :3])) > 1e-16
-    fa.own = oa[ok]
     flip = 1.0 if inner else -1.0                        # inside the material the skins of both look the other way
     strong = np.degrees(np.arccos(np.clip(dot(Na, Nb), -1, 1))) > 8
     ways = _ways(fa, fb, S, Na[i] * flip, Nb[i] * flip, r, L.tolerance() / 2)
