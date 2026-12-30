@@ -314,3 +314,26 @@ def test_a_place_beside_the_kept_pieces_of_a_large_face_still_gets_an_answer():
     q = np.abs(close) - 0.5
     real = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0)
     assert np.allclose(f.ask(close)[0], real, atol=1e-9)
+
+
+def test_a_boss_makes_a_flat_seat_on_a_round_body():
+    from patina.shape import bolt, boss, land
+    from patina.shape.check import through
+
+    pipe = turned([(0, 0), (.03, 0), (.03, .3), (0, .3)], round=0)
+    spots = [land(pipe, (0, -1, z)) for z in (.08, .2)]
+    body, tops = boss(pipe, spots, circle(.009), .002)
+    sound(body)
+    assert len(tops) == 2 and np.allclose(tops[0].at, (0, -.032, .08), atol=2e-4) and volume(body) > volume(pipe)
+    P = np.concatenate([n.P for n in body.nets])
+    flat = np.abs(P[:, 1] + tops[0].at[1] * -1) < 1e-6
+    assert flat.sum() > 20                                # its top is one plane
+    screws = [bolt(.012).on(t) for t in tops]
+    assert not through([("body", body), ("screws", screws[0] + screws[1])])
+    q = np.concatenate([n.P for n in screws[0].nets])
+    q = q[np.abs(q[:, 1] - tops[0].at[1]) < 1e-6]
+    assert np.hypot(q[:, 0], q[:, 2] - .08).max() < .009 - .0004                                     # all of its underside lies on the pad
+    one, top = boss(pipe, spots[0], circle(.009))
+    assert top.at[1] < -.0329
+    with pytest.raises(ShapeError, match="hangs over the edge"):
+        boss(pipe, land(pipe, (0, -1, .297)), circle(.009))

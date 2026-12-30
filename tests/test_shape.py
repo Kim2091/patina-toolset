@@ -1,5 +1,6 @@
 """patina.shape: solids that are closed and look outwards, pressed and cut surfaces, sheets, the ready-made details, checks, files, commands."""
 
+import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -309,7 +310,7 @@ KIT = {
 
 
 def test_every_detail_is_tried_here():
-    assert set(KIT) == set(kit.__all__) - {"cells", "dark_room"}
+    assert set(KIT) == set(kit.__all__) - {"boss", "cells", "dark_room"}                         # boss: tests/test_fuse.py
 
 
 @pytest.mark.parametrize("name", KIT)
@@ -808,3 +809,24 @@ def test_nothing_to_report_of_the_example(capsys):
     assert main(["check", str(ROOT / "examples" / "shapes" / "ray_gun.py"), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert {d["code"] for d in out.get("diagnostics", [])} - {"W444"} == set(), out
+
+
+def test_a_large_flat_face_keeps_its_own_direction():
+    """The narrow strips of a rounding do the bending; the facets of a round bar stay smooth."""
+    from patina.shape.tidy import level
+
+    def lean(p):
+        got = []
+        for n in p.nets:
+            c = np.cross(n.P[n.T[:, 1]] - n.P[n.T[:, 0]], n.P[n.T[:, 2]] - n.P[n.T[:, 0]])
+            a = np.linalg.norm(c, axis=1)
+            big = a > 0.2 * a.max()
+            got.append(np.degrees(np.arccos(np.clip(np.einsum("tci,ti->tc", n.N[n.T][big], c[big] / a[big, None]), -1, 1))).max())
+        return max(got)
+
+    b = Part([dataclasses.replace(n, N=unit(n.N + .2 * unit(n.P - [0, 0, .025]))) for n in box(.2, .1, .05, .004).smooth(60).nets])
+    assert lean(b) > 5 and lean(level(b)) < 0.1 and level(b).triangles == b.triangles
+    bar = tube([(0, 0, 0), (0, 0, .3)], .02, n=16).smooth(40)
+    q = level(bar)
+    side = lambda p: np.concatenate([n.N[np.abs(n.N[:, 2]) < .5] for n in p.nets])  # noqa: E731
+    assert np.allclose(side(bar), side(q))

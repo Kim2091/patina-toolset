@@ -95,7 +95,7 @@ weeps  = (0.22 + 0.62 * fbm3d(q, scale=0.6 / (chip * 14), octaves=4, seed=s + 33
 thread = fbm3d(vec3(Q.x, Q.y, P.z * 0.02), scale=0.5 / chip, octaves=4, gain=0.6, seed=s + 90).levels(0.34, 0.70)      # its lanes, 2 to 6 mm wide, each of another strength
 down   = thing.runs(long_)
 weep   = (down * 1.25 - 0.75 + 0.85 * thread).smoothstep(0, 0.8) * weeps * rust.smoothstep(0, 0.4) * (0.75 + 0.25 * cloud(chip * 1.5, 91, 5, 0.6))      # strong at its source, thinning out, each lane ending at another height
-old    = max(lift.smoothstep(0.03, 0.12), (inside + 0.35 * (cloud(chip * 2.2, 120, 6, 0.7) - 0.5)).smoothstep(0.04, 0.34))      # young and orange beside the paint, old and dark further in
+old    = max(max(lift.smoothstep(0.03, 0.12), (field + 0.30 * (cloud(chip * 2.2, 120, 6, 0.7) - 0.5)).smoothstep(-0.02, 0.16) * deep * rust.smoothstep(0.2, 0.6)), (inside + 0.35 * (cloud(chip * 2.2, 120, 6, 0.7) - 0.5)).smoothstep(0.04, 0.34))      # young and orange beside the paint, old and dark further in
 
 # what rust looks like: nearly flat and quite dry. Many browns that run into each other, about as strong at every size down to single grains;
 # dark pin pricks, orange powder in specks, thin plates of scale only where it is old

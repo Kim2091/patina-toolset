@@ -132,7 +132,7 @@ Says that the triangles of these parts stay exactly as they were made; without n
 
 ### `Model.tidy()`
 
-Closed pieces of one part that run into each other become one skin, and every part gets the triangles that it needs; load() does it at the end.
+Closed pieces of one part that run into each other become one skin, every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end.
 
 ### `Model.wants(name)`
 
@@ -437,6 +437,10 @@ The same part with the triangles it needs. A corner goes when the surface stays 
 ### `bolt(d, kind='hex', high=None, washer=False, turn=17.0)`
 
 The head of a screw or bolt; d: width of the head. kind: "hex", "socket" (hexagon hole), "cross" (Phillips), "slot", "dome" (a plain round head), "square". high: of the head. washer: with one under it. turn: degrees it is turned; a row of screws looks real when each stands differently.
+
+### `boss(body, where, outline, high=0.003, round=None)`
+
+A raised pad with a flat top on a round or sloping body, one skin with it, as cast on for a screw or a foot. Gives back (the body with it, the Place on its top): pipe, spot = boss(pipe, land(pipe, (0, -1, 0.3)), circle(0.009)); m.add("bolt", bolt(0.012).on(spot)). where: a Place, or a list of them, and then a list comes back. high: from the highest skin below it to its top. round: radius of the fillet round its foot, else 0.4 of high.
 
 ### `button(outline, high=0.004, gap=0.0008, dome=None, stuff='plastic')`
 

@@ -12,7 +12,8 @@ from scipy.interpolate import PchipInterpolator
 
 from patina.shape import letters as LT
 from patina.shape import lines as L
-from patina.shape.ground import Ground
+from patina.shape.fuse import fuse
+from patina.shape.ground import Ground, Surface
 from patina.shape.net import Net, Part, Place, ShapeError, Soup, place
 from patina.shape.press import move as bend
 from patina.shape.solids import ball, box, loft, plate, sweep, tube, turned
@@ -58,6 +59,26 @@ def _hexed(r: float, h: float) -> Part:
     s.grid(np.stack([ring(R, 0.0), ring(R, low), ring(0.94 * r, h)], 1), wrap=True)
     s.tris(np.r_[ring(0.94 * r, h), [[0, 0, h]]], [(i, (i + 1) % n, n) for i in range(n)])
     return s.part(20)
+
+
+def boss(body: Part, where, outline, high: float = 0.003, round: float | None = None):  # noqa: A002
+    """A raised pad with a flat top on a round or sloping body, one skin with it, as cast on for a screw or a foot. Gives back (the body with it, the Place on its top):
+    pipe, spot = boss(pipe, land(pipe, (0, -1, 0.3)), circle(0.009)); m.add("bolt", bolt(0.012).on(spot)). where: a Place, or a list of them, and then a list comes back.
+    high: from the highest skin below it to its top. round: radius of the fillet round its foot, else 0.4 of high."""
+    many, spots, pads = isinstance(where, (list, tuple)), [], []
+    q = np.asarray(outline, float)
+    reach, s = 2 * float(np.abs(q).max()), Surface.of(body)
+    board = np.r_[q, 0.5 * q, [[0.0, 0.0]]]
+    for w in where if many else [where]:
+        ok, X, _, _ = s.hit(w.at + board[:, :1] * w.x + board[:, 1:] * w.y + reach * w.z, -w.z)
+        z = (X - w.at) @ w.z
+        if not ok.all() or z.min() < -reach:
+            raise ShapeError(f"boss: at {np.round(w.at, 3).tolist()} it hangs over the edge of the body; move it, or make its outline smaller")
+        top, foot = float(z.max()) + high, float(z.min()) - max(high, 3e-4)
+        pads.append(plate(outline, top - foot, 0.25 * high).put(w.lift(foot).matrix))
+        spots.append(w.lift(top))
+    out = fuse(body, *pads, round=0.4 * high if round is None else round)
+    return out, spots if many else spots[0]
 
 
 def _floor(outline, z: float, up: bool = True) -> Part:
@@ -589,5 +610,5 @@ def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind
     return out + spoke.round(spokes) + hub + (bolts + cap).move(z=hub_z + 0.08 * R)
 
 
-__all__ = ["bolt", "button", "cells", "clamp", "cushion", "dark_room", "fan", "fins", "flange", "frame", "gauge", "gear", "grille", "handle", "hinge", "knob", "lamp", "letters", "nut", "rivet",
+__all__ = ["bolt", "boss", "button", "cells", "clamp", "cushion", "dark_room", "fan", "fins", "flange", "frame", "gauge", "gear", "grille", "handle", "hinge", "knob", "lamp", "letters", "nut", "rivet",
            "slats", "stitches", "switch", "thread", "tyre", "valve_wheel", "washer", "wheel"]

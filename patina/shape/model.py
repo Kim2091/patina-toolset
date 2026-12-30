@@ -105,10 +105,10 @@ class Model:
         self.whole_ += names or [""]
 
     def tidy(self) -> None:
-        """Closed pieces of one part that run into each other become one skin, and every part gets the triangles that it needs; load() does it at the end."""
+        """Closed pieces of one part that run into each other become one skin, every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end."""
         from patina.mesh import lean
         from patina.shape.fuse import one_skin
-        from patina.shape.tidy import tidied
+        from patina.shape.tidy import level, tidied
 
         go = lean.ready() and "" not in self.whole_
         for x in self.parts:
@@ -118,6 +118,7 @@ class Model:
             x.part = one_skin(x.part, sorted({n.stuff for n in x.part.nets if self.look(n.stuff or "grey").clear}))
             if go:
                 x.part = tidied(x.part, x.detail)
+            x.part = level(x.part)
 
     stuff.__doc__ = "Adds a material to this model; one of the ready materials with the same name is replaced. " + stuff_doc.split(". ", 1)[1]
 

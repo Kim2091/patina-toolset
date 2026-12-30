@@ -153,7 +153,7 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 | one looks into a hollow body | an opening without an inside (W440) | `dark_room`, `thick`, a back wall |
 | daylight between two parts | nothing lies behind the gap (W446) | a strip or frame behind it, or let one part reach under the other; a vent is meant to be open: `m.see_through("vent")` |
 | shimmering spots | two faces in the same place (W441) | let them only touch, or `fuse` them |
-| a bolt or a foot stands off a round or sloping body | flat below, the body is not | `fuse(body, boss, round=0.001)`: a round boss or pad to set it on |
+| a bolt or a foot stands off a round or sloping body | flat below, the body is not | `body, spot = boss(body, land(body, ...), circle(0.009))`, then `bolt(...).on(spot)`: a cast pad, one skin with the body |
 | a ring, a word or a pipe looks stuck into the body | it was only pushed in (W447) | `fuse(body, ring, round=0.001)`, `fuse(body, letters("MK 2", 0.012, 0.002, back="flat"), round=0.0003)`; engraved: `carve` |
 | stripes with waves | sketch places off the calm curve, or too many | fewer places, from `ring` or a formula; `loose=0.001` lets the sheet pass them more freely. Small teeth in the stripes on a polished show piece: `sheet(.., turn=8)` |
 | a frame or plate is crumpled at its border | it was laid over the foot of a step or a rib | a little smaller: keep 4 mm away from the step |

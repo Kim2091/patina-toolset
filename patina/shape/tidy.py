@@ -7,7 +7,7 @@ import numpy as np
 from patina.mesh import lean
 from patina.shape import lines as L
 from patina.shape.kept import kept
-from patina.shape.net import Net, Part, unit
+from patina.shape.net import dot, Net, Part, unit, welded
 
 FEW = 60                                                 # triangles: less is not worth looking at
 
@@ -61,4 +61,51 @@ def tidied(part: Part, detail: float | None = None) -> Part:
     return _tidied(part, (detail or L.tolerance()) / 2, lean.VERSION)
 
 
-__all__ = ["lightened", "tidied"]
+def level(part: Part) -> Part:
+    """Large flat faces are shaded flat, and the narrow strips of a rounding beside them do all of the bending. Else a face shares its corners' directions with the rounding,
+    and a reflection swims over it as if it were bowed."""
+    from dataclasses import replace
+
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    nets = [n for n in part.nets if len(n.T)]
+    if not nets:
+        return part
+    first = np.cumsum([0] + [len(n.P) for n in nets])
+    P, N, T = np.concatenate([n.P for n in nets]), unit(np.concatenate([n.N for n in nets])), np.concatenate([n.T + o for n, o in zip(nets, first)])
+    w, c = welded(P), np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    f, area, W = unit(c), np.linalg.norm(c, axis=1) / 2, w[T]
+    lo, hi = np.minimum(W, np.roll(W, -1, 1)).ravel(), np.maximum(W, np.roll(W, -1, 1)).ravel()
+    o = np.lexsort((hi, lo))
+    same = (lo[o][1:] == lo[o][:-1]) & (hi[o][1:] == hi[o][:-1])
+    a, b = o[:-1][same] // 3, o[1:][same] // 3
+    even = dot(f[a], f[b]) > np.cos(np.radians(0.3))
+    k, face = connected_components(coo_matrix((np.ones(even.sum()), (a[even], b[even])), (len(T), len(T))), directed=False)
+    size, wide = np.bincount(face, area, k), np.zeros(k)
+    mean = np.stack([np.bincount(face, area * f[:, i], k) for i in range(3)], 1) / np.maximum(size, 1e-30)[:, None]
+    u, v = face[a[~even]], face[b[~even]]
+    np.maximum.at(wide, np.r_[u, v], size[np.r_[v, u]])  # the largest face beside each
+    flat = (np.linalg.norm(mean, axis=1) > 1 - 2e-5) & (size > 4 * wide) & (size > 0)                # one plane, not a gentle curve; the facets of a round bar lie beside others as large
+    mean = unit(mean)
+    corner, of = T.ravel(), np.repeat(face, 3)
+    lean = dot(N[corner], mean[of])
+    todo = np.flatnonzero(flat[of] & (lean < 1 - 1e-6) & (lean > 0.9))                                # further off than 25 degrees somebody meant it
+    if not len(todo):
+        return part
+    todo = todo[np.argsort(size[of[todo]], kind="stable")]                                           # where two of them meet the larger one wins
+    new = N.copy()
+    new[corner[todo]] = mean[of[todo]]
+    way = np.unique(np.c_[w, np.round(N * 500).astype(np.int64)], axis=0, return_inverse=True)[1].ravel()                 # corners that were one but for their UVs stay one
+    lead = np.full(int(way.max()) + 1, -1)
+    lead[way[corner[todo]]] = corner[todo]
+    on = lead[way] >= 0
+    new[on] = new[lead[way[on]]]
+    now = np.einsum("tci,ti->tc", new[T], f)
+    worse = (now < 0.3) & (now < np.einsum("tci,ti->tc", N[T], f) - 1e-3)       # a small face beside it would be lit wrongly
+    back = np.isin(way, way[T[worse]])
+    new[back] = N[back]
+    return Part([replace(n, N=new[i:i + len(n.P)]) for n, i in zip(nets, first)])
+
+
+__all__ = ["level", "lightened", "tidied"]
