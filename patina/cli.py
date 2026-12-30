@@ -1687,6 +1687,8 @@ def cmd_export(a) -> int:
         from patina.mesh.cli_mesh import cmd_export_asset
 
         return cmd_export_asset(a)
+    if a.lods:
+        raise RecipeErrors([Diagnostic("E603", "--lods is for meshes: an .asset or a shape (.py)", "a tiling material has no triangles", a.file)])
     _set_device(a.device)
     a.profile = a.profile or "png"
     a.size = a.size or 2048
@@ -2327,6 +2329,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--format", choices=("usda", "glb", "usda+glb"),
                    help="for an .asset: the Remix mod (usda), a GLB, or both (default: the recipe's export(...), "
                         "else both)")
+    c.add_argument("--lods", type=int, default=0, metavar="N",
+                   help="for an .asset or a shape: 1 to 4 levels of detail beside the GLB, NAME_lod1.glb and so on, with about a half, a quarter, an "
+                        "eighth of the triangles; they use the same UVs and the pictures in png/")
     c.add_argument("--subsets", choices=("none", "parts", "materials"),
                    help="for an .asset: one GeomSubset per part or per material slot (default none)")
     c.add_argument("--double-sided", action="store_true", default=None,

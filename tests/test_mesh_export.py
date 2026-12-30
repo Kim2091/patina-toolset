@@ -1,4 +1,4 @@
-"""What goes into a GLB beside the plain triangles: normal maps in glTF's own frame, pieces that repeat."""
+"""What goes into a GLB beside the plain triangles: normal maps in glTF's own frame, pieces that repeat, levels of detail."""
 
 from __future__ import annotations
 
@@ -193,12 +193,69 @@ def test_a_node_has_to_be_worth_it():
     assert len(S.repeated("a", [turned])[0]) == 1 and len(S.repeated("a", [dataclasses.replace(turned, plain=True)])[0]) == 2
 
 
+@needs
+def test_levels_get_lighter_and_stay_whole():
+    ball = _balls(6000, 3)
+    got = S.levels([S.Group("a", [ball])], 4)
+    n = [x.triangles / len(ball.T) for x in got]
+    assert len(got) == 4 and np.allclose(n, [0.5, 0.25, 0.125, 0.0625], rtol=0.1) and [x.error for x in got] == sorted(x.error for x in got)
+    corners = {tuple(p) for p in ball.P.round(6)}
+    for x in got:
+        p = x.groups[0].prims[0]
+        assert {tuple(q) for q in p.P.round(6)} <= corners and lean.pieces(p.P, p.T).max() == 2 and p.surface > 0.6 * ball.surface
+        assert np.abs(np.linalg.norm(p.P - [[0.3 * round(q / 0.3), 0, 0] for q in p.P[:, 0]], axis=1) - 0.1).max() < 1e-6
+    leaves = np.random.default_rng(1).uniform(-3, 3, (500, 1, 3)) + np.array([[0, 0, 0], [0.03, 0, 0], [0.03, 0.03, 0], [0, 0.03, 0]])
+    T = (np.array([[0, 1, 2], [0, 2, 3]]) + 4 * np.arange(500)[:, None, None]).reshape(-1, 3)
+    tree = S.Prim(0, leaves.reshape(-1, 3), np.tile([0, 0, 1.0], (2000, 1)), np.zeros((2000, 2)), T)
+    assert all(x.groups[0].prims[0].surface > 0.6 * tree.surface for x in S.levels([S.Group("t", [tree])], 4))                             # a tree does not lose its leaves
+
+
+def test_a_level_that_saves_too_little_takes_the_next_error():
+    n, r = 40, np.random.default_rng(1)
+    x, y = np.meshgrid(np.arange(n + 1) / n, np.arange(n + 1) / n)
+    P = np.stack([x, y, 0.02 * r.uniform(-1, 1, x.shape)], -1).reshape(-1, 3)                       # bumps of 2 % of its size: too much for the first error, not for a later one
+    q = (np.arange(n)[:, None] * (n + 1) + np.arange(n)).ravel()
+    T = np.concatenate([np.stack([q, q + 1, q + n + 2], 1), np.stack([q, q + n + 2, q + n + 1], 1)])
+    rough = S.Prim(0, P, np.tile([0, 0, 1.0], (len(P), 1)), P[:, :2], T)
+    got = S.levels([S.Group("a", [rough])], 1)
+    assert len(got) == 1 and got[0].triangles <= 0.8 * len(T) and got[0].error > S.ERROR[0]
+
+
+@needs
+@pytest.mark.gpu
+def test_levels_as_files(made, capsys):
+    f, export = made
+    out = export("--lods", "2")
+    said, text = json.loads((out / "export.json").read_text())["settings"]["lods"], capsys.readouterr().out
+    full = load(f).triangles
+    assert [x["file"] for x in said] == ["thing_lod1.glb", "thing_lod2.glb"] and "level 2:" in text and "pixels on the screen" in text
+    before = full
+    for x in said:
+        doc, data = G.read_glb(out / x["file"])
+        assert read(out / x["file"]).triangles == x["triangles"] < 0.7 * before and doc["asset"]["extras"]["lod"] == x
+        before = x["triangles"]
+        assert doc["images"] and all("bufferView" not in i and (out / i["uri"]).is_file() for i in doc["images"])
+        assert [m["name"] for m in doc["materials"]] == [m["name"] for m in G.read_glb(out / "thing.glb")[0]["materials"]] and len(doc["nodes"]) == 7
+    full_ = {p.name: p.read_bytes() for p in export(out="y").rglob("*") if p.suffix in (".dds", ".usda")}
+    assert full_ and all((next(out.rglob(k))).read_bytes() == v for k, v in full_.items())             # the Remix files know nothing of it
+
+
+def test_levels_that_cannot_be(made, tmp_path, capsys):
+    f, _ = made
+    for more, what in ((["--lods", "9"], "from 1 to 4"), (["--lods", "2", "--format", "usda"], "GLB")):
+        assert cli.main(["export", str(f), "-o", str(tmp_path / "z"), "--size", "64", *more]) == 1
+        said = capsys.readouterr()
+        assert what in said.out + said.err
+    (tmp_path / "a.pat").write_text('material(base=surface(albedo="#808080"))\n')
+    assert cli.main(["export", str(tmp_path / "a.pat"), "-o", str(tmp_path / "z"), "--lods", "2"]) == 1
+
+
 @pytest.mark.gpu
 def test_without_the_library_there_is_no_wrong_normal_map(made, monkeypatch, capsys):
     monkeypatch.setenv("PATINA_MESHOPT", "none")
     _, export = made
-    out = export()
+    out = export("--lods", "2")
     said = capsys.readouterr()
-    assert (said.out + said.err).count("W617") == 1
+    assert (said.out + said.err).count("W617") == 2 and not list(out.glob("*_lod*"))
     mats = {m["name"]: m for m in G.read_glb(out / "thing.glb")[0]["materials"]}
     assert "normalTexture" not in mats["old"] and "normalTexture" in mats["rubber"]

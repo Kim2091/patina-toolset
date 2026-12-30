@@ -862,8 +862,13 @@ CODES: dict[str, tuple[str, str]] = {
     "W617": (
         "left out of the GLB",
         "A normal map that was made for one atlas is baked in the frame of RTX Remix. Other programs use MikkTSpace, so the map has to be turned over before it goes "
-        "into a GLB, and that needs meshoptimizer. Fetch and build it with `scripts/fetch_toolchain.sh meshoptimizer` and "
+        "into a GLB, and that needs meshoptimizer; levels of detail (`--lods`) need it too. Fetch and build it with `scripts/fetch_toolchain.sh meshoptimizer` and "
         "export again. The Remix files are complete without it.",
+    ),
+    "W618": (
+        "fewer levels of detail than asked for",
+        "A further level would have nearly as many triangles as the one before it: what is left are plain faces, thin parts, or many small ones (leaves, wires) that "
+        "would only vanish. The levels that were written are good; from further away let the engine fade the thing out or show a picture of it.",
     ),
 }
 

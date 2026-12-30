@@ -16,6 +16,7 @@ Files (all in ``out_dir``)::
     textures/<name>_*.dds    albedo (BC7 sRGB), normal (BC5 octahedral), roughness, metallic (BC4)
     png/<name>_*.png         the same maps as PNG, plus ao
     <name>.glb               geometry, base colour, roughness/metallic (+ AO), normal map in glTF's own frame
+    <name>_lod1.glb ...      with lods=: lighter ones, which use pictures in png/
     export.json
 """
 
@@ -86,6 +87,41 @@ def no_library(what: str) -> dict:
     return _warn("W617", f"{what}. That needs meshoptimizer", "bash scripts/fetch_toolchain.sh meshoptimizer, then export again")
 
 
+def check_lods(lods: int, format: str) -> None:
+    from patina.export.scene import MOST_LEVELS
+
+    if not 0 <= lods <= MOST_LEVELS:
+        raise ExportError("E603", f"lods={lods}: from 1 to {MOST_LEVELS} levels", None, {"param": "lods"})
+    if lods and "glb" not in format:
+        raise ExportError("E603", "levels of detail are GLB files, and no GLB is asked for", "add --format usda+glb, or leave --lods out", {"param": "lods"})
+
+
+def write_levels(out: Path, name: str, groups: list, lods: int, write, files: list, warnings: list) -> list[dict]:
+    """NAME_lod1.glb and so on for a scene (patina.export.scene). write(path, level, extras) -> bytes. Returns what export.json says of each."""
+    from patina.export import scene as S
+    from patina.mesh import lean
+
+    if not lean.ready():
+        warnings.append(no_library("no levels of detail were written"))
+        return []
+    said = []
+    for i, x in enumerate(S.levels(groups, lods), 1):
+        p = out / f"{name}_lod{i}.glb"
+        said.append({"level": i, "file": p.name, **x.about()})
+        files.append(ExportedFile(p, write(p, x, {"lod": said[-1]}), "glb", None))
+    if len(said) < lods:
+        warnings.append(_warn("W618", f"{len(said)} of {lods} levels of detail written: a further one would have nearly as many triangles as the one before",
+                              "its parts are plain or thin already; a game can fade it out or draw a picture of it further away", {"written": len(said), "asked": lods}))
+    return said
+
+
+def lod_lines(settings: dict) -> list[str]:
+    """The levels in words, for the end of `patina export`."""
+    n = max(settings["triangles"], 1)
+    return [f"  level {x['level']}: {x['triangles']:,} triangles ({x['triangles'] / n:.0%}), off by about {x['error_m'] * 1000:.3g} mm: "
+            f"from {x['from_m']:g} m away, or when the thing is smaller than {x['below_pixels']:,} pixels on the screen" for x in settings.get("lods", [])]
+
+
 def _fallback_material(state, size: int, preset: str, device):
     """Interim atlas material (before atlas texturing exists, or for tests): a tiling preset evaluated at
     ``size`` and laid on the atlas as one image, albedo darkened by the AO bake. Not world-aligned (seams at UV
@@ -125,10 +161,11 @@ def _subsets(mesh, mode: str, mat_path: str) -> list[M.Subset]:
 
 
 def write_asset_files(device, out: Path, name: str, mesh, F: dict, mat: dict, size: int, st: dict, prof,
-                      source: str = "", owner=None):
+                      source: str = "", owner=None, lods: int = 0):
     """Textures, USD and GLB of an atlas material ``F`` on the packed frozen ``mesh`` (metres, patina frame).
     ``st`` are resolved settings (``resolve_settings``), ``prof`` a ``patina.usd.profiles.Profile``.
-    ``owner``: the raster's triangle_id at ``size``, if it is there already.
+    ``owner``: the raster's triangle_id at ``size``, if it is there already. ``lods``: so many lighter GLBs.
+    What was written of them comes as ``st["lods"]``.
     Returns (files, warnings, MapsOut, placeholder hash or None, timings)."""
     warnings: list[dict] = []
     timings: dict[str, float] = {}
@@ -206,6 +243,12 @@ def write_asset_files(device, out: Path, name: str, mesh, F: dict, mat: dict, si
 
         p, full = out / f"{name}.glb", S.Prim(0, P, N, UV, np.asarray(T, np.int64), tangents)
         files.append(ExportedFile(p, write(p, full, pics, {}), "glb", None))
+        if lods:
+            beside = {"albedo": f"png/{name}_albedo.png", "orm": f"png/{name}_orm.png", "normal": f"png/{name}_normal_gltf.png"}
+            for k in ("orm", "normal"):
+                if k in pics:
+                    files.append(ExportedFile(out / beside[k], (out / beside[k]).write_bytes(pics[k]), "png", k))
+            st["lods"] = write_levels(out, name, [S.Group(name, [full])], lods, lambda p, l, x: write(p, l.groups[0].prims[0], beside, x), files, warnings)
         timings["glb_ms"] = (time.perf_counter() - t0) * 1e3
 
     return files, warnings, mo, placeholder, timings
@@ -215,10 +258,10 @@ def export_asset(recipe, out_dir, *, size: int | None = None, format: str | None
                  profile: str | None = None, replaces: str | None = None, double_sided: bool | None = None,
                  subsets: str | None = None, device=None, worker=None, use_cache: bool = True,
                  material_fn=None, fallback_preset: str | None = None, name: str | None = None,
-                 allow_blender_version: bool = False) -> AssetExportResult:
+                 allow_blender_version: bool = False, lods: int = 0) -> AssetExportResult:
     """Export an asset recipe (path) to ``out_dir``. ``material_fn(state, size) -> (fields, material record,
     warnings, adapter)`` replaces the atlas evaluation (tests); ``fallback_preset`` (a ``.pat``) is used when
-    the build has no atlas texturing. Raises ExportError (E6xx), PipelineError (recipe/mesh errors) and
+    the build has no atlas texturing. ``lods``: 1 to 4 lighter GLBs beside the full one. Raises ExportError (E6xx), PipelineError (recipe/mesh errors) and
     EvaluationError (render errors)."""
     from patina.core.evaluator import get_evaluator
     from patina.mesh import pipeline as PL
@@ -231,6 +274,7 @@ def export_asset(recipe, out_dir, *, size: int | None = None, format: str | None
         raise PL.PipelineError([d for d in r.diagnostics if d.is_error] or r.diagnostics)
     st = resolve_settings(r.ir, format=format, profile=profile, replaces=replaces, double_sided=double_sided,
                           subsets=subsets)
+    check_lods(lods, st["format"])
     prof = get_profile(st["profile"])
     if st["displacement"]:
         # Atlases export normal maps only. Remix's displace_in is a depth in UV units (parallax marches
@@ -285,7 +329,7 @@ def export_asset(recipe, out_dir, *, size: int | None = None, format: str | None
     ev, dev_warns = get_evaluator(device)
     warnings += list(dev_warns)
     files, w2, mo, placeholder, t2 = write_asset_files(ev.device, out, name, state.mesh, F, mat, size, st, prof,
-                                                       source=path.name, owner=state.maps["triangle_id"])
+                                                       source=path.name, owner=state.maps["triangle_id"], lods=lods)
     warnings += w2
     timings.update(t2)
     mesh = state.mesh
@@ -305,4 +349,4 @@ def export_asset(recipe, out_dir, *, size: int | None = None, format: str | None
     return AssetExportResult(files, warnings, timings, settings, mat, state)
 
 
-__all__ = ["export_asset", "no_library", "write_asset_files", "AssetExportResult", "resolve_settings", "placeholder_hash", "FORMATS", "SUBSETS"]
+__all__ = ["check_lods", "export_asset", "lod_lines", "no_library", "write_levels", "write_asset_files", "AssetExportResult", "resolve_settings", "placeholder_hash", "FORMATS", "SUBSETS"]

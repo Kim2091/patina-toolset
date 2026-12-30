@@ -1085,7 +1085,7 @@ export_material_full(<same arguments>) -> ExportResult
 from patina.export.asset import export_asset, write_asset_files, resolve_settings, AssetExportResult
 export_asset(recipe, out_dir, *, size=None, format=None, profile=None, replaces=None, double_sided=None,
              subsets=None, device=None, worker=None, use_cache=True, material_fn=None, fallback_preset=None,
-             name=None, allow_blender_version=False) -> AssetExportResult   # files, warnings, timings, settings,
+             name=None, allow_blender_version=False, lods=0) -> AssetExportResult   # files, warnings, timings, settings,
                                                                            # material, state (AssetState)
 ```
 
@@ -1113,8 +1113,8 @@ export_asset(recipe, out_dir, *, size=None, format=None, profile=None, replaces=
   write stage metadata `upAxis`, `metersPerUnit` (ignored by the runtime).
 - **GLB**: glTF 2.0, +Y up (`(x, z, -y)`), `v = 1 - v`, base colour + ORM (R AO, G roughness, B metallic), and the
   normal map turned from the `genTangSpace` frame to MikkTSpace with `TANGENT` (`patina/export/frames.py`; needs meshoptimizer, else W617
-  and `asset.extras.normal_map`).
-- **Codes**: W614 placeholder mesh hash, W615 interim material, W617 left out of the GLB without meshoptimizer; E603 extended to the asset arguments.
+  and `asset.extras.normal_map`). `patina/export/scene.py`: pieces that repeat (models and shapes) and levels of detail.
+- **Codes**: W614 placeholder mesh hash, W615 interim material, W617 left out of the GLB without meshoptimizer, W618 fewer levels of detail than asked for; E603 extended to the asset arguments.
 
 ## 13. Scanned surface sets (`scan`)
 

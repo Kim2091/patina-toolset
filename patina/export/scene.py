@@ -1,4 +1,4 @@
-"""What goes into a GLB as nodes: pieces that repeat are stored once and placed many times.
+"""What goes into a GLB as nodes: pieces that repeat are stored once and placed many times, and the same thing again with fewer triangles for far away.
 
 A scene is a list of groups. The first one is the thing itself, each other one a piece with the places where it stands. All of it is plain arrays in patina's frame.
 """
@@ -10,12 +10,20 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 
 from patina.mesh import lean
+from patina.mesh.report import PIXEL
 
 LEAST_PIECE = 24                                         # triangles: smaller pieces are not looked at
 LEAST_NODE = 96                                          # triangles that a node must save: a node costs an engine about as much as so many
 LEAST_SAVED = 500                                        # triangles that all of it must save
 MOST_NODES = 400
 TRIES = 48                                               # ways to lay one piece over another
+MOST_LEVELS = 4
+ERROR = (0.004, 0.01, 0.025, 0.06)                       # of the longest side: a level may move the surface by no more
+TURNS = (1.5, 2.5, 4.0, 6.0)                             # times lean.TURN: shading may turn further, the further away the level is meant for
+SHADING = ((40, lean.SHADING), (10, 5.0), (0, 1.0))      # (a piece at least so many errors large, how much a wrong direction counts there): no one sees the shading of a screw of ten pixels
+SURFACE = (0.92, 0.85, 0.75, 0.65)                       # share of its surface that each material keeps at least: leaves and wires would vanish one by one
+WORTH = 0.8                                              # a level with more than this share of the triangles of the one before is not written
+STEPS = 7
 
 
 @dataclass
@@ -32,11 +40,19 @@ class Prim:
     W: np.ndarray | None = None
     plain: bool = False                                  # one colour: where the picture lies does not matter
 
-    def only(self, T: np.ndarray) -> Prim:
-        """These triangles of it, without the corners that nobody uses."""
-        old, T = np.unique(T, return_inverse=True)
+    def only(self, T: np.ndarray, quick: bool = False) -> Prim:
+        """These triangles of it, without the corners that nobody uses. quick: in the order that a card reads quickest."""
+        if quick:
+            T, old = lean.ordered(T, len(self.P))
+        else:
+            old, T = np.unique(T, return_inverse=True)
+            T = T.reshape(-1, 3)
         f = lambda a: None if a is None else a[old]  # noqa: E731
-        return Prim(self.material, self.P[old], self.N[old], self.UV[old], T.reshape(-1, 3), f(self.G), f(self.C), f(self.W), self.plain)
+        return Prim(self.material, self.P[old], self.N[old], self.UV[old], T, f(self.G), f(self.C), f(self.W), self.plain)
+
+    @property
+    def surface(self) -> float:
+        return _surface(self.P, self.T)
 
 
 @dataclass
@@ -48,6 +64,22 @@ class Group:
     @property
     def triangles(self) -> int:
         return sum(len(p.T) for p in self.prims)
+
+
+@dataclass
+class Level:
+    groups: list[Group]
+    triangles: int                                       # that are drawn
+    error: float                                         # metres that its surface is off, about: 99 of 100 places lie within it, single ones up to 2.5 times as far
+    size: float                                          # the thing's longest side, metres
+
+    def about(self) -> dict:
+        """From where on the error is no larger than a pixel (1440 lines, 60 degrees high)."""
+        return {"triangles": self.triangles, "error_m": float(f"{self.error:.3g}"), "from_m": float(f"{self.error / PIXEL:.2g}"), "below_pixels": int(float(f"{self.size / self.error:.2g}"))}
+
+
+def _surface(P, T) -> float:
+    return float(np.linalg.norm(np.cross(P[T[:, 1]].astype(float) - P[T[:, 0]], P[T[:, 2]].astype(float) - P[T[:, 0]]), axis=1).sum() / 2)
 
 
 def drawn(groups: list[Group]) -> int:
@@ -168,4 +200,77 @@ def repeated(name: str, prims: list[Prim], keep=(), parts=None) -> tuple[list[Gr
     return [Group(name, rest), *groups], [np.flatnonzero(k) for k in left]
 
 
-__all__ = ["Group", "Prim", "drawn", "repeated"]
+# ------------------------------------------------------------------ levels of detail
+
+
+class _Much:
+    """A prim that is to be made lighter: what is measured of it once."""
+
+    def __init__(self, p: Prim):
+        self.p, of = p, lean.pieces(p.P, p.T)
+        X, n = p.P[p.T], int(of.max()) + 1
+        lo, hi = np.full((n, 3), np.inf), np.full((n, 3), -np.inf)
+        np.minimum.at(lo, of, X.min(1))
+        np.maximum.at(hi, of, X.max(1))
+        self.large = (hi - lo).max(1)[of]                # of the piece that a triangle belongs to, metres
+        a = np.concatenate([p.UV, np.zeros((len(p.UV), 1))], 1)
+        self.slip = max(np.sqrt(_surface(a, p.T) / max(p.surface, 1e-12)), 1e-3)                       # units of UV in a metre
+
+    def fewer(self, error: float, k: int) -> np.ndarray:
+        p, out, top = self.p, [], np.inf
+        for least, shading in SHADING:
+            on, top = (self.large >= least * error) & (self.large < top), least * error
+            if on.any():
+                out.append(self._some(p.T[on], error, k, shading))
+        return np.concatenate(out)
+
+    def _some(self, T, error, k, shading):
+        p, whole = self.p, _surface(self.p.P, T)
+        for _ in range(6):
+            F = lean.simplify(p.P, p.N, T, error, None if p.plain else p.UV, p.C, turn=lean.TURN * TURNS[k], shading=shading, uv_error=2 * error * self.slip)
+            if len(F) and _surface(p.P, F) >= SURFACE[k] * whole:
+                return F
+            error /= 2
+        return T
+
+
+def levels(groups: list[Group], count: int) -> list[Level]:
+    """At most `count` lighter versions with about a half, a quarter, an eighth ... of the triangles. They use corners of the full mesh only, with its UVs and tangents, so all share
+    its pictures. Copies stay copies. A level that would save too little takes the next larger error; fewer come back when
+    the largest takes nothing more away."""
+    lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+    for g in groups:
+        for _, M in g.places or [("", np.eye(4))]:
+            for p in g.prims:
+                X = p.P @ M[:3, :3].T + M[:3, 3]
+                lo, hi = np.minimum(lo, X.min(0)), np.maximum(hi, X.max(0))
+    size, total = float((hi - lo).max()), drawn(groups)
+    much = [[_Much(p) for p in g.prims] for g in groups]
+    out, before, least = [], total, size * 1e-5
+
+    def tried(e: float, k: int):
+        T = [[m.fewer(e, k) for m in l] for l in much]
+        return T, sum(sum(map(len, l)) * max(len(g.places), 1) for g, l in zip(groups, T))
+
+    for k in range(MOST_LEVELS):
+        if len(out) >= count:
+            break
+        a, b, want = least, size * ERROR[k], total / 2 ** (len(out) + 1)
+        best = tried(b, k)
+        want = max(want, 1.05 * best[1])                 # where the largest error gives hardly more, a smaller one does
+        if best[1] < want:
+            for _ in range(STEPS):
+                m = float(np.sqrt(a * b))
+                now = tried(m, k)
+                if now[1] <= want:
+                    b, best = m, now
+                else:
+                    a = m
+        if best[1] > WORTH * before:
+            continue
+        out.append(Level([Group(g.name, [p.only(T, True) for p, T in zip(g.prims, l)], g.places) for g, l in zip(groups, best[0])], best[1], b, size))
+        before, least = best[1], b
+    return out
+
+
+__all__ = ["Group", "Level", "MOST_LEVELS", "Prim", "drawn", "levels", "repeated"]

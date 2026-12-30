@@ -10,7 +10,7 @@ patina shape --new thing.py           # a small wall lamp to start from
 patina sheet thing.py                 # pictures: corner, far corner, two close-ups. Do this after every change, and open the picture
 patina check thing.py                 # what pictures hide: holes, faces that are inside out or flicker, pieces that hang in the air, slits one sees through
 patina mesh thing.py                  # triangles, place and building time of every part, and how good the net is: thin triangles, hidden surface, repeats
-patina export thing.py -o out/thing   # glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres
+patina export thing.py -o out/thing   # glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres; --lods 3: lighter files for far away
 ```
 Worked example, read it next to this page: `examples/shapes/toaster.py` (a smooth body, sixty lines). A larger one: `examples/shapes/fuel_pump.py` (a machine, 48 parts); freer forms: `examples/shapes/ray_gun.py`; a vehicle: `examples/shapes/van.py` (the body from outlines at sixteen heights, both sides from one drawing).
 

@@ -17,7 +17,7 @@ from patina.export import frames
 from patina.export import glb as G
 from patina.export import scene as S
 from patina.export import usd as U
-from patina.export.asset import AssetExportResult, no_library, placeholder_hash, resolve_settings
+from patina.export.asset import AssetExportResult, check_lods, no_library, placeholder_hash, resolve_settings, write_levels
 from patina.mesh import lean
 from patina.model.build import Model, recipe
 from patina.model.looks import Look
@@ -72,9 +72,9 @@ def _asset_usda(name: str, prims: list[str], prof, comment: str) -> str:
             '    def Scope "Looks" (\n        prepend references = @./material.usda@</Looks>\n    )\n    {\n    }\n\n' + "\n".join(prims) + "}\n")
 
 
-def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Group], source: str) -> int:
-    """pictures: per mesh {"albedo", "normal", "orm", "coat"} as PNG bytes; "normal" is missing where it cannot be right."""
-    g = G.Glb(extras={"source": source})
+def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Group], source: str, extras: dict | None = None) -> int:
+    """pictures: per mesh {"albedo", "normal", "orm", "coat"} as PNG bytes, or as names of files beside this one; "normal" is missing where it cannot be right."""
+    g = G.Glb(extras={"source": source, **(extras or {})})
     for m, pic in zip(model.meshes, pictures):
         k, more, mat = m.about, {}, {"name": m.name, "doubleSided": m.about.two_sided}
         if "normal" in pic:
@@ -123,14 +123,15 @@ def _parts(model: Model, names: list[str], groups: list[S.Group], left: list[np.
     return out
 
 
-def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None = None, device=None, source: str = "", **settings) -> AssetExportResult:
-    """settings: format, profile, replaces, displacement as in export(...); what is None comes from the recipe."""
+def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None = None, device=None, source: str = "", lods: int = 0, **settings) -> AssetExportResult:
+    """lods: so many lighter GLBs beside the full one. settings: format, profile, replaces, displacement as in export(...); what is None comes from the recipe."""
     from patina.core.evaluator import get_evaluator
 
     t0 = time.perf_counter()
     st, size, name = resolve_settings(ir, **settings), size or SIZE, M.prim_name(name)
     if size & (size - 1) or not 16 <= size <= 8192:
         raise ExportError("E603", f"size {size} is not a power of two from 16 to 8192", None, {"param": "size"})
+    check_lods(lods, st["format"])
     prof, out = get_profile(st["profile"]), Path(out_dir).resolve()
     try:
         out.mkdir(parents=True, exist_ok=True)
@@ -197,19 +198,29 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             warnings.append(_warn("W614", f"no mesh hash to replace: mod.usda uses mesh_{h}, which matches no game mesh",
                                   'add export(replaces="mesh_<16 hex>") or --replaces with the captured mesh\'s hash', {"placeholder": h}))
         files.append(_write_text(out / "mod.usda", M.mod_usda(h, "asset.usda", name, stage_metadata=prof.stage_metadata(), comment=comment), "usda"))
-    groups, left = [], []
+    groups, left, far = [], [], []
     if glb:
         if (bare := [m.name for m, pic in zip(model.meshes, pictures) if "normal" not in pic]):
             warnings.append(no_library(f"the GLB has no normal map for {', '.join(bare)}: it was made for Remix and has to be turned over for other programs"))
         groups, left = S.repeated(name, shape, [i for i, m in enumerate(model.meshes) if m.skin is not None], [m.parts for m in model.meshes])
         p = out / f"{name}.glb"
         files.append(ExportedFile(p, _write_glb(p, model, pictures, groups, source), "glb", None))
+        if lods:
+            beside = []
+            for own, pic in zip(prims, pictures):
+                beside.append({k: f"png/{own}_{k if k != 'normal' else 'normal_gltf'}.png" for k in pic})
+                for k, f in beside[-1].items():
+                    if k != "albedo":                    # that one is there already
+                        files.append(ExportedFile(out / f, (out / f).write_bytes(pic[k]), "png", k))
+            far = write_levels(out, name, groups, lods, lambda p, l, x: _write_glb(p, model, beside, l.groups, source, x), files, warnings)
     parts = _parts(model, prims, groups, left)
     s = {**st, "size": size, "name": name, "mesh_hash": st["replaces"] or placeholder, "placeholder_hash": placeholder, "units_per_metre": prof.units_per_metre, "up_axis": prof.up_axis,
          "triangles": model.triangles, "materials": prims, "kind": "model"}
     if len(groups) > 1:
         s["glb_repeats"] = [{"mesh": g.name, "triangles": g.triangles, "nodes": [n for n, _ in g.places]} for g in groups[1:]]
         s["glb_triangles_stored"] = sum(g.triangles for g in groups)
+    if lods:
+        s["lods"] = far
     times = {"total_ms": round((time.perf_counter() - t0) * 1000, 1)}
     files.append(_write_text(out / "export.json", json.dumps({"patina_model_export": 1, "settings": s, "timings": times, "warnings": warnings, "model": model.summary(), "parts": parts,
                                                               "files": [{"path": str(f.path.relative_to(out)), "bytes": f.bytes, "kind": f.kind, "channel": f.channel} for f in files]},
