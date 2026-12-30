@@ -337,3 +337,19 @@ def test_a_boss_makes_a_flat_seat_on_a_round_body():
     assert top.at[1] < -.0329
     with pytest.raises(ShapeError, match="hangs over the edge"):
         boss(pipe, land(pipe, (0, -1, .297)), circle(.009))
+
+
+def test_edges_like_a_knife_and_corners_in_the_outline_are_named():
+    from patina.shape.check import edges
+
+    said = lambda *p: [(f.kind, f.what) for f in edges([(f"p{i}", x) for i, x in enumerate(p)])]  # noqa: E731
+    assert not said(box(.2, .1, .05, .003)), "rounded"
+    got = said(box(.2, .1, .05, 0))
+    assert [k for k, _ in got] == ["sharp"] and "all of them" in got[0][1]
+    assert not said(box(.2, .1, .001, 0)), "the edge of a thin sheet is as it is"
+    sharp = box(.2, .1, .05, 0)
+    assert not edges([("glass", sharp.of("glass"))], clear={"glass"})
+    pole = lambda n: turned([(0, 0), (.05, 0), (.05, .3), (0, .3)], round=.004, n=n)  # noqa: E731
+    assert [k for k, _ in said(pole(12))] == ["coarse"] and not said(pole(32))
+    assert "same rounding" in said(*[box(.2, .1, .05, .003).move(.3 * i, 0, 0) for i in range(6)])[0][1]
+    assert not said(*[box(.2, .1, .05, r).move(.3 * i, 0, 0) for i, r in enumerate((.001, .002, .003, .005, .008, .012))])

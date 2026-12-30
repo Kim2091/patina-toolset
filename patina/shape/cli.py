@@ -16,7 +16,7 @@ EXIT_OK, EXIT_RECIPE = 0, 1
 MODES = {"material": "as it is", "clay": "grey; what one sees from behind is pink", "stripes": "mirrors a room of stripes: dents, kinks and waves break them", "wire": "with its triangles",
          "all": "the first view in all four"}
 SIDES = {"front": (0, 6), "back": (180, 6), "left": (90, 6), "right": (-90, 6), "top": (0, 88), "below": (30, -35), "corner": (32, 16), "far_corner": (212, 20)}
-CODES = {"behind": "W440", "below": "W444", "twice": "W441", "turned": "W442", "heavy": "W443", "loose": "W445", "gap": "W446", "through": "W447"}
+CODES = {"behind": "W440", "below": "W444", "twice": "W441", "turned": "W442", "heavy": "W443", "loose": "W445", "gap": "W446", "through": "W447", "sharp": "W449", "coarse": "W450"}
 
 
 def _failed(a, e: ShapeFailed) -> int:

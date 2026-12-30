@@ -24,7 +24,7 @@ LOOKS = [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-0.5, 0.35,
 
 @dataclass
 class Finding:
-    kind: str                                            # behind, below, twice, turned, heavy, loose, gap, through
+    kind: str                                            # behind, below, twice, turned, heavy, loose, gap, through, sharp, coarse
     what: str
     hint: str
     at: list = field(default_factory=list)               # places, the worst first
@@ -121,6 +121,73 @@ def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: flo
     if count.sum() > 60_000 and count[order[0]] > 0.45 * count.sum() and area[order[0]] < 0.35 * area.sum():
         i = order[0]
         out.append(Finding("heavy", f"{names[i]} has {count[i]:,} of the {count.sum():,} triangles", "a larger step or detail(), fewer copies, or lighter(part) for this one"))
+    return out
+
+
+# ------------------------------------------------------------------ edges
+
+THIN, SHORT = 0.003, 0.004                               # metres: the edge of a cut sheet is as sharp as it is; and edges shorter than this are not looked at
+
+
+def edges(parts: list[tuple[str, Part]], clear=(), res: int = 300) -> list[Finding]:
+    """What makes a thing look like a toy: outward edges that are sharp as a knife, one and the same rounding everywhere, and round things with corners in their outline. Only where one sees it."""
+    P, N, T, own = _all(parts)
+    names, size = [n for n, _ in parts], float(np.linalg.norm(np.ptp(P, axis=0)))
+    show = np.zeros(len(T), bool)
+    for look in LOOKS:
+        s = seen(P, T, look, res)
+        show[s.tri[s.tri >= 0]] = True
+    show &= ~np.concatenate([np.full(len(n.T), n.stuff in clear) for _, p in parts for n in p.nets])
+    f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    twice = np.linalg.norm(f, axis=1)                    # the area, two times
+    f = unit(f)
+    w = welded(P)[T] + (own * (len(P) + 1))[:, None]     # parts that touch stay two
+    a, b = w.ravel(), np.roll(w, -1, 1).ravel()
+    key = np.minimum(a, b) * (int(w.max()) + 1) + np.maximum(a, b)
+    order = np.argsort(key, kind="stable")
+    k = key[order]
+    one = np.flatnonzero((k[1:] == k[:-1]) & np.r_[True, k[1:-1] != k[:-2]] & np.r_[k[2:] != k[1:-1], True])       # edges with two faces, neither more nor less
+    i, j = order[one], order[one + 1]
+    x, y = i // 3, j // 3
+    use = show[x] & show[y] & (a[i] == b[j]) & (twice[x] > 1e-14) & (twice[y] > 1e-14)
+    i, j, x, y = i[use], j[use], x[use], y[use]
+    p, q = P[T[x, i % 3]], P[T[x, (i % 3 + 1) % 3]]
+    long = np.linalg.norm(q - p, axis=1)
+    turn = np.arccos(np.clip(dot(f[x], f[y]), -1, 1))
+    out_ = dot(np.cross(f[x], f[y]), q - p) > 0
+    hard = np.maximum(dot(N[T[x, i % 3]], N[T[y, (j % 3 + 1) % 3]]), dot(N[T[x, (i % 3 + 1) % 3]], N[T[y, j % 3]])) < np.cos(np.radians(20))
+    wide = np.stack([twice[x], twice[y]], 1) / np.maximum(long, 1e-12)[:, None]                                   # of the two faces, away from the edge
+    out, who = [], own[x]
+
+    knife = out_ & hard & (turn > np.radians(60)) & (long > SHORT) & (wide.min(1) > THIN)
+    radius = wide.mean(1) / np.maximum(turn, 1e-6)
+    soft = out_ & ~hard & (turn > np.radians(5)) & (radius < 0.04 * size)
+    share = long * turn / (np.pi / 2)                    # a right angle in three steps counts once
+    sharp, round_ = (np.bincount(who, long * m if e else share * m, len(names)) for m, e in ((knife, 1), (soft, 0)))
+    bad = np.flatnonzero((sharp > 0.3 * (sharp + round_)) & (sharp > 0.12 * size))
+    if len(bad):
+        bad = bad[np.argsort(-sharp[bad])]
+        mine = np.flatnonzero(knife & (who == bad[0]))
+        e = mine[long[mine].argmax()]
+        more = f" and {len(bad) - 6} more" if len(bad) > 6 else ""
+        out.append(Finding("sharp", "edges as sharp as a knife, where every real one catches a line of light: " + ", ".join(f"{names[g]} ({_long(sharp[g])}{', all of them' if sharp[g] > 0.95 * (sharp[g] + round_[g]) else ''})" for g in bad[:6]) + more + f"; the longest near {_where((p[e] + q[e]) / 2)}",
+                           "say round=: fuse and carve round nothing without it, and an outline of one's own needs its corners round too. Machined 0.0002 to 0.0005, a fold in sheet one to two thicknesses, moulded 0.001 to 0.003, cast 0.002 to 0.006", [(p[e] + q[e]) / 2]))
+    if soft.any() and len(np.unique(who[soft])) >= 5:
+        r, l = np.log(radius[soft]), share[soft]  # noqa: E741
+        o = np.argsort(r)
+        r, c = r[o], np.r_[0, np.cumsum(l[o])]
+        within = c[np.searchsorted(r, r + 0.2, "right")] - c[:-1]
+        g = int(within.argmax())
+        if within[g] > 0.8 * c[-1] and c[-1] > 2 * size:
+            out.append(Finding("sharp", f"nearly all edges have the same rounding, about {_long(float(np.exp(r[g] + 0.1)))}",
+                               "a casting is rounder than what was machined, and a bolt sharper than both: give each part the round= of how it was made"))
+    corner = ~hard & (turn > np.radians(24)) & (wide.min(1) > 0.012 * size) & (long > 0.012 * size)
+    for g in np.unique(who[corner]):
+        mine = np.flatnonzero(corner & (who == g))
+        if long[mine].sum() > 0.05 * size:
+            e = mine[(turn * wide.min(1))[mine].argmax()]
+            out.append(Finding("coarse", f"{names[g]}: a round form with corners in its outline near {_where((p[e] + q[e]) / 2)}, {np.degrees(turn[e]):.0f} degrees from face to face",
+                               "more steps: n= of the tool, or a smaller detail(); below 20 degrees nobody sees them. If it is meant to be an edge: part.smooth(20)", [(p[e] + q[e]) / 2]))
     return out
 
 
@@ -221,7 +288,7 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
 
 
 def _everything(parts, single, clear, meant, whole, into=()) -> list[tuple[str, str, str]]:
-    found = findings(parts, single) + loose(parts, clear) + through(parts, into)
+    found = findings(parts, single) + loose(parts, clear) + through(parts, into) + edges(parts, clear)
     if whole:
         found += gaps(parts, meant)
     if clear:                                            # glass hides nothing: once more without it

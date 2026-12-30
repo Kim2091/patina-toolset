@@ -522,6 +522,14 @@ The faces of one piece go through the faces of another, deeper than two details(
 
 `m.measures()` holds the real size of the thing and its parts; the whole is off by more than 5 %, or a part by more than 10 %. Wrong proportions are the first thing an eye finds, and no detail hides them. Correct the form, unless the measure itself was wrong.
 
+## W449 edges as sharp as a knife, or all with the same rounding
+
+Nearly every real edge is broken or rounded and catches a line of light; one that is not looks like a drawing. Named are parts of which more than 30 % of the outward edges that one sees are sharp (over 60 degrees, longer than 4 mm); the edges of a sheet thinner than 3 mm, and glass, do not count. Say `round=`: `fuse` and `carve` round nothing without it, `box`, `plate` and `turned` only a little. Machined 0.2 to 0.5 mm, a fold in sheet one to two thicknesses, moulded plastic 1 to 3 mm, a casting 2 to 6 mm. The second message comes when more than 80 % of all roundings, in five parts or more, have the same radius: that looks like a toy. A blade, or an edge that is meant to be sharp, is nothing to look into.
+
+## W450 a round form with corners in its outline
+
+Its shading is smooth, but from face to face it turns by more than 24 degrees, and the faces are large enough for the outline to show it; a path tracer also draws a stepped band where light turns into shadow. More steps (`n=`) or a smaller `detail()`. When it is meant to be an edge, `part.smooth(20)` shades it as one.
+
 ## W510 VRAM guard fell back to lavapipe
 
 The NVIDIA GPU had too little free memory; the CPU renderer was used.
