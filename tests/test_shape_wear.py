@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from patina import cli
-from patina.shape import box, Model, read, ShapeError
+from patina.shape import ball, box, Model, read, ShapeError
 from patina.shape.bake import drips, measure
 from patina.shape.run import load
 from patina.shape.skin import compile_skin, filled, FOLDER, reach, SkinError, windows
@@ -371,3 +371,25 @@ def test_wood_is_sawn_from_a_log():
     assert F[:, 1].std() > .1 * F[:, 1].mean()
     with pytest.raises(ShapeError, match="wood=True"):
         Model().stuff("a", colour="#ffffff", metal=1, wood=True)
+
+
+def test_many_stuffs_are_measured_together():
+    """In one go, with the same result as one after the other."""
+    from patina.shape.skin import measure_all
+
+    def skins():
+        m = Model()
+        for i, c in enumerate(("#803020", "#205080", "#406030")):
+            m.stuff(c[1:], colour=c, worn=.4)
+            m.add(c[1:], [box(.05, .04, .03).move(.05 * i, 0, 0), ball(.01).move(.05 * i, 0, .035)], c[1:])
+        return [x.skin for x in m.build().meshes]
+
+    names = ("edges", "hollows", "corners", "ao", "sky", "drips")
+    alone = [{k: s.measured(256)[k].copy() for k in names} for s in skins()]
+    for s in skins():
+        s._file("maps256").unlink()
+    new = skins()
+    measure_all([(s, 256) for s in new])
+    assert all(s._file("maps256").exists() for s in new)
+    for s, a in zip(new, alone):
+        assert all(np.abs(s.measured(256)[k] - a[k]).max() < 1e-4 for k in names)

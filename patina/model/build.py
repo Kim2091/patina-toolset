@@ -101,7 +101,7 @@ def _keep(file: Path, pieces: list[Piece]) -> None:
     _store(file, data)
 
 
-def _store(file: Path, data: dict) -> None:
+def _store(file: Path, data: dict, most: int = KEEP_BYTES) -> None:
     """Keeps it, and drops the oldest ones when there are too many."""
     tmp = file.with_name(f".{file.stem}.{os.getpid()}.npz")
     try:
@@ -112,7 +112,7 @@ def _store(file: Path, data: dict) -> None:
         size = 0
         for f in old:
             size += f.stat().st_size
-            if size > KEEP_BYTES and f != file:
+            if size > most and f != file:
                 f.unlink(missing_ok=True)
     except OSError:                                      # a full or read-only disk only costs the time to build it again
         tmp.unlink(missing_ok=True)
@@ -244,6 +244,15 @@ def _picture_file(mesh: Mesh, size: int) -> Path | None:
     return _folder() / "pictures" / f"{mesh.file.stem}-{size}-{key}.npz"
 
 
+def measured(model: Model, sizes: list[int], device=None, pictures: bool = True) -> None:
+    """Measures the shape for all its worn stuffs together, which is much quicker than one after the other. pictures=False: also for those whose picture is there."""
+    todo = [(m, n) for m, n in zip(model.meshes, sizes) if m.skin is not None and not (pictures and ready(m, n))]
+    if len(todo) > 1:
+        from patina.shape.skin import measure_all
+
+        measure_all([(m.skin, m.skin.fine(n)) for m, n in todo], device)
+
+
 def ready(mesh: Mesh, size: int) -> bool:
     """Is its picture there without making it?"""
     f = None if picture_key(mesh, size) in _PICTURES else _picture_file(mesh, size)
@@ -329,4 +338,4 @@ def brought(k: looks_.Look, size: int) -> dict[str, np.ndarray]:
     return {i: a.astype(np.float32) for i, a in out.items()}
 
 
-__all__ = ["LookError", "Mesh", "Model", "brought", "build", "make", "picture_key", "plain_recipe", "pictures", "ready", "recipe"]
+__all__ = ["LookError", "Mesh", "Model", "brought", "build", "make", "measured", "picture_key", "plain_recipe", "pictures", "ready", "recipe"]

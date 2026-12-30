@@ -21,7 +21,7 @@ from patina.export import usd as U
 from patina.export.asset import AssetExportResult, check_lods, no_library, placeholder_hash, resolve_settings, write_levels
 from patina.mesh import lean
 from patina.mesh.baked import carried_on
-from patina.model.build import Model, brought, recipe
+from patina.model.build import brought, measured, Model, recipe
 from patina.model.looks import Look
 from patina.usd import mesh as M
 from patina.usd.profiles import get_profile
@@ -148,6 +148,7 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
     glb = "glb" in st["format"]
     shape = _prims(model) if glb else []
     comment = f"patina model {name} ({prof.name}, {size} px textures)"
+    measured(model, [size] * len(model.meshes), ev.device, pictures=False)
     for i, m in enumerate(model.meshes):
         own = f"{name}_{M.prim_name(m.name)}"
         if any(x.name.lower() == own.lower() for x in mats):                                     # the same look told something else, or a name that Windows takes for the same

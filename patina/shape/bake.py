@@ -49,6 +49,27 @@ def _packed(P: np.ndarray, N: np.ndarray) -> np.ndarray:
     return out
 
 
+_last: list = []                                         # [the whole thing measured last, {reach: its samples}]
+
+
+def _sorted(whole: list, reach: float, fine: float) -> tuple[np.ndarray, np.ndarray, int]:
+    """(samples on all surfaces, packed and sorted into cells; where each cell starts; how many cells). Kept for the thing measured last: each of its stuffs asks for them."""
+    if not _last or _last[0] is not whole:
+        _last[:] = [whole, {}]
+    if (reach, fine) in _last[1]:
+        return _last[1][reach, fine]
+    area = sum(float(np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1).sum() / 2) for p, t in ((np.asarray(p, float), t) for p, t in whole))
+    P, N = spread_out(whole, max(reach / fine, math.sqrt(area / MOST)))
+    c = np.floor(P / reach).astype(np.int64).astype(np.uint32)
+    buckets = max(1024, min(1 << 22, len(P) // 4)) | 1
+    with np.errstate(over="ignore"):
+        b = (c[:, 0] * np.uint32(73856093) ^ c[:, 1] * np.uint32(19349663) ^ c[:, 2] * np.uint32(83492791)) % np.uint32(buckets)
+    order = np.argsort(b, kind="stable")
+    start = np.concatenate([[0], np.cumsum(np.bincount(b, minlength=buckets))]).astype(np.uint32)
+    _last[1][reach, fine] = got = _packed(P[order], N[order]), start, buckets
+    return got
+
+
 class Bake:
     """The pipelines of one device."""
 
@@ -95,16 +116,9 @@ class Bake:
 
     def bends(self, places: np.ndarray, whole: list, reach: float, fine: float = 5.0) -> np.ndarray:
         """(n, 2): how much the surface bends away (edge) and towards one (hollow) within reach metres. places: packed."""
-        area = sum(float(np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1).sum() / 2) for p, t in whole)
-        P, N = spread_out(whole, max(reach / fine, math.sqrt(area / MOST)))
-        c = np.floor(P / reach).astype(np.int64).astype(np.uint32)
-        buckets = max(1024, min(1 << 22, len(P) // 4)) | 1
-        with np.errstate(over="ignore"):
-            b = (c[:, 0] * np.uint32(73856093) ^ c[:, 1] * np.uint32(19349663) ^ c[:, 2] * np.uint32(83492791)) % np.uint32(buckets)
-        order = np.argsort(b, kind="stable")
-        start = np.concatenate([[0], np.cumsum(np.bincount(b, minlength=buckets))]).astype(np.uint32)
+        samples, start, buckets = _sorted(whole, reach, fine)
         d, out = self.device, []
-        s, f = self._buffer(_packed(P[order], N[order])), self._buffer(start)
+        s, f = self._buffer(samples), self._buffer(start)
         for i in range(0, len(places), LOT):
             lot = places[i:i + LOT]
             here, got = self._buffer(lot), self._buffer(bytes(8 * len(lot)))
@@ -197,10 +211,8 @@ def measure(places, looks, whole: list, edge: float, corner: float | None = None
     of a wall, round a bolt), corners (the same as edges, but in the large: what sticks out of the whole thing and gets knocked), ao (1 = open, 0 = in the dark), sky (1 = an open
     top, 0 = nothing falls on it from above). edge: metres round a place that count; corner: the same for corners."""
     b = Bake.of(device)
-    whole = [(np.asarray(p, float), np.asarray(t, np.int64)) for p, t in whole if len(t)]
     at = _packed(np.asarray(places, float), looks)
-    lo, hi = np.min([p.min(0) for p, _ in whole], 0), np.max([p.max(0) for p, _ in whole], 0)
-    size = float(np.linalg.norm(hi - lo))
+    size = float(np.linalg.norm(np.max([p.max(0) for p, t in whole if len(t)], 0) - np.min([p.min(0) for p, t in whole if len(t)], 0)))
     near = b.bends(at, whole, edge)
     wide = b.bends(at, whole, corner or max(0.06 * size, 3 * edge))
     o = b.opens(at, whole, sides)

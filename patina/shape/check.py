@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.shape import lines as L
 from patina.shape import raster
-from patina.shape.cross import closed, crossings, pieces_of, pierced, sunk
+from patina.shape.cross import boxes, closed, crossings, meet, pieces_of, pierced, sunk
 from patina.shape.ground import _closest
 from patina.shape.net import Part, area_of, dot, unit, welded
 from patina.shape.raster import covered, seen, SIDES
@@ -284,21 +284,21 @@ def _beside(p, q, a, b) -> np.ndarray:
     return np.linalg.norm(r + d * s[:, None] - e * t[:, None], axis=1)
 
 
-def _touch(A: np.ndarray, B: np.ndarray, near: float) -> int:
-    """The number of a triangle of B (m, 3, 3) that one of A (n, 3, 3) crosses or comes closer to than near, or -1."""
+def _touch(A: np.ndarray, B: np.ndarray, box: tuple, other: np.ndarray, near: float) -> int:
+    """The number of a triangle of B (m, 3, 3) that one of A (n, 3, 3) crosses or comes closer to than near, or -1. box: boxes(B). other: which of B count."""
     from scipy.spatial import cKDTree
 
-    lo, hi = A.min((0, 1)) - near, A.max((0, 1)) + near
-    b = np.flatnonzero((B.min(1) <= hi).all(1) & (B.max(1) >= lo).all(1))
+    b = np.flatnonzero(meet(*box, A.min((0, 1)) - near, A.max((0, 1)) + near) & other)
     if not len(b):
         return -1
     A = A[cKDTree(A.mean(1), leafsize=64).indices]                                   # neighbours together: each lot has a small box
-    b0, b1 = B[b].min(1), B[b].max(1)
+    b0, b1 = (x[:, b] for x in box)
     for lot in np.array_split(A, len(A) // 128 + 1):
-        a0, a1 = lot.min(1) - near, lot.max(1) + near
-        c = np.flatnonzero((b0 <= a1.max(0)).all(1) & (b1 >= a0.min(0)).all(1))
+        a0, a1 = boxes(lot)
+        a0, a1 = a0 - near, a1 + near
+        c = np.flatnonzero(meet(b0, b1, a0.min(1), a1.max(1)))
         for part in np.array_split(c, len(c) // 8192 + 1):
-            i, j = np.nonzero((a0[:, None] <= b1[part]).all(2) & (a1[:, None] >= b0[part]).all(2))
+            i, j = np.nonzero(meet(a0[:, :, None], a1[:, :, None], b0[:, None, part], b1[:, None, part]))
             for w in np.array_split(np.arange(len(i)), len(i) // 20000 + 1):
                 x, y, who = lot[i[w]], B[b[part[j[w]]]], b[part[j[w]]]
                 for u, v in ((x, y), (y, x)):
@@ -338,6 +338,7 @@ def loose(parts: list[tuple[str, Part]], clear=(), near: float | None = None, re
     same = (c[1:, :3] == c[:-1, :3]).all(1)
     lab = joined(c[1:, 3][same], c[:-1, 3][same], int(lab.max()) + 1)[lab]
     area = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1)
+    box = boxes(X)
     alone: set = set()                                   # pieces that were looked at from all sides and touch nothing
     while True:
         n = int(lab.max()) + 1
@@ -347,12 +348,11 @@ def loose(parts: list[tuple[str, Part]], clear=(), near: float | None = None, re
             mine = np.flatnonzero(lab == g)
             if g == big or mine[0] in alone:
                 continue
-            rest = np.flatnonzero(lab != g)
-            k = _touch(X[mine], X[rest], near)
+            k = _touch(X[mine], X, box, lab != g, near)
             if k < 0:
                 alone.add(mine[0])
             else:
-                pairs.append((g, lab[rest[k]]))
+                pairs.append((g, lab[k]))
         if not pairs:
             break
         a, b = np.array(pairs).T

@@ -35,6 +35,21 @@ def closed(P, T, lab) -> np.ndarray:
     return out
 
 
+def boxes(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The low and the high corner of each triangle's box, (3, n): a number at a time over many is far quicker than three at a time."""
+    X = np.ascontiguousarray(X.transpose(2, 1, 0))
+    return X.min(1), X.max(1)
+
+
+def meet(lo, hi, low, high) -> np.ndarray:
+    """Which boxes lo..hi meet low..high. All with x, y, z first; what comes after that is matched as numpy does it."""
+    out = (lo[0] <= high[0]) & (hi[0] >= low[0])
+    for k in (1, 2):
+        out &= lo[k] <= high[k]
+        out &= hi[k] >= low[k]
+    return out
+
+
 def crossings(X: np.ndarray, lab: np.ndarray, deep: float | None = None) -> np.ndarray:
     """(piece, piece, place, step) wherever an edge of one piece goes through a face of another, with both ends at least deep from it. step: along the edge to its end below that face."""
     from scipy.spatial import cKDTree
@@ -44,16 +59,16 @@ def crossings(X: np.ndarray, lab: np.ndarray, deep: float | None = None) -> np.n
         return np.zeros((0, 8))
     order = cKDTree(X.mean(1), leafsize=64).indices                                  # neighbours together: each lot has a small box
     X, lab = X[order], lab[order]
-    lo, hi = X.min(1), X.max(1)
+    lo, hi = boxes(X)
     n = unit(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]))
     out = []
     lots = np.array_split(np.arange(len(X)), len(X) // 128 + 1)
     for lot in lots:
-        c = np.flatnonzero((lo <= hi[lot].max(0)).all(1) & (hi >= lo[lot].min(0)).all(1))
+        c = np.flatnonzero(meet(lo, hi, lo[:, lot].min(1), hi[:, lot].max(1)))
         if lab[c].min() == lab[c].max():
             continue
         for part in np.array_split(c, len(c) // 8192 + 1):
-            i, j = np.nonzero((lo[lot][:, None] <= hi[part]).all(2) & (hi[lot][:, None] >= lo[part]).all(2) & (lab[lot][:, None] != lab[part]))
+            i, j = np.nonzero(meet(lo[:, lot, None], hi[:, lot, None], lo[:, None, part], hi[:, None, part]) & (lab[lot][:, None] != lab[part]))
             for w in np.array_split(np.arange(len(i)), len(i) // 50000 + 1):
                 a, b = lot[i[w]], part[j[w]]                                         # edges of a, faces of b; the other way round comes with another lot
                 for k in range(3):

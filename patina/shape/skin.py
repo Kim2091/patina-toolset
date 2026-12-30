@@ -216,7 +216,7 @@ class Skin:
     def _save(self, what: str, d: dict) -> None:
         from patina.model import build as B
 
-        B._store(self._file(what), d)
+        B._store(self._file(what), d, 2 * B.KEEP_BYTES)          # a large model has thirty of them
 
     @cached_property
     def layout(self):
@@ -279,7 +279,7 @@ class Skin:
     def measured(self, size: int, device=None, view: bool = False) -> dict:
         """All maps at size x size pixels; the distances to edges and the measured maps (patina.mesh.maps) only when the recipe asks for them. view: what takes long only where it shows."""
         from patina.mesh import raster
-        from patina.shape.bake import drips, measure
+        from patina.shape.bake import measure
 
         view = view and self.seen is not None and size > WINDOW
         key = (size, self.seen[0]) if view else size
@@ -298,14 +298,7 @@ class Skin:
             d = self._load(what)
             if d is None:
                 at = np.nonzero(np.asarray(m["coverage"]) > 0)
-                got = measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, device=device)
-                got["drips"] = drips(m["position"][at][:, :3], m["normal_ws"][at][:, :3], got["hollows"], 24 * self.edge, max(1.2 / self.layout.density_at(size), 0.06 * self.edge))
-                d = {}
-                for k, v in got.items():
-                    a = np.zeros((size, size), np.uint16)
-                    a[at] = np.round(v * 65535)
-                    d[k] = a
-                self._save(what, d)
+                d = self._put(m, at, measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, device=device))
             m |= {k: v.astype(np.float32) / 65535 for k, v in d.items()}
             if "thing.edge_con" in self.text or "thing.film_" in self.text:          # the film starts to fail along them
                 m |= self.edge_distance(m)
@@ -321,6 +314,24 @@ class Skin:
             self.maps.pop(next(iter(self.maps)))
         self.maps[key] = m
         return m
+
+    def _put(self, m: dict, at: tuple, got: dict) -> dict:
+        """What was measured at the places `at` of these exact maps, as pictures, and kept on disk."""
+        from patina.shape.bake import drips
+
+        size = len(m["coverage"])
+        got["drips"] = drips(m["position"][at][:, :3], m["normal_ws"][at][:, :3], got["hollows"], 24 * self.edge, max(1.2 / self.layout.density_at(size), 0.06 * self.edge))
+        d = {}
+        for k, v in got.items():
+            d[k] = np.zeros((size, size), np.uint16)
+            d[k][at] = np.round(v * 65535)
+        self._save(f"maps{size}", d)
+        return d
+
+    def fine(self, size: int | None = None) -> int:
+        """The size at which evaluate(size) measures the shape."""
+        size = min(size or self.pixels, self.pixels)
+        return min(size * (2 if 2 * size <= LARGEST and not self.draft else 1), MEASURED)
 
     def timber(self, m: dict, on: np.ndarray) -> dict:
         """Where in the log each place was (patina.mesh.timber)."""
@@ -476,7 +487,7 @@ class Skin:
     def evaluate(self, size: int | None = None, device=None):
         """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
         size = min(size or self.pixels, self.pixels)
-        k = 2 if 2 * size <= LARGEST and not self.draft else 1              # a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
+        k = 2 if 2 * size <= LARGEST and not self.draft else 1              # (see fine) a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
         m = self.measured(size * k, device, view=True)
         more = ["coat"] if "coat" in self.ir["names"] else []
         total, weight, r = {}, np.zeros((size, size), np.float32), None
@@ -510,6 +521,38 @@ class Skin:
         if size > 1024:
             self.maps.clear()                            # a gigabyte at the largest size, for each stuff
         return r
+
+
+TOGETHER = 6_000_000                                     # places measured in one go
+
+
+def measure_all(skins: list[tuple[Skin, int]], device=None) -> None:
+    """Measures the shape for many stuffs of one model at once, each at its size (Skin.fine), and keeps that on disk: all of them look at the same whole thing, and to draw it
+    from 160 sides again for every one takes most of the time."""
+    from patina.mesh import raster
+    from patina.shape.bake import measure
+
+    todo = [(s, n) for s, n in skins if not s._file(f"maps{n}").exists()]
+    if len(todo) < 2:
+        return
+    lot, count = [], 0
+
+    def go():
+        P, N = (np.concatenate([m[k][at][:, :3] for _, m, at in lot]) for k in ("position", "normal_ws"))
+        got, first = measure(P, N, lot[0][0].whole, lot[0][0].edge, device=device), np.cumsum([0] + [len(at[0]) for *_, at in lot])
+        for (s, m, at), a, b in zip(lot, first, first[1:]):
+            s._put(m, at, {k: v[a:b] for k, v in got.items()})
+
+    for s, n in todo:
+        m = raster.rasterize(s.layout.mesh, n, device).maps
+        m = {k: np.asarray(m[k]) for k in ("coverage", "position", "normal_ws")}
+        at = np.nonzero(m["coverage"] > 0)
+        if lot and (count + len(at[0]) > TOGETHER or s.whole is not lot[0][0].whole or s.edge != lot[0][0].edge):
+            go()
+            lot, count = [], 0
+        lot.append((s, m, at))
+        count += len(at[0])
+    go()
 
 
 _last: list = []

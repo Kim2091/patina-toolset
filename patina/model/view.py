@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from patina.core.lots import lots
-from patina.model.build import Model, picture_key, pictures
+from patina.model.build import measured, Model, picture_key, pictures
 
 FRAMES, SKIES = 40, 3                                    # frames of a finished picture; sky lights in each beside the sun
 SUN = (-52.0, 42.0)                                      # where it stands: degrees round from the front (-y), to the left; degrees above the ground
@@ -189,6 +189,9 @@ class Loaded:
         self.view, self.model, self.draws, self.keep = view, model, [], []
         buf = lambda a, use: d.create_buffer_with_data(data=np.ascontiguousarray(a).tobytes(), usage=use)  # noqa: E731
         through = []
+        sizes = [m.skin.size_for(fine) if m.skin is not None and fine else size for m in model.meshes]
+        if not plain:
+            measured(model, sizes, d)
         for i, m in enumerate(model.meshes):
             rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
             rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
@@ -197,7 +200,7 @@ class Loaded:
                 tx = [view.texture(grey, "rgba8unorm-srgb"), view.texture(grey, "rgba16float"), view.whole, view.level]
                 high = 0.0
             else:
-                n = m.skin.size_for(fine) if m.skin is not None and fine else size
+                n = sizes[i]
                 tx, high = view.skin(m, n), view.high[picture_key(m, n)]
             k = m.about
             shines = bool(k.maps and "emissive" in k.maps and not plain)
