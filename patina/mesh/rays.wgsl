@@ -194,7 +194,14 @@ fn bend(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: ve
 }
 
 // What runs down to here. From the place one goes up over the surface, close above it, until something juts out over the way (a ledge, a bolt, the lip of a lid), the surface
-// falls away behind (a groove, a seam, the top edge of the wall), or reach is passed. x: 1 right below such a place, fading to 0 at reach. yzw: where it is.
+// falls away behind (a groove, a seam, the top edge of the wall), or reach is passed. Water does not run dead straight: the way sways a little, the same for all that comes by a
+// place, and neighbours start a little beside each other, so that a run has no edge like a ruler. x: 1 right below such a place, fading to 0 at reach. yzw: where it is.
+fn sway(p: vec3f, side: vec3f, reach: f32) -> f32 {
+    let z = 6.2832 * p.z / reach;
+    let x = 6.2832 * dot(p, abs(side)) / reach;
+    return 0.10 * sin(5.0 * z + 2.0 * sin(3.1 * x)) + 0.10 * sin(13.0 * z + 2.0 * sin(7.3 * x) + 1.7) + 0.08 * sin(37.0 * z + 2.0 * sin(17.0 * x) + 4.1);
+}
+
 @compute @workgroup_size(64)
 fn runs(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: vec3u) {
     let i = id.x + id.y * g.x * 64u;
@@ -204,6 +211,10 @@ fn runs(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: ve
     let over = job.extra;                                // metres above the surface at which one goes
     let step = job.reach / f32(job.rays);
     var p = at.p + n * over;
+    let beside = cross(n, vec3f(0.0, 0.0, 1.0));
+    let start = p + beside * (f32((at.k * 7u) % job.turns) / f32(job.turns) - 0.5) * 0.008 * job.reach;
+    let there = meet(start, -n, 2.0 * over);
+    if there.tri != NONE { p = start; }                  // not over an edge
     var way = 0.0;
     var found = 0.0;
     // the first step is shorter, by another share for each pattern, so that narrow grooves are not stepped over by all neighbours alike
@@ -213,6 +224,8 @@ fn runs(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: ve
         let steep = length(up);
         if steep < 0.35 || n.z < -0.5 { break; }         // no wall any more
         up /= steep;
+        let side = cross(n, up);
+        up = normalize(up + side * sway(p, side, job.reach));
         let h = meet(p, up, next);
         if h.tri != NONE {
             let m = facing(h.tri) * select(-1.0, 1.0, h.front);
