@@ -43,7 +43,7 @@ patina export RECIPE --profile package --size 2048 [--key 16HEX] -o out/<name>_p
 
 ## Meshes
 
-- `patina shape --new out/<name>/<name>.py` starts one; `examples/shapes/toaster.py` is a good model. After every change `patina sheet FILE.py` and look, then `patina check FILE.py`.
+- `patina shape --new out/<name>/<name>.py` starts one; `examples/shapes/ray_gun.py` is a good model. After every change `patina sheet FILE.py` and look, then `patina check FILE.py`.
 - Build what an old mesh means, not what it is: a painted grille becomes a grille with holes, an eight-sided pipe a round one. Outline, proportions and colours stay (`--against original`).
 - A shape file runs as a program. Never build one from someone you do not trust.
 

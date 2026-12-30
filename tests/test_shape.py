@@ -782,11 +782,10 @@ def test_the_guide_names_only_what_there_is():
             assert hasattr(S, name), name
 
 
-def test_the_worked_example(capsys):
-    f = ROOT / "examples" / "shapes" / "toaster.py"
-    m = load(f)
+def test_the_worked_example():
+    m = load(ROOT / "examples" / "shapes" / "ray_gun.py")
     w = m.whole()
-    assert 20_000 < w.triangles < 80_000 and .3 < w.size[0] < .35
+    assert 20_000 < w.triangles < 80_000 and 0.25 < w.size[1] < 0.32
     sound(w, closed=False)
     assert not [x for x in findings([(x.name, x.part) for x in m.parts]) if x.kind != "below"]
 
@@ -798,8 +797,7 @@ def test_places_with_a_minus_on_the_command_line():
     assert (a.focus, a.view, a.quick) == ("-0.2,0,1,0,1,2", "-30,8", True)
 
 
-@pytest.mark.parametrize("name, known", [("fuel_pump", set()), ("ray_gun", set())])
-def test_the_larger_examples(name, known, capsys):
+def test_nothing_to_report_of_the_example(capsys):
     """Sound, and nothing to report of their nets, which are made lighter at the end."""
     from patina.mesh import lean
 
@@ -807,19 +805,6 @@ def test_the_larger_examples(name, known, capsys):
         pytest.skip("meshoptimizer is not there")
     from patina.cli import main
 
-    assert main(["check", str(ROOT / "examples" / "shapes" / f"{name}.py"), "--json"]) == 0
+    assert main(["check", str(ROOT / "examples" / "shapes" / "ray_gun.py"), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert {d["code"] for d in out.get("diagnostics", [])} - {"W444"} == known, out
-
-
-def test_the_van_in_a_rough_version(tmp_path):
-    """The large example with coarse round edges, for time; whole it takes minutes."""
-    text = (ROOT / "examples" / "shapes" / "van.py").read_text()
-    f = tmp_path / "van.py"
-    f.write_text(text.replace("    m = Model()\n", "    detail(0.004)\n    m = Model()\n", 1))
-    m = load(f)
-    assert 4.2 < m.whole().size[1] < 4.6 and {"body", "wheels", "windows", "grille"} <= {x.name for x in m.parts}
-    assert {n.stuff for x in m.parts if x.name == "windows" for n in x.part.nets} == {"glass_dark"}
-    from patina.shape.check import loose
-
-    assert not [f.what for f in loose([(x.name, x.part) for x in m.parts], ("glass_dark", "lens_clear", "lens_amber", "lens_red"))], "bumpers, number plates and the letters are fixed to something"
+    assert {d["code"] for d in out.get("diagnostics", [])} - {"W444"} == set(), out

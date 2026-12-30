@@ -9,7 +9,7 @@ build (Blender) -> frozen mesh -> xatlas pack -> [capture ghost, align_to] -> UV
 ```
 
 ```
-patina bake  examples/shapes/toaster.py                                # the seven standard maps into toaster.bake/
+patina bake  examples/shapes/ray_gun.py                                # the seven standard maps into ray_gun.bake/
 patina bake  tests/recipes_assets/crate_ghost.asset --maps ao --size 512 -o out/crate_bake
 patina sheet tests/recipes_assets/crate_ghost.asset                    # clay, six views
 patina sheet tests/recipes_assets/crate_ghost.asset --mode all --figure

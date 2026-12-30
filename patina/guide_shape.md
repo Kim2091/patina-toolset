@@ -12,7 +12,7 @@ patina check thing.py                 # what pictures hide: holes, faces that ar
 patina mesh thing.py                  # triangles, place and building time of every part, and how good the net is: thin triangles, hidden surface, repeats
 patina export thing.py -o out/thing   # glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres; --lods 3: lighter files for far away
 ```
-Worked example, read it next to this page: `examples/shapes/toaster.py` (a smooth body, sixty lines). A larger one: `examples/shapes/fuel_pump.py` (a machine, 48 parts); freer forms: `examples/shapes/ray_gun.py`; a vehicle: `examples/shapes/van.py` (the body from outlines at sixteen heights, both sides from one drawing).
+Worked example, read it next to this page: `examples/shapes/ray_gun.py` (a smooth cast body with everything set on it, ninety lines).
 
 ## What makes it good
 

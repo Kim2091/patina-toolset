@@ -4,7 +4,7 @@ Patina can also build 3D models: machines, devices, furniture, vehicles. You wri
 
 > **A shape file runs as a program on your computer, with your rights.** It can do anything you can do. Never build a shape from someone you do not trust, and read one you were sent before you run it.
 
-![A petrol pump, a toaster and a toy ray gun](../docs/shapes.png)
+![A toy ray gun](../docs/shapes.png)
 
 ## Your first one
 
@@ -92,24 +92,15 @@ It is not part of your model. `patina sheet thing.py --against original` shows b
 
 A mesh from a file can also be a part of the model: `m.add("crate", read("crate.glb", mend=True))`. It keeps its own textures, and `mend` cleans it. `print(faults(part))` says what is wrong with a mesh, such as holes.
 
-## The examples
+## The example
 
-In [examples/shapes](../examples/shapes):
-
-| File | What it shows |
-|---|---|
-| [toaster.py](../examples/shapes/toaster.py) | a smooth body with pressed lines and openings; the best one to read first |
-| [fuel_pump.py](../examples/shapes/fuel_pump.py) | a machine with many parts |
-| [ray_gun.py](../examples/shapes/ray_gun.py) | freer, curved forms |
-| [van.py](../examples/shapes/van.py) | a whole vehicle; its first build takes several minutes |
+[examples/shapes/ray_gun.py](../examples/shapes/ray_gun.py): a smooth cast body, with everything else set on it, in ninety lines.
 
 ```
-patina sheet examples/shapes/toaster.py
+patina sheet examples/shapes/ray_gun.py
 ```
 
 Slow steps are kept on disk, so after the first build only what you changed is made again.
-
-![The petrol pump new and worn](../docs/shapes-worn.png)
 
 ## Limits
 
