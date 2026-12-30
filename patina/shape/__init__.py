@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from patina.shape.fuse import carve, fuse
+from patina.shape.fuse import carve, fuse, weld
 from patina.shape.ground import Ground, Surface, along, around, ground, land, nearest
 from patina.shape import kit as _kit
 from patina.shape.kit import *  # noqa: F403
@@ -24,4 +24,4 @@ mm, cm = 0.001, 0.01
 __all__ = ["Cage", "Ground", "Model", "Net", "Part", "Place", "Rim", "ShapeError", "Sheet", "Soup", "Surface", "along", "arc", "around", "area2", "ball", "bead", "bellows", "block", "box", "carve", "chain", "circle", "cm",
            "crest", "curve", "cut", "detail", "ellipse", "evenly", "faults", "fill", "finer", "fuse", "groove", "ground", "grown", "hanging", "helix", "inside", "join", "land", "length", "lighter", "loft",
            "math", "mend", "mirrored", "mm", "move", "nearest", "ngon", "np", "outline", "over", "place", "plate", "press", "punch", "read", "rect", "remesh", "rims", "ring", "rings", "rope", "rounded", "seam", "sheet", "slot", "spring", "step",
-           "sweep", "thick", "tube", "turned", "unit", "wrapped", *_kit.__all__]
+           "sweep", "thick", "tube", "turned", "unit", "weld", "wrapped", *_kit.__all__]

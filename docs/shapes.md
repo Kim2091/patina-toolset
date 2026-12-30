@@ -302,6 +302,10 @@ Makes one closed body of several closed ones that stand in each other: what is i
 
 Takes closed bodies out of a closed body: bores, slots, pockets, a bite of any form, all the way through or not. The new walls are made of what the tool is made of; a tool without a stuff leaves the stuff of the part. round: radius of the rounding along the rim, where the tool's surface leaves the part's. For an opening in a sheet that is not closed: punch().
 
+### `weld(*parts, wide=0.008, drop=None, stuff=None)`
+
+Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too. wide: how broad it is where two walls stand square to each other; drop: length of one ripple, half of that if you do not say. stuff: what it is made of, otherwise the same as the first body (a welded frame is painted as one). Two parts that only touch have no line to weld: let one stand a millimetre in the other.
+
 ### `remesh(part, size=None, error=None, sharp=30.0, thick=None)`
 
 Makes a new, clean, closed net of a part, whatever state the old one is in: pieces that stand in each other, holes, faces that do not fit, a tangle from a scan. For a sound part that only has too many triangles, take lighter(). size: metres of a cell (None: a hundredth of the longest side; at most 256 along it). What is thinner than two cells, or closer to each other, can grow together or vanish; a line five cells wide stays crisp. error: how far the new surface may lie from the old one, metres (None: detail()); single spots along sharp edges can lie a little further off. sharp: edges whose sides turn by more degrees stay hard. thick: an open sheet becomes a closed plate this thick, inwards; at least two and a half cells. Stuffs, tints and the shading of the old surface are taken over. Lost are the old layout of the textures (UV): they are laid on anew from six sides, so a picture that was painted for this mesh no longer fits; and all that lies inside.

@@ -24,7 +24,7 @@ Worked example, read it next to this page: `examples/shapes/ray_gun.py` (a smoot
 4. **Every edge is round, and not every edge alike:** machined 0.2 to 0.5 mm, a fold in sheet one to two sheet thicknesses, moulded 1 to 3 mm, cast 2 to 6 mm. `box`, `plate` and `turned` break their edges a little by themselves, `fuse` and `carve` only with `round=`. Blades and lips end blunt. `patina check` names what is still sharp (W449).
 5. **Detail sits where something happens:** hinges, locks, joints, controls, fillers. Calm faces between them, but none as large as a hand without a trace of how it was made: a seam, a fold, a welt. Nothing is quite symmetrical.
 6. **Openings are real**: cut out, with an inside. Gaps between panels are real gaps **with something behind them**: a frame, a lip, a dark inside. Nothing is painted on.
-7. **Everything is fixed to something.** Cast, moulded or welded on: `fuse` it, with a `round`. Bolted on: it sits flat on the skin, `bolt(0.01).on(places, body)`. A pin or a pipe goes into a real hole. A hole and its bolt take place and size from the same variable.
+7. **Everything is fixed to something.** Cast or moulded on: `fuse` it, with a `round`. Welded on: `weld`. Bolted on: it sits flat on the skin, `bolt(0.01).on(places, body)`. A pin or a pipe goes into a real hole. A hole and its bolt take place and size from the same variable.
 8. **Look, do not believe.** After every change open the picture, whole and close up. Say what is wrong before you say what is good, fix the worst thing, look again.
 
 ## The file
@@ -41,7 +41,7 @@ def build():
     return m
 ```
 - **Metres, z up. The front looks to -y**, so its own left side is +x. Things stand on z = 0.
-- Parts are made lying on z = 0 and growing towards +z, then set on a surface. A part never changes: `.move .turn .scale .mirror .both .row .round .of .tint` each give a new one; `a + b` is both.
+- Parts are made lying on z = 0 and growing towards +z, then set on a surface. A part never changes: `.move .turn .scale .mirror .both .row .round .of .tint` each give a new one; `a + b` is both. `.turn(90, "x")`: degrees, then the axis (z if you name none), about the origin.
 - Names with a common beginning belong together: `--only lamp` builds `lamp`, `lamp_glass`, `lamp_rim`. `m.add("engine", lambda: engine())` is not even made when it is not wanted.
 - Numbers that belong together go to the top or into a function; for two of a kind write a function, not a copy.
 - Slow steps (`sheet press seam cut punch over lighter fuse carve remesh`) are kept on disk: change one thing and only what follows from it is made again. The first build of a large thing takes minutes; the command names each line that takes long while it works.
@@ -50,7 +50,7 @@ def build():
 
 **Simple forms:** `box`, `plate` (any outline, real holes), `block` (flat sides that lie any way: hulls, turrets, wedges; from its corners or its sides, `round=` for all edges), `turned` (a profile round z), `tube`, `sweep` (a section along a line), `loft` (a skin through a row of outlines).
 
-**One body of several:** `a + b` only puts parts together. `fuse(a, b, round=0.006)` makes one closed skin of them with a fillet where they meet, as on a cast part or a weld; `carve(a, tool, round=0.001)` takes a bore, a slot or a pocket
+**One body of several:** `a + b` only puts parts together. `fuse(a, b, round=0.006)` makes one closed skin of them with a fillet where they meet, as on a cast part; `weld(a, b, wide=0.006)` does the same with a rippled weld bead along the joint (`stuff="steel"`: bare on painted walls); `carve(a, tool, round=0.001)` takes a bore, a slot or a pocket
 out of a body and softens its rim. All of them must be closed; a sheet first gets a lid or its thickness.
 ```python
 cast = fuse(box(0.2, 0.2, 0.05, 0.004), tube([(0, 0, 0.02), (0, 0, 0.14)], 0.04), round=0.008)

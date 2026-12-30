@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from patina.shape import ShapeError, ball, bead, box, carve, circle, curve, detail, fuse, plate, press, ring, sheet, thick, tube, turned, Cage, around
+from patina.shape import ShapeError, ball, bead, box, carve, circle, curve, detail, fuse, plate, press, ring, sheet, thick, tube, turned, weld, Cage, around
 from patina.shape.check import open_borders
 from patina.shape.compare import scattered
 
@@ -404,3 +404,29 @@ def test_a_rounding_beside_a_narrow_gap_ends_and_is_not_inside_out(gap):
     f = np.cross(n.P[n.T[:, 1]] - n.P[n.T[:, 0]], n.P[n.T[:, 2]] - n.P[n.T[:, 0]])
     size = np.linalg.norm(f, axis=1) / 2
     assert size[(f * n.N[n.T].sum(1)).sum(1) < 0].sum() < 4e-6
+
+
+def test_a_weld_lies_along_the_whole_joint_and_is_as_broad_as_asked():
+    detail(.0002)
+    base, wall = box(.12, .08, .01, .001).of("paint"), box(.008, .05, .05, .001).of("paint")
+    plain, p = fuse(base, wall.move(z=.005)), weld(base, wall.move(z=.005), wide=.006, stuff="steel")
+    sound(p)
+    assert volume(p) > volume(plain)
+    n = next(n for n in p.nets if n.stuff == "steel")
+    assert len({n.stuff for n in p.nets}) == 2
+    leg = .006 / 2 ** .5                                 # it reaches as far up the wall as out over the base, on all four sides
+    lo, hi = n.P.min(0), n.P.max(0)
+    assert np.allclose(hi[:2], [.004 + leg, .025 + leg], atol=.0008) and np.allclose(lo[:2], -hi[:2], atol=.0008) and abs(hi[2] - .01 - leg) < .0008
+    out = n.P[(np.abs(n.P[:, 1]) < .02) & (n.P[:, 0] > 0)]
+    out = np.abs((out[:, 0] - .004) + (out[:, 2] - .01)) / 2 ** .5 - leg / 2 ** .5
+    assert .0005 < out.max() < .0025                     # an arch that stands out over the straight line between the walls
+    with pytest.raises(ShapeError, match="weld: wide"):
+        weld(base, wall.move(z=.005), wide=0)
+
+
+def test_the_flat_end_of_a_rounded_joint_is_shaded_flat():
+    p = fuse(box(.1, .05, .01, 0), box(.1, .008, .04, 0).move(z=.005), round=.005)
+    for n in p.nets:
+        f = np.cross(n.P[n.T[:, 1]] - n.P[n.T[:, 0]], n.P[n.T[:, 2]] - n.P[n.T[:, 0]])
+        end = (np.abs(f[:, 0]) > .99 * np.linalg.norm(f, axis=1)) & (np.linalg.norm(f, axis=1) > 1e-9)
+        assert (np.abs(n.N[n.T[end]][:, :, 0]) > .99).all()

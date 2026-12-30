@@ -474,8 +474,48 @@ def _spread(Z, t) -> np.ndarray:
     return Z
 
 
-def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: bool):
-    """The space between the ball's way and the two surfaces as closed bodies, a little of it inside both."""
+def _even(w: Way, step: float) -> Way:
+    """The same way with places at even distances; its corners stay."""
+    n = len(w.C)
+    i = np.r_[np.arange(n), 0] if w.closed else np.arange(n)
+    C, Ga, Gb, t = w.C[i], w.Ga[i], w.Gb[i], w.t[i]
+    s = np.r_[0, np.cumsum(long(np.diff(C, axis=0)))]
+    ends = np.unique(np.r_[0, np.flatnonzero(dot(t[1:], t[:-1]) < KINK), np.flatnonzero(dot(t[1:], t[:-1]) < KINK) + 1, len(i) - 1])
+    at = [np.linspace(s[a], s[b], max(math.ceil((s[b] - s[a]) / step), 1), endpoint=False) for a, b in zip(ends, ends[1:])]
+    at = np.concatenate([*at, [] if w.closed else [s[-1]]])
+    if len(at) < 3:
+        return w
+    C, Ga, Gb = (np.stack([np.interp(at, s, X[:, j]) for j in range(3)], 1) for X in (C, Ga, Gb))
+    return Way(C, unit(Ga), unit(Gb), w.closed)
+
+
+def _run(w: Way, Pa, Pb, k: int, pitch: float):
+    """The outside of a weld (n, k + 1, 3) and its directions: a flat arch from wall to wall, laid down drop by drop."""
+    s = np.r_[0, np.cumsum(long(np.diff(w.C, axis=0)))]
+    around = max(s[-1] + (float(np.linalg.norm(w.C[0] - w.C[-1])) if w.closed else 0), 1e-12)
+    drops = max(round(around / pitch), 1)                # whole ones all the way round
+    pitch = around / drops
+    hand = [(2 * np.pi * max(round(drops * m), 1) / around, at) for m, at in ((0.13, 0.4), (0.31, 2.1), (0.43, 4.4))]                 # no hand is quite even
+    f = np.linspace(0, 1, k + 1)[None, :]
+    arch, wide, out = 4 * f * (1 - f), long(Pb - Pa)[:, None], unit(w.Ga + w.Gb)[:, None]
+
+    def at(s):
+        a, b, c = (np.sin(k * s + x)[:, None] for k, x in hand)
+        drop = np.abs(np.sin(np.pi * ((s[:, None] - 0.3 * wide * arch) / pitch + 0.1 * a + 0.05 * b)))                 # the edge of each drop is a crescent
+        high = wide * arch * (0.17 + 0.02 * a + 0.015 * c) + wide * 0.075 * np.sqrt(arch) * (1 + 0.3 * b) * (drop - 0.5)
+        return Pa[:, None] * (1 - f[..., None]) + Pb[:, None] * f[..., None] + out * high[..., None], high
+
+    X, _ = at(s)
+    e = 0.12 * pitch
+    along = (at(s + e)[1] - at(s - e)[1]) / (2 * e)
+    N = cross(w.t[:, None] + out * along[..., None], np.gradient(X, axis=1))
+    return X, unit(N * np.sign(dot(N, np.broadcast_to(out, N.shape)).sum()))
+
+
+def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: bool, bead=None):
+    """The space between the ball's way and the two surfaces as closed bodies, a little of it inside both. bead: (length of a drop, stuff) for a weld instead of a hollow."""
+    if bead:
+        w = _even(w, bead[0] / 5)
     n, e = len(w.C), 0.08 * r
     A, B = seam
     x = dot(A[None] - w.C[:, None], w.t[:, None])        # where the seam goes through the plane across the ball's way
@@ -489,7 +529,7 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
     d = np.linalg.norm(Q - due[:, None], axis=2) + off
     foot = np.where((d.min(1) < np.maximum(r, 0.6 * deep_))[:, None], Q[np.arange(n), d.argmin(1)], due)                     # in a narrow gap the nearest seam may be another one, far off
     span = np.degrees(np.arccos(np.clip(dot(w.Ga, w.Gb), -1, 1)))
-    k = max(L.steps(r, float(span.max()), 3), 3)
+    k = 8 if bead else max(L.steps(r, float(span.max()), 3), 3)
     qa, qb = fa.ask(w.C), fb.ask(w.C)
     Pa, Pb = qa[2], qb[2]
     f = np.linspace(0, 1, k + 1)[None, :, None]
@@ -503,6 +543,9 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
         M = np.where((dot(M, G) > math.cos(math.radians(14)))[:, None], M, G)
         N = N + (M - G)[:, None] * share
     N = unit(N)
+    if bead:
+        X, N = _run(w, Pa, Pb, k, bead[0])
+        arc[:, 1:-1] = X[:, 1:-1]
     m, rows = max(k // 2, 2), []
     for P, field, G in ((Pa, fa, w.Ga), (Pb, fb, w.Gb)):
         g = np.linspace(0, 1, m + 1)[None, :-1, None]
@@ -517,7 +560,7 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
     sect = np.concatenate([arc, deep], 1)
     look = fa.corner(*fa.ask(sect.reshape(-1, 3))[3:])[:, 6:].reshape(*sect.shape[:2], -1)       # picture and tint of a run on over it
     X = np.concatenate([sect, np.concatenate([N, np.zeros_like(deep)], 1), look], 2)
-    own = fa.own[qa[3]]
+    own = fa.own[qa[3]] if not (bead and bead[1]) else np.full(n, names.new(bead[1], False, False, False))
     turn = dot(w.t[1:], w.t[:-1])
     ends = np.flatnonzero(turn < KINK) + 1
     closed = w.closed and not (w.t[-1] @ w.t[0] < KINK)
@@ -621,7 +664,11 @@ def _strip(Z, own, k: int, shut: bool, names: Names, inner: bool):
                 caps.append((u[i], v[j], v[j + 1]))
                 j += 1
         caps = np.array([x for x in caps if len(set(x)) == 3])
-        F = np.concatenate([F, caps, caps[:, ::-1] + (n - 1) * m])
+        F = np.concatenate([F, caps + n * m, caps[:, ::-1] + (n + 1) * m])        # the ends have corners of their own: flat, not shaded like the arc
+        lids = Z[[0, -1]].copy()
+        lids[..., 3:6] = 0
+        Z = np.concatenate([Z, lids])
+        V = Z[..., :3].reshape(-1, 3)
         o = np.r_[o, np.full(len(caps), own[0]), np.full(len(caps), own[-1])]
     w = welded(V, 1e-9)
     t = w[F]
@@ -630,9 +677,14 @@ def _strip(Z, own, k: int, shut: bool, names: Names, inner: bool):
     o0 = V.mean(0)
     if (dot(V[F[:, 0]] - o0, cross(V[F[:, 1]] - o0, V[F[:, 2]] - o0))).sum() < 0:
         F = F[:, ::-1]
+    X = Z.reshape(-1, COLUMNS)
+    if not shut:
+        for i in (n, n + 1):
+            f = F[(F[:, 0] >= i * m) & (F[:, 0] < (i + 1) * m)]
+            X[i * m:(i + 1) * m, 3:6] = unit(cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]]).sum(0))
     kinds = np.unique(o)
     ids = {i: names.new(*names.of[int(i)][:3], not inner) for i in kinds}
-    return _solid(Z.reshape(-1, COLUMNS), F, o, ids, w)
+    return _solid(X, F, o, ids, w)
 
 
 def _seam(X, T, own, first: np.ndarray):
@@ -680,7 +732,7 @@ def _room(A, B, a, b, feet, r: float) -> None:
         raise ShapeError(f"round={r:g}: a ball of that size finds no room near {_where(M[np.flatnonzero(bad)[0]])}; take a smaller round, or make the narrow place wider or solid")
 
 
-def _two(a, b, names: Names, r: float | None, inner: bool):
+def _two(a, b, names: Names, r: float | None, inner: bool, bead=None):
     """a and b as one, or a without b, with the edge between them rounded."""
     M = _library()
     out = a + b if inner else a - b
@@ -692,6 +744,9 @@ def _two(a, b, names: Names, r: float | None, inner: bool):
     A, B, Na, Nb = _seam(X, T, own, np.unique(oa))
     if not len(A):
         return out
+    if bead:                                             # as broad as asked, whatever the angle of the walls
+        half = np.sqrt(np.clip((1 - dot(Na, Nb)) / 2, 0.06, 1))
+        r = r * math.sqrt(0.5) / float(np.average(half, weights=long(B - A)))
     k = np.maximum(np.ceil(long(B - A) / (0.7 * r)).astype(int), 1)
     i = np.repeat(np.arange(len(A)), k)
     s = ((np.arange(len(i)) - np.repeat(np.cumsum(k) - k, k) + 0.5) / k[i])[:, None]
@@ -710,7 +765,7 @@ def _two(a, b, names: Names, r: float | None, inner: bool):
         ways = [x for w in ways for x in _ended(w, fa, fb, ends, r)]
     more, feet = [], [np.zeros((0, 3))]
     for w in ways:
-        x, foot = _behind(w, fa, fb, (A, B), r, names, inner)
+        x, foot = _behind(w, fa, fb, (A, B), r, names, inner, bead)
         more += x
         feet.append(L.finer(foot, 0.3 * r, closed=False))
     _room(A[strong], B[strong], g[:len(A)][strong], g[len(A):][strong], np.concatenate(feet), r)
@@ -752,15 +807,15 @@ def _at_once(bodies, gap: float) -> list[list[int]]:
 
 
 @kept
-def _joined(parts: list, r, inner: bool) -> Part:
+def _joined(parts: list, r, inner: bool, bead=None) -> Part:
     M = _library()
-    names, what = Names(), "fuse" if inner else "carve"
+    names, what = Names(), "weld" if bead else "fuse" if inner else "carve"
     nth = lambda i: f"{what}: body {i + 1} of {len(parts)}"  # noqa: E731
     body = _body(parts[0], names, nth(0))
     others = [_body(p, names, nth(i), not inner, "" if inner else _most(parts[0])) for i, p in enumerate(parts[1:], 1)]
     for these in _at_once(others, 8 * r if r else 0.0):
         try:
-            body = _two(body, others[these[0]] if len(these) == 1 else M.Manifold.batch_boolean([others[i] for i in these], M.OpType.Add), names, r, inner)
+            body = _two(body, others[these[0]] if len(these) == 1 else M.Manifold.batch_boolean([others[i] for i in these], M.OpType.Add), names, r, inner, bead)
             if body.is_empty():
                 raise ShapeError(f"{what}: nothing is left of the first body")
         except M.ManifoldError as e:
@@ -773,6 +828,21 @@ def fuse(*parts, round: float | None = None) -> Part:  # noqa: A002
     round: radius of the fillet along that line, as on a cast part or a weld; it is made of what the first body is made of. A ball of that size has to find room there: a gap
     between two parts that is narrower than the ball (twice the radius) gets a bridge, so leave it wider or let the parts meet. Materials, tints, textures and hard edges stay as they are. Every part must be closed: a sheet first gets its thickness (thick) or a lid."""
     return _joined(_checked("fuse", parts, round), round, True)
+
+
+def weld(*parts, wide: float = 0.008, drop: float | None = None, stuff: str | None = None) -> Part:
+    """Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too.
+    wide: how broad it is where two walls stand square to each other; drop: length of one ripple, half of that if you do not say. stuff: what it is made of, otherwise the same as the first body
+    (a welded frame is painted as one). Two parts that only touch have no line to weld: let one stand a millimetre in the other."""
+    if not 0 < wide < 1e3 or drop is not None and not 0 < drop < 1e3:
+        raise ShapeError(f"weld: wide={wide!r}, drop={drop!r}; both are lengths in metres")
+    drop = max(drop or wide / 2, L.tolerance())
+    try:
+        return _joined(_checked("weld", parts, wide), wide / math.sqrt(2), True, (drop, stuff))
+    except ShapeError as e:
+        if not str(e).startswith("round="):
+            raise
+        raise ShapeError(f"weld: wide={wide:g} finds no room{str(e).partition('no room')[2] or ' on this seam'}".replace("smaller round", "smaller wide")) from None
 
 
 def carve(part, *tools, round: float | None = None) -> Part:  # noqa: A002
@@ -962,4 +1032,4 @@ def one_skin(part: Part, apart: list) -> Part:
     return out
 
 
-__all__ = ["carve", "fuse", "one_skin"]
+__all__ = ["carve", "fuse", "one_skin", "weld"]
