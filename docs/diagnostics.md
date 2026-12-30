@@ -288,7 +288,7 @@ The UV islands of an atlas, or of a worn stuff of a shape, cover less than 35% o
 
 ## W323 a pixel is larger than asked for
 
-A pixel of a worn stuff's picture covers at least 1.8 times the length that `pixel=` asked for, because its surface is too large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. Split it into several stuffs, one for each component: each gets a picture of its own.
+A pixel of a worn stuff's picture covers at least 1.8 times the length that `pixel=` asked for, because its surface is too large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. A stuff gets up to six pictures by itself, but a single piece is never divided. So this is either one very large piece (make it of several parts, as the real thing is) or a very large thing (ask for a larger pixel=, or give far apart components stuffs of their own).
 
 ## W324 two places share one spot of the picture
 

@@ -1,10 +1,10 @@
 {
   "blender": "5.2.6 LTS",
-  "covered_texels": 37142,
-  "dropped_texels": 1389,
-  "filled_texels": 1389,
-  "mean": 0.807538,
-  "packed_mesh_sha256": "3e198f21624e8663ea194438c0a06bda93fe4d3a705d928101f080cb9e8d9ac9",
+  "covered_texels": 44425,
+  "dropped_texels": 1431,
+  "filled_texels": 1434,
+  "mean": 0.810297,
+  "packed_mesh_sha256": "bb6159170d50bac139bf4acd712a0cc24b59271960ac79672c2d8ed49c1b85c2",
   "recipe": "tests/recipes_assets/ao_scene.asset",
   "settings": {
     "distance": 0.12,
