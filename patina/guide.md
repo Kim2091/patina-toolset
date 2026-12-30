@@ -120,8 +120,7 @@ Noise never decides **where**: it only roughens an outline or makes a grain. A m
 - **From a distance first**: whole pieces lighter, darker, higher, tilted, more or less worn; light and dark areas where the original has them.
 - **True size**: a blade, a grain, a crack is as large as it would be at that distance. Cracks are thin and not black.
 - **Edges of bricks, tiles, boards are straight**, with fine grit and a few single chips and whole edge between them: never wavy all along, never round, never with an even bright or dark line.
-- **One cause, several effects**: height, colour and gloss change together, from one field (`gone`, `age`), not from three noises.
-- **Dirt lies where it is low** or where water runs, in torn patches; it does not lie everywhere.
+- **One cause, several effects**: height, colour and gloss change together, from one field (`gone`, `age`), not from three noises. Dirt lies where it is low or where water runs, in torn patches.
 - **Close up** every piece has detail down to one pixel, in the height too, and none is like its neighbour.
 
 ## More
