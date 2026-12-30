@@ -65,7 +65,8 @@ class Model:
 
     def wear(self, worn: float = 0.4, dirt: float | None = None, dust: float | None = None, rust: float = 0.0, seed: int = 0, pixel: float | None = None) -> None:
         """Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as
-        worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are."""
+        worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are. Without this
+        line the stuffs that say nothing age like the most worn one; worn=0 keeps a stuff new."""
         self.aged = Wear(worn, 0.8 * worn if dirt is None else dirt, 0.6 * worn if dust is None else dust, rust, None, seed, None, pixel)
         for k in ("worn", "dirt", "dust", "rust"):
             if not 0 <= getattr(self.aged, k) <= 1:
@@ -183,6 +184,15 @@ def aged(k, all_: Wear | None):
     return k
 
 
+def beside(looks) -> Wear | None:
+    """The wear of stuffs that say nothing when the model says nothing either: that of the most worn one among them. New screws in a rusty panel look like plastic."""
+    own = [k.wear for k in looks if k.wear is not None and k.wear.given and k.wear.worn + k.wear.rust > 0]
+    if not own:
+        return None
+    w = max(own, key=lambda w: w.worn + w.rust)
+    return Wear(w.worn, w.dirt, w.dust, w.rust, None, w.seed)
+
+
 def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | None = None, skins: bool = True) -> B.Model:
     """Parts as Patina's own kind of model: one mesh for each stuff, the picture laid on in repeats, or made for the shape when the stuff has aged."""
     groups: dict[str, list[tuple[str, Net]]] = {}
@@ -196,6 +206,7 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
     big = float(np.linalg.norm(np.ptp(P, axis=0)))
     solid = [n for s, l in groups.items() if not look(s).clear for _, n in l]  # noqa: E741
     whole, shaded = [(n.P, n.T) for n in solid], [n.N for n in solid]
+    wear = wear or beside([look(s) for s in groups])
     for s, l in groups.items():  # noqa: E741
         k = aged(look(s), wear)
         first, ends = np.cumsum([0] + [len(n.P) for _, n in l]), np.cumsum([0] + [len(n.T) for _, n in l])

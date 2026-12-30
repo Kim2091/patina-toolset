@@ -7,7 +7,7 @@ Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 
 ## Worn stuffs
 
-`m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff. Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
+`m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff (the others then age like the most worn one; `worn=0` keeps one new). Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
 is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `bare` (metal), `solid` (everything else).
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
 on the shape itself, so every size of the picture shows the same damage.
@@ -112,7 +112,7 @@ Adds a material to this model; one of the ready materials with the same name is 
 
 ### `Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)`
 
-Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are.
+Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are. Without this line the stuffs that say nothing age like the most worn one; worn=0 keeps a stuff new.
 
 ### `Model.see_through(*names)`
 

@@ -263,3 +263,18 @@ def test_no_window_is_made_for_a_narrow_strip():
     s = m.build().meshes[0].skin
     on = s.measured(s.pixels)["coverage"] > 0
     assert s.pixels > 1024 and np.argwhere(on).max() < s.pixels * reach(s.pixels) + 1
+
+
+def test_what_says_nothing_ages_like_the_most_worn():
+    def looks(**screws):
+        m = Model()
+        m.stuff("paint", colour="#2f6b46", worn=.6, rust=.5)
+        m.stuff("lid", colour="#806040", worn=.1)
+        if screws:
+            m.stuff("dark_steel", colour="#58595d", rough=.4, metal=1, **screws)
+        for i, n in enumerate(("paint", "lid", "dark_steel", "glass")):
+            m.add(n, box(.02, .02, .02).move(.05 * i, 0, 0), n)
+        return {x.name: x.about.wear for x in m.build(skins=False).meshes}
+    k = looks()
+    assert (k["dark_steel"].worn, k["dark_steel"].rust) == (.6, .5) and k["lid"].worn == .1 and k["glass"] is None
+    assert looks(worn=0)["dark_steel"].worn == 0

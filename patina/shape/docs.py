@@ -24,7 +24,7 @@ Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 
 ## Worn stuffs
 
-`m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff. Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
+`m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff (the others then age like the most worn one; `worn=0` keeps one new). Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
 is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `bare` (metal), `solid` (everything else).
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
 on the shape itself, so every size of the picture shows the same damage.
