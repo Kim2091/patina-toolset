@@ -46,7 +46,7 @@ DIR/material.usda            /Looks/mat_<name>: AperturePBR_Opacity
 DIR/textures/<name>_*.dds    albedo BC7_UNORM_SRGB, normal BC5_UNORM octahedral, roughness and metallic BC4_UNORM,
                              emissive BC7_UNORM_SRGB when the material emits light; full mip chains
 DIR/png/<name>_*.png         the same maps at level 0, plus ao
-DIR/<name>.glb               geometry, base colour, roughness/metallic and AO (one ORM image), no normal map
+DIR/<name>.glb               geometry, base colour, roughness/metallic and AO (one ORM image), normal map with tangents (MikkTSpace)
 DIR/export.json              settings, timings, warnings, the material record and the mesh report
 ```
 
@@ -112,8 +112,15 @@ mirrored and turned UV islands are right). It is written octahedral (`encoding =
 glTF 2.0 binary: metres, +Y up (`(x, y, z) -> (x, z, -y)`, a rotation, so winding is kept), counter-clockwise
 front faces, UV origin top-left (`v_gltf = 1 - v`). One mesh, one material: `baseColorTexture` (sRGB),
 `metallicRoughnessTexture` (G roughness, B metallic) and, when the asset bakes AO, `occlusionTexture` (R of the
-same image). No normal map: patina's normals are in the Remix `genTangSpace` basis, and glTF viewers use
-MikkTSpace tangents, so the map would shade wrongly there; `asset.extras.normal_map` says so in the file.
+same image) and `normalTexture` (+y up).
+
+The normal map is not the one that Remix gets. Patina bakes it in the Remix `genTangSpace` frame (one per triangle), glTF
+tools use MikkTSpace (one per corner, smooth across triangles). `patina/export/frames.py` reads each texel the Remix way,
+which gives a direction in space, and writes it down in the MikkTSpace frame; the file carries those frames as `TANGENT`,
+and corners that need two are split. Both maps then show the same surface: within 0.4 degrees on turned, sheared and mirrored
+UV islands (`tests/test_mesh_export.py`; the 8 bits of the picture account for most of it). Outside of the islands every
+texel holds what the nearest one inside has. This needs meshoptimizer (`scripts/fetch_toolchain.sh meshoptimizer`);
+without it the GLB has no normal map (W617, and `asset.extras.normal_map` in the file). The Remix files never change.
 
 ## Interim material (`--interim-preset`)
 

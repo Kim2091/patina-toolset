@@ -859,6 +859,12 @@ CODES: dict[str, tuple[str, str]] = {
         "Automation Toolkit) was not found, or it failed. Open the `.sbs` in Substance Designer and publish it from there, or "
         "install `sbscooker` and export again. All other files are complete.",
     ),
+    "W617": (
+        "left out of the GLB",
+        "A normal map that was made for one atlas is baked in the frame of RTX Remix. Other programs use MikkTSpace, so the map has to be turned over before it goes "
+        "into a GLB, and that needs meshoptimizer. Fetch and build it with `scripts/fetch_toolchain.sh meshoptimizer` and "
+        "export again. The Remix files are complete without it.",
+    ),
 }
 
 # Codes that were reserved or used once and are gone for good. They are never reused, never emitted,

@@ -1,4 +1,4 @@
-"""A model as files: a GLB (Blender, Unity, Unreal, Godot, web) and an RTX Remix mod. Several materials, tiling pictures, no atlas.
+"""A model as files: a GLB (Blender, Unity, Unreal, Godot, web) and an RTX Remix mod. Several materials; pictures that repeat, or an atlas for a worn stuff.
 
 The tint of a corner (dirt, age) goes along as COLOR_0 and displayColor, its sway in the wind as ``primvars:sway`` (USD) and ``_SWAY`` (GLB).
 """
@@ -6,7 +6,6 @@ The tint of a corner (dirt, age) goes along as COLOR_0 and displayColor, its swa
 from __future__ import annotations
 
 import json
-import struct
 import time
 from pathlib import Path
 
@@ -14,9 +13,12 @@ import numpy as np
 
 from patina.core.diagnostics import write_error_hint
 from patina.export import ExportedFile, ExportError, _warn, _write_text, write_maps
+from patina.export import frames
 from patina.export import glb as G
+from patina.export import scene as S
 from patina.export import usd as U
-from patina.export.asset import AssetExportResult, placeholder_hash, resolve_settings
+from patina.export.asset import AssetExportResult, no_library, placeholder_hash, resolve_settings
+from patina.mesh import lean
 from patina.model.build import Model, recipe
 from patina.model.looks import Look
 from patina.usd import mesh as M
@@ -70,62 +72,44 @@ def _asset_usda(name: str, prims: list[str], prof, comment: str) -> str:
             '    def Scope "Looks" (\n        prepend references = @./material.usda@</Looks>\n    )\n    {\n    }\n\n' + "\n".join(prims) + "}\n")
 
 
-def _write_glb(path: Path, name: str, model: Model, pictures: list[dict], source: str) -> int:
-    """pictures: per mesh {"albedo", "normal", "orm"} as PNG bytes."""
-    blobs, views, accessors, images, prims, mats, used = [], [], [], [], [], [], set()
-    at = 0
-
-    def view(data: bytes, target: int | None = None) -> int:
-        nonlocal at
-        blobs.append(G._pad(data, b"\0"))
-        views.append({"buffer": 0, "byteOffset": at, "byteLength": len(data), **({"target": target} if target else {})})
-        at += len(blobs[-1])
-        return len(views) - 1
-
-    def numbers(a, kind: int, typ: str, target: int = 34962, **more) -> int:
-        accessors.append({"bufferView": view(np.ascontiguousarray(a).tobytes(), target), "componentType": kind, "count": len(a), "type": typ, **more})
-        return len(accessors) - 1
-
-    def image(png: bytes) -> dict:
-        images.append({"bufferView": view(png), "mimeType": "image/png"})
-        return {"index": len(images) - 1}
-
+def _write_glb(path: Path, model: Model, pictures: list[dict], groups: list[S.Group], source: str) -> int:
+    """pictures: per mesh {"albedo", "normal", "orm", "coat"} as PNG bytes; "normal" is missing where it cannot be right."""
+    g = G.Glb(extras={"source": source})
     for m, pic in zip(model.meshes, pictures):
-        p, n, _ = G.to_gltf_frame(m.P, m.N, m.UV)
-        a = {"POSITION": numbers(p, 5126, "VEC3", min=p.min(0).tolist(), max=p.max(0).tolist()), "NORMAL": numbers(n, 5126, "VEC3"), "TEXCOORD_0": numbers(m.UV.astype(np.float32), 5126, "VEC2")}
-        if np.any(m.C < 0.999):
-            a["COLOR_0"] = numbers(np.concatenate([m.C, np.ones((len(m.C), 1), np.float32)], 1).astype(np.float32), 5126, "VEC4")
-        if np.any(m.W > 0.001):
-            a["_SWAY"] = numbers(m.W.astype(np.float32), 5126, "SCALAR")
-        prims.append({"attributes": a, "indices": numbers(m.T.astype(np.uint32).ravel(), 5125, "SCALAR", 34963), "material": len(mats), "mode": 4})
-        k, more = m.about, {}
-        mats.append({"name": m.name, "doubleSided": k.two_sided, "normalTexture": image(pic["normal"]),
-                     "pbrMetallicRoughness": {"baseColorTexture": image(pic["albedo"]), "metallicRoughnessTexture": image(pic["orm"]), "metallicFactor": 1.0, "roughnessFactor": 1.0}})
+        k, more, mat = m.about, {}, {"name": m.name, "doubleSided": m.about.two_sided}
+        if "normal" in pic:
+            mat["normalTexture"] = g.image(pic["normal"])
+        pbr = mat["pbrMetallicRoughness"] = {"baseColorTexture": g.image(pic["albedo"]), "metallicRoughnessTexture": g.image(pic["orm"]), "metallicFactor": 1.0, "roughnessFactor": 1.0}
         if k.coat:
-            more["KHR_materials_clearcoat"] = {"clearcoatFactor": k.coat, "clearcoatRoughnessFactor": 0.03, **({"clearcoatTexture": image(pic["coat"])} if "coat" in pic else {})}
+            more["KHR_materials_clearcoat"] = {"clearcoatFactor": k.coat, "clearcoatRoughnessFactor": 0.03, **({"clearcoatTexture": g.image(pic["coat"])} if "coat" in pic else {})}
         if k.clear:
             more |= {"KHR_materials_transmission": {"transmissionFactor": 1.0}, "KHR_materials_ior": {"ior": 1.5}}
-            mats[-1]["pbrMetallicRoughness"] |= {"baseColorFactor": [*_light_through(k), 1.0], "metallicFactor": 0.0}
+            pbr |= {"baseColorFactor": [*_light_through(k), 1.0], "metallicFactor": 0.0}
             if k.plain:                                  # the colour is that of the light that comes through
-                del mats[-1]["pbrMetallicRoughness"]["baseColorTexture"]
+                del pbr["baseColorTexture"]
         if k.glow:
-            mats[-1] |= {"emissiveFactor": [min(k.glow, 1.0)] * 3, "emissiveTexture": mats[-1]["pbrMetallicRoughness"].get("baseColorTexture") or image(pic["albedo"])}
+            mat |= {"emissiveFactor": [min(k.glow, 1.0)] * 3, "emissiveTexture": pbr.get("baseColorTexture") or g.image(pic["albedo"])}
             more["KHR_materials_emissive_strength"] = {"emissiveStrength": max(k.glow, 1.0)}
         if more:
-            mats[-1]["extensions"] = more
-            used.update(more)
-    doc = {"asset": {"version": "2.0", "generator": "patina", "extras": {"source": source}}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": name, "mesh": 0}],
-           "meshes": [{"name": name, "primitives": prims}], "materials": mats, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": at}],
-           "images": images, "textures": [{"source": i, "sampler": 0} for i in range(len(images))], "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]}
-    if used:
-        doc["extensionsUsed"] = sorted(used)
-    js = G._pad(json.dumps(doc, separators=(",", ":")).encode(), b" ")
-    total = 28 + len(js) + at
-    with open(path, "wb") as f:
-        f.write(struct.pack("<III", G.GLB_MAGIC, 2, total) + struct.pack("<II", len(js), G.CHUNK_JSON) + js + struct.pack("<II", at, G.CHUNK_BIN))
-        for b in blobs:
-            f.write(b)
-    return total
+            mat["extensions"] = more
+            g.used.update(more)
+        g.materials.append(mat)
+    for x in groups:
+        n = g.mesh(x.name, [g.primitive(p.P, p.N, p.UV, p.T, p.material, p.G, p.C, p.W) for p in x.prims])
+        g.node(x.name, n)
+    return g.save(path)
+
+
+def _prims(model: Model) -> list[S.Prim]:
+    """The meshes as they go into the GLB; those with an atlas get tangents when the library is there."""
+    out = []
+    for i, m in enumerate(model.meshes):
+        P, N, UV, T, C, W, tangent = m.P, m.N, m.UV, m.T.astype(np.int64), m.C, m.W, None
+        if m.skin is not None and lean.ready():
+            old, T, tangent = frames.corners(P, N, np.stack([UV[:, 0], 1 - UV[:, 1]], 1), T)
+            P, N, UV, C, W = (a[old] for a in (P, N, UV, C, W))
+        out.append(S.Prim(i, P, N, UV, T, tangent, C, W, bool(m.about.plain) and m.skin is None))
+    return out
 
 
 def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None = None, device=None, source: str = "", **settings) -> AssetExportResult:
@@ -145,6 +129,8 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
         raise ExportError("E601", f"cannot write to {out}: {e.strerror or e}", write_error_hint(out, e, "choose another output folder"), {"path": str(out)}) from None
     ev, warns = get_evaluator(device)
     files, warnings, mats, pictures, prims = [], list(warns), [], [], []
+    glb = "glb" in st["format"]
+    shape = _prims(model) if glb else []
     comment = f"patina model {name} ({prof.name}, {size} px textures)"
     for i, m in enumerate(model.meshes):
         own = f"{name}_{M.prim_name(m.name)}"
@@ -172,11 +158,20 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
         glow = mo.emissive_intensity if mo.emissive_intensity is None else mo.emissive_intensity * (k.glow or 1.0)
         mats.append(U.RemixMaterial(own, textures if not (k.clear and k.plain) else {}, U.ENCODING["octa"], mo.displace_in, glow, comment, k.through,
                                     (_light_through(k), 1.5, GLASS * prof.units_per_metre, k.two_sided) if k.clear else None))
-        if "glb" in st["format"]:
-            n8 = np.round(np.clip(F["normal"].reshape(px, px, -1)[..., :3] * [0.5, -0.5, 0.5] + 0.5, 0, 1) * 255).astype(np.uint8)           # glTF: y up
+        if glb:
+            n = F["normal"].reshape(px, px, -1)[..., :3]
+            if m.skin is None:                           # it repeats: its frame is that of the UVs in every program, only y points up in glTF
+                n = n * np.float32([1, -1, 1])
+            elif shape[i].G is not None:
+                from patina.mesh.raster import rasterize
+
+                p = shape[i]
+                n = frames.to_mikk(n, rasterize(m.skin.layout.mesh, px, ev.device)["triangle_id"], p.P, p.N, np.stack([p.UV[:, 0], 1 - p.UV[:, 1]], 1), p.T, p.G)
+            else:
+                n = None
             rough = np.round(np.clip(F["roughness"].reshape(px, px), 0, 1) * 255).astype(np.uint8) if k.coat else mo.packed["roughness"].levels[0].reshape(px, px)
             orm = np.stack([np.full((px, px), 255, np.uint8), rough, mo.packed["metallic"].levels[0].reshape(px, px)], 2)
-            pictures.append({"albedo": G.png_bytes(mo.packed["albedo"].levels[0][..., :3]), "normal": G.png_bytes(n8), "orm": G.png_bytes(orm)})
+            pictures.append({"albedo": G.png_bytes(mo.packed["albedo"].levels[0][..., :3]), "orm": G.png_bytes(orm), **({} if n is None else {"normal": G.png_bytes(frames.eight(n))})})
             if k.coat and np.ndim(coat):
                 pictures[-1]["coat"] = G.png_bytes(np.repeat(np.round(np.clip(coat.reshape(px, px, 1) / k.coat, 0, 1) * 255).astype(np.uint8), 3, 2))
         prims.append(own)
@@ -191,9 +186,11 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
             warnings.append(_warn("W614", f"no mesh hash to replace: mod.usda uses mesh_{h}, which matches no game mesh",
                                   'add export(replaces="mesh_<16 hex>") or --replaces with the captured mesh\'s hash', {"placeholder": h}))
         files.append(_write_text(out / "mod.usda", M.mod_usda(h, "asset.usda", name, stage_metadata=prof.stage_metadata(), comment=comment), "usda"))
-    if "glb" in st["format"]:
+    if glb:
+        if (bare := [m.name for m, pic in zip(model.meshes, pictures) if "normal" not in pic]):
+            warnings.append(no_library(f"the GLB has no normal map for {', '.join(bare)}: it was made for Remix and has to be turned over for other programs"))
         p = out / f"{name}.glb"
-        files.append(ExportedFile(p, _write_glb(p, name, model, pictures, source), "glb", None))
+        files.append(ExportedFile(p, _write_glb(p, model, pictures, [S.Group(name, shape)], source), "glb", None))
     parts = [{"name": n, "mesh": i, "material": own, "first_triangle": int(a), "triangles": int(b - a)} for i, (own, m) in enumerate(zip(prims, model.meshes)) for n, a, b in m.parts]
     s = {**st, "size": size, "name": name, "mesh_hash": st["replaces"] or placeholder, "placeholder_hash": placeholder, "units_per_metre": prof.units_per_metre, "up_axis": prof.up_axis,
          "triangles": model.triangles, "materials": prims, "kind": "model"}

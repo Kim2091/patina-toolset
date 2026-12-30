@@ -494,6 +494,10 @@ def test_export_asset_end_to_end(tmp_path, cache_dir):  # noqa: F811
     doc, _ = read_glb(tmp_path / "box" / "export_box.glb")
     assert doc["materials"][0]["pbrMetallicRoughness"]["metallicRoughnessTexture"]["index"] == 1
     assert doc["materials"][0]["occlusionTexture"]["index"] == 1        # AO packed in R of the ORM image
+    from patina.mesh import lean
+
+    prim = doc["meshes"][0]["primitives"][0]["attributes"]
+    assert ("normalTexture" in doc["materials"][0]) == ("TANGENT" in prim) == lean.ready()
 
 
 def test_export_asset_refuses_displacement(tmp_path):

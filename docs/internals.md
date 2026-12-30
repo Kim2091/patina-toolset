@@ -1111,9 +1111,10 @@ export_asset(recipe, out_dir, *, size=None, format=None, profile=None, replaces=
   (the runtime's `getNamedHash` would key it by that number). Also used by `material.usda`.
 - **Profiles** (`patina.usd.profiles`): `remix:fallout4` 70 units per metre Z up; `remix:metres` 1, Z up. Both
   write stage metadata `upAxis`, `metersPerUnit` (ignored by the runtime).
-- **GLB**: glTF 2.0, +Y up (`(x, z, -y)`), `v = 1 - v`, base colour + ORM (R AO, G roughness, B metallic), no
-  normal map (`asset.extras.normal_map`).
-- **Codes**: W614 placeholder mesh hash, W615 interim material; E603 extended to the asset arguments.
+- **GLB**: glTF 2.0, +Y up (`(x, z, -y)`), `v = 1 - v`, base colour + ORM (R AO, G roughness, B metallic), and the
+  normal map turned from the `genTangSpace` frame to MikkTSpace with `TANGENT` (`patina/export/frames.py`; needs meshoptimizer, else W617
+  and `asset.extras.normal_map`).
+- **Codes**: W614 placeholder mesh hash, W615 interim material, W617 left out of the GLB without meshoptimizer; E603 extended to the asset arguments.
 
 ## 13. Scanned surface sets (`scan`)
 

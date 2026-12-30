@@ -49,7 +49,7 @@ The parts of one stuff become one mesh, which is what games want. **Which triang
 
 - **glTF**: colour, roughness, metal, normal map; glass, clear coat and light as the usual extensions (`KHR_materials_transmission`, `_clearcoat`, `_emissive_strength`).
 - **RTX Remix (USD)**: opaque materials with their DDS files, glass as Remix's own glass, light as an emissive colour. Remix has no clear coat: such a stuff becomes glossier instead.
-- A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
+- A plain colour is written as a small picture. A `picture=` recipe is rendered at `--size` and repeats over the mesh. A worn stuff has textures that fit only this mesh; its normal map is written twice, in the frame of Remix and in that of glTF ([asset-export.md](asset-export.md), "The GLB"); the clear coat has a map too (glTF), and is glossy only where it is left (Remix).
 
 ## The model
 

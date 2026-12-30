@@ -1,7 +1,8 @@
 # Export
 
 For asset recipes (`.asset`), `patina export` writes a Remix mod that replaces a game mesh, and a GLB:
-see [asset-export.md](asset-export.md). This page is about tiling materials.
+see [asset-export.md](asset-export.md). This page is about tiling materials. (Their normal maps are right in every program once y points the
+right way, `--normal`; only the map of an atlas has to be turned over for other engines, and the GLB export does that.)
 
 `patina export` evaluates a recipe's `material(...)` at one size and writes its maps as files: plain
 PNG maps, or an RTX Remix material (DDS textures with mips, `material.usda`, `mod.usda`), or PNGs laid

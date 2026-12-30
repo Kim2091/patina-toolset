@@ -15,7 +15,7 @@ Files (all in ``out_dir``)::
     material.usda            /Looks/mat_<name>: AperturePBR_Opacity, DDS textures
     textures/<name>_*.dds    albedo (BC7 sRGB), normal (BC5 octahedral), roughness, metallic (BC4)
     png/<name>_*.png         the same maps as PNG, plus ao
-    <name>.glb               geometry, base colour, roughness/metallic (+ AO), no normal map
+    <name>.glb               geometry, base colour, roughness/metallic (+ AO), normal map in glTF's own frame
     export.json
 """
 
@@ -82,6 +82,10 @@ def resolve_settings(ir: dict, **override) -> dict:
     return s
 
 
+def no_library(what: str) -> dict:
+    return _warn("W617", f"{what}. That needs meshoptimizer", "bash scripts/fetch_toolchain.sh meshoptimizer, then export again")
+
+
 def _fallback_material(state, size: int, preset: str, device):
     """Interim atlas material (before atlas texturing exists, or for tests): a tiling preset evaluated at
     ``size`` and laid on the atlas as one image, albedo darkened by the AO bake. Not world-aligned (seams at UV
@@ -121,9 +125,10 @@ def _subsets(mesh, mode: str, mat_path: str) -> list[M.Subset]:
 
 
 def write_asset_files(device, out: Path, name: str, mesh, F: dict, mat: dict, size: int, st: dict, prof,
-                      source: str = ""):
+                      source: str = "", owner=None):
     """Textures, USD and GLB of an atlas material ``F`` on the packed frozen ``mesh`` (metres, patina frame).
     ``st`` are resolved settings (``resolve_settings``), ``prof`` a ``patina.usd.profiles.Profile``.
+    ``owner``: the raster's triangle_id at ``size``, if it is there already.
     Returns (files, warnings, MapsOut, placeholder hash or None, timings)."""
     warnings: list[dict] = []
     timings: dict[str, float] = {}
@@ -169,7 +174,11 @@ def write_asset_files(device, out: Path, name: str, mesh, F: dict, mat: dict, si
 
     # ---- GLB
     if "glb" in st["format"]:
+        from patina.export import frames
         from patina.export import glb as G
+        from patina.export import scene as S
+        from patina.mesh import lean
+        from patina.mesh.raster import rasterize
 
         t0 = time.perf_counter()
         alb = mo.packed["albedo"].levels[0]
@@ -179,13 +188,24 @@ def write_asset_files(device, out: Path, name: str, mesh, F: dict, mat: dict, si
                        if "ao" in F else 255)
         orm[..., 1] = mo.packed["roughness"].levels[0]
         orm[..., 2] = mo.packed["metallic"].levels[0]
-        orm_png = G.png_bytes(orm)
-        p = out / f"{name}.glb"
-        n = G.write_glb(p, name, mesh.position, mesh.normal, mesh.uv, mesh.triangles,
-                        base_color_png=G.png_bytes(alb), metallic_roughness_png=orm_png,
-                        occlusion_png=orm_png if "ao" in F else None,
-                        generator="patina", extras={"source": source})
-        files.append(ExportedFile(p, n, "glb", None))
+        pics = {"albedo": G.png_bytes(alb), "orm": G.png_bytes(orm)}
+        P, N, UV, T, tangents = mesh.position, mesh.normal, mesh.uv, mesh.triangles, None
+        if lean.ready():
+            old, T, tangents = frames.corners(P, N, UV, T)
+            P, N, UV = P[old], N[old], UV[old]
+            if owner is None:
+                owner = rasterize(mesh, size, device)["triangle_id"]
+            pics["normal"] = G.png_bytes(frames.eight(frames.to_mikk(np.asarray(F["normal"]), owner, P, N, UV, T, tangents)))
+        else:
+            warnings.append(no_library("the GLB has no normal map: it was made for Remix and has to be turned over for other programs"))
+
+        def write(path, prim, pics, extras):
+            return G.write_glb(path, name, prim.P, prim.N, prim.UV, prim.T, base_color_png=pics["albedo"], metallic_roughness_png=pics["orm"],
+                               occlusion_png=pics["orm"] if "ao" in F else None, normal_png=pics.get("normal"), tangents=prim.G,
+                               extras={"source": source, **extras})
+
+        p, full = out / f"{name}.glb", S.Prim(0, P, N, UV, np.asarray(T, np.int64), tangents)
+        files.append(ExportedFile(p, write(p, full, pics, {}), "glb", None))
         timings["glb_ms"] = (time.perf_counter() - t0) * 1e3
 
     return files, warnings, mo, placeholder, timings
@@ -265,7 +285,7 @@ def export_asset(recipe, out_dir, *, size: int | None = None, format: str | None
     ev, dev_warns = get_evaluator(device)
     warnings += list(dev_warns)
     files, w2, mo, placeholder, t2 = write_asset_files(ev.device, out, name, state.mesh, F, mat, size, st, prof,
-                                                       source=path.name)
+                                                       source=path.name, owner=state.maps["triangle_id"])
     warnings += w2
     timings.update(t2)
     mesh = state.mesh
@@ -285,4 +305,4 @@ def export_asset(recipe, out_dir, *, size: int | None = None, format: str | None
     return AssetExportResult(files, warnings, timings, settings, mat, state)
 
 
-__all__ = ["export_asset", "write_asset_files", "AssetExportResult", "resolve_settings", "placeholder_hash", "FORMATS", "SUBSETS"]
+__all__ = ["export_asset", "no_library", "write_asset_files", "AssetExportResult", "resolve_settings", "placeholder_hash", "FORMATS", "SUBSETS"]

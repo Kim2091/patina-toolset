@@ -1,8 +1,9 @@
 """Binary glTF 2.0 (``.glb``) of an exported asset (docs/asset-export.md).
 
-Geometry, base colour, roughness and metallic (plus occlusion when an AO map is given). The normal map is
-left out: patina's atlas normals are in Remix's per-triangle ``genTangSpace`` basis, and glTF viewers use
-MikkTSpace tangents, so the same map would shade wrongly there. The file says so in ``asset.extras``.
+Geometry, base colour, roughness and metallic (plus occlusion when an AO map is given), and the normal map with its
+tangents: patina's atlas normals are in Remix's per-triangle ``genTangSpace`` frame, glTF viewers use MikkTSpace, so
+``patina.export.frames`` turns them over first. Without that (no meshoptimizer) there is no normal map, and the file
+says so in ``asset.extras``.
 
 glTF conventions: metres, +Y up, counter-clockwise front faces, UV origin top-left (v down). From patina's
 frame (metres, right-handed, +Z up, USD ``st`` with v up): ``(x, y, z) -> (x, z, -y)`` (a rotation, so the
@@ -14,6 +15,7 @@ from __future__ import annotations
 import io
 import json
 import struct
+from urllib.parse import quote
 
 import numpy as np
 
@@ -21,7 +23,10 @@ GLB_MAGIC = 0x46546C67
 CHUNK_JSON = 0x4E4F534A
 CHUNK_BIN = 0x004E4942
 NORMAL_MAP_NOTE = ("no normal map: patina's atlas normals are in the Remix genTangSpace basis; glTF uses MikkTSpace "
-                   "tangents, so the map would shade wrongly in glTF viewers")
+                   "tangents, so the map would shade wrongly in glTF viewers; turning it over needs meshoptimizer")
+TURNED = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], float)                # patina's frame -> glTF's
+FLOAT, UINT, ARRAY, ELEMENT = 5126, 5125, 34962, 34963
+REPEAT, CLAMP = 10497, 33071
 
 
 def _pad(b: bytes, fill: bytes) -> bytes:
@@ -50,92 +55,95 @@ def to_gltf_frame(points_m: np.ndarray, normals: np.ndarray, uv: np.ndarray):
     return pg, ng, uvg
 
 
-def write_glb(path, name: str, points_m: np.ndarray, normals: np.ndarray, uv: np.ndarray, triangles: np.ndarray,
-              *, base_color_png: bytes | None = None, metallic_roughness_png: bytes | None = None,
-              occlusion_png: bytes | None = None, generator: str = "patina", extras: dict | None = None) -> int:
-    """Write one mesh with one primitive and one material. ``metallic_roughness_png`` follows glTF: G =
-    roughness, B = metallic (linear); with ``occlusion_png`` given as the same image, R = AO (ORM packing).
-    Returns the file size."""
-    pg, ng, uvg = to_gltf_frame(points_m, normals, uv)
-    idx = np.ascontiguousarray(np.asarray(triangles, np.uint32).reshape(-1))
-    blobs: list[bytes] = []
-    views: list[dict] = []
+class Glb:
+    """A file in the making. Places, directions and moves go in in patina's frame (metres, +Z up), UVs with v down."""
 
-    def add_view(data: bytes, target: int | None = None) -> int:
-        off = sum(len(b) for b in blobs)
-        blobs.append(_pad(data, b"\x00"))
-        v = {"buffer": 0, "byteOffset": off, "byteLength": len(data)}
-        if target is not None:
-            v["target"] = target
-        views.append(v)
-        return len(views) - 1
+    def __init__(self, wrap: int = REPEAT, generator: str = "patina", extras: dict | None = None):
+        self.blobs, self.at, self.views, self.accessors, self.images, self.materials, self.meshes, self.nodes = [], 0, [], [], [], [], [], []
+        self.wrap, self.used, self.asset = wrap, set(), {"version": "2.0", "generator": generator, "extras": extras or {}}
 
-    accessors = []
+    def view(self, data: bytes, target: int | None = None) -> int:
+        self.blobs.append(_pad(data, b"\0"))
+        self.views.append({"buffer": 0, "byteOffset": self.at, "byteLength": len(data), **({"target": target} if target else {})})
+        self.at += len(self.blobs[-1])
+        return len(self.views) - 1
 
-    def add_acc(arr: np.ndarray, ctype: int, typ: str, target: int, minmax: bool = False) -> int:
-        bv = add_view(np.ascontiguousarray(arr).tobytes(), target)
-        a = {"bufferView": bv, "componentType": ctype, "count": int(arr.shape[0]), "type": typ}
-        if minmax:
-            a["min"] = [float(x) for x in arr.min(axis=0)]
-            a["max"] = [float(x) for x in arr.max(axis=0)]
-        accessors.append(a)
-        return len(accessors) - 1
+    def numbers(self, a, kind: int, typ: str, target: int = ARRAY, **more) -> int:
+        self.accessors.append({"bufferView": self.view(np.ascontiguousarray(a).tobytes(), target), "componentType": kind, "count": len(a), "type": typ, **more})
+        return len(self.accessors) - 1
 
-    FLOAT, UINT = 5126, 5125
-    ARRAY, ELEMENT = 34962, 34963
-    pos = add_acc(pg, FLOAT, "VEC3", ARRAY, minmax=True)
-    nrm = add_acc(ng, FLOAT, "VEC3", ARRAY)
-    tex = add_acc(uvg, FLOAT, "VEC2", ARRAY)
-    ind = add_acc(idx.reshape(-1, 1), UINT, "SCALAR", ELEMENT)
-    accessors[ind]["type"] = "SCALAR"
-    accessors[ind]["count"] = int(idx.size)
+    def image(self, png: bytes | str) -> dict:
+        """A texture. png: the picture itself, or the name of a file beside this one."""
+        self.images.append({"uri": quote(png)} if isinstance(png, str) else {"bufferView": self.view(png), "mimeType": "image/png"})
+        return {"index": len(self.images) - 1}
 
-    images, textures = [], []
+    def primitive(self, P, N, UV, T, material: int, tangent=None, C=None, W=None) -> dict:
+        """tangent: (v, 4) direction and side; C: tint; W: sway."""
+        p, n, _ = to_gltf_frame(P, N, UV)
+        a = {"POSITION": self.numbers(p, FLOAT, "VEC3", min=p.min(0).tolist(), max=p.max(0).tolist()), "NORMAL": self.numbers(n, FLOAT, "VEC3"),
+             "TEXCOORD_0": self.numbers(np.asarray(UV, np.float32), FLOAT, "VEC2")}
+        if tangent is not None:
+            a["TANGENT"] = self.numbers(np.stack([tangent[:, 0], tangent[:, 2], -tangent[:, 1], tangent[:, 3]], 1).astype(np.float32), FLOAT, "VEC4")
+        if C is not None and np.any(C < 0.999):
+            a["COLOR_0"] = self.numbers(np.concatenate([C, np.ones((len(C), 1), np.float32)], 1).astype(np.float32), FLOAT, "VEC4")
+        if W is not None and np.any(W > 0.001):
+            a["_SWAY"] = self.numbers(np.asarray(W, np.float32), FLOAT, "SCALAR")
+        return {"attributes": a, "indices": self.numbers(np.asarray(T, np.uint32).ravel(), UINT, "SCALAR", ELEMENT), "material": material, "mode": 4}
 
-    def add_image(png: bytes) -> int:
-        images.append({"bufferView": add_view(png), "mimeType": "image/png"})
-        textures.append({"source": len(images) - 1, "sampler": 0})
-        return len(textures) - 1
+    def mesh(self, name: str, primitives: list[dict]) -> int:
+        self.meshes.append({"name": name, "primitives": primitives})
+        return len(self.meshes) - 1
 
+    def node(self, name: str, mesh: int, move=None) -> int:
+        """move: (4, 4), how the mesh is placed; its last column is the shift."""
+        n = {"name": name, "mesh": mesh}
+        if move is not None:
+            n["matrix"] = [round(float(x), 9) + 0.0 for x in (TURNED @ np.asarray(move, float) @ TURNED.T).T.ravel()]             # glTF: column by column
+        self.nodes.append(n)
+        return len(self.nodes) - 1
+
+    def save(self, path) -> int:
+        """The first node is the root, all others hang on it. Returns the file size."""
+        nodes = [dict(n) for n in self.nodes]
+        if len(nodes) > 1:
+            nodes[0]["children"] = list(range(1, len(nodes)))
+        doc = {"asset": self.asset, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": nodes, "meshes": self.meshes, "materials": self.materials,
+               "accessors": self.accessors, "bufferViews": self.views, "buffers": [{"byteLength": self.at}]}
+        if self.images:                                  # linear, with mips
+            doc |= {"images": self.images, "textures": [{"source": i, "sampler": 0} for i in range(len(self.images))],
+                    "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": self.wrap, "wrapT": self.wrap}]}
+        if self.used:
+            doc["extensionsUsed"] = sorted(self.used)
+        js = _pad(json.dumps(doc, separators=(",", ":")).encode(), b" ")
+        total = 28 + len(js) + self.at
+        with open(path, "wb") as f:
+            f.write(struct.pack("<III", GLB_MAGIC, 2, total) + struct.pack("<II", len(js), CHUNK_JSON) + js + struct.pack("<II", self.at, CHUNK_BIN))
+            for b in self.blobs:
+                f.write(b)
+        return total
+
+
+def write_glb(path, name: str, points_m: np.ndarray, normals: np.ndarray, uv: np.ndarray, triangles: np.ndarray, *, base_color_png: bytes | str | None = None,
+              metallic_roughness_png: bytes | str | None = None, occlusion_png: bytes | str | None = None, normal_png: bytes | str | None = None,
+              tangents: np.ndarray | None = None, generator: str = "patina", extras: dict | None = None) -> int:
+    """Write one mesh with one primitive and one material; uv with v up. A picture is PNG bytes, or the name of a file beside this one. ``metallic_roughness_png``
+    follows glTF: G = roughness, B = metallic (linear); with ``occlusion_png`` given as the same image, R = AO (ORM packing). ``normal_png``: +y up, in the
+    MikkTSpace frame, with its ``tangents`` (patina.export.frames). Returns the file size."""
+    g = Glb(CLAMP, generator, {**({"normal_map": NORMAL_MAP_NOTE} if normal_png is None else {}), **(extras or {})})             # atlas UVs stay inside 0..1
     pbr: dict = {}
     mat: dict = {"name": name, "pbrMetallicRoughness": pbr, "doubleSided": False}
+    prim = g.primitive(points_m, normals, np.stack([uv[:, 0], 1.0 - np.asarray(uv[:, 1], np.float64)], 1), triangles, 0, tangents)
     if base_color_png is not None:
-        pbr["baseColorTexture"] = {"index": add_image(base_color_png)}
+        pbr["baseColorTexture"] = g.image(base_color_png)
     if metallic_roughness_png is not None:
-        t = add_image(metallic_roughness_png)
-        pbr["metallicRoughnessTexture"] = {"index": t}
-        pbr["metallicFactor"] = 1.0
-        pbr["roughnessFactor"] = 1.0
-        if occlusion_png is metallic_roughness_png:
-            mat["occlusionTexture"] = {"index": t}
-    if occlusion_png is not None and occlusion_png is not metallic_roughness_png:
-        mat["occlusionTexture"] = {"index": add_image(occlusion_png)}
-
-    doc = {
-        "asset": {"version": "2.0", "generator": generator,
-                  "extras": dict({"normal_map": NORMAL_MAP_NOTE}, **(extras or {}))},
-        "scene": 0, "scenes": [{"nodes": [0]}],
-        "nodes": [{"name": name, "mesh": 0}],
-        "meshes": [{"name": name, "primitives": [{
-            "attributes": {"POSITION": pos, "NORMAL": nrm, "TEXCOORD_0": tex},
-            "indices": ind, "material": 0, "mode": 4}]}],
-        "materials": [mat],
-        "accessors": accessors, "bufferViews": views,
-        "buffers": [{"byteLength": sum(len(b) for b in blobs)}],
-    }
-    if textures:
-        doc["textures"] = textures
-        doc["images"] = images
-        # linear filtering with mips, clamped to the edge (atlas UVs stay inside 0..1)
-        doc["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}]
-    js = _pad(json.dumps(doc, separators=(",", ":")).encode("utf-8"), b" ")
-    binary = b"".join(blobs)
-    total = 12 + 8 + len(js) + 8 + len(binary)
-    data = (struct.pack("<III", GLB_MAGIC, 2, total) + struct.pack("<II", len(js), CHUNK_JSON) + js
-            + struct.pack("<II", len(binary), CHUNK_BIN) + binary)
-    with open(path, "wb") as f:
-        f.write(data)
-    return len(data)
+        pbr |= {"metallicRoughnessTexture": g.image(metallic_roughness_png), "metallicFactor": 1.0, "roughnessFactor": 1.0}
+    if occlusion_png is not None:
+        mat["occlusionTexture"] = dict(pbr["metallicRoughnessTexture"]) if occlusion_png is metallic_roughness_png else g.image(occlusion_png)
+    if normal_png is not None:
+        mat["normalTexture"] = g.image(normal_png)
+    g.materials.append(mat)
+    g.node(name, g.mesh(name, [prim]))
+    return g.save(path)
 
 
 def read_glb(path) -> tuple[dict, bytes]:
@@ -164,4 +172,4 @@ def accessor_array(doc: dict, binary: bytes, i: int) -> np.ndarray:
     return arr.reshape(a["count"], n) if n > 1 else arr
 
 
-__all__ = ["write_glb", "read_glb", "accessor_array", "png_bytes", "to_gltf_frame", "NORMAL_MAP_NOTE"]
+__all__ = ["Glb", "write_glb", "read_glb", "accessor_array", "png_bytes", "to_gltf_frame", "NORMAL_MAP_NOTE"]
