@@ -147,6 +147,37 @@ def nearest(part: Part, at, up=(0, 0, 1), turn: float = 0.0) -> Place:
     return p.turn(turn) if turn else p
 
 
+def seated(part: Part, where: Place, body: Part) -> Part:
+    """part.on(where), with its underside on the skin of the body: each corner at z = 0 goes along the part's own z to the surface below or above it."""
+    from dataclasses import replace
+
+    out = part.put(where.matrix)
+    if not part.nets:
+        return out
+    size, s = float(np.linalg.norm(part.size)), Surface.of(body)
+    near = 1e-6 + 1e-4 * size
+    reach = max(float(np.abs(np.concatenate([n.P[:, :2] for n in part.nets])).max()), 1e-6)         # a skin that falls away faster than 45 degrees is no seat
+    lo, hi = s.A.min(1), s.A.max(1)
+    close = ((lo < where.at + 2 * reach) & (hi > where.at - 2 * reach)).all(1)
+    if not close.any():
+        raise ShapeError("on: there is no surface of the body at that place")
+    few = Surface.__new__(Surface)
+    few.A, few.N = s.A[close], s.N[close]
+    nets = []
+    for a, b in zip(part.nets, out.nets):
+        k = np.flatnonzero(np.abs(a.P[:, 2]) < near)
+        if len(k):
+            Q, back = np.unique(np.round(b.P[k] / 1e-7).astype(np.int64), axis=0, return_inverse=True)
+            ok, X, _, d = few.hit(Q * 1e-7 + reach * where.z, -where.z)
+            if not (ok & (d < 2 * reach + near)).all():
+                raise ShapeError(f"on: a part {2 * reach:.3g} m wide hangs over the edge of the body at {np.round(where.at, 3).tolist()}, or stands on a step; move it, or make it smaller")
+            P = b.P.copy()
+            P[k] = X[back.ravel()]
+            b = replace(b, P=P)
+        nets.append(b)
+    return Part(nets)
+
+
 def along(part: Part, line, n: int | None = None, step: float | None = None, look=None, up=None, inset: float = 0.0) -> list[Place]:
     """Places at even distances along a line on (or near) the surface: rows of rivets, stitches, studs. The y of each place runs along the line, unless ``up`` is given.
     n places, or one about every ``step`` metres; inset: how far the first and the last stand from the line's ends."""

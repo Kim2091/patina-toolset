@@ -51,6 +51,10 @@ is reused at every render size; `layout.density_at(size)` is the nominal texels 
 - **xatlas** is the `xatlas` package 0.0.11 from PyPI (Python bindings by Markus Worchel around
   Jonathan Young's xatlas), MIT licence for both, so it fits the Apache-2.0 main package. Wheels exist up to
   CPython 3.13, the project's pinned Python.
+- **Joined and cut (`patina/mesh/charts.py`).** xatlas leaves rounded forms in hundreds of strips. Neighbours inside a face group
+  are joined, longest common border first, when the joined piece can be laid flat with no length off by more than 20 to 25% and
+  without lying on itself. Hoops around empty room and pieces longer than the picture are cut first, where the cut is shortest.
+  Measured on 12 surfaces of real models: the used share of the picture went from 15 to 58% up to 39 to 71%.
 - **Units.** xatlas ignores triangles under about 1.2e-7 square units. It is given millimetres, so that this is far
   below anything visible (in metres it was 0.12 mm², and small bolts lost their texture). Triangles without any area
   still get no place: `tri_island` 0.

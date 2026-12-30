@@ -74,7 +74,7 @@ def washer(d: float, hole: float, thick: float | None = None) -> Part:
 def nut(d: float, high: float | None = None, turn: float = 11.0) -> Part:
     """A hexagon nut on the end of its thread; d: width over the flats."""
     h = high or 0.8 * d
-    return _hexed(d / 2, h).turn(turn).of("steel") + thread(0.55 * d, 1.25 * h)
+    return _hexed(d / 2, h).turn(turn).of("steel") + thread(0.55 * d, 0.3 * h).move(z=h)
 
 
 def thread(d: float, long: float, pitch: float | None = None) -> Part:
@@ -191,9 +191,13 @@ def slats(outline, step: float, thick: float, wide: float, lean: float = 30.0, t
     S = L.rounded(np.array([(-wide / 2, -thick / 2), (wide / 2, -thick / 2), (wide / 2, thick / 2), (-wide / 2, thick / 2)]), 0.45 * thick)
     S = S @ np.array([[math.sin(a), math.cos(a)], [-math.cos(a), math.sin(a)]])                       # along the slat's section: up the board, out of it
     S[:, 1] -= S[:, 1].min()
-    out = []
+    out, half = [], float(np.ptp(S[:, 0])) / 2
     for i in range(n):
         for x0, x1 in _spans(Q, y0 + i * step):
+            for y in (-half, half):                      # at a round corner the slat's upper or lower edge has less room than its middle
+                for a0, a1 in _spans(Q, y0 + i * step + y):
+                    if a0 < x1 and a1 > x0:
+                        x0, x1 = max(x0, a0), min(x1, a1)
             if x1 - x0 > 2 * thick:
                 out += sweep(S * [-1, 1], [(x0, y0 + i * step, 0), (x1, y0 + i * step, 0)], up=(0, 0, 1)).nets
     return Part(out).turn(turn)
@@ -281,7 +285,7 @@ def switch(long: float = 0.03, up: bool = True) -> Part:
     """A toggle switch: nut, collar and a lever that points up (or down)."""
     r = 0.22 * long
     lever = tube([(0, 0, 0), (0, 0.32 * long * (1 if up else -1), 0.62 * long)], [0.32 * r, 0.55 * r], ends="round")
-    return (_hexed(1.5 * r, 0.4 * r).turn(8) + turned([(0, 0), (1.05 * r, 0), (1.05 * r, 0.8 * r), (0, 0.95 * r)], round=[0, 0, 0.2 * r, 0]) + lever.move(z=0.6 * r)).of("steel")
+    return (_hexed(1.5 * r, 0.4 * r).turn(8) + turned([(0, 0.39 * r), (1.05 * r, 0.39 * r), (1.05 * r, 0.8 * r), (0, 0.95 * r)], round=[0, 0, 0.2 * r, 0]) + lever.move(z=0.6 * r)).of("steel")
 
 
 # ------------------------------------------------------------------ lamps, dials
@@ -293,11 +297,12 @@ def lamp(r: float, deep: float | None = None, lens: str = "lens_clear", ribs: in
     d, n = deep or 0.8 * r, L.steps(r, 360, 20)
     k = 0.12 * r
     rim = turned([(r + 0.8 * k, 0), (r + 0.8 * k, 0.6 * k), (r - 0.2 * k, 1.3 * k), (r - 0.9 * k, 0.8 * k), (r - 0.9 * k, -0.1 * d)], round=0.25 * k, n=n).of(bezel)
+    g = r - 0.92 * k                                     # glass and bowl end where the rim begins
     t = np.linspace(0.12, 1, 9)
-    bowl = turned([(q * (r - 0.8 * k), -d + (d * 0.95) * q**2) for q in t], n=n, inside=True).of("mirror") + turned([(0.12 * (r - 0.8 * k), -d), (0, -d)], n=n).of("dark")
+    bowl = turned([(q * g, -d + (d * 0.95) * q**2) for q in t], n=n, inside=True).of("mirror") + turned([(0.12 * g, -d), (0, -d)], n=n).of("dark")
     h = 0.16 * r if dome is None else dome
     q = np.linspace(1, 0, 7)
-    lens_ = turned([*((x * (r - 0.5 * k), 0.75 * k + h * (1 - x * x)) for x in q), *((x * (r - 0.5 * k), 0.35 * k + h * (1 - x * x)) for x in q[::-1])], n=n).of(lens)
+    lens_ = turned([*((x * g, 0.75 * k + h * (1 - x * x)) for x in q), *((x * g, 0.35 * k + h * (1 - x * x)) for x in q[::-1])], n=n).of(lens)
     out = rim + bowl + lens_
     if ribs:
         w = 2 * (r - k) / ribs
@@ -306,12 +311,15 @@ def lamp(r: float, deep: float | None = None, lens: str = "lens_clear", ribs: in
             x = -r + k + (i + 1) * w
             y = math.sqrt(max((0.93 * (r - k)) ** 2 - x * x, 0))
             if y > w:
-                rows.append(tube([(x, -y, 0.3 * k + h * (1 - (x * x + y * y) / r**2)), (x, 0, 0.3 * k + h * (1 - x * x / r**2)), (x, y, 0.3 * k + h * (1 - (x * x + y * y) / r**2))], 0.1 * w, smooth=True, n=5, ends="open"))
+                low = lambda v, x=x: 0.35 * k - 0.1 * w + h * (1 - (x * x + v * v) / g**2)       # they lie on its back
+                rows.append(tube([(x, v, low(v)) for v in (-y, 0, y)], 0.1 * w, smooth=True, n=5, ends="open"))
         out = out + join_row(rows).of(lens)
     b = 0.13 * r
     if shell:
         out = out + turned([(0, -1.06 * d), (0.3 * r, -1.05 * d), (0.62 * r, -0.86 * d), (0.9 * r, -0.45 * d), (r + 0.6 * k, -0.1 * k), (r + 0.79 * k, 0.03 * k)], round=[0, 0.1 * r, 0.3 * r, 0.3 * r, 0, 0], n=n).of(shell)
-    return out + tube([(0, 0, -d), (0, 0, -0.62 * d)], 0.8 * b).of("steel") + ball(b, 1.25).move(0, 0, -0.62 * d + 0.9 * b).of(bulb)
+    z = -0.62 * d + 0.9 * b                              # the middle of the bulb; its socket is hollowed to hold it
+    socket = turned([(0, -0.99 * d), (0.8 * b, -0.99 * d), (0.8 * b, z - 0.75 * b), (0.4 * b, z - 1.17 * b), (0, z - 1.29 * b)], n=n)
+    return out + socket.of("steel") + ball(b, 1.25).move(0, 0, z).of(bulb)
 
 
 def gauge(r: float, ticks: int = 11, span: float = 270.0, value: float = 0.35, high: float | None = None, face: str = "paint_white", marks: str = "plastic", numbers=()) -> Part:
@@ -436,7 +444,7 @@ def cushion(outline, high: float, piping: float = 0.0, seams=(), step: float | N
         base = Part([Net(P, n.N, n.T, n.UV, n.stuff)]).smooth(75)
     out = base.of("leather")
     if piping:
-        out = out + tube(np.c_[L.grown(O if L.area2(O) > 0 else O[::-1], 0.3 * piping), np.full(len(O), 0.12 * high)], piping, closed=True, n=8).of("leather")
+        out = out + tube(np.c_[L.grown(O if L.area2(O) > 0 else O[::-1], 0.95 * piping), np.full(len(O), 0.12 * high)], piping, closed=True, n=8).of("leather")
     return out
 
 
@@ -450,15 +458,16 @@ def stitches(places: list[Place], long: float, r: float | None = None) -> Part:
 # ------------------------------------------------------------------ words
 
 
-def letters(text: str, high: float, thick: float, weight: float = 0.17, round: float | None = None, space: float = 1.0) -> Part:  # noqa: A002
-    """Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high."""
+def letters(text: str, high: float, thick: float, weight: float = 0.17, round: float | None = None, space: float = 1.0, back: str = "open") -> Part:  # noqa: A002
+    """Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high.
+    back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in."""
     out, x, fine = [], 0.0, L.tolerance()
     if round is None:
         round = min(0.25 * thick, 0.2 * weight * high)  # noqa: A001
         round = round if round > 0.5 * fine else 0.0  # noqa: A001  # print, not casting: nobody sees its edges
     for ring_set, wide in LT.word(text, weight, float(np.round(np.clip(0.25 * fine / high, 0.0035, 0.012), 4))):
         for ring, holes in ring_set:
-            out.append(plate((ring + [x, 0]) * high, thick, round, holes=[(h + [x, 0]) * high for h in holes], back="open"))
+            out.append(plate((ring + [x, 0]) * high, thick, round, holes=[(h + [x, 0]) * high for h in holes], back=back))
         x += wide + 0.2 * space
     p = join_row(out)
     if not p.nets:
@@ -487,8 +496,9 @@ def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int = 4
         top = [(r - (0.05 * s if tread == "blocks" else 0), 0.45 * w)]
     P = [*half, *top]
     P = [*P, *[(a, -b) for a, b in P[::-1]]]
+    P.append(P[0])                                       # closed on its inside too: the ribs and blocks become one skin with it
     n = max(48, L.steps(r))
-    out = turned([(a, -b) for a, b in P], round=[0.02 * s if i in (1, 2) or i in (len(P) - 2, len(P) - 3) else 0 for i in range(len(P))], n=n)
+    out = turned([(a, -b) for a, b in P], round=[0.02 * s if i in (1, 2) or i in (len(P) - 3, len(P) - 4) else 0 for i in range(len(P))], n=n)
     side = Part()
     if tread == "road":                                  # slits over the shoulders
         side = _slit(r, w, s).round(blocks)
@@ -503,7 +513,7 @@ def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int = 4
 
 def _slit(r: float, w: float, s: float):
     """A raised rib on the shoulder between two slits."""
-    p = plate(L.rect(0.17 * w, 0.045 * r, 0.004 * r), 0.022 * s + 0.014 * r, 0.002 * r, back="open")
+    p = plate(L.rect(0.17 * w, 0.045 * r, 0.004 * r), 0.022 * s + 0.014 * r, 0.002 * r)
     a = math.radians(28)
     at = np.array([r - 0.045 * s, 0, 0.82 * w])
     out = np.array([math.cos(a), 0, math.sin(a)])
@@ -536,8 +546,9 @@ def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind
         rings = turned([(0.19 * r, -0.08 * w), (0.205 * r, -0.08 * w), (0.205 * r, 0.08 * w), (0.19 * r, 0.08 * w), (0.19 * r, -0.08 * w)]).of("dark_steel")
         return ring + band + hub + spoke.round(spokes) + rings.move(z=0.75 * w) + rings.move(z=-0.75 * w)
     lip = 0.05 * R
-    barrel = turned([(R + 0.8 * lip, -0.8 * w), (R + 0.7 * lip, -0.9 * w), (R - 0.6 * lip, -0.88 * w), (R - 0.7 * lip, -0.74 * w), (R - 2.0 * lip, -0.5 * w), (R - 2.6 * lip, -0.1 * w), (R - 2.6 * lip, 0.35 * w),
-                     (R - 1.2 * lip, 0.52 * w), (R - 0.7 * lip, 0.76 * w), (R - 0.6 * lip, 0.88 * w), (R + 0.5 * lip, 0.9 * w), (R + 0.6 * lip, 0.82 * w)][::-1], round=0.2 * lip, n=n).of(stuff)
+    barrel = turned([(R + 0.6 * lip, -0.905 * w), (R + 0.5 * lip, -0.96 * w), (R - 0.6 * lip, -0.93 * w), (R - 0.7 * lip, -0.74 * w), (R - 2.0 * lip, -0.5 * w), (R - 2.6 * lip, -0.1 * w), (R - 2.6 * lip, 0.35 * w),
+                     (R - 1.2 * lip, 0.52 * w), (R - 0.7 * lip, 0.76 * w), (R - 0.6 * lip, 0.93 * w), (R + 0.5 * lip, 0.96 * w), (R + 0.6 * lip, 0.905 * w),
+                     (R - 0.02 * lip, 0.8 * w), (R - 0.02 * lip, -0.8 * w), (R + 0.6 * lip, -0.905 * w)][::-1], round=0.2 * lip, n=n).of(stuff)
     hub_z = 0.42 * w
     out = barrel + tyre(r, wide, R, tread)
     bolts = join_row([bolt(0.075 * R + 0.004, turn=13 + 29.0 * i).move(0.19 * R).turn(360 * i / max(nuts, 1)) for i in range(nuts)])
@@ -548,7 +559,7 @@ def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind
         for i in range(m):
             a, c = 2 * np.pi * i / m, 2 * np.pi * (i + (3.2 if i // 2 % 2 else -3.2)) / m
             z = 0.7 * w * (1 if i % 2 else -1)
-            rows.append(tube([(0.09 * R * math.cos(c), 0.09 * R * math.sin(c), z), (0.95 * R * math.cos(a), 0.95 * R * math.sin(a), 0.1 * z)], q, n=5, ends="open"))
+            rows.append(tube([(0.09 * R * math.cos(c), 0.09 * R * math.sin(c), z), (0.95 * R * math.cos(a), 0.95 * R * math.sin(a), 0.1 * z)], q, n=5, ends="flat"))
         return out + hub + join_row(rows).of("steel")
     if kind == "steel":
         a = 2 * np.pi * np.arange(max(spokes, 8)) / max(spokes, 8)
@@ -574,8 +585,8 @@ def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind
         S = L.rounded(np.array([(-b / 2, -0.32 * w), (b / 2, -0.32 * w), (0.43 * b, 0), (0.12 * b, 0.05 * R), (-0.12 * b, 0.05 * R), (-0.43 * b, 0)]), [0, 0, 0.012 * R, 0.01 * R, 0.01 * R, 0.012 * R], n=2)
         rows.append(np.c_[np.full(len(S), q), S[:, 0], z + S[:, 1]])
     spoke = loft(rows).of(stuff)
-    hub = turned([(0, hub_z - 0.35 * w), (0.27 * R, hub_z - 0.35 * w), (0.27 * R, hub_z + 0.02 * w), (0.25 * R, hub_z + 0.055 * R), (0.1 * R, hub_z + 0.06 * R), (0, hub_z + 0.06 * R)], round=0.012 * R).of(stuff)
-    return out + spoke.round(spokes) + hub + bolts.move(z=hub_z + 0.05 * R) + cap.move(z=hub_z + 0.06 * R)
+    hub = turned([(0, hub_z - 0.35 * w), (0.27 * R, hub_z - 0.35 * w), (0.27 * R, hub_z + 0.02 * w), (0.25 * R, hub_z + 0.08 * R), (0, hub_z + 0.08 * R)], round=0.012 * R).of(stuff)
+    return out + spoke.round(spokes) + hub + (bolts + cap).move(z=hub_z + 0.08 * R)
 
 
 __all__ = ["bolt", "button", "cells", "clamp", "cushion", "dark_room", "fan", "fins", "flange", "frame", "gauge", "gear", "grille", "handle", "hinge", "knob", "lamp", "letters", "nut", "rivet",

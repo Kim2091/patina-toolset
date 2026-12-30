@@ -14,6 +14,7 @@ import numpy as np
 
 from patina.shape import lines as L
 from patina.shape import raster
+from patina.shape.cross import closed, crossings, pieces_of, pierced, sunk
 from patina.shape.ground import _closest
 from patina.shape.net import Part, area_of, dot, unit, welded
 from patina.shape.raster import covered, seen, SIDES
@@ -23,7 +24,7 @@ LOOKS = [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-0.5, 0.35,
 
 @dataclass
 class Finding:
-    kind: str                                            # behind, below, twice, turned, heavy, loose, gap
+    kind: str                                            # behind, below, twice, turned, heavy, loose, gap, through
     what: str
     hint: str
     at: list = field(default_factory=list)               # places, the worst first
@@ -110,7 +111,7 @@ def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: flo
             continue
         at = _most(X, size)
         what = f"{names[i]} and {names[j]} have" if i != j else f"{names[i]} has two"
-        out.append(Finding("twice", f"{what} faces in the same place near {_where(at)}; they flicker", "move one a millimetre, sink it in, or leave the hidden face away", [at]))
+        out.append(Finding("twice", f"{what} faces in the same place near {_where(at)}; they flicker", "set one on the other so that they only touch, make them one skin with fuse(), or leave the hidden face away", [at]))
     for name, n in [(name, n) for name, p in parts for n in p.nets]:
         a = area_of(n.P, n.T)
         if len(a) and not np.isfinite(a).all():
@@ -182,11 +183,11 @@ def gaps(parts: list[tuple[str, Part]], meant=()) -> list[Finding]:
     return out
 
 
-def everything(parts: list[tuple[str, Part]], single=(), clear=(), meant=(), whole: bool = True, keep: bool = True) -> list[Finding]:
+def everything(parts: list[tuple[str, Part]], single=(), clear=(), meant=(), whole: bool = True, keep: bool = True, into=()) -> list[Finding]:
     """All checks. Kept on disk for a shape that is the same as before. whole: all parts are there; else gaps say nothing. keep=False: work it out anew."""
     if keep:
-        return [Finding(*x) for x in _remembered(_everything, parts, sorted(single), sorted(clear), sorted(meant), whole)]
-    return [Finding(*x) for x in _everything(parts, single, clear, meant, whole)]
+        return [Finding(*x) for x in _remembered(_everything, parts, sorted(single), sorted(clear), sorted(meant), whole, sorted(into))]
+    return [Finding(*x) for x in _everything(parts, single, clear, meant, whole, into)]
 
 
 def _remembered(fn, *args) -> list[tuple[str, ...]]:
@@ -195,9 +196,10 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
     from patina.shape import kept as K
 
     from patina.mesh import report
+    from patina.shape import cross as crossed
 
     h = hashlib.sha256(K._sources() + fn.__name__.encode() + repr(L.tolerance()).encode())
-    for f in (__file__, raster.__file__, report.__file__):
+    for f in (__file__, raster.__file__, report.__file__, crossed.__file__):
         h.update(Path(f).read_bytes())
     if not K._fed(h, args, {}):
         return fn(*args)
@@ -218,8 +220,8 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
     return out
 
 
-def _everything(parts, single, clear, meant, whole) -> list[tuple[str, str, str]]:
-    found = findings(parts, single) + loose(parts, clear)
+def _everything(parts, single, clear, meant, whole, into=()) -> list[tuple[str, str, str]]:
+    found = findings(parts, single) + loose(parts, clear) + through(parts, into)
     if whole:
         found += gaps(parts, meant)
     if clear:                                            # glass hides nothing: once more without it
@@ -229,20 +231,46 @@ def _everything(parts, single, clear, meant, whole) -> list[tuple[str, str, str]
     return [(f.kind, f.what, f.hint) for f in found]
 
 
+# ------------------------------------------------------------------ pieces that run into each other
+
+def through(parts: list[tuple[str, Part]], meant=(), most: int = 6) -> list[Finding]:
+    """Pieces that are pushed into each other instead of being one skin or lying on each other. meant: names of parts that go into others where nobody sees it."""
+    P, _, T, own = _all(parts)
+    names = [n for n, _ in parts]
+    lab = np.unique(pieces_of(P, T) * len(parts) + own, return_inverse=True)[1].ravel()         # two parts may share corners
+    if lab.max() == 0:
+        return []
+    of = np.zeros(int(lab.max()) + 1, int)
+    of[lab] = own
+    X = P[T]
+    hits = crossings(X, lab)
+    ours = np.array([any(n == o or (o not in names and n.startswith(o + "_")) for o in meant) for n in names])
+    hits = hits[~ours[of[hits[:, :2].astype(int)]].any(1)]
+    far, deep = max(3e-4, 2 * L.tolerance()), []                                     # what is laid on a curve goes in by about one detail()
+    whole, area = closed(P, T, lab), np.bincount(lab, area_of(P, T))
+    for a, b in np.unique(hits[:, :2].astype(int), axis=0):
+        if not whole[b] and area[b] < area[a]:             # letters without a back: how deep something is in them says nothing, how deep they are in it does
+            continue
+        some = hits[(hits[:, 0] == a) & (hits[:, 1] == b)]
+        if sunk(some, X[lab == b], far):
+            deep.append(some)
+    if not deep:
+        return []
+    hits = np.concatenate(deep)
+    pair = np.sort(of[hits[:, :2].astype(int)], axis=1)
+    out = []
+    for i, j in np.unique(pair, axis=0):
+        X = hits[(pair == [i, j]).all(1), 2:5]
+        what = f"{names[i]} and {names[j]} are" if i != j else f"{names[i]}: pieces of it are"
+        out.append((len(X), Finding("through", f"{what} pushed into each other near {_where(X[len(X) // 2])}",
+                                    "cast, moulded or welded on: one skin with fuse(body, ring, round=0.001), words with letters(..., back=\"flat\"); an open sheet first gets thick(body, 0.002) or a lid. Bolted on: set it on the surface. A pin or a cable: a real hole, or m.goes_into(NAME) where a collar hides the place")))
+    out = [f for _, f in sorted(out, key=lambda x: -x[0])]
+    if len(out) > most:
+        out = [*out[:most], Finding("through", f"and {len(out) - most} more pairs of parts that are pushed into each other", out[0].hint)]
+    return out
+
+
 # ------------------------------------------------------------------ pieces in the air
-
-
-def _pierced(p, q, A) -> np.ndarray:
-    """Which lines from p to q go through their triangle."""
-    e, f, d = A[:, 1] - A[:, 0], A[:, 2] - A[:, 0], q - p
-    h = np.cross(d, f)
-    det = dot(e, h)
-    ok = np.abs(det) > 1e-18
-    k = 1 / np.where(ok, det, 1.0)
-    s = p - A[:, 0]
-    g = np.cross(s, e)
-    u, v, t = dot(s, h) * k, dot(d, g) * k, dot(f, g) * k
-    return ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)
 
 
 def _beside(p, q, a, b) -> np.ndarray:
@@ -276,7 +304,7 @@ def _touch(A: np.ndarray, B: np.ndarray, near: float) -> int:
                 for u, v in ((x, y), (y, x)):
                     for k in range(3):
                         hit = np.linalg.norm(_closest(u[:, k], v)[0] - u[:, k], axis=1) < near
-                        hit |= _pierced(u[:, k], u[:, (k + 1) % 3], v)
+                        hit |= pierced(u[:, k], u[:, (k + 1) % 3], v)
                         if hit.any():
                             return int(who[hit.argmax()])
                 for k in range(9):
@@ -360,7 +388,7 @@ def loose(parts: list[tuple[str, Part]], clear=(), near: float | None = None, re
     for name, l in sorted(out.items(), key=lambda x: -max(y[0] for y in x[1])):  # noqa: E741
         d, x, other = max(l, key=lambda y: y[0])
         f.append(Finding("loose", f"{name}: {'a piece hangs' if len(l) == 1 else f'{len(l)} pieces hang'} in the air near {_where(x)}, {_long(d)} from the nearest part, {other}",
-                         "sink it a little into what it is fixed to, or set it there with land(), nearest() or a place on the ground", [x]))
+                         "set it on what it is fixed to with land(), nearest() or a place on the ground, or make both one skin with fuse()", [x]))
     return f
 
 
@@ -400,4 +428,4 @@ def open_borders(part: Part) -> float:
     return float(np.linalg.norm(X[a[lone]] - X[b[lone]], axis=1).sum())
 
 
-__all__ = ["Finding", "everything", "findings", "gaps", "loose", "open_borders"]
+__all__ = ["Finding", "everything", "findings", "gaps", "loose", "open_borders", "through"]

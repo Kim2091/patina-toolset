@@ -136,3 +136,151 @@ def test_what_does_not_work_is_said_plainly():
         with pytest.raises(ShapeError, match=words):
             f()
     assert open_borders(thick(sheet(Cage().rows([np.c_[curve([(0, 0), (.1, 0)], n=5), np.full(5, z)] for z in (0, .05, .1)])), .002)) < 1e-6
+
+
+# ------------------------------------------------------------------ pieces pushed into each other
+
+
+def _ringed():
+    return turned([(0, 0), (.04, 0), (.04, .1), (0, .1)], round=.004), turned([(.036, .045), (.043, .045), (.043, .055), (.036, .055), (.036, .045)], round=.001)
+
+
+def _said(*parts):
+    from patina.shape.check import through
+
+    return [f.what for f in through([(f"p{i}", p) for i, p in enumerate(parts)])]
+
+
+def test_parts_that_are_pushed_into_each_other_are_named_and_those_that_touch_are_not():
+    from patina.shape import letters
+
+    body, band = _ringed()
+    assert len(_said(body, band)) == 1 and "p0 and p1 are pushed into each other" in _said(body, band)[0]
+    assert "pieces of it" in _said(body + band)[0]
+    assert _said(fuse(body, band, round=.0008)) == []
+    slab = box(.12, .08, .02, .003)
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    for back in ("open", "flat"):
+        word = letters("MK 7", .012, .002, back=back)
+        assert _said(slab, word.move(z=top)) == [], back                                 # it stands on the surface
+        assert len(_said(slab, word.move(z=top - .0005))) == 1, back
+
+
+def test_a_word_becomes_one_skin_with_its_plate():
+    from patina.shape import letters
+
+    slab = box(.12, .08, .02, .003).of("steel_dark")
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    word = letters("MK 7", .012, .002, back="flat").of("brass").move(z=top - .0005)
+    p = fuse(slab, word, round=.0003)
+    sound(p)
+    assert not open_borders(p) and {n.stuff for n in p.nets} == {"steel_dark", "brass"} and _said(p) == []
+    with pytest.raises(ShapeError, match="not closed"):
+        fuse(slab, letters("MK 7", .012, .002).move(z=top - .0005))
+
+
+def test_the_closed_pieces_of_one_part_are_joined_at_the_end_by_themselves():
+    from patina.shape import Model
+
+    body, band = _ringed()
+    bare = plate(circle(.02), .002, back="open").move(z=.2)                             # an open piece in the same part
+    glass = ball(.01).of("clear").move(x=.04, z=.02)
+    m = Model()
+    m.stuff("clear", colour="#ddeeee", clear=.8)
+    m.add("body", body.of("chrome") + band.of("brass") + bare.of("chrome") + glass)
+    m.add("as_made", body.of("chrome") + band.of("brass"))
+    m.keep("as_made")
+    m.tidy()
+    got, kept = m.parts[0].part, m.parts[1].part
+    solid = type(got)([n for n in got.nets if n.stuff != "clear"])
+    assert _said(solid) == [] and len(_said(kept)) == 1 and kept.triangles == body.triangles + band.triangles
+    assert {n.stuff for n in got.nets} == {"chrome", "brass", "clear"}
+    whole = volume(fuse(body, band)) + volume(bare)
+    assert abs(volume(solid) - whole) < 2e-3 * abs(whole)                                # nothing lost, nothing twice
+
+
+def test_what_lies_on_a_curve_is_not_named_but_what_is_sunk_in_is():
+    from patina.shape import bolt, chain, frame, ground, letters
+
+    pipe = tube([(0, 0, 0), (0, 0, .2)], .05)
+    front = ground(pipe, look=(0, -1, 0))
+    assert _said(pipe, letters("MK 2", .012, .002).over(front)) == [] == _said(pipe, frame(circle(.02), .004, .003).over(front))
+    slab = box(.1, .1, .02, .002)
+    top = max(n.P[:, 2].max() for n in slab.nets)
+    disc = turned([(0, 0), (.01, 0), (.01, .004), (0, .004)])
+    assert _said(slab, disc.move(z=top)) == [] == _said(slab, disc.move(z=top - .0002)) and len(_said(slab, disc.move(z=top - .001))) == 1
+    assert len(_said(slab, tube([(0, 0, -.1), (0, 0, .2)], .005))) == 1                       # right through, with no corner inside
+    assert len(_said(slab, bolt(.01).move(z=top - .002))) == 1
+    assert _said(chain([(0, 0, 0), (.1, 0, 0)], .02, .002)) == []                              # links hang in each other without cutting
+
+
+def test_goes_into_names_what_ends_inside_on_purpose():
+    from patina.shape import Model
+    from patina.shape.check import everything
+
+    m = Model()
+    m.add("slab", box(.1, .1, .02, .002), "steel")
+    m.add("cable", tube([(0, 0, .01), (0, 0, .2)], .005), "rubber")
+    said = lambda: [k for k, *_ in ((f.kind,) for f in everything([(x.name, x.part) for x in m.parts], keep=False, into=m.into))]
+    assert "through" in said()
+    m.goes_into("cable")
+    assert "through" not in said()
+    with pytest.raises(ShapeError, match="no part is called"):
+        m.goes_into("wire")
+
+
+def test_slats_stay_inside_round_corners_and_a_lamp_glass_inside_its_rim():
+    from patina.shape import lamp, rect, slats
+
+    hole = rect(.24, .075, .012)
+    wall = plate(rect(.4, .2), .02, holes=[hole])
+    p = slats(hole, .013, .0015, .015, lean=40)
+    assert _said(wall, p.move(z=.002)) == [] and p.size[0] > .2395
+    assert _said(lamp(.088, ribs=9)) == []
+
+
+def test_a_bolt_on_a_pipe_sits_on_its_skin():
+    """Neither in the air at its sides nor pushed in: every corner of the underside lies on the pipe."""
+    from patina.shape import bolt, land
+    from patina.shape.ground import Surface
+
+    pipe = tube([(0, 0, 0), (0, 0, 0.2)], 0.02)
+    at = [land(pipe, (0, -1, z), (0, 1, 0)) for z in (0.05, 0.1)]
+    flat, own = bolt(0.012, turn=0), bolt(0.012, turn=0).on(at, pipe)
+    low = np.concatenate([a.P[np.abs(b.P[:, 2]) < 1e-9] for a, b in zip(own.nets, flat.nets * 2)])
+    assert len(low) >= 24 and Surface.of(pipe).near(low)[2].max() < 1e-6
+    assert Surface.of(pipe).near(flat.on(at[0]).nets[0].P)[2].max() > 5e-4                       # what it would have been
+    assert _said(pipe, own) == [] and own.triangles == 2 * flat.triangles
+    with pytest.raises(ShapeError, match="edge of the body"):
+        bolt(0.012).on(land(pipe, (0, -1, 0.198), (0, 1, 0)), pipe)
+
+
+def test_real_measures_are_compared():
+    from types import SimpleNamespace
+
+    from patina.shape import Model
+    from patina.shape.cli import about_sizes
+
+    m, a = Model(), SimpleNamespace(file="x.py")
+    m.add("lid", box(0.2, 0.1, 0.02))
+    m.add("lid_knob", box(0.02, 0.02, 0.02).move(z=0.02))
+    m.measures({"whole": (0.2, 0.1, None), "lid": (0.2, 0.1, 0.05)}, source="data sheet")
+    said = about_sizes(m, a)
+    assert [d.code for d in said] == ["W448"] and "high 0.04 m instead of 0.05 (-20%), by data sheet" in said[0].message
+    m.measures({"lid": (None, None, 0.041), "leg": (1, None, None)})
+    assert ['"leg"' in d.message for d in about_sizes(m, a)] == [True]
+    with pytest.raises(ShapeError, match="three numbers"):
+        m.measures({"whole": (1, 2)})
+
+
+def test_no_ready_made_detail_has_pieces_pushed_into_each_other():
+    from patina.shape import chain, cushion, fan, gear, handle, hinge, knob, nut, rect, switch, valve_wheel, wheel
+    from patina.shape.check import through
+    from patina.shape.fuse import one_skin
+
+    o = rect(0.2, 0.1, 0.02)
+    kit = {"nut": nut(0.01), "switch": switch(), "cushion": cushion(o, 0.04, piping=0.004), "handle": handle(0.12, 0.04, 0.006), "knob": knob(0.02, 0.02, ribs=12, pointer=True, skirt=0.004),
+           "hinge": hinge(0.08, 0.005, leaf=0.02), "fan": fan(0.1), "gear": gear(20, 0.04, 0.01, bore=0.008), "valve_wheel": valve_wheel(0.06), "chain": chain([(0, 0, 0), (0, 0, 0.06)], 0.03, 0.005),
+           "wheel": wheel(0.3, 0.2), "blocks": wheel(0.3, 0.12, rim=0.24, spokes=7, tread="blocks"), "wire": wheel(0.3, 0.05, kind="wire")}
+    bad = {n: [f.what for f in through([(n, one_skin(p, []))])] for n, p in kit.items()}
+    assert not {n: b for n, b in bad.items() if b}

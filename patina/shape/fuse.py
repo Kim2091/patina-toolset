@@ -641,4 +641,49 @@ def carve(part, *tools, round: float | None = None) -> Part:  # noqa: A002
     return _joined(_checked("carve", (part, *tools), round), round, False)
 
 
-__all__ = ["carve", "fuse"]
+# ------------------------------------------------------------------ one skin for each part
+
+
+@kept
+def one_skin(part: Part, apart: list) -> Part:
+    """A finished part whose closed pieces run into each other, with those joined: no hidden faces, no two skins that cross. Open pieces, pieces that only touch and stuffs in apart (glass) stay as they are."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    from patina.shape.cross import closed, crossings, pieces_of
+
+    nets = [n for n in part.nets if len(n.T)]
+    if not nets:
+        return part
+    first = np.cumsum([0] + [len(n.P) for n in nets])
+    P, T = np.concatenate([n.P for n in nets]), np.concatenate([n.T + o for n, o in zip(nets, first)])
+    own = np.repeat(np.arange(len(nets)), [len(n.T) for n in nets])
+    lab = pieces_of(P, T)
+    k = int(lab.max()) + 1
+    if k == 1:
+        return part
+    X = P[T] - P.mean(0)
+    good = closed(P, T, lab) & (np.bincount(lab, dot(X[:, 0], cross(X[:, 1], X[:, 2])), k) > 0)              # not the inner skin of something hollow either
+    good[lab[np.isin(own, [j for j, n in enumerate(nets) if n.stuff in apart])]] = False
+    of = good[lab]
+    hits = crossings(P[T[of]], lab[of])[:, :2].astype(int)
+    if not len(hits):
+        return part
+    group = connected_components(coo_matrix((np.ones(len(hits), bool), (hits[:, 0], hits[:, 1])), shape=(k, k)), directed=False)[1]
+    group = np.where(np.isin(group, group[hits[:, 0]]), group, -1)[lab]
+
+    def some(which) -> Part:
+        return Part([n.only(which[own == j]) for j, n in enumerate(nets) if which[own == j].any()])
+
+    out = some(group < 0)
+    for g in np.unique(group[group >= 0]):
+        p = some(group == g)
+        try:
+            names = Names()
+            out = out + _as_part(_body(p, names, "part"), names)
+        except ShapeError:                               # not to be joined: as it was, and patina check names it
+            out = out + p
+    return out
+
+
+__all__ = ["carve", "fuse", "one_skin"]

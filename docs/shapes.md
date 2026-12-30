@@ -3,12 +3,14 @@
 
 Detailed meshes, written as a Python file with a `build()`. **How to go about it is on the page `patina guide shape`** ([guide_shape.md](../patina/guide_shape.md)); this is the reference.
 On the command line: `patina shape` (one line each), `patina shape NAME` (one in full). Lengths are metres, angles degrees, z is up, the front looks to -y.
-Examples: [toaster.py](../examples/shapes/toaster.py), [fuel_pump.py](../examples/shapes/fuel_pump.py).
+Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 
 ## Worn stuffs
 
 `m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff. Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
-is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, or something `under` it), `bare` (metal), `solid` (everything else).
+is like there, together with all other parts. A recipe then decides what that place looks like. Three come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `bare` (metal), `solid` (everything else).
+Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
+on the shape itself, so every size of the picture shows the same damage.
 `patina shape painted --new FILE.pat` writes one to change; `m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)` uses it. It is written like an `.asset` recipe ([asset-ops.md](asset-ops.md)): `fbm3d`, `worley3d`, `scratches3d`
 and `triplanar` run over the shape without seams, and `thing` knows:
 
@@ -28,6 +30,10 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
 | `thing.thickness(0.02)` | metres of material behind the surface, at most so many |
 | `thing.runs(0.1)`, `thing.run_start(0.1)` | 1 right below a ledge, a bolt, a seam or a top edge, fading to 0 that many metres further down; where that run comes from |
+| `thing.film_front` | what has become of a brittle film of paint on this shape, with the recipe's own `rust`, `chip` and `s`: **metres** that the rust has crept below it from edges, joints and points; below 0 it is still sound |
+| `thing.film_crack`, `thing.film_open` | metres to the nearest crack in it; how far that crack gapes, 0 to 1 |
+| `thing.film_bare`, `thing.film_primer` | 1 where the film has come off the metal; 1 where only its top coat has |
+| `thing.film_lift`, `thing.film_rim` | metres that a loose piece curls up; metres to where the film is gone |
 | `thing.position_normalized`, `thing.world_normal`, `thing.id` | 0 to 1 over the box round the whole; another word for `normal_ws`; a number for each part |
 
 **Ready wear**, one line each, with real sizes in metres:
@@ -54,7 +60,7 @@ A map can also be frayed directly: `wear_mask(thing.convexity(0.004), noise=fbm3
 `1 - thing.edge_concave.smoothstep(0, 0.001)`. The measurement is a general one, [mesh-bake.md](mesh-bake.md#edge-distance-of-any-mesh-patinameshedge_linespy).
 
 The lines `base under worn dirt dust rust chip big s` at its top (those that are there) are filled in with what `stuff()` was told (`chip`: a typical chip, `big`: the size of the thing, both metres). A value named `coat` says where the clear coat still is.
-Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, W323 says so: split the stuff, one for each component. An export makes it at most `--size` large. Large ones are made in windows of 1024 pixels, so they need time, not memory; a close-up only makes the windows that show.
+Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, the stuff gets several by itself, up to six (`hull`, `hull_2`, ..), divided between loose pieces and never across a surface; W323 says when that is still not enough. **There is nothing to lay out by hand:** one material is one stuff, however large; do not split it to make it sharper. An export makes it at most `--size` large. Large ones are made in windows of 1024 pixels, so they need time, not memory; a close-up only makes the windows that show.
 
 **The maps say where, noise only breaks up the outline.** Chips belong where `edge_convex`, `edges` and `corners` are, dirt where `hollows` are and `ao` is dark, dust where `sky` is open, runs where `drips` are. Multiply such a map by noise; noise that is added puts wear where it has no cause. In the middle of an open face only a scratch or a pinhole starts rust.
 
@@ -81,7 +87,7 @@ The parts of one stuff become one mesh, which is what games want. **Which triang
 `mesh` counts the meshes of `asset.usda` from 0; the triangles are in the file's own order. The glTF file has the same materials in the same order. A part of two stuffs has a line for each.
 
 **Pieces that repeat** (bolts, wheels, letters on both sides) are stored once in the glTF file and placed by nodes, `bolt`, `bolt_2`, ..., when their shape, texture and tint agree.
-A node has to save at least 96 triangles, all of them together 500. The fuel pump of `examples/shapes` holds 79,452 instead of 89,042 triangles, the van 125,558 instead of 155,701.
+A node has to save at least 96 triangles, all of them together 500.
 Not for worn stuffs: there every copy has its own place on the picture. Copies are found best when they are made in one part (`m.add("bolt", [bolt(.01).move(x=x) for x in ...])`).
 `export.json` lists them under `settings.glb_repeats`, and each line of `parts` says under `glb` which triangles are left in the first node.
 `asset.usda` always holds every triangle: Remix does read USD point instancers, but it gives each one a ray tracing structure of its own, which it avoids for small meshes on purpose.
@@ -102,7 +108,7 @@ Collects the parts. Triangles, checks, pictures and files are made from it by ``
 
 ### `Model.stuff(name, colour=None, rough=0.5, metal=0.0, coat=0.0, clear=0.0, glow=0.0, picture=None, size=1.0, two_sided=False, worn=None, dirt=None, dust=None, rust=None, under=None, skin=None, pixel=None, seed=0)`
 
-Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint with a coat has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places.
+Adds a material to this model; one of the ready materials with the same name is replaced. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish); clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain colour; size: metres that one picture covers, one number or (across, down). two_sided: a single sheet that is seen from both sides. worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself. skin: a recipe of your own that knows the shape (`patina shape painted --new my.pat` writes one to start from; its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture covers; seed: the same wear in other places.
 
 ### `Model.wear(worn=0.4, dirt=None, dust=None, rust=0.0, seed=0, pixel=None)`
 
@@ -112,13 +118,21 @@ Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.
 
 Says that one may look through the narrow gaps at these parts (vents, slats, a loose lid), so that `patina check` does not name them (W446). A name also stands for all that begin with it: `lamp` for `lamp_rim`. After the parts were added.
 
+### `Model.goes_into(*names)`
+
+Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447). Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added.
+
+### `Model.measures(sizes, source='')`
+
+The real measures in metres (wide, deep, high), written down before the first line is drawn: m.measures({"whole": (0.54, 0.42, 1.75), "nozzle": (None, None, 0.21)}, source="data sheet"). None: not known. `patina check` says what was built differently (W448): the whole by more than 5 %, a part by more than 10 %. source: where they come from.
+
 ### `Model.keep(*names)`
 
 Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, nearly everywhere by less than half of detail(). A name also stands for all that begin with it: `door` for `door_handle`. After the parts were added.
 
 ### `Model.tidy()`
 
-Every part gets the triangles that it needs; load() does it at the end.
+Closed pieces of one part that run into each other become one skin, and every part gets the triangles that it needs; load() does it at the end.
 
 ### `Model.wants(name)`
 
@@ -488,9 +502,9 @@ A turning knob. ribs: how many grips it has round it (0: smooth). pointer: with 
 
 A round lamp with its inside: rim, mirror bowl, bulb and a ribbed glass over it. It reaches ``deep`` metres below the surface: cut an opening of radius r first. lens: "lens_clear", "lens_amber", "lens_red" or your own; bulb: "lit" or "glass"; ribs: on the back of the glass. shell: a stuff for a closed housing behind it, for a lamp that stands free.
 
-### `letters(text, high, thick, weight=0.17, round=None, space=1.0)`
+### `letters(text, high, thick, weight=0.17, round=None, space=1.0, back='open')`
 
-Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high.
+Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high. back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in.
 
 ### `nut(d, high=None, turn=11.0)`
 
@@ -578,9 +592,9 @@ The mirror image alone; ``at``: where the mirror stands.
 
 This and its mirror image.
 
-### `Part.on(where)`
+### `Part.on(where, onto=None)`
 
-Set onto a place, or one copy onto each place of a list: its own z points out of the surface.
+Set onto a place, or one copy onto each place of a list: its own z points out of the surface. onto: the body it stands on; on a curve its flat underside (all that lies at z = 0) is then drawn down, or up, to the skin, so that it neither hangs over nor sinks in: bolt(0.01).on(places, body).
 
 ### `Part.row(n, step)`
 

@@ -12,18 +12,19 @@ patina check thing.py                 # what pictures hide: holes, faces that ar
 patina mesh thing.py                  # triangles, place and building time of every part, and how good the net is: thin triangles, hidden surface, repeats
 patina export thing.py -o out/thing   # glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres; --lods 3: lighter files for far away
 ```
-Worked example, read it next to this page: `examples/shapes/toaster.py` (a smooth body, sixty lines). A larger one: `examples/shapes/fuel_pump.py` (a machine, 48 parts); freer forms: `examples/shapes/ray_gun.py`; a vehicle: `examples/shapes/van.py` (the body from outlines at sixteen heights, both sides from one drawing).
+Worked example, read it next to this page: `examples/shapes/ray_gun.py` (a smooth cast body with everything set on it, ninety lines).
 
 ## What makes it good
 
-1. **Know the thing before you draw.** Whole and close up: what is it made of, how is it put together, how large is it in metres? Write the list of parts. Look at an old low-poly
-   original as at a sketch: a painted grille means a real grille with holes, eight sides mean a round pipe, a dark patch means an opening. **Build what the sketch means.**
-2. **Large to small.** Proportions and outline first, in grey, from all sides. Then the lines and openings in the body. Then the things on it, largest first. Then screws, letters, cables. Then materials.
-3. **Sheets are smooth, things are crisp.** A body panel is one smooth skin from few sketch points; do not add points to force it. Lamps, handles, bolts, pipes are built on their own and set on.
-4. **No large face without a line.** Real things have seams, folds, ribs, welts, trims, vents, plates, screws. An empty face as large as a hand looks like a toy.
-5. **Every edge is round**, if only by half a millimetre: that is what catches the light. Blades and lips end blunt, not as a knife.
-6. **Openings are real**: cut out, with an inside. Gaps between panels are real gaps, **with something behind them**: a frame, a lip, a dark inside; else one sees daylight through the thing. Nothing is painted on.
-7. **Everything is fixed to something**: feet, brackets, screws, cable glands. Set parts a millimetre or two into the surface, never exactly on it.
+1. **Know the thing before you draw.** Write its real measures at the top, from a data sheet or a photo beside something of known size: `m.measures({"whole": (0.54, 0.42, 1.75)}, source="data sheet")`; `patina check` compares. Then the list of parts, and for each: what
+   is it made of, how is it made, what holds it? An old low-poly original is a sketch: a painted grille means a real grille with holes, a dark patch an opening. **Build what the sketch means.**
+2. **Large to small.** Outline and proportions first, in grey blocks, from all sides. The blocks are measures, not parts: each is drawn again the way it is made before the detail begins. Then lines and openings, then the things on it, largest first, then screws, letters,
+   cables. Then materials.
+3. **How is it made?** Sheet: 1 to 2 mm thick, smooth, folds and flanges. Moulded: even walls that lean 1 to 2 degrees, a parting line. Cast: thick, soft corners, flat milled pads under the bolts. Turned: round, with crisp steps.
+4. **Every edge is round, and not every edge alike:** machined 0.2 to 0.5 mm, a fold in sheet one to two sheet thicknesses, moulded 1 to 3 mm, cast 2 to 6 mm. `turned`, `fuse` and `carve` round nothing unless you say `round=`. Blades and lips end blunt.
+5. **Detail sits where something happens:** hinges, locks, joints, controls, fillers. Calm faces between them, but none as large as a hand without a trace of how it was made: a seam, a fold, a welt. Nothing is quite symmetrical.
+6. **Openings are real**: cut out, with an inside. Gaps between panels are real gaps **with something behind them**: a frame, a lip, a dark inside. Nothing is painted on.
+7. **Everything is fixed to something.** Cast, moulded or welded on: `fuse` it, with a `round`. Bolted on: it sits flat on the skin, `bolt(0.01).on(places, body)`. A pin or a pipe goes into a real hole. A hole and its bolt take place and size from the same variable.
 8. **Look, do not believe.** After every change open the picture, whole and close up. Say what is wrong before you say what is good, fix the worst thing, look again.
 
 ## The file
@@ -55,7 +56,7 @@ out of a body and softens its rim. All of them must be closed; a sheet first get
 cast = fuse(box(0.2, 0.2, 0.05, 0.004), tube([(0, 0, 0.02), (0, 0, 0.14)], 0.04), round=0.008)
 cast = carve(cast, tube([(0, 0, -0.1), (0, 0, 0.2)], 0.025), round=0.001)
 ```
-`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). Fuse what is cast, welded or moulded in one piece; what is bolted on stays a part of its own.
+`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). **Never push one part into another and leave it so** (W447). A cutter runs at least 1 mm past the surface. A `sheet` is open below: `thick(body, 0.002)` or a `cap` first, then `fuse`. Where a collar hides that a cable or a pipe ends inside: `m.goes_into("cable")`.
 
 `remesh(part, size=0.004)` draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
 edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open
@@ -89,7 +90,7 @@ body   = press(body, front.line(rect(0.2, 0.1, 0.02), closed=True), step(-0.004,
 body, piece = punch(body, front, door)                                # an opening, and what was in it
 m.add("room", dark_room(front, door, deep=0.05))                      # its closed inside. Every opening gets one, or an inside of your own
 m.add("vent", (grille(door, 0.008, 0.002, 0.002) + frame(door, 0.004, 0.003)).over(front), "steel")       # built flat, laid onto the curve
-m.add("screws", [bolt(0.006, "cross", turn=70 * i).on(front.place(x, 0.04)) for i, x in enumerate((-0.09, 0.09))])
+m.add("screws", [bolt(0.006, "cross", turn=70 * i).on(front.place(x, 0.04), body) for i, x in enumerate((-0.09, 0.09))])
 ```
 | For | Tool |
 |---|---|
@@ -101,7 +102,7 @@ m.add("screws", [bolt(0.006, "cross", turn=70 * i).on(front.place(x, 0.04)) for 
 | two parts from one | `cut(part, around(part, (0, 0, 0.9)))`: along a line that lies on the surface, for two colours or a lid. Not along a line that runs over a pressed step: cut first, then `low.of("red") + up.of("cream")` is one part again and lines may be pressed across both. A piece cut out of it later keeps its paint; `pane.of({"cream": "glass_dark"})` turns it into glass |
 | a whole piece bent onto a curve | `part.over(ground)`; round a pipe or bottle `part.wrapped(radius)` |
 | one thing at one place | `part.on(ground.place(x, y))`, `part.on(land(body, at=(0.3, -2, 0.8), towards=(0, 1, 0)))`: where a ray meets the body. **Never guess a height on a curved body** |
-| rows of rivets, stitches, studs | `rivet(0.004).on(along(body, line, step=0.03))` |
+| rows of rivets, stitches, studs | `rivet(0.004).on(along(body, line, step=0.03), body)`: with the body named, each underside follows its curve |
 | a trim, a seal along a border | `tube(rims(body)[0].points, 0.002, closed=True)`, `sweep(section, line)` |
 | bends, bulges, tapers of your own | `move(part, lambda P: new_places)` |
 
@@ -150,13 +151,14 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 | pink, black or missing faces | inside out | `flip=True` in `rows`, or `part.flip()`; an open `turned` looks to the right of the way its profile is drawn |
 | one looks into a hollow body | an opening without an inside (W440) | `dark_room`, `thick`, a back wall |
 | daylight between two parts | nothing lies behind the gap (W446) | a strip or frame behind it, or let one part reach under the other; a vent is meant to be open: `m.see_through("vent")` |
-| shimmering spots | two faces in the same place (W441) | move one by a millimetre, or sink it in |
+| shimmering spots | two faces in the same place (W441) | let them only touch, or `fuse` them |
+| a ring, a word or a pipe looks stuck into the body | it was only pushed in (W447) | `fuse(body, ring, round=0.001)`, `fuse(body, letters("MK 2", 0.012, 0.002, back="flat"), round=0.0003)`; engraved: `carve` |
 | stripes with waves | sketch places off the calm curve, or too many | fewer places, from `ring` or a formula; `loose=0.001` lets the sheet pass them more freely. Small teeth in the stripes on a polished show piece: `sheet(.., turn=8)` |
 | a frame or plate is crumpled at its border | it was laid over the foot of a step or a rib | a little smaller: keep 4 mm away from the step |
 | a flat wall bulges | the sheet runs on round over it | `face(..., flat=True)`, or an `edge` round it |
 | an edge disappears | `sharp` is larger than its angle, or the light has nothing to catch | `cage.edge(points, round=0.002)` |
 | it looks like a toy | everything has the same size, edges too round, no lines | rounding 0.5 to 3 mm, seams, three sizes of detail: large, hand, finger |
-| it looks like a model kit | things float or lie on the skin | feet, brackets, screws; sink them in |
+| a bolt or a plate hangs over on a curve | its underside is flat | `.on(place, body)`; a larger one gets a flat pad: `fuse(body, box(..).on(place), round=0.002)` |
 | corners along curves | too coarse | smaller `detail()`; `n=` of one `circle` or `turned` |
 | too many triangles | `patina mesh` says where (W443) | larger `detail()`, `lighter(part)`, fewer copies; hidden sides away: `back="open"` |
 | "does not divide the part" | the line ends inside, or crosses a steep step | close it, run it from border to border, or `punch` |
@@ -171,5 +173,7 @@ about many thin triangles (W421) and about surface that never shows (W422).
 
 Everything is NumPy: outlines are `(n, 2)`, lines `(n, 3)`, a `Part` holds `Net`s with places `P`, directions `N`, triangles `T`. `Soup()` collects loose triangles and grids and `.part()` makes a clean part of them.
 Helper files beside yours can be imported. An error names the line of your file.
+
+What it does by itself: UVs. Cutting, laying out, sharpness and the number of pictures are not your work: one material is one stuff, and a worn one gets as many pictures as it needs. Make a second stuff only when it is another material.
 
 What it does not do: no single texture for the whole thing (each stuff has its own, repeating or, when worn, unwrapped), no bones, no hair or leaves. `patina gui` and the MCP server do not run Python files; use the commands.

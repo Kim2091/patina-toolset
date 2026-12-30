@@ -9,7 +9,8 @@ Rules
   groups before xatlas sees them: two triangles are in one group only when they share an edge by
   vertex index (split vertices already differ across a sharp edge), have the same part and the same
   material, and the shared edge is not on the sharp-edge list. Each group is added to xatlas as its
-  own mesh, so no chart can cross a group boundary. xatlas may cut a group into more charts.
+  own mesh, so no chart can cross a group boundary. xatlas may cut a group into more charts; ``patina.mesh.charts``
+  then joins those that lie flat together and cuts hoops and what is longer than the picture.
 - **Split normals and ids survive.** The pack only adds vertices at UV seams. ``xref`` maps every new
   vertex to the frozen vertex it came from; ``position`` and ``normal`` are re-indexed through it.
   Triangle count and order do not change, so ``tri_part`` and ``tri_material`` stay aligned.
@@ -53,6 +54,8 @@ MIN_RESOLUTION, MAX_RESOLUTION = 64, 8192
 XATLAS_UNITS = 1000.0          # xatlas gets millimetres: it ignores triangles under about 1.2e-7 square units, 0.12 mm2 in metres
 MOST_SHARED = 0.002           # W324 when more of the used picture belongs to two places of the surface
 LEAST_FILLED = 0.35            # W322 when the islands cover less of the picture
+JOIN = True                    # neighbouring charts are joined where the surface runs on
+LONGEST = 0.9                  # of the side of the picture: no chart is longer
 SEARCH_STEPS = 14              # bisection steps for the auto density (about 0.01% of the range)
 
 # Every option, written out, so a change in the binding's defaults cannot change our output.
@@ -96,7 +99,7 @@ class AtlasSettings:
         """The settings part of a cache key (internals 7.2)."""
         return {"uv": "xatlas", "xatlas": xatlas_version(), "resolution": self.resolution,
                 "texel_density": self.texel_density, "padding": self.padding, "units_per_metre": XATLAS_UNITS,
-                "chart_options": CHART_OPTIONS, "pack_options": PACK_OPTIONS}
+                "chart_options": CHART_OPTIONS, "pack_options": PACK_OPTIONS, "joined": JOIN and [1, LONGEST]}
 
 
 @dataclass
@@ -301,8 +304,30 @@ def compute_charts(mesh: FrozenMesh) -> _Charts:
             verts = np.unique(tri1[sel])
             uv[verts, 0] = -uv[verts, 0]
             flipped += 1
-    return _Charts(xref=xref.astype(np.uint32), uv=uv.astype(np.float32), triangles=tri1.astype(np.uint32),
-                   chart=chart_id.astype(np.uint32), groups=n_groups, flipped=flipped)
+    ch = _Charts(xref=xref.astype(np.uint32), uv=uv.astype(np.float32), triangles=tri1.astype(np.uint32),
+                 chart=chart_id.astype(np.uint32), groups=n_groups, flipped=flipped)
+    return _joined(mesh, ch, groups) if JOIN else ch
+
+
+def _joined(mesh: FrozenMesh, ch: _Charts, groups: np.ndarray) -> _Charts:
+    """The charts cut to the length of the picture, then neighbours joined where the surface runs on (patina.mesh.charts)."""
+    from patina.mesh import charts as C
+
+    T, piece, uv = mesh.triangles.astype(np.int64), ch.chart.astype(np.int64), ch.uv.astype(np.float64)[ch.triangles]
+    longest = LONGEST * math.sqrt(float(np.abs(_signed_area(ch.uv, ch.triangles)).sum()) / 0.6)
+    if not longest > 0:
+        return ch
+    own, S = np.unique(T.ravel() * (int(groups.max()) + 1) + np.repeat(groups, 3), return_inverse=True)                     # corners of each face group for itself: nothing is joined across its border
+    S = S.reshape(-1, 3)
+    piece, uv = C.join(mesh.position[own // (int(groups.max()) + 1)], S, C.shorten(S, piece, uv, longest), uv, longest)
+    ids, first, inv = np.unique(piece, return_index=True, return_inverse=True)
+    rank = np.zeros(len(ids), np.int64)
+    real = np.flatnonzero(ids > 0)
+    rank[real[np.argsort(first[real])]] = np.arange(1, len(real) + 1)
+    piece = rank[inv.ravel()]
+    key, first, tri = np.unique(T.ravel() * (len(ids) + 1) + np.repeat(piece, 3), return_index=True, return_inverse=True)   # one corner for each vertex of the mesh and piece
+    return _Charts(xref=(key // (len(ids) + 1)).astype(np.uint32), uv=uv.reshape(-1, 2)[first].astype(np.float32), triangles=tri.reshape(-1, 3).astype(np.uint32),
+                   chart=piece.astype(np.uint32), groups=ch.groups, flipped=ch.flipped)
 
 
 def _signed_area(uv, tri):

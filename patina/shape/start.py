@@ -19,11 +19,11 @@ def build():
     m.add("housing", body, "paint")
     m.add("window_room", dark_room(front, window, deep=0.04))
     m.add("window_glass", plate(grown(window, 0.002), 0.003).over(front).move(y=0.004), "glass")
-    m.add("bulb", ball(0.022).move(0, 0, 0.15), "lit")
+    m.add("bulb", ball(0.014).move(0, -0.009, 0.15), "lit")
 
     # what holds it: four screws on the front, a cable out of the bottom
     m.add("screws", [bolt(0.007, "cross", turn=40 * x + 300 * y).on(front.place(x, y)) for x in (-0.054, 0.054) for y in (-0.094, 0.094)])
-    m.add("cable", tube(curve([(0, 0, 0.005), (0, 0, -0.05), (0.02, 0.02, -0.12)]), 0.004), "rubber")
+    m.add("cable", tube(curve([(0, 0, 0), (0, 0, -0.05), (0.02, 0.02, -0.12)]), 0.004), "rubber")
     return m
 '''
 

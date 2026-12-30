@@ -79,14 +79,12 @@ The agent uses the same page. Click a spot to see what it is made of and to writ
 
 ## Detailed meshes
 
-![A petrol pump, a toaster and a toy ray gun, made with Patina](docs/shapes.png)
+![A toy ray gun, made with Patina](docs/shapes.png)
 
 A shape is a short Python file: smooth bodies from a few sketch points, lines and openings worked into them, and ready-made details set on top. After every change `patina sheet` shows it whole
 and close up. One line, `m.wear(0.5, rust=0.2)`, makes it old: paint chips where this very shape gets knocked, dirt sits in its hollows and runs down below them, dust lies on top.
 
-![The petrol pump new, and with one line for its wear](docs/shapes-worn.png)
-
-The pump, the toaster, the ray gun and a whole delivery van are in [examples/shapes](examples/shapes). Ask your agent:
+The ray gun is [examples/shapes/ray_gun.py](examples/shapes/ray_gun.py), ninety lines. Ask your agent:
 
 > Read `patina guide shape`. Remake `models/old_generator.glb` as a detailed mesh, keep its proportions and colours, and compare it with the original.
 

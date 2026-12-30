@@ -27,7 +27,7 @@ import numpy as np
 
 from patina.core.diagnostics import Diagnostic, format_text
 from patina.mesh import maps as MM
-from patina.shape.net import ShapeError, unit
+from patina.shape.net import ShapeError, unit, welded
 
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
@@ -38,6 +38,7 @@ WINDOW, EDGE = 1024, 32                                    # a picture is made i
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
 NOTHING = -1000.0                                        # in a relief: here is no surface
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
+PICTURES, NEAR = 6, 1.4                                  # so many at most for one stuff, enough that a pixel is at most about so many times larger than asked for
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
 GRID, PAD = 1024, 2                                      # the pieces are laid out on this many squares, with so many between them
 
@@ -147,14 +148,16 @@ class Skin:
     maps: dict = field(default_factory=dict, repr=False)
     seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions): only for looking at it, never for an export
     relief: np.ndarray | None = field(default=None, repr=False)  # millimetres above the lowest place of the texture made last, NOTHING beside the shape; the pictures throw shadows with it
+    names: list[str] = field(default_factory=list)       # all parts of the stuff, also those on another of its pictures: a part keeps its number
     WINDOW = WINDOW
 
     @cached_property
     def shape_key(self) -> str:
-        h = hashlib.sha256(json.dumps([self.pixels, self.edge, self.parts]).encode() + Path(__file__).read_bytes())
+        h = hashlib.sha256(json.dumps([self.pixels, self.edge, self.parts, self.names]).encode() + Path(__file__).read_bytes())
         for f in ("bake.py", "bake.wgsl"):
             h.update(Path(__file__).with_name(f).read_bytes())
-        h.update((Path(__file__).parents[1] / "mesh" / "uv.py").read_bytes())                        # the unwrap is kept too
+        for f in ("uv.py", "charts.py"):                 # the unwrap is kept too
+            h.update((Path(__file__).parents[1] / "mesh" / f).read_bytes())
         for a in (self.P, self.N, self.T, *(x for w in self.whole for x in w), *self.shaded):
             h.update(np.ascontiguousarray(a).tobytes())
         return h.hexdigest()[:32]
@@ -202,7 +205,7 @@ class Skin:
 
         T = len(self.T)
         part = np.zeros(T, np.uint32)
-        names = list(dict.fromkeys(n for n, _, _ in self.parts))
+        names = self.names or list(dict.fromkeys(n for n, _, _ in self.parts))
         for n, a, b in self.parts:
             part[a:b] = names.index(n)
         none = {"sharp_segments": np.zeros((0, 6), np.float32), "sharp_convex": np.zeros(0, np.uint32), "sharp_part": np.zeros(0, np.uint32), "sharp_normals": np.zeros((0, 6), np.float32)}
@@ -328,7 +331,7 @@ class Skin:
     @cached_property
     def ir(self) -> dict:
         try:
-            return compile_skin(self.text, str(self.file), list(dict.fromkeys(n for n, _, _ in self.parts)))
+            return compile_skin(self.text, str(self.file), self.names or list(dict.fromkeys(n for n, _, _ in self.parts)))
         except SkinError as e:
             raise SkinError(e.diagnostics, f"stuff {self.name}: ") from None
 
@@ -345,7 +348,7 @@ class Skin:
         if real > COARSE * self.pixel:
             out.append(_warn("W323", f"stuff {self.name}: a pixel covers {real * 1000:.2g} mm at {self.pixels} px, {self.pixel * 1000:.2g} mm were asked for; finer grain and scratches do not show"
                              + (f" ({1000 / self.layout.density_at(size):.2g} mm at the {size} px written now)" if size < self.pixels else ""),
-                             "split it into several stuffs, each gets a picture of its own; or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
+                             "it has got as many pictures as one stuff can have, or it is one large piece: make it of several parts, or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
         twice, who = UV.shared(self.layout.mesh)
         if twice > UV.MOST_SHARED:
             of = sorted({self.layout.mesh.parts[int(k)] for k in np.asarray(self.layout.mesh.tri_part)[np.isin(self.layout.mesh.tri_island, who)]})
@@ -449,6 +452,35 @@ def windows(size: int, on: np.ndarray) -> list[tuple[int, int]]:
     step = WINDOW - 2 * EDGE
     starts = sorted({min(i * step, size - WINDOW) for i in range(math.ceil((size - 2 * EDGE) / step))})
     return [(y, x) for y in starts for x in starts if on[y:y + WINDOW, x:x + WINDOW].any()]
+
+
+def pictures(P, T, pixel: float) -> list[np.ndarray]:
+    """The triangles for each picture of a stuff: one, or as many as it takes to get near the pixel size that was asked for, at most PICTURES. Loose pieces that lie near
+    each other go together, and none is ever divided, so no border between two pictures runs over a surface."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    a = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2
+    n = min(PICTURES, math.ceil(float(a.sum()) / (0.5 * (LARGEST * NEAR * pixel) ** 2)))
+    if n < 2:
+        return [np.arange(len(T))]
+    w = welded(P)[T]
+    k = int(w.max()) + 1
+    piece = connected_components(coo_matrix((np.ones(2 * len(w)), (np.concatenate([w[:, 0], w[:, 1]]), np.concatenate([w[:, 1], w[:, 2]]))), (k, k)), directed=False)[1][w[:, 0]]
+    _, piece = np.unique(piece, return_inverse=True)
+    size = np.maximum(np.bincount(piece, a), 1e-20)
+    middle = np.stack([np.bincount(piece, a * P[T].mean(1)[:, i]) for i in range(3)], 1) / size[:, None]
+    lots = [np.arange(len(size))]
+    while len(lots) < n:
+        i = max((j for j in range(len(lots)) if len(lots[j]) > 1), key=lambda j: size[lots[j]].sum(), default=None)
+        if i is None:                                    # each is one single piece
+            break
+        lot = lots[i]
+        lot = lot[np.argsort(middle[lot, np.ptp(middle[lot], axis=0).argmax()], kind="stable")]
+        sums = np.cumsum(size[lot])
+        cut = int(np.abs(sums[:-1] - sums[-1] / 2).argmin()) + 1
+        lots[i:i + 1] = [lot[:cut], lot[cut:]]
+    return [np.flatnonzero(np.isin(piece, lot)) for lot in lots]
 
 
 def _unwrap(mesh, grid: int):

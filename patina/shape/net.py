@@ -302,8 +302,13 @@ class Part:
         """This and its mirror image."""
         return self + self.mirror(axis, at)
 
-    def on(self, where: Place | list[Place]) -> Part:
-        """Set onto a place, or one copy onto each place of a list: its own z points out of the surface."""
+    def on(self, where: Place | list[Place], onto: Part | None = None) -> Part:
+        """Set onto a place, or one copy onto each place of a list: its own z points out of the surface. onto: the body it stands on; on a curve its flat underside (all that lies
+        at z = 0) is then drawn down, or up, to the skin, so that it neither hangs over nor sinks in: bolt(0.01).on(places, body)."""
+        if onto is not None:
+            from patina.shape.ground import seated
+
+            return Part([n for w in ([where] if isinstance(where, Place) else where) for n in seated(self, w, onto).nets])
         if isinstance(where, Place):
             return self.put(where.matrix)
         return Part([n for w in where for n in self.put(w.matrix).nets])

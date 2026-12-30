@@ -288,7 +288,7 @@ The UV islands of an atlas, or of a worn stuff of a shape, cover less than 35% o
 
 ## W323 a pixel is larger than asked for
 
-A pixel of a worn stuff's picture covers at least 1.8 times the length that `pixel=` asked for, because its surface is too large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. Split it into several stuffs, one for each component: each gets a picture of its own.
+A pixel of a worn stuff's picture covers at least 1.8 times the length that `pixel=` asked for, because its surface is too large for one picture of 4096 pixels. Grain and scratches finer than two pixels do not show. A stuff gets up to six pictures by itself, but a single piece is never divided. So this is either one very large piece (make it of several parts, as the real thing is) or a very large thing (ask for a larger pixel=, or give far apart components stuffs of their own).
 
 ## W324 two places share one spot of the picture
 
@@ -492,7 +492,7 @@ Looking at the shape from 25 directions, one sees faces from behind: through an 
 
 ## W441 two faces in the same place
 
-Two faces that look the same way lie on top of each other (nearer than a 50000th of the shape's size). Which one is seen changes from picture to picture: they flicker. Move one a millimetre out, or sink it in.
+Two faces that look the same way lie on top of each other (nearer than a 50000th of the shape's size). Which one is seen changes from picture to picture: they flicker. Set one on the other so that they only touch, or make them one skin with `fuse`.
 
 ## W442 faces and their shading disagree
 
@@ -508,11 +508,19 @@ These parts have no underside, or one sees into them from below. Right for a thi
 
 ## W445 a piece hangs in the air
 
-This piece touches nothing: there is a gap between it and everything else, and it does not stand on the ground. The message says how wide the gap is at its narrowest. Sink the piece a little into what it is fixed to, or set it there by a ray (`land`, `nearest`, a place on a `ground`) instead of a guessed height. Pieces that only stand on the ground side by side are not named.
+This piece touches nothing: there is a gap between it and everything else, and it does not stand on the ground. The message says how wide the gap is at its narrowest. Set the piece on what it is fixed to by a ray (`land`, `nearest`, a place on a `ground`) instead of a guessed height, or make both one skin with `fuse`. Pieces that only stand on the ground side by side are not named.
 
 ## W446 one sees through a slit between two parts
 
 From the front, the side or above, a narrow slit between two parts (under 3 mm wide, and at least five times as long) shows what is behind the whole thing. Real panels have something behind their gaps: a frame, a lip, a dark inside. Put a part behind it, or let one part reach under the other. Slits that are meant, as in a vent: `m.see_through("NAME")`. Not found: slits that run out into the open at an end, that show only from an angle, or that are narrower than about a 1600th of a large thing. Not looked for with `--only`.
+
+## W447 two parts are pushed into each other
+
+The faces of one piece go through the faces of another, deeper than two details() or 0.3 mm: a ring, a word or a pipe that was only moved into a body. Hidden faces stay inside, the joint has no rounding to catch the light, its line is jagged, and in glass the light goes wrong. What is cast, moulded or welded in one piece is made one closed skin: `fuse(body, ring, round=0.001)`, words with `fuse(body, letters(..., back="flat"))`, or cut in with `carve`; an open sheet first gets its thickness, `thick(body, 0.002)`, or a lid. What is bolted on stays a part of its own and lies on the surface (`land`, `ground`). A pin or a cable gets a real hole, or `m.goes_into("cable")` where a collar hides the place.
+
+## W448 built in other measures than the real ones
+
+`m.measures()` holds the real size of the thing and its parts; the whole is off by more than 5 %, or a part by more than 10 %. Wrong proportions are the first thing an eye finds, and no detail hides them. Correct the form, unless the measure itself was wrong.
 
 ## W510 VRAM guard fell back to lavapipe
 

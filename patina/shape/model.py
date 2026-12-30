@@ -21,7 +21,7 @@ from patina.model import build as B
 from patina.shape import lines as L
 from patina.shape.net import Net, Part, ShapeError, boxed
 from patina.shape.read import BROUGHT
-from patina.shape.skin import Skin, Wear
+from patina.shape.skin import Skin, Wear, pictures
 from patina.shape.stuff import READY, skin_text, stuff
 
 stuff_doc = " ".join(stuff.__doc__.split())
@@ -53,7 +53,9 @@ class Model:
     asked: list[str] = field(default_factory=list)       # every name that was added, also when only some are built
     seconds: float = 0.0
     open: list[str] = field(default_factory=list)        # see_through(): parts whose gaps are meant
+    into: list[str] = field(default_factory=list)        # goes_into(): parts that end inside others on purpose
     whole_: list[str] = field(default_factory=list)      # keep(): parts whose triangles stay as they were made
+    sizes: dict = field(default_factory=dict)            # measures(): {part: ((wide, deep, high), where that comes from)}
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
@@ -77,6 +79,22 @@ class Model:
                 raise ShapeError(f'see_through("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
         self.open += names
 
+    def goes_into(self, *names: str) -> None:
+        """Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447).
+        Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added."""
+        for n in names:
+            if not any(x == n or x.startswith(n + "_") for x in self.asked):
+                raise ShapeError(f'goes_into("{n}"): no part is called that; parts so far: ' + ", ".join(self.asked))
+        self.into += names
+
+    def measures(self, sizes: dict, source: str = "") -> None:
+        """The real measures in metres (wide, deep, high), written down before the first line is drawn: m.measures({"whole": (0.54, 0.42, 1.75), "nozzle": (None, None, 0.21)}, source="data sheet").
+        None: not known. `patina check` says what was built differently (W448): the whole by more than 5 %, a part by more than 10 %. source: where they come from."""
+        for n, v in sizes.items():
+            if len(v) != 3 or not any(v) or any(x is not None and not x > 0 for x in v):
+                raise ShapeError(f'measures: "{n}" is {v!r}; three numbers in metres (wide, deep, high), None for what is not known')
+        self.sizes.update({n: (tuple(v), source) for n, v in sizes.items()})
+
     def keep(self, *names: str) -> None:
         """Says that the triangles of these parts stay exactly as they were made; without names: of all. Every other part is made lighter at the end, nearly everywhere by less than half of detail(). A name
         also stands for all that begin with it: `door` for `door_handle`. After the parts were added."""
@@ -86,14 +104,18 @@ class Model:
         self.whole_ += names or [""]
 
     def tidy(self) -> None:
-        """Every part gets the triangles that it needs; load() does it at the end."""
+        """Closed pieces of one part that run into each other become one skin, and every part gets the triangles that it needs; load() does it at the end."""
         from patina.mesh import lean
+        from patina.shape.fuse import one_skin
         from patina.shape.tidy import tidied
 
         go = lean.ready() and "" not in self.whole_
         for x in self.parts:
             x.made = x.made or x.part.triangles
-            if go and not any(x.name == n or x.name.startswith(n + "_") for n in self.whole_):
+            if any(n == "" or x.name == n or x.name.startswith(n + "_") for n in self.whole_):
+                continue
+            x.part = one_skin(x.part, sorted({n.stuff for n in x.part.nets if self.look(n.stuff or "grey").clear}))
+            if go:
                 x.part = tidied(x.part, x.detail)
 
     stuff.__doc__ = "Adds a material to this model; one of the ready materials with the same name is replaced. " + stuff_doc.split(". ", 1)[1]
@@ -190,12 +212,18 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
             N, T = cat(lambda n: n.N), np.concatenate([n.T + o for (_, n), o in zip(l, first)])
             edge = float(np.clip(0.011 * big, 0.002, 0.014))
             text, file = skin_text(k, look, edge * 0.8, big)
-            skin = Skin(s, text, file, P, N, T, named, whole, shaded, edge, k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)))
-            skin.ir                                      # says what is wrong with the recipe
+            pixel, names = k.wear.pixel or float(np.clip(0.0003 * big, 0.0001, 0.001)), list(dict.fromkeys(n for n, _, _ in named))
+            Skin(s, text, file, P, N, T, named, whole, shaded, edge, pixel).ir                  # says what is wrong with the recipe
             if skins:
-                lay = skin.layout
-                uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
-                out.append(B.Mesh(s, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[lay.corner], np.zeros(len(uv), np.float32), k.file, named, k, skin))
+                for i, t in enumerate(pictures(P, T, pixel)):
+                    own = s if not i else next(x for x in (f"{s}_{i + 1}" + "_" * j for j in range(99)) if x not in groups)
+                    at = np.searchsorted(t, [x for _, a, b in named for x in (a, b)]).reshape(-1, 2)
+                    has = [(n, int(a), int(b)) for (n, _, _), (a, b) in zip(named, at) if b > a]
+                    v, F = np.unique(T[t], return_inverse=True)
+                    skin = Skin(own, text, file, P[v], N[v], F.reshape(-1, 3), has, whole, shaded, edge, pixel, names=names)
+                    lay = skin.layout
+                    uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
+                    out.append(B.Mesh(own, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[v][lay.corner], np.zeros(len(uv), np.float32), k.file, has, k, skin))
                 continue
         out.append(B.Mesh(s, {}, P, cat(lambda n: n.N), cat(lambda n: n.UV) / np.asarray(k.size, np.float32), np.concatenate([n.T + o for (_, n), o in zip(l, first)]).astype(np.uint32),
                           C, np.zeros(len(P), np.float32), k.file, named, k))
