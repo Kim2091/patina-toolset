@@ -21,7 +21,7 @@ Worked example, read it next to this page: `examples/shapes/ray_gun.py` (a smoot
 2. **Large to small.** Outline and proportions first, in grey blocks, from all sides. The blocks are measures, not parts: each is drawn again the way it is made before the detail begins. Then lines and openings, then the things on it, largest first, then screws, letters,
    cables. Then materials.
 3. **How is it made?** Sheet: 1 to 2 mm thick, smooth, folds and flanges. Moulded: even walls that lean 1 to 2 degrees, a parting line. Cast: thick, soft corners, flat milled pads under the bolts. Turned: round, with crisp steps.
-4. **Every edge is round, and not every edge alike:** machined 0.2 to 0.5 mm, a fold in sheet one to two sheet thicknesses, moulded 1 to 3 mm, cast 2 to 6 mm. `turned`, `fuse` and `carve` round nothing unless you say `round=`. Blades and lips end blunt.
+4. **Every edge is round, and not every edge alike:** machined 0.2 to 0.5 mm, a fold in sheet one to two sheet thicknesses, moulded 1 to 3 mm, cast 2 to 6 mm. `box`, `plate` and `turned` break their edges a little by themselves, `fuse` and `carve` only with `round=`. Blades and lips end blunt.
 5. **Detail sits where something happens:** hinges, locks, joints, controls, fillers. Calm faces between them, but none as large as a hand without a trace of how it was made: a seam, a fold, a welt. Nothing is quite symmetrical.
 6. **Openings are real**: cut out, with an inside. Gaps between panels are real gaps **with something behind them**: a frame, a lip, a dark inside. Nothing is painted on.
 7. **Everything is fixed to something.** Cast, moulded or welded on: `fuse` it, with a `round`. Bolted on: it sits flat on the skin, `bolt(0.01).on(places, body)`. A pin or a pipe goes into a real hole. A hole and its bolt take place and size from the same variable.
@@ -142,7 +142,7 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 
 ## Looking
 
-`--mode clay` grey: the form alone, and **pink where one sees the back of a face**. `--mode stripes`: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
+`--mode clay` grey: the form alone, and **pink where one sees the back of a face**. `--cut x=0.1` opens it there: walls without thickness, buried parts and two parts in the same place (red) show at once. `--mode stripes`: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
 `--mode wire`: the triangles. `--mode all`: all four. `--view 40,20` or `--view "front;left"` (sides: front back left right top below corner far_corner), `--focus lamp` or `--focus x0,y0,z0,x1,y1,z1` for close-ups,
 `--only lamp,lamp_glass` for a part alone, `--quick` while trying, `--width 2400 --each` for large pictures, each also in its own file.
 

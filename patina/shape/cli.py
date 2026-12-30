@@ -333,6 +333,8 @@ def sheet(m, a, focus=None):
     from patina.shape.net import join
     from patina.shape.stuff import stuff
 
+    if getattr(a, "cut", None):
+        return _cut(m, a, focus)
     mode = a.mode or "material"
     if mode not in MODES:
         raise ShapeFailed(Diagnostic("E213", f"a shape has no sheet in mode {mode!r}", "modes: " + "; ".join(f"{k}: {v}" for k, v in MODES.items()), a.file))
@@ -373,6 +375,26 @@ def sheet(m, a, focus=None):
             pics.append((x.title + (f", {high * 100:.3g} cm high" if x.at is not None else ""), p, None))
     del join
     return _laid(pics, text, w, h, 2 if len(pics) > 1 else 1), pics, text
+
+
+def _cut(m, a, focus):
+    """The sheet of a model that is cut open."""
+    from patina.model.view import FRAMES, pictures_of
+    from patina.shape import section as cut
+    from patina.shape.model import as_model
+    from patina.shape.net import ShapeError
+
+    parts = [(x.name, x.part) for x in m.parts]
+    try:
+        axis, at = cut.asked(a.cut, np.min([p.lo for _, p in parts], 0), np.max([p.hi for _, p in parts], 0))
+        parts, both = cut.cut_open(parts, axis, at)
+    except ShapeError as e:
+        raise ShapeFailed(Diagnostic("E205", str(e), None, a.file)) from None
+    M, w = as_model(parts, cut.look), min(a.width or 1536, 1600)
+    s = shots(m, M, getattr(a, "view", None) or "{:g},{:g}".format(*cut.VIEWS["xyz"[axis]]), focus, "material")
+    pics = [(f"cut at {'xyz'[axis]} = {at:.4g} m", p, None) for p in pictures_of(M, s, w, w * 3 // 4, frames=10 if getattr(a, "quick", False) else FRAMES)]
+    text = [Path(a.file).name, cut.SAYS, *([f"in the same place here: {', '.join(both[:8])}" + (f" and {len(both) - 8} more" if len(both) > 8 else "")] if both else [])]
+    return _laid(pics, text, w, w * 3 // 4, 2 if len(pics) > 1 else 1), pics, text
 
 
 def _laid(pics, text, w: int, h: int, cols: int):

@@ -98,15 +98,32 @@ def box(w: float, d: float, h: float, round=None, corner: float | None = None, b
     return plate(L.rect(w, d, max(r, corner or 0)), h, r, back=back)
 
 
-def turned(profile, round=0.0, n: int | None = None, span: float = 360.0, inside: bool = False, squash: float = 1.0) -> Part:  # noqa: A002
+def _broken(Q: np.ndarray, ring: bool, outward: bool) -> np.ndarray:
+    """A radius for each corner of a profile that sticks out by more than 40 degrees: what a lathe or a file leaves. Inner corners and points on the axis stay as they are."""
+    P = Q[:-1] if ring else Q
+    a, b = P - np.roll(P, 1, 0), np.roll(P, -1, 0) - P
+    la, lb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1)
+    if ring or (Q[0, 0] < 1e-9 and Q[-1, 0] < 1e-9):     # solid: drawn either way round
+        outward = L.area2(P) > 0
+    turn = np.degrees(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1))) * (1 if outward else -1)
+    r = np.where((turn > 40) & (P[:, 0] > 1e-9), np.minimum(0.15 * np.minimum(la, lb), 0.001), 0.0)
+    if not ring:
+        r[[0, -1]] = 0
+    r[r < 0.2 * L.tolerance()] = 0                       # too small to be drawn
+    return np.r_[r, r[:1]] if ring else r
+
+
+def turned(profile, round=None, n: int | None = None, span: float = 360.0, inside: bool = False, squash: float = 1.0) -> Part:  # noqa: A002
     """A profile [(radius, height), ...] turned round the z axis: knobs, pots, wheels, lamps, bottles. round: radius of the profile's corners, one or one for each
-    point. It is solid when the profile starts and ends on the axis or closes in itself. An open one is a skin that looks to the right of the way it is drawn: drawn
+    point; without it corners that stick out get a small one (at most 1 mm), 0 leaves them sharp. It is solid when the profile starts and ends on the axis or closes in itself. An open one is a skin that looks to the right of the way it is drawn: drawn
     upwards it looks outwards, drawn towards the axis it looks up, drawn downwards it looks at the axis; inside=True turns it round.
     n: number of sides (else as many as the largest radius needs). span: degrees, less than 360 for a part of the round. squash: how deep (y) it is for its width."""
     Q = np.asarray(profile, float)
     if Q.ndim != 2 or Q.shape[1] != 2 or len(Q) < 2 or Q[:, 0].min() < -1e-9:
         raise ShapeError("turned: the profile is a list of (radius, height); no radius may be negative")
     ring = len(Q) > 3 and np.allclose(Q[0], Q[-1])
+    if round is None:
+        round = _broken(Q, ring, not inside)  # noqa: A001
     if np.any(np.asarray(round) > 0):
         if ring:
             r = np.broadcast_to(np.asarray(round, float), (len(Q),))[:-1]

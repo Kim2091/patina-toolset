@@ -297,12 +297,12 @@ def lamp(r: float, deep: float | None = None, lens: str = "lens_clear", ribs: in
     d, n = deep or 0.8 * r, L.steps(r, 360, 20)
     k = 0.12 * r
     rim = turned([(r + 0.8 * k, 0), (r + 0.8 * k, 0.6 * k), (r - 0.2 * k, 1.3 * k), (r - 0.9 * k, 0.8 * k), (r - 0.9 * k, -0.1 * d)], round=0.25 * k, n=n).of(bezel)
-    g = r - 0.92 * k                                     # glass and bowl end where the rim begins
+    g = r - 0.92 * k                                     # where the rim begins; the bowl has a flange that runs on below it, else one looks past it
     t = np.linspace(0.12, 1, 9)
-    bowl = turned([(q * g, -d + (d * 0.95) * q**2) for q in t], n=n, inside=True).of("mirror") + turned([(0.12 * g, -d), (0, -d)], n=n).of("dark")
+    bowl = turned([*((q * g, -d + (d * 0.88) * q**2) for q in t), (r - 0.5 * k, -0.12 * d)], n=n, inside=True).of("mirror") + turned([(0.12 * g, -d), (0, -d)], n=n).of("dark")
     h = 0.16 * r if dome is None else dome
     q = np.linspace(1, 0, 7)
-    lens_ = turned([*((x * g, 0.75 * k + h * (1 - x * x)) for x in q), *((x * g, 0.35 * k + h * (1 - x * x)) for x in q[::-1])], n=n).of(lens)
+    lens_ = turned([*((x * g, 0.75 * k + h * (1 - x * x)) for x in q), *((x * g, 0.35 * k + h * (1 - x * x)) for x in q[::-1]), (g, 0.75 * k)], round=0, n=n).of(lens)
     out = rim + bowl + lens_
     if ribs:
         w = 2 * (r - k) / ribs

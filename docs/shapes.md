@@ -250,9 +250,9 @@ A flat piece of any outline with real holes, from z = 0 to z = thick. round: rad
 
 A box w wide (x), d deep (y) and h high that stands on z = 0. round: radius of its edges; corner: of its four upright edges, if they are to be rounder. back: "round" also its lower edges, "flat" they are sharp, "open" no lower side.
 
-### `turned(profile, round=0.0, n=None, span=360.0, inside=False, squash=1.0)`
+### `turned(profile, round=None, n=None, span=360.0, inside=False, squash=1.0)`
 
-A profile [(radius, height), ...] turned round the z axis: knobs, pots, wheels, lamps, bottles. round: radius of the profile's corners, one or one for each point. It is solid when the profile starts and ends on the axis or closes in itself. An open one is a skin that looks to the right of the way it is drawn: drawn upwards it looks outwards, drawn towards the axis it looks up, drawn downwards it looks at the axis; inside=True turns it round. n: number of sides (else as many as the largest radius needs). span: degrees, less than 360 for a part of the round. squash: how deep (y) it is for its width.
+A profile [(radius, height), ...] turned round the z axis: knobs, pots, wheels, lamps, bottles. round: radius of the profile's corners, one or one for each point; without it corners that stick out get a small one (at most 1 mm), 0 leaves them sharp. It is solid when the profile starts and ends on the axis or closes in itself. An open one is a skin that looks to the right of the way it is drawn: drawn upwards it looks outwards, drawn towards the axis it looks up, drawn downwards it looks at the axis; inside=True turns it round. n: number of sides (else as many as the largest radius needs). span: degrees, less than 360 for a part of the round. squash: how deep (y) it is for its width.
 
 ### `ball(r, squash=1.0)`
 

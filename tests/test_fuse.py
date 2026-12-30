@@ -284,3 +284,18 @@ def test_no_ready_made_detail_has_pieces_pushed_into_each_other():
            "wheel": wheel(0.3, 0.2), "blocks": wheel(0.3, 0.12, rim=0.24, spokes=7, tread="blocks"), "wire": wheel(0.3, 0.05, kind="wire")}
     bad = {n: [f.what for f in through([(n, one_skin(p, []))])] for n, p in kit.items()}
     assert not {n: b for n, b in bad.items() if b}
+
+
+def test_turned_breaks_its_outward_corners_by_itself():
+    can = [(0, 0), (0.05, 0), (0.05, 0.05), (0.03, 0.05), (0.03, 0.1), (0, 0.1)]
+    for q in (can, can[::-1]):
+        sharp, soft = turned(q, 0), turned(q)
+        assert 0.998 < volume(soft) / volume(sharp) < 1 and soft.triangles > sharp.triangles     # three corners broken; the inner one would add
+        sound(soft)
+        assert not open_borders(soft)
+    P = np.concatenate([n.P for n in turned(can).nets])
+    at = lambda r, z: np.hypot(np.hypot(P[:, 0], P[:, 1]) - r, P[:, 2] - z).min()  # noqa: E731
+    assert at(0.03, 0.05) < 1e-6 < 1e-4 < at(0.05, 0.05)
+    skin = turned([(0.05, 0), (0.05, 0.05), (0.06, 0.05), (0.06, 0.1)])                          # drawn upwards: it looks outwards, and only (0.06, 0.05) sticks out
+    P = np.concatenate([n.P for n in skin.nets])
+    assert at(0.05, 0.05) < 1e-6 < 1e-4 < at(0.06, 0.05)
