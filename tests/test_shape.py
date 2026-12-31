@@ -869,3 +869,42 @@ def test_one_view_has_the_size_that_was_asked_for(tmp_path):
     f.write_text("from patina.shape import *\ndef build():\n    m = Model(); m.add('a', box(.1, .1, .1), 'steel'); return m\n")
     assert cli.main(["sheet", str(f), "--mode", "clay", "--quick", "--view", "20,30", "--width", "1920", "--height", "1080", "--each", "-o", str(tmp_path / "a.png")]) == 0
     assert Image.open(next((tmp_path / "a").glob("*.png"))).size == (1920, 1080)
+
+
+def test_a_bend_costs_only_the_triangles_that_it_needs():
+    r = .05
+
+    def bend(P):
+        a, h = P[:, 0] / r, r + P[:, 2]
+        return np.stack([h * np.sin(a), P[:, 1], h * np.cos(a) - r], 1)
+
+    for d, most in ((.0002, 160), (.0006, 80), (.002, 50)):
+        detail(d)
+        try:
+            p = move(box(.08, .04, .002, round=0), bend)
+        finally:
+            detail()
+        sound(p)
+        assert p.triangles <= most
+        X = np.concatenate([n.P[n.T].mean(1) for n in p.nets])
+        h = np.hypot(X[:, 0], X[:, 2] + r) - r - .001                                     # from the middle of the plate
+        assert np.abs(h).max() < .001 + d
+
+
+def test_a_ring_is_closed_when_asked():
+    band = [(.02, 0), (.03, 0), (.03, .01), (.02, .01)]
+    assert rims(turned(band)) and not rims(turned(band, closed=True))
+    sound(turned(band, closed=True))
+    assert turned(band, closed=True).triangles == turned([*band, band[0]]).triangles
+
+
+def test_a_tyre_gets_lighter_with_detail():
+    fine = tyre(.3, .2, .2)
+    detail(.0006)
+    try:
+        far = tyre(.3, .2, .2)
+    finally:
+        detail()
+    sound(far)
+    assert far.triangles < .65 * fine.triangles
+    assert np.allclose(far.lo, fine.lo, atol=.001) and np.allclose(far.hi, fine.hi, atol=.001)

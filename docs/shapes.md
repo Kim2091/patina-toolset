@@ -259,9 +259,9 @@ A box w wide (x), d deep (y) and h high that stands on z = 0. round: radius of i
 
 A solid body between flat sides that lie any way: hulls, turrets, armoured housings, wedges, cut stones. corners: places (x, y, z), the body is what a tight skin round them holds; or sides: [(direction outwards, a place on that side), ...], it is what lies behind all of them. round: radius of all its edges; its sides stay truly flat, so a plate lies flat on them: plate(...).on(land(body, at, towards)).
 
-### `turned(profile, round=None, n=None, span=360.0, inside=False, squash=1.0)`
+### `turned(profile, round=None, n=None, span=360.0, inside=False, squash=1.0, closed=False)`
 
-A profile [(radius, height), ...] turned round the z axis: knobs, pots, wheels, lamps, bottles. round: radius of the profile's corners, one or one for each point; without it corners that stick out get a small one (at most 1 mm), 0 leaves them sharp. It is solid when the profile starts and ends on the axis or closes in itself. An open one is a skin that looks to the right of the way it is drawn: drawn upwards it looks outwards, drawn towards the axis it looks up, drawn downwards it looks at the axis; inside=True turns it round. n: number of sides (else as many as the largest radius needs). span: degrees, less than 360 for a part of the round. squash: how deep (y) it is for its width.
+A profile [(radius, height), ...] turned round the z axis: knobs, pots, wheels, lamps, bottles. round: radius of the profile's corners, one or one for each point; without it corners that stick out get a small one (at most 1 mm), 0 leaves them sharp. It is solid when the profile starts and ends on the axis or closes in itself (closed=True joins its end to its start: bands, bushes, washers). An open one is a skin that looks to the right of the way it is drawn: drawn upwards it looks outwards, drawn towards the axis it looks up, drawn downwards it looks at the axis; inside=True turns it round. n: number of sides (else as many as the largest radius needs). span: degrees, less than 360 for a part of the round. squash: how deep (y) it is for its width.
 
 ### `ball(r, squash=1.0)`
 
@@ -431,7 +431,7 @@ Gives a sheet its thickness inwards: the back, and a (rounded) border all round.
 
 ### `move(part, to, tol=None, turn=9.0, rounds=12)`
 
-Moves every place of a part: ``to(places)`` gives the new ones, (n, 3) for (n, 3). Triangles are divided where the new shape is round, and the surface looks the right way afterwards. For bends, twists, bulges, tapers of your own.
+Moves every place of a part: ``to(places)`` gives the new ones, (n, 3) for (n, 3). Triangles are divided where the new shape is round, and only as many stay as it needs; the surface looks the right way afterwards. For bends, twists, bulges, tapers of your own. tol: metres it may stray from the true shape (None: detail()).
 
 ### `over(part, g, tol=None)`
 
@@ -549,7 +549,7 @@ A threaded rod.
 
 ### `tyre(r, wide, rim, tread='road', blocks=None)`
 
-A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about, and slanted ones across that run out over the shoulders), "blocks" (off-road, tractor: tall bars, left and right in turn), "slick". blocks: how many of them round about. All of one skin.
+A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about, and slanted ones across that run out over the shoulders), "blocks" (off-road, tractor: tall bars, left and right in turn), "slick". blocks: how many of them round about. All of one skin. The edges of the grooves are broken where that is not finer than two detail().
 
 ### `valve_wheel(r, spokes=5, bar=None, high=None)`
 

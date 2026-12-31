@@ -507,7 +507,7 @@ def letters(text: str, high: float, thick: float, weight: float = 0.17, round: f
 
 def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int | None = None) -> Part:
     """A tyre round the z axis, its middle at z = 0. r: its radius, wide: width, rim: radius of the wheel it sits on. tread: "road" (grooves round about, and slanted ones across that run out over the
-    shoulders), "blocks" (off-road, tractor: tall bars, left and right in turn), "slick". blocks: how many of them round about. All of one skin."""
+    shoulders), "blocks" (off-road, tractor: tall bars, left and right in turn), "slick". blocks: how many of them round about. All of one skin. The edges of the grooves are broken where that is not finer than two detail()."""
     if tread not in ("road", "blocks", "slick"):
         raise ShapeError(f'tyre: tread={tread!r}; one of "road", "blocks", "slick"')
     w, s, rough = wide / 2, r - rim, tread == "blocks"
@@ -524,7 +524,7 @@ def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int | N
     end = far[-1]
 
     def across(at, h):                                   # a groove, h: half its width: (place, share of the depth); its edges are broken
-        q = [(h + lip, 0.0), (h, 0.45 * lip / deep), (h - (0.3 * deep if rough else 0.35 * h), 1.0)]
+        q = [*([(h + lip, 0.0), (h, 0.45 * lip / deep)] if lip > 2 * L.tolerance() else [(h + lip / 2, 0.0)]), (h - (0.3 * deep if rough else 0.35 * h), 1.0)]
         return [(at - x, k) for x, k in q] + [(at + x, k) for x, k in q[::-1]]
 
     lines = across(0.0, 0.07 * w) if rough else [x for z in (-0.56, -0.19, 0.19, 0.56) for x in across(z * w, 0.05 * w)]
@@ -568,7 +568,7 @@ def tyre(r: float, wide: float, rim: float, tread: str = "road", blocks: int | N
             F = [(c, c + 1, len(f)) for c in range(h)] + [(c, c + 1, len(f) + 1) for c in range(h, len(f) - 1)] + [(h, len(f) + 1, len(f))]
             S.tris(P, F if z > 0 else [t[::-1] for t in F], q)
     S.grid(np.stack([rows[0][:, -1], rows[1][:, -1]], 1), np.stack([np.stack([a[some] * r, np.full(len(some), h)], 1) for h in (0.8 * w, -0.8 * w)], 1), wrap=True, wrap_u=2 * np.pi * r)
-    return S.part(50).of("rubber")
+    return S.part(50 if lip > 2 * L.tolerance() else 80).of("rubber")
 
 
 def wheel(r: float, wide: float, rim: float | None = None, spokes: int = 5, kind: str = "cast", tread: str = "road", nuts: int = 5, stuff: str = "aluminium") -> Part:

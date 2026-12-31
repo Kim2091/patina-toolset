@@ -707,12 +707,13 @@ def thick(part: Part, t: float, round: bool = True, inner: str | None = None) ->
 
 @kept
 def move(part: Part, to, tol: float | None = None, turn: float = 9.0, rounds: int = 12) -> Part:
-    """Moves every place of a part: ``to(places)`` gives the new ones, (n, 3) for (n, 3). Triangles are divided where the new shape is round, and the surface looks the
-    right way afterwards. For bends, twists, bulges, tapers of your own."""
+    """Moves every place of a part: ``to(places)`` gives the new ones, (n, 3) for (n, 3). Triangles are divided where the new shape is round, and only as many
+    stay as it needs; the surface looks the right way afterwards. For bends, twists, bulges, tapers of your own. tol: metres it may stray from the true shape (None: detail())."""
+    from patina.shape.lighter import lighter
+
     w = Work(part)
-    lo, hi = part.lo, part.hi
-    size = float(np.linalg.norm(hi - lo))
-    tol = tol or min(L.tolerance(), size / 300)
+    size = float(np.linalg.norm(part.hi - part.lo))
+    tol = tol or L.tolerance()
     e = size * 1e-4
 
     def jac(P):
@@ -729,7 +730,7 @@ def move(part: Part, to, tol: float | None = None, turn: float = 9.0, rounds: in
         a, b = to(A), to(B)
         bad = np.zeros(len(A), bool)
         for c in (0.5, 0.25, 0.75):
-            bad |= np.linalg.norm(to(A * (1 - c) + B * c) - a * (1 - c) - b * c, axis=1) > tol
+            bad |= np.linalg.norm(to(A * (1 - c) + B * c) - a * (1 - c) - b * c, axis=1) > tol * 0.8
         n = unit(np.cross(B - A, [0.31, 0.52, 0.79]))
         bad |= np.degrees(np.arccos(np.clip(dot(turned(A, n), turned(B, n)), -1, 1))) > turn * 2
         bad &= np.linalg.norm(b - a, axis=1) > 3 * tol
@@ -738,7 +739,8 @@ def move(part: Part, to, tol: float | None = None, turn: float = 9.0, rounds: in
         w.halve(bad, side)
     N, P = turned(w.P, w.N), to(w.P)
     w.X = np.concatenate([P, N, w.X[:, 6:]], 1)
-    return _reversed(w.part()) if mirrors else w.part()
+    p = _reversed(w.part()) if mirrors else w.part()
+    return lighter(p, tol=tol * 0.4, turn=5.0) if p.triangles > part.triangles else p         # halves cross the bend also where nothing bends
 
 
 def _reversed(p: Part) -> Part:
