@@ -554,6 +554,29 @@ def test_armour_is_paint_on_primer_on_steel():
     assert k.coat > 0 and k.surface.base_diffuse_roughness > .3 and k.surface.coat_darkening == 0
 
 
+def test_machined_steel_stays_metal_and_shines_across_the_marks():
+    """Bare or under a dark film it is metal nearly everywhere; the film is darker and duller and rubbed through at the edges first; highlights have a direction."""
+    def one(film, worn):
+        m = Model()
+        m.stuff("a", colour="#33353a" if film else "#8a8a88", rough=.4, metal=1, skin="machined", pixel=.0004, worn=worn, dirt=.2, tune={"film": film})
+        m.add("block", box(.12, .08, .05, .001), "a")
+        x = m.build().meshes[0].skin
+        d, o = x.measured(512), x.evaluate(512).fields
+        n = len(o["metallic"])
+        d = {k: np.asarray(v)[::len(v) // n, ::len(v) // n] for k, v in d.items() if k in ("coverage", "edges")}
+        on = d["coverage"] > 0
+        assert {"specular_roughness_anisotropy", "geometry_tangent"} <= set(o)
+        return d["edges"][on], *(np.asarray(o[k], float).reshape(n, n, -1)[on][:, :3].mean(1) for k in ("albedo", "roughness", "metallic", "specular_roughness_anisotropy"))
+
+    _, bright, rough, metal, drawn = one(0, .3)
+    assert np.median(metal) > .8 and np.median(drawn) > .4 and .2 < np.median(bright) < .32
+    edges, dark, dull, metal, _ = one(1, .4)
+    assert np.median(dark) < .6 * np.median(bright) and np.median(dull) > np.median(rough) and np.median(metal) > .6
+    rubbed = dark > 2 * np.median(dark)
+    assert .02 < rubbed.mean() < .4 and rubbed[edges > .5].mean() > 3 * rubbed[edges < .05].mean()
+    assert .1 < rubbed[edges > .5].mean() < .9              # in places, not a line all round
+
+
 def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
     from patina.shape.skin import settings
     from patina.cli import main
