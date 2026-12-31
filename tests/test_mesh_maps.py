@@ -216,3 +216,21 @@ def test_bake_reads_a_mesh_from_elsewhere_and_refuses_what_is_not_there(tmp_path
     for bad in ("shine", "curvature:huge", "id:0.1", "edge_convex"):
         assert cli.main(["bake", str(f), "--maps", bad, "-o", str(out)]) != 0
     assert cli.main(["bake", str(tmp_path / "none.glb"), "-o", str(out)]) != 0
+
+
+def test_the_start_of_a_run_does_not_jump_from_pixel_to_pixel():
+    """Noise that is asked there (rusty water) would come out as rows of dots."""
+    from patina.shape import Model
+
+    m = Model()
+    m.stuff("a", colour="#777777", worn=.5, pixel=.001)
+    m.add("wall", box(.4, .02, .4, round=0), "a")
+    s = m.build().meshes[0].skin
+    d = s.measured(512)
+    faces = np.concatenate([facing(P, T) for P, T in [(s.P, s.T)]])
+    r = measure(d, faces, s.whole, ["runs@0.1"], s.layout.density_at(512))["runs@0.1"]
+    on = (np.asarray(d["normal_ws"])[..., 1] < -.9) & (r[..., 0] > .1)
+    both = on[:, 1:] & on[:, :-1]
+    step = np.linalg.norm(np.diff(r[..., 1:], axis=1), axis=2)[both]
+    apart = np.linalg.norm(np.diff(np.asarray(d["position"])[..., :3], axis=1), axis=2)[both]
+    assert both.sum() > 1000 and np.percentile(step / apart, 95) < 3

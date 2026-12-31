@@ -210,6 +210,13 @@ def plain_recipe(colour, rough: float, metal: float, glow: float = 0.0) -> str:
 _PICTURES: dict = {}
 
 
+def _where(device) -> str:
+    """For a time that is printed: two of them only compare when they come from the same."""
+    from patina.mesh.rays import Rays
+
+    return "processor" if Rays.of(device).device.adapter.info.get("adapter_type") == "CPU" else "graphics card"
+
+
 def picture_key(mesh: Mesh, size: int) -> tuple:
     """Changes with everything that changes the mesh's picture."""
     k = mesh.about
@@ -283,7 +290,7 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
             t = time.perf_counter()
             F = mesh.skin.evaluate(size, device).fields
             if time.perf_counter() - t > 3:
-                print(f"picture of {mesh.name}, {size} px: {time.perf_counter() - t:.0f} s", file=sys.stderr, flush=True)
+                print(f"picture of {mesh.name}, {size} px: {time.perf_counter() - t:.0f} s on the {_where(device)}", file=sys.stderr, flush=True)
             got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(k for k in ("coat", *PLACES) if k in F))}
             if mesh.skin.relief is not None:
                 got["relief"], mesh.skin.relief = mesh.skin.relief, None

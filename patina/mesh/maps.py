@@ -243,7 +243,9 @@ def measure(m: dict, faces: np.ndarray, whole: list, keys, density: float, devic
         a = np.full((*small["island_id"].shape, *([4] if what == "runs" else [])), 1.0 if what == "open" else 0.0, np.float32)
         a[sy, sx] = ask(at, rays)
         if what == "runs":
-            a[..., 0] = _smooth(a[..., 0], small, wide)
+            r, a[..., 0] = a[..., 0].copy(), _smooth(a[..., 0], small, wide)
+            for c in (1, 2, 3):                          # where it starts, too: each pattern begins a little beside the others, and noise that is asked there would come out as dots
+                a[..., c] = np.where(a[..., 0] > 0, _smooth(r * a[..., c], small, wide) / np.maximum(a[..., 0], 1e-6), a[..., c])
         else:
             a = _smooth(a, small, wide)
         if f > 1:
