@@ -144,7 +144,10 @@ seat   = max(thing.hollows, (1 - thing.ao).smoothstep(0.10, 0.80) * 0.8)
 step_  = max(torn(field + 0.02, 0.01) * (1 - (field / 0.05).smoothstep(0, 1)), torn(hit - 0.07, 0.01) * (1 - torn(hit - 0.11, 0.02))) * gone1      # along the foot of a broken coat, where no cloth gets
 grime  = clamp((0.35 * step_ + seat * (0.5 + 0.7 * cloud(0.05, 81, 5, 0.6)) + 0.35 * dregs + 0.20 * (0.4 - proud) + 0.20 * (crumb - 0.5) + 0.7 * dirt - 0.62).smoothstep(0, 0.65), 0, 1) * dirt.smoothstep(0, 0.1)
 lies   = clamp((thing.sky * (0.75 + 0.4 * cloud(0.20, 82, 6, 0.6)) - 0.18 * proud + 0.14 * (grit - 0.5) + 0.35 * seat * thing.sky - (1.02 - 0.75 * dust)).smoothstep(0, 0.7), 0, 1) * dust.smoothstep(0, 0.1)
-film2  = clamp(dust * (0.30 + 0.45 * cloud(0.5, 83, 6, 0.6) - 0.35 * proud - 0.55 * washed + 0.30 * seat - 0.25 * rubbed), 0, 1) * 0.55       # a breath of it on every wall, most in what lies low
+shows  = 0.22 + 0.78 * light.smoothstep(0.08, 0.26)              # the same dust stands out far more on a dark paint than on a sand coloured one
+rest_  = clamp(0.10 + max(n.z.smoothstep(0.15, 0.80), seat), 0, 1)     # dust stays where it can lie or is sheltered; next to none on an open upright face
+bed    = max((gone_s / 0.0035).smoothstep(0, 1), 0.5 * pit) * (1 - sawn) * (0.55 + 0.45 * (0.55 - pebble).smoothstep(-0.2, 0.3)) * rest_        # in the bites, thinning out over 3 mm towards their borders
+film2  = clamp(dust * (0.30 + 0.45 * cloud(0.5, 83, 6, 0.6) - 0.35 * shows * proud - 0.55 * washed + 0.30 * seat - 0.25 * rubbed), 0, 1) * 0.55       # a breath of it on every wall, most in what lies low
 
 # ---- mud: thrown up from below, thick in corners and on ledges, thinner higher up; dry, so it has crumbled off again where it is open
 low_   = mix(0.0, clamp(1 - P.z / max(mud, 0.01), 0, 1), mud.smoothstep(0, 0.05))
@@ -158,8 +161,8 @@ clod   = mix(-1.0, clod, low_.smoothstep(0, 0.03))
 tone   = base.albedo * (1 + uneven * (0.12 * (of(6) - 0.5) + 0.08 * (pass_ - 0.5) + 0.22 * (cloud(0.18, 100, 6, 0.65) - 0.5) + 0.06 * (grit - 0.5))) * mix(color(1, 1, 1), mix(color(1.05, 0.99, 0.90), color(0.94, 1.01, 1.08), cloud(0.26, 107, 5, 0.6)), uneven)
 fresh  = tone * mix(color(0.86, 0.90, 0.84), color(1.10, 1.06, 1.04), of(7) * 0.5 + 0.5 * cloud(0.7, 101, 2)) * (0.94 + 0.10 * wipe)        # touched up from another tin
 rimmed = clamp((1 - abs(gone_s + 0.0010) / 0.0016).smoothstep(0, 1) * (1 - sawn) * worn.smoothstep(0, 0.2) * (0.35 + 0.8 * cloud(0.05, 108, 4)), 0, 1)     # on the lips of the scale it is thin, and rubbed pale first
-sunk   = (1 - skin1) * (1 - sawn) * (0.45 + 0.55 * (0.55 - pebble).smoothstep(-0.2, 0.3)) + 0.6 * pit * (1 - sawn)                                                             # dust stays in the bites
-faded  = mix(mix(tone, fresh, brush), "#aba595", clamp(0.34 * sun + 0.10 * rubbed + 0.08 * dry + 0.26 * rimmed, 0, 0.6))
+sunk   = (1 - skin1) * (1 - sawn) * (0.45 + 0.55 * (0.55 - pebble).smoothstep(-0.2, 0.3)) + 0.6 * pit * (1 - sawn)                                                             # wet dirt stays in the bites
+faded  = mix(mix(tone, fresh, brush), mix("#7c8076", "#aba595", light.smoothstep(0.08, 0.26)), clamp(0.34 * sun + 0.10 * rubbed + 0.08 * dry + 0.26 * rimmed * shows, 0, 0.6))
 paint  = mix(faded, "#c3bdae", clamp(0.42 * twigs + 0.25 * deep_ * (1 - gone1), 0, 0.6))
 second = mix(mix("#8a8468", "#4b5140", light.smoothstep(0.08, 0.26)), base.albedo, 0.25) * (0.86 + 0.28 * crumb)                       # a dark paint lies on a sand coloured one, a light one on olive
 first_ = under.albedo * (0.80 + 0.22 * young + 0.20 * grit)
@@ -176,7 +179,7 @@ gloss  = mix(mix(mix(mix(0.46 + 0.14 * grit, 0.88, eaten), under.roughness, on3)
 wet    = mix(clean, clean * color(0.50, 0.41, 0.33), clamp(0.80 * grime + 0.35 * dirt * sunk * (0.6 - pebble).smoothstep(0, 0.4), 0, 1))
 stained = mix(wet, mix("#5a3219", "#8f5a2c", young), clamp(0.62 * brown + 0.55 * stain, 0, 0.8))
 powder = mix("#9a8c74", "#b1a48c", crumb)
-dusty  = mix(stained, powder, clamp(0.55 * lies + 0.55 * film2 + 0.42 * dust.smoothstep(0, 0.5) * sunk * (1 - 0.6 * washed) * cloud(0.09, 109, 5, 0.6), 0, 0.8))
+dusty  = mix(stained, powder, clamp(0.55 * lies + 0.55 * film2 + 0.33 * dust.smoothstep(0, 0.5) * bed * (1 - 0.6 * washed) * cloud(0.09, 109, 5, 0.6), 0, 0.8))
 soil   = mix(mix("#5f4f3c", "#8d7a60", 0.5 * cloud(0.03, 105, 6, 0.7) + 0.5 * grit), "#a3927a", 0.35 * cloud(0.12, 106, 4))
 
 relief_ = body + film_ + smooth_ + 0.00003 * eaten * (young + grit)
