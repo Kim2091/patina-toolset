@@ -71,6 +71,7 @@ RECIPES = {
     "rubber": Recipe("rubber that blooms and cracks", on="solid"),
     "plaster": Recipe("painted plaster on bricks", on="solid"),
     "asphalt": Recipe("asphalt, stones in tar", on="solid"),
+    "armour": Recipe("matt paint on thick rolled plate", steel=True, surface={"coat": 0.25, "coat_rough": 0.5, "diffuse_rough": 0.6, "coat_darkening": 0.0}),      # a dull body full of pigment, and over it the thin skin of its binder
 }
 NAMED = [k for k, r in RECIPES.items() if r.named]
 
@@ -114,7 +115,7 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
 
     class Skin(AtlasInterp):
         def no_method(self, m, name, span):
-            return self.err("E102", span, f"thing has no .{name}(...)", "it has .part_mask(name), .curvature(0.004), .convexity(0.004), .concavity(0.004), .ambient_occlusion(0.2), .thickness(0.1), .runs(0.15), "
+            return self.err("E102", span, f"thing has no .{name}(...)", "it has .part_mask(name), .curvature(0.004), .convexity(0.004), .concavity(0.004), .ambient_occlusion(0.2), .thickness(0.1), .runs(0.15), .cut_side(0.09), "
                                                                        ".edge_wear(...), .dirt(...), .dust(...), .streaks(...)") or POISON
 
         def mesh_map(self, m, name, select, span):

@@ -6,6 +6,7 @@
     ambient_occlusion(r)  1 = open, 0 = shut in. What hides a place counts less the farther off it is, and nothing beyond r. Neighbouring parts count.
     thickness(r)          metres of material behind the surface, straight in, at most r: 0.002 on a sheet of 2 mm, r on anything thicker than r
     runs(r)               1 right below a ledge, a seam or a top edge, fading to 0 r metres further down the wall; run_start(r): where it comes from, metres
+    cut_side(r)           on the narrow side of a plate at most r metres thick, where it was cut: x metres along the cut, y metres from one face of the plate to the other, z 1 there and 0 elsewhere
     position, position_normalized, world_normal, id
 
 None of them knows how large the object is: an edge of a box reads the same alone and as a part of a ship. A map never depends on the way the surface is cut up
@@ -26,15 +27,17 @@ MEASURED = {
     "curvature": ("Gray", 0.002, "bend"), "convexity": ("Gray", 0.002, "bend"), "concavity": ("Gray", 0.002, "bend"),
     "ambient_occlusion": ("Gray", 0.2, "open"), "thickness": ("Gray", 0.1, "thick"),
     "runs": ("Gray", 0.15, "runs"), "run_start": ("Vec3", 0.15, "runs"),
+    "cut_side": ("Vec3", 0.09, "side"),
     "position_normalized": ("Vec3", None, "box"),
 }
 SAME = {"world_normal": "normal_ws", "id": "part_id"}    # another word for a map that was there before
 TYPES = {k: v[0] for k, v in MEASURED.items()} | {"world_normal": "Vec3", "id": "Id"}
 LEAST, MOST = 0.0001, 5.0                                # metres that may be asked for
 EDGE = 0.5                                               # what Scene.bend gives at the corner of a box: this becomes 1
-RAYS = {"open": 64, "thick": 24, "bend": 32, "runs": 48}
+RAYS = {"open": 64, "thick": 24, "bend": 32, "runs": 48, "side": 12}
 HOVER = 0.0006                                           # metres above the wall at which one looks for what runs down it
 ACROSS = 4.0                                             # curvature is measured at a coarser size when its radius still spans so many pixels there
+DEEP = 0.012                                             # metres below the surface at which one looks for the two faces of a plate
 COARSE = 1024                                            # what changes slowly (openness, thickness, runs) is measured at this many pixels and laid between
 FLAT = 65534                                             # what 1 is in the kept maps: half of it is a whole number, so that flat is 0.5 to the last digit
 
@@ -85,6 +88,8 @@ def value(maps: dict, name: str, select: str | None) -> np.ndarray:
         return np.concatenate([out, np.zeros(out.shape[:2] + (1,))], -1).astype(np.float32)
     if MEASURED[name][2] == "runs":
         return a[..., 0] if name == "runs" else np.concatenate([a[..., 1:4], np.zeros(a.shape[:2] + (1,), np.float32)], -1)
+    if name == "cut_side":
+        return np.concatenate([a, np.zeros(a.shape[:2] + (1,), np.float32)], -1)
     return a
 
 
@@ -159,6 +164,35 @@ def _between(small: np.ndarray, around: list) -> np.ndarray:
     return sum(w * flat[i] for i, w in around)
 
 
+def _side(s, P: np.ndarray, F: np.ndarray, faces: np.ndarray, reach: float, rays: int) -> np.ndarray:
+    """For places P whose triangles look to F: (n, 8) the way along the cut, the way through the plate, how far along that its one face lies, and 1 where P is on the cut side of a plate.
+    From a little below the place one looks to both sides, all round: a plate has two faces there that look apart, close together one way and far apart the other."""
+    x = np.where(np.abs(F[:, :1]) < 0.7, np.array([[1.0, 0, 0]]), np.array([[0, 1.0, 0]]))
+    x = np.cross(F, x)
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    y, start = np.cross(F, x), P - F * DEEP
+    n = len(P)
+    best, wide, one, two = np.full(n, np.inf), np.zeros(n), np.zeros(n, np.int64), np.zeros(n, np.int64)
+    out_, far = s.hits(start, F, DEEP * 1.5)[0], 3 * reach
+    for j in range(rays):
+        a = math.pi * (j + 0.5) / rays
+        d = x * math.cos(a) + y * math.sin(a)
+        (t, i, _), (u, k, _) = s.hits(start, d, far), s.hits(start, -d, far)
+        t, u = np.where(t < 0, far, t), np.where(u < 0, far, u)
+        near = (t + u < best) & (i >= 0) & (k >= 0)
+        best, one, two = np.where(near, t + u, best), np.where(near, i, one), np.where(near, k, two)
+        wide = np.maximum(wide, t + u)
+    A, B = faces[one], faces[two]
+    M = A * np.where(A @ np.array([0.61, 0.55, 0.57]) < 0, -1, 1)[:, None]
+    deep = np.abs(np.einsum("ij,ij->i", M, s.corner(one) - s.corner(two)))
+    flat = np.abs(np.einsum("ij,ij->i", M, F))
+    is_ = (out_ > 0) & np.isfinite(best) & (np.einsum("ij,ij->i", A, B) < -0.95) & (deep < reach) & (wide > 2.5 * deep) & (flat < 0.35)
+    low = np.minimum(np.einsum("ij,ij->i", M, s.corner(one)), np.einsum("ij,ij->i", M, s.corner(two)))
+    L = np.cross(F, M)
+    L /= np.maximum(np.linalg.norm(L, axis=1, keepdims=True), 1e-9)
+    return np.where(is_[:, None], np.c_[L, M, low, np.ones(n)], 0).astype(np.float32)
+
+
 def measure(m: dict, faces: np.ndarray, whole: list, keys, density: float, device=None) -> dict[str, np.ndarray]:
     """The measurements named in keys (key()) for the raster maps m of a mesh (patina.mesh.raster).
 
@@ -186,6 +220,9 @@ def measure(m: dict, faces: np.ndarray, whole: list, keys, density: float, devic
             continue
         what, reach = k.split("@")
         reach, s, rays = float(reach), _scene(whole, device), RAYS[what]
+        if what == "side":
+            out[k] = _cut(m, tri, isle, P, faces, whole, s, reach, rays)
+            continue
         f = 1 if what == "bend" else max(1, size // COARSE)
         while what == "bend" and reach * density / (2 * f) >= ACROSS and size // (2 * f) >= 64:
             f *= 2
@@ -222,9 +259,30 @@ def measure(m: dict, faces: np.ndarray, whole: list, keys, density: float, devic
     return out
 
 
+def _cut(m: dict, tri, isle, P, faces, whole: list, s, reach: float, rays: int) -> np.ndarray:
+    """cut_side for every pixel: which plate it is comes from every eighth of them at most, how far along it from the pixel itself."""
+    size, all_ = len(tri), np.concatenate([facing(p, t) for p, t in whole if len(t)])
+    f = max(1, size // (COARSE // 2))
+    sy, sx = np.nonzero(tri[f // 2::f, f // 2::f])
+    a = np.zeros((*tri[f // 2::f, f // 2::f].shape, 8), np.float32)
+    ask = lambda y, x: _side(s, P[y, x, :3].astype(np.float64), faces[tri[y, x] - 1], all_, reach, rays)  # noqa: E731
+    a[sy, sx] = ask(sy * f + f // 2, sx * f + f // 2)
+    yy, xx = np.nonzero(tri)
+    out = np.zeros((size, size, 3), np.float32)
+    for lot in np.array_split(np.arange(len(yy)), max(1, len(yy) // 1_000_000)):
+        y, x = yy[lot], xx[lot]
+        around, none = _around(isle, f, y, x)
+        v = _between(a, around)
+        if none.any():
+            v[none] = ask(y[none], x[none])
+        w, p = np.maximum(v[:, 7:], 1e-6), P[y, x, :3] - s.mid
+        out[y, x] = np.stack([np.einsum("ij,ij->i", v[:, :3], p) / w[:, 0], np.einsum("ij,ij->i", v[:, 3:6], P[y, x, :3]) / w[:, 0] - v[:, 6] / w[:, 0], v[:, 7]], 1) * (v[:, 7:] > 0.02)
+    return out
+
+
 def _pack(k: str, a: np.ndarray) -> np.ndarray:
     what = k.split("@")[0]
-    if what in ("box", "runs"):
+    if what in ("box", "runs", "side"):
         return a.astype(np.float32)
     top = float(k.split("@")[1]) if what == "thick" else 1.0
     a = 0.5 + 0.5 * a if what == "bend" else a / top
@@ -233,7 +291,7 @@ def _pack(k: str, a: np.ndarray) -> np.ndarray:
 
 def _unpack(k: str, a: np.ndarray) -> np.ndarray:
     what = k.split("@")[0]
-    if what in ("box", "runs"):
+    if what in ("box", "runs", "side"):
         return a
     a = a.astype(np.float32) / FLAT
     return 2 * a - 1 if what == "bend" else a * float(k.split("@")[1]) if what == "thick" else a
