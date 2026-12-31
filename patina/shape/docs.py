@@ -71,7 +71,7 @@ Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 ## Worn stuffs
 
 `m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff (when most of the surface is worn, those that say nothing age along; `worn=0` keeps one new). Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
-is like there, together with all other parts. A recipe then decides what that place looks like. These come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `painted_wood` (the same with `under="wood"`), `bare` (metal), `wood` (`wood=True`), `leather`, `rubber`, `plaster` and `asphalt` (`skin="leather"` and so on), `solid` (everything else).
+is like there, together with all other parts. A recipe then decides what that place looks like. These come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `painted_wood` (the same with `under="wood"`), `bare` (metal), `wood` (`wood=True`), `leather`, `rubber`, `plaster`, `asphalt` and `armour` (`skin="leather"` and so on), `solid` (everything else).
 `patina shape painted` lists the numbers of a recipe and what they do; `m.stuff(..., tune={"flake": 2, "chip": 0.01})` sets them.
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
 on the shape itself, so every size of the picture shows the same damage. A thick coat such as `plaster` fails the same way, in whole pieces that also go round a corner.
@@ -98,6 +98,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
 | `thing.thickness(0.02)` | metres of material behind the surface, at most so many |
 | `thing.runs(0.1)`, `thing.run_start(0.1)` | 1 right below a ledge, a bolt, a seam or a top edge, fading to 0 that many metres further down; where that run comes from |
+| `thing.cut_side(0.09)` | on the narrow side of a plate at most that many metres thick, where it was cut: `.x` metres along the cut, `.y` metres from one face to the other, `.z` 1 there and 0 elsewhere |
 | `thing.film_front` | what has become of a brittle film of paint on this shape, with the recipe's own `rust`, `chip` and `s`: **metres** that the rust has crept below it from edges, joints and points; below 0 it is still sound |
 | `thing.film_crack`, `thing.film_open` | metres to the nearest crack in it; how far that crack gapes, 0 to 1 |
 | `thing.film_bare`, `thing.film_primer` | 1 where the film has come off the metal; 1 where only its top coat has |

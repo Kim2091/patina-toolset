@@ -499,6 +499,33 @@ def test_plaster_and_asphalt():
     assert old.mean() > 1.5 * new.mean() and np.percentile(old, 95) > 2 * np.median(new)
 
 
+def test_armour_is_paint_on_primer_on_steel():
+    """The paint of a thick plate keeps its colour, new and used; knocked off its edges there is metal; it brings its own surface along, and rust= does not turn it into another recipe."""
+    def one(**kw):
+        m = Model()
+        m.stuff("a", colour="#45544a", skin="armour", pixel=.002, tune={"mud": 0}, **kw)
+        m.add("plate", box(1.0, .05, .8, .008), "a")
+        x = m.build().meshes[0].skin
+        d, o = x.measured(1024), x.evaluate(1024).fields
+        on = d["coverage"] > 0
+        return {k: v[on] for k, v in d.items() if v.shape[:2] == on.shape}, o["albedo"][..., :3][on], o["metallic"][on].reshape(on.sum(), -1)[:, 0], x.text
+
+    bare = []
+    for w in (0, .4, .9):
+        d, F, metal, text = one(worn=w, rust=.1)
+        assert "mill " in text                           # its own recipe, not `painted`
+        want = np.array([.060, .089, .069])
+        assert np.abs(np.median(F, 0) / want - 1).max() < .45
+        bare.append((metal > .5).mean())
+        if w == .4:
+            assert metal[d["edges"] > .5].mean() > 4 * metal[d["edges"] < .05].mean()
+    assert bare[0] == 0 and bare[1] < .08 and bare[2] > bare[1]
+    m = Model()
+    m.stuff("a", colour="#45544a", skin="armour")
+    k = m.look("a")
+    assert k.coat > 0 and k.surface.base_diffuse_roughness > .3 and k.surface.coat_darkening == 0
+
+
 def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
     from patina.shape.skin import settings
     from patina.cli import main
@@ -563,7 +590,7 @@ def test_paint_on_wood_comes_off_in_strips_along_the_grain():
 def test_ready_recipes_can_be_written_out(tmp_path):
     from patina.cli import main
 
-    for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber", "plaster", "asphalt"):
+    for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber", "plaster", "asphalt", "armour"):
         assert main(["shape", k, "--new", str(tmp_path / f"{k}.pat")]) == 0
         assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]
 

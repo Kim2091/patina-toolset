@@ -84,6 +84,24 @@ def test_what_runs_down_starts_right_below_a_ledge():
     assert v[1, 1:] == pytest.approx((0, -0.5, 0.6), abs=0.003)
 
 
+def test_the_cut_side_of_a_plate_knows_the_way_along_it():
+    from patina.mesh.maps import _side, facing
+
+    whole = nets(box(1, 0.05, 0.8, round=0), box(0.6, 0.6, 0.6, round=0).move(3, 0, 0))              # a plate that stands, and a block
+    at = np.array([(0.2, 0.01, 0.8), (0.3, 0.01, 0.8), (0.5, 0.01, 0.4), (0, -0.025, 0.4), (3, 0, 0.6)])
+    out = np.array([UP, UP, (1, 0, 0), OUT, UP], float)
+    s = Scene(whole)
+    try:
+        v = _side(s, at, out, np.concatenate([facing(P, T) for P, T in whole]), 0.09, 12)
+    finally:
+        s.close()
+    assert list(v[:, 7]) == [1, 1, 1, 0, 0]                                 # neither the face of the plate nor the block
+    along = np.einsum("ij,ij->i", v[:, :3], at)
+    assert abs(along[1] - along[0]) == pytest.approx(0.1, abs=1e-5) and abs(v[2, 2]) == pytest.approx(1, abs=1e-5)
+    through = np.einsum("ij,ij->i", v[:, 3:6], at) - v[:, 6]
+    assert min(through[0], 0.05 - through[0]) == pytest.approx(0.015, abs=1e-5)
+
+
 def test_the_radius_that_is_asked_for():
     assert [asked("curvature"), asked("curvature", ["medium"]), asked("thickness", [], {"radius": 0.02}), asked("world_normal")] == ["0.002", "0.008", "0.02", ""]
     for name, args in (("curvature", ["huge"]), ("curvature", [0]), ("curvature", [1, 2]), ("curvature", [True]), ("id", [1]), ("ambient_occlusion", [float("nan")])):

@@ -41,7 +41,7 @@ bits1  = worley3d(q + bend, scale=48, seed=s + 44)                   # brittle t
 bits2  = worley3d(q + bend, scale=130, seed=s + 45)
 bits3  = worley3d(q + bend * 0.4, scale=360, seed=s + 46)
 wave   = 0.0024 * (fbm3d(vec3(Q.x, Q.y, Q.z * 2.0), scale=1.1, octaves=3, gain=0.4, seed=s + 1).levels(0.28, 0.72) - 0.5) + 0.0003 * (cloud(0.14, 2, 2) - 0.5)
-harsh  = 0.35 + 0.9 * cloud(0.28, 3, 4)                              # here coarser, there finer
+harsh  = 0.12 + 1.25 * (cloud(0.20, 3, 4) + 0.15 * (bits1.id - 0.5)).smoothstep(0.22, 0.80)                            # here coarser, there finer
 grains = worley3d(q + vec3(grit - 0.5, crumb - 0.5, grit - 0.5) * 0.0008, scale=420, seed=s + 4)
 pebble = mix(0.5, 1 - grains.f1, fades(0.0024)) * 0.55 + 0.45 * cloud(0.0035, 5, 4, 0.7)
 holes  = worley3d(q + bend * 0.5, scale=105, seed=s + 6)
@@ -136,7 +136,8 @@ far    = thing.runs(0.9)
 washed = far * broad.smoothstep(0.45, 0.85) * (0.6 + 0.4 * lane) * wall                            # clean lanes below ledges and bolts, with dirt on both sides
 dregs  = far * (1 - abs(broad - 0.45) / 0.14).smoothstep(0, 1) * wall * (0.5 + 0.5 * lane)
 seat   = max(thing.hollows, (1 - thing.ao).smoothstep(0.10, 0.80) * 0.8)
-grime  = clamp((seat * (0.5 + 0.7 * cloud(0.05, 81, 5, 0.6)) + 0.35 * dregs + 0.20 * (0.4 - proud) + 0.20 * (crumb - 0.5) + 0.7 * dirt - 0.62).smoothstep(0, 0.65), 0, 1) * dirt.smoothstep(0, 0.1)
+step_  = max(torn(field + 0.02, 0.01) * (1 - (field / 0.05).smoothstep(0, 1)), torn(hit - 0.07, 0.01) * (1 - torn(hit - 0.11, 0.02))) * gone1      # along the foot of a broken coat, where no cloth gets
+grime  = clamp((0.35 * step_ + seat * (0.5 + 0.7 * cloud(0.05, 81, 5, 0.6)) + 0.35 * dregs + 0.20 * (0.4 - proud) + 0.20 * (crumb - 0.5) + 0.7 * dirt - 0.62).smoothstep(0, 0.65), 0, 1) * dirt.smoothstep(0, 0.1)
 lies   = clamp((thing.sky * (0.75 + 0.4 * cloud(0.20, 82, 6, 0.6)) - 0.18 * proud + 0.14 * (grit - 0.5) + 0.35 * seat * thing.sky - (1.02 - 0.75 * dust)).smoothstep(0, 0.7), 0, 1) * dust.smoothstep(0, 0.1)
 film2  = clamp(dust * (0.30 + 0.45 * cloud(0.5, 83, 6, 0.6) - 0.35 * proud - 0.55 * washed + 0.30 * seat - 0.25 * rubbed), 0, 1) * 0.55       # a breath of it on every wall, most in what lies low
 

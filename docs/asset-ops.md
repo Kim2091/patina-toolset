@@ -122,6 +122,7 @@ Units: metres, degrees, right-handed, +Z up. Anchors: `center`, `bottom_center`,
 | `prop.thickness` | Gray | metres of material behind the surface, at most 0.1; prop.thickness(0.02) for another limit |
 | `prop.runs` | Gray | 1 right below a ledge, a seam or a top edge, fading to 0 0.15 m further down the wall; takes a length |
 | `prop.run_start` | Vec3 | where that run comes from, metres: feed it to fbm3d for streaks; takes the same length as runs |
+| `prop.cut_side` | Vec3 | on the narrow side of a plate at most 0.09 m thick, where it was cut: x metres along the cut, y metres from one face to the other, z 1 there and 0 elsewhere; takes the thickness |
 | `prop.normal_ws` | Vec3 | world-space surface normal; the normal input of triplanar |
 | `prop.part_id` | Id | part index per texel |
 | `prop.material_id` | Id | material slot index per texel |
