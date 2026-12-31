@@ -932,3 +932,13 @@ def test_smooth_leaves_no_slit():
     m = one_net(Part([n]).smooth(40).nets)
     assert closed(m.P, m.T, pieces_of(m.P, m.T)).all()
     assert np.allclose(np.abs(n.N).max(1), 1)                             # and the flat faces stay flat
+
+
+def test_turning_a_part_leaves_it_closed():
+    """Rings of points closer together than the weld are one ring for good, however the part is turned afterwards."""
+    from patina.shape.cross import closed, pieces_of
+
+    p = turned([(0, 0), (.1, 0), (.1, .05), (.1, .0500014), (.08, .07), (0, .07)], round=0, n=28)
+    for i in range(12):
+        for n in p.turn(7.3 * i, "x").turn(3.1 * i).move(.013 * i, 0, .0071 * i).nets:
+            assert closed(n.P, n.T, pieces_of(n.P, n.T)).all()

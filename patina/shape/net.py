@@ -406,6 +406,7 @@ def finish(P: np.ndarray, angle: float = 40.0, uv: np.ndarray | None = None, stu
 
     P = np.asarray(P, float).reshape(-1, 3, 3)
     w = welded(P.reshape(-1, 3)).reshape(-1, 3)
+    P = P.reshape(-1, 3)[np.unique(w, return_index=True)[1]][w]      # what counts as one place is one place: turned later, two that lie a hair apart could part again
     c = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
     A = np.linalg.norm(c, axis=1)
     ok = (w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 0] != w[:, 2])
