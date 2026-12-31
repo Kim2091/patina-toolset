@@ -489,6 +489,20 @@ def _even(w: Way, step: float) -> Way:
     return Way(C, unit(Ga), unit(Gb), w.closed)
 
 
+def _met(w: Way, S, r: float) -> list[Way]:
+    """The stretches of the way where the two bodies really meet. In a narrow gap the ball rolls on up between them, but nobody welds a gap."""
+    from scipy.spatial import cKDTree
+
+    far = r * np.sqrt(2 / np.maximum(1 + dot(w.Ga, w.Gb), 0.06))          # from the ball to where its two walls meet
+    on = cKDTree(S).query(w.C)[0] < 1.3 * far + 0.3 * r
+    if on.all():
+        return [w]
+    i = np.arange(len(on))
+    if w.closed:
+        i = np.roll(i, -int(np.flatnonzero(~on)[0]))
+    return [Way(w.C[j], w.Ga[j], w.Gb[j], False) for j in np.split(i, np.flatnonzero(np.diff(on[i].astype(int))) + 1) if on[j[0]] and len(j) > 1]
+
+
 def _run(w: Way, Pa, Pb, k: int, pitch: float):
     """The outside of a weld (n, k + 1, 3) and its directions: a flat arch from wall to wall, laid down drop by drop."""
     s = np.r_[0, np.cumsum(long(np.diff(w.C, axis=0)))]
@@ -529,7 +543,7 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
     d = np.linalg.norm(Q - due[:, None], axis=2) + off
     foot = np.where((d.min(1) < np.maximum(r, 0.6 * deep_))[:, None], Q[np.arange(n), d.argmin(1)], due)                     # in a narrow gap the nearest seam may be another one, far off
     span = np.degrees(np.arccos(np.clip(dot(w.Ga, w.Gb), -1, 1)))
-    k = 8 if bead else max(L.steps(r, float(span.max()), 3), 3)
+    k = 6 if bead else max(L.steps(r, float(span.max()), 3), 3)
     qa, qb = fa.ask(w.C), fb.ask(w.C)
     Pa, Pb = qa[2], qb[2]
     f = np.linspace(0, 1, k + 1)[None, :, None]
@@ -763,6 +777,8 @@ def _two(a, b, names: Names, r: float | None, inner: bool, bead=None):
     ends = [(X, unit(X - Y), Na[j] * flip, Nb[j] * flip) for j in np.flatnonzero(strong) for X, Y, k in ((A[j], B[j], g[j]), (B[j], A[j], g[len(A) + j])) if many[k] == 1]
     if ends:
         ways = [x for w in ways for x in _ended(w, fa, fb, ends, r)]
+    if bead:
+        ways = [x for w in ways for x in _met(w, S, r)]
     more, feet = [], [np.zeros((0, 3))]
     for w in ways:
         x, foot = _behind(w, fa, fb, (A, B), r, names, inner, bead)
@@ -831,7 +847,7 @@ def fuse(*parts, round: float | None = None) -> Part:  # noqa: A002
 
 
 def weld(*parts, wide: float = 0.008, drop: float | None = None, stuff: str | None = None) -> Part:
-    """Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too.
+    """Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too. It ends where the bodies part: a gap between them stays open.
     wide: how broad it is where two walls stand square to each other; drop: length of one ripple, half of that if you do not say. stuff: what it is made of, otherwise the same as the first body
     (a welded frame is painted as one). Two parts that only touch have no line to weld: let one stand a millimetre in the other."""
     if not 0 < wide < 1e3 or drop is not None and not 0 < drop < 1e3:

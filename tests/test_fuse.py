@@ -430,3 +430,12 @@ def test_the_flat_end_of_a_rounded_joint_is_shaded_flat():
         f = np.cross(n.P[n.T[:, 1]] - n.P[n.T[:, 0]], n.P[n.T[:, 2]] - n.P[n.T[:, 0]])
         end = (np.abs(f[:, 0]) > .99 * np.linalg.norm(f, axis=1)) & (np.linalg.norm(f, axis=1) > 1e-9)
         assert (np.abs(n.N[n.T[end]][:, :, 0]) > .99).all()
+
+
+def test_a_weld_leaves_a_gap_open():
+    pipe = lambda r, h: turned([(0, 0), (r, 0), (r, h), (0, h)], round=.0006)  # noqa: E731
+    p = weld(box(.12, .08, .02, .003), pipe(.025, .08).move(-.02, 0, .01), pipe(.012, .05).move(.0195, 0, .01), wide=.006)
+    sound(p)
+    P = np.concatenate([n.P for n in p.nets])
+    between = P[(P[:, 0] > .0053) & (P[:, 0] < .0072) & (np.abs(P[:, 1]) < .004)]
+    assert between[:, 2].max() < .032                    # 2.5 mm wide: the bead of the foot, nothing climbs up the pipes

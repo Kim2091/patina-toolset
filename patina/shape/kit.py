@@ -485,7 +485,8 @@ def stitches(places: list[Place], long: float, r: float | None = None) -> Part:
 
 def letters(text: str, high: float, thick: float, weight: float = 0.17, round: float | None = None, space: float = 1.0, back: str = "open") -> Part:  # noqa: A002
     """Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high.
-    back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in."""
+    back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in.
+    On a round body first bend them onto it: letters(..., back="flat").over(ground(body, look=(0, -1, 0), at=(0, 0, 0.1))). space: gap between them, 2 is twice as wide."""
     out, x, fine = [], 0.0, L.tolerance()
     if round is None:
         round = min(0.25 * thick, 0.2 * weight * high)  # noqa: A001

@@ -304,7 +304,7 @@ Takes closed bodies out of a closed body: bores, slots, pockets, a bite of any f
 
 ### `weld(*parts, wide=0.008, drop=None, stuff=None)`
 
-Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too. wide: how broad it is where two walls stand square to each other; drop: length of one ripple, half of that if you do not say. stuff: what it is made of, otherwise the same as the first body (a welded frame is painted as one). Two parts that only touch have no line to weld: let one stand a millimetre in the other.
+Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too. It ends where the bodies part: a gap between them stays open. wide: how broad it is where two walls stand square to each other; drop: length of one ripple, half of that if you do not say. stuff: what it is made of, otherwise the same as the first body (a welded frame is painted as one). Two parts that only touch have no line to weld: let one stand a millimetre in the other.
 
 ### `remesh(part, size=None, error=None, sharp=30.0, thick=None)`
 
@@ -518,7 +518,7 @@ A round lamp with its inside: rim, mirror bowl, bulb and a ribbed glass over it.
 
 ### `letters(text, high, thick, weight=0.17, round=None, space=1.0, back='open')`
 
-Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high. back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in.
+Raised words and numbers, middle at the origin: cast or stamped signs. Capitals, figures and - . , / : + & ' ( ) ! ? #. high: of the capitals; weight: of the strokes, as a share of high. back: "open" for letters that lie on a surface, "flat" for closed ones: fuse(body, letters(..., back="flat")) makes them one skin with the body, carve() cuts them in. On a round body first bend them onto it: letters(..., back="flat").over(ground(body, look=(0, -1, 0), at=(0, 0, 0.1))). space: gap between them, 2 is twice as wide.
 
 ### `nut(d, high=None, turn=11.0)`
 
