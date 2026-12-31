@@ -924,6 +924,12 @@ CODES: dict[str, tuple[str, str]] = {
         "A further level would have nearly as many triangles as the one before it: what is left are plain faces, thin parts, or many small ones (leaves, wires) that "
         "would only vanish. The levels that were written are good; from further away let the engine fade the thing out or show a picture of it.",
     ),
+    "W619": (
+        "something of the surface cannot be said in Remix",
+        "A stuff was given an input of the OpenPBR surface that RTX Remix has no counterpart for: a brushed highlight that is turned by anything but 0 or 90 degrees, half a thin film, "
+        "a metal darkened with specular, a coat, fuzz or film on glass. The material is written as near to it as Remix allows; the message says how. \"What a surface is like\" in "
+        "docs/shapes.md lists what goes where.",
+    ),
 }
 
 # Codes that were reserved or used once and are gone for good. They are never reused, never emitted,

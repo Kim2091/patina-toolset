@@ -29,6 +29,7 @@ class Look:
     glow: float = 0.0                                    # how brightly it shines by itself, 1 = like a sunlit wall
     wear: object = None                                  # patina.shape.skin.Wear: how it has aged, laid onto the shape it is on
     maps: dict | None = None                             # an original's other pictures (patina.shape.read); roughness and metal in plain are multiplied with theirs
+    surface: object = None                               # patina.model.surface.Surface: the other inputs of OpenPBR; None = only what is above, drawn as it always was
 
     @property
     def brought(self) -> bool:

@@ -2187,6 +2187,11 @@ def build_parser() -> argparse.ArgumentParser:
                                    "(x0,y0,z0,x1,y1,z1); only those triangles are drawn")
     c.add_argument("--no-cache", action="store_true", help="for an .asset: rebuild and rebake")
     c.add_argument("--view", help="for a shape (.py): seen from front, back, left, right, top, below, corner, far_corner, or degrees round it and above: 40,20")
+    c.add_argument("--picture", metavar="WIDTHxHEIGHT", help="for a shape: pixels of each picture, in any proportion, up to 3840 a side: 2560x1080 (default: 4 to 3, as wide as --width allows)")
+    c.add_argument("--eye", metavar="X,Y,Z", help="for a shape: seen from this place, metres; with --to instead of --view and --focus")
+    c.add_argument("--to", metavar="X,Y,Z", help="for a shape, with --eye: the place that is looked at (default: the middle of the thing)")
+    c.add_argument("--sun", metavar="ROUND,ABOVE", help="for a shape: where the sun stands, degrees round from the front and above the ground (default -52,42); with --studio: where its largest light is")
+    c.add_argument("--studio", action="store_true", help="for a shape: a dark room with large soft lights in place of sun and sky; shows how dull metal, lacquer and rubber are")
     c.add_argument("--only", metavar="PART,PART", help="for a shape: builds and shows only these parts")
     c.add_argument("--cut", metavar="x=0.1", help="for a shape: cut open there (x, y or z alone: in the middle); shows how thick walls are, what is buried and what runs into each other")
     c.add_argument("--quick", action="store_true", help="for a shape: a draft, several times as fast on worn stuffs; the same damage and colours, edges a little rougher")
@@ -2414,10 +2419,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _signed(argv: list[str]) -> list[str]:
-    """``--focus -0.2,0,1`` and ``--view -30,8``: a number with a minus after these two is their value, not another option."""
+    """``--focus -0.2,0,1``, ``--view -30,8``, ``--eye``, ``--to``, ``--sun``: a number with a minus after one of these is their value, not another option."""
     out: list[str] = []
     for x in argv:
-        if out and out[-1] in ("--focus", "--view") and re.match(r"-[\d.]", x):
+        if out and out[-1] in ("--focus", "--view", "--eye", "--to", "--sun") and re.match(r"-[\d.]", x):
             out[-1] += "=" + x
         else:
             out.append(x)

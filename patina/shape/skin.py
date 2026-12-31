@@ -626,11 +626,13 @@ class Skin:
         return first
 
     def evaluate(self, size: int | None = None, device=None):
-        """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
+        """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there, and those of patina.model.surface.PLACES."""
+        from patina.model.surface import PLACES
+
         size = min(size or self.pixels, self.pixels)
         k = 2 if 2 * (self.cut[3] if self.cut else size) <= LARGEST and not self.draft else 1              # (see fine) a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
         m = self.measured(size * k, device, view=True)
-        more = ["coat"] if "coat" in self.ir["names"] else []
+        more = [n for n in ("coat", *PLACES) if n in self.ir["names"]]
         total, weight, r = {}, np.zeros((size, size), np.float32), None
         for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
             part = m if k == 1 else {n: np.asarray(a)[at[0]::k, at[1]::k] if np.ndim(a) >= 2 else a for n, a in m.items()}
