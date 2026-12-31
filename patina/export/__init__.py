@@ -318,10 +318,10 @@ class MapsOut:
 
 def write_maps(device, F: dict, mat: dict, size: int, out: Path, name: str, profile: str, normal: str, *,
                normal16: bool = False, clamp_displace: bool = False, height: bool = True,
-               png_dir: str = "png", tex_dir: str = "textures") -> MapsOut:
+               png_dir: str = "png", tex_dir: str = "textures", more: dict | None = None) -> MapsOut:
     """Mips, DDS and PNG files of evaluated material fields ``F`` (internals 10.3 shapes). Shared by the
     tiling export and the asset export (``patina.export.asset``). ``height=False`` leaves the height map out
-    (atlas exports write no displacement by default)."""
+    (atlas exports write no displacement by default). ``more``: further maps by name, (h, w) from 0 to 1, linear."""
     warnings: list[dict] = []
     # ---- level-0 floats of every map (internals 10.3 shapes)
     albedo = np.ascontiguousarray(F["albedo"], np.float32).copy()
@@ -350,6 +350,7 @@ def write_maps(device, F: dict, mat: dict, size: int, out: Path, name: str, prof
         e[..., :3] = emissive[..., :3] / max(e_max, 1.0)
         e[..., 3] = 1.0
         specs.append(MapSpec("emissive", e, PACK_SRGB))
+    specs += [MapSpec(k, np.ascontiguousarray(a, np.float32)) for k, a in (more or {}).items()]
     want_mips = remix_dds
     for s in specs:
         s.mips = want_mips and s.name != "ao"
@@ -390,7 +391,7 @@ def write_maps(device, F: dict, mat: dict, size: int, out: Path, name: str, prof
                 enc = D.LevelEncoder(pool, bc7enc, work)
                 kinds = {"albedo": "bc7_srgb", "emissive": "bc7_srgb", "roughness": "bc4",
                          "metallic": "bc4", "height": "bc4",
-                         "normal": "bc5" if normal == "octa" else "bc7"}
+                         "normal": "bc5" if normal == "octa" else "bc7", **dict.fromkeys(more or {}, "bc4")}
                 for ch, pm in packed.items():
                     if ch in kinds:
                         kind = kinds[ch]

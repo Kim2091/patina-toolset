@@ -35,6 +35,12 @@ later; see `patina/mesh/blender_worker/LICENSE`. Patina talks to them as a separ
 `fuse` and `carve` (`patina/shape/fuse.py`) use Manifold, https://github.com/elalish/manifold, by Emmett Lalish and others, under the Apache License 2.0. It is
 installed as the Python package `manifold3d`; no part of it is in this repository.
 
+## MaterialX, sheen fits (Apache-2.0)
+
+The fuzz of the preview's surface model (`op_fuzz_albedo` and `op_fuzz_ltc` in `patina/preview/openpbr.wgsl`, the same in `openpbr.py`) uses the fitted formulas of
+`mx_microfacet_sheen.glsl` of MaterialX, https://github.com/AcademySoftwareFoundation/MaterialX, Copyright Contributors to the MaterialX Project, Apache License 2.0. They follow
+Tizian Zeltner, Brent Burley and Matt Jen-Yuan Chiang, "Practical Multiple-Scattering Sheen Using Linearly Transformed Cosines", 2022.
+
 ## Downloaded separately
 
 Blender, bc7enc_rdo, meshoptimizer (MIT, Arseny Kapoulkine) and the Python packages in `pyproject.toml` are not part of this repository. They come from their own projects and keep

@@ -1,6 +1,6 @@
 // Draws a model (patina/model/view.py). Every frame looks from a slightly different place inside the pixel, with other points on the sun and in
 // the sky, each with a shadow map of its own; the frames are added up. So shadows, edges and thin wires are smooth without a ray tracer.
-// World: metres, +Z up. Texture v runs down.
+// World: metres, +Z up. Texture v runs down. Lines that begin with //+ are there only together with view_surface.wgsl.
 
 struct U {
     view: mat4x4<f32>,
@@ -9,7 +9,7 @@ struct U {
     size: vec4<f32>,             // width, height, height of the ground, 1 = there is a ground
     middle: vec4<f32>,           // middle of the model, distance where the ground has faded
     num: vec4<u32>,              // lights in this frame, frames so far, 1 = grey clay 2 = mirror stripes, 1 = the shadow maps show only what is close
-    tone: vec4<f32>,             // exposure, weight of this frame
+    tone: vec4<f32>,             // exposure, weight of this frame, 1 = in a studio, where its lights are turned to (radians)
 };
 struct Light { m: mat4x4<f32>, to: vec4<f32>, colour: vec4<f32> };                      // to.w: size of a texel in metres; colour.w: 1 = the sun
 struct Look { through: vec4<f32>, more: vec4<f32> };                                    // more: clear coat, how much brighter glass mirrors (it is drawn in some frames only), glow, 1 = its light is a picture of its own
@@ -23,7 +23,7 @@ const PI: f32 = 3.14159265;
 @vertex fn vs_shadow(@location(0) p: vec3<f32>) -> @builtin(position) vec4<f32> { return light.m * vec4<f32>(p, 1.0); }
 
 // ------------------------------------------------------------------ what each pixel shows
-struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light; solid.x: share of the frames in which it is there (glass); solid.y: the highest place of its relief, millimetres, 0 = it has none; solid.z: how high its face lies in it
+struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light, 1 = that picture has shares for all (patina.model.surface.PLACES); solid.x: share of the frames in which it is there (glass); solid.y: the highest place of its relief, millimetres, 0 = it has none; solid.z: how high its face lies in it; solid.w: turn of a brushed highlight
 @group(1) @binding(0) var<uniform> mine: Mine;
 @group(1) @binding(1) var colour_metal: texture_2d<f32>;
 @group(1) @binding(2) var normal_rough: texture_2d<f32>;
@@ -192,7 +192,34 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
 @group(0) @binding(9) var<storage, read_write> sum: array<vec4<f32>>;
 @group(0) @binding(10) var<storage, read_write> shown: array<u32>;
 
+struct Box { to: vec3<f32>, wide: vec2<f32>, light: f32 };
+const BOXES = array<Box, 4>(                                          // the soft lights of the studio, 1 m from the thing, for one who stands at -y; the same as BOXES in view.py
+    Box(vec3<f32>(-0.62, -0.50, 0.60), vec2<f32>(0.55, 0.38), 5.0), Box(vec3<f32>(0.93, -0.30, 0.22), vec2<f32>(0.10, 0.70), 6.0),
+    Box(vec3<f32>(0.05, 0.10, 0.99), vec2<f32>(0.60, 0.25), 2.5), Box(vec3<f32>(0.35, 0.88, 0.32), vec2<f32>(0.45, 0.12), 6.0));
+
+fn studio(d0: vec3<f32>, rough: f32) -> vec3<f32> {                   // a dark room with large soft lights and black between them
+    let c = cos(u.tone.w);
+    let s = sin(u.tone.w);
+    let d = vec3<f32>(c * d0.x + s * d0.y, c * d0.y - s * d0.x, d0.z);
+    let w = 0.015 + 0.6 * rough;
+    var out = mix(vec3<f32>(0.10), vec3<f32>(0.035), smoothstep(-w, w, d.z));
+    var boxes = BOXES;
+    for (var i = 0; i < 4; i += 1) {
+        let b = boxes[i];
+        let to = normalize(b.to);
+        let k = dot(d, to);
+        if (k <= 0.05) { continue; }
+        let x = normalize(vec3<f32>(-to.y, to.x, 0.0));
+        let q = abs(vec2<f32>(dot(d, x), dot(d, cross(to, x))) / k);
+        let e = vec2<f32>(1.0) - smoothstep(b.wide - w, b.wide + w, q);
+        out += b.light * e.x * e.y * (1.0 - 0.225 * dot(q / b.wide, q / b.wide));         // brighter in its middle, as cloth before a lamp is
+    }
+    return out;
+}
+fn light_below() -> f32 { return select(1.0, 0.5, u.tone.z > 0.5); }
+
 fn sky(d: vec3<f32>, rough: f32) -> vec3<f32> {                       // a bright day with thin cloud, trees on the horizon, ground below
+    if (u.tone.z > 0.5) { return studio(d, rough); }
     let w = 0.02 + 0.55 * rough;
     let up = mix(vec3<f32>(0.95, 0.98, 1.0), vec3<f32>(0.42, 0.58, 0.86), pow(clamp(d.z, 0.0, 1.0), 0.6));
     let trees = mix(vec3<f32>(0.16, 0.17, 0.14), up, smoothstep(-w, w, d.z - 0.10 - 0.03 * d.x));             // a calm line: round corners squeeze the whole horizon together, and waves in it would look like dents
@@ -220,7 +247,10 @@ fn ggx(n: vec3<f32>, v: vec3<f32>, l: vec3<f32>, f0: vec3<f32>, a: f32) -> vec3<
     return a2 / (PI * d * d) * 0.5 / max(g, 1e-5) * f * nl;
 }
 
-fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<f32>(0.42, 0.46, 0.52), clamp(1.0 - y, 0.0, 1.0)); }
+fn backdrop(y: f32) -> vec3<f32> {
+    if (u.tone.z > 0.5) { return vec3<f32>(mix(0.30, 0.13, clamp(1.0 - y, 0.0, 1.0))); }
+    return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<f32>(0.42, 0.46, 0.52), clamp(1.0 - y, 0.0, 1.0));
+}
 
 @compute @workgroup_size(8, 8) fn shade(@builtin(global_invocation_id) id: vec3<u32>) {
     let size = vec2<u32>(u.size.xy);
@@ -241,6 +271,7 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
             g = vec4<f32>(p, 1000.0);
             nr = vec4<f32>(0.0, 0.0, sign(u.eye.z - u.size.z), 0.95);
             cm = vec4<f32>(0.21, 0.20, 0.185, 0.0);
+            if (u.tone.z > 0.5) { cm = vec4<f32>(0.2, 0.2, 0.2, 0.0); }
             fade = smoothstep(0.35 * u.middle.w, u.middle.w, distance(p.xy, u.middle.xy));
         }
     }
@@ -266,6 +297,11 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
             through = look.through.rgb * (1.0 - metal) / PI;
             if (u.num.z == 0u) { more = look.more * vec4<f32>(fract(g.w) / 0.9, 1.0, 1.0, 1.0); }
         }
+        //+ if (g.w < 999.0 && u.num.z == 0u && (fulls[u32(g.w) - 1u].spec.w > 0.5 || u.tone.z > 0.5)) {
+        //+     let c = described(id.xy, u32(g.w) - 1u, p, n, v, vec4<f32>(cm.rgb, metal), nr.w, light, shut);
+        //+     if (c.w > 0.0) { sum[at] += vec4<f32>(c.rgb, 1.0) * u.tone.y; }
+        //+     return;
+        //+ }
         let edge = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
         let coat = more.x * edge;                                      // the share of the light that a clear coat mirrors
         let under = 1.0 - coat;
@@ -294,7 +330,7 @@ fn backdrop(y: f32) -> vec3<f32> { return mix(vec3<f32>(0.60, 0.62, 0.64), vec3<
             }
         }
         open = open / max(skies, 1.0);
-        let below = vec3<f32>(0.24, 0.22, 0.195) * (0.35 + 0.65 * open);                  // light from the ground
+        let below = vec3<f32>(0.24, 0.22, 0.195) * (0.35 + 0.65 * open) * light_below();                  // light from the ground
         c += below * PI * (body * (0.5 - 0.5 * n.z) + through * (0.5 + 0.5 * n.z));
         let nv = max(dot(n, v), 0.0);
         let f = f0 + (max(vec3<f32>(1.0 - nr.w), f0) - f0) * pow(1.0 - nv, 5.0);

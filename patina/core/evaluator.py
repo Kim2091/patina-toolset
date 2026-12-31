@@ -47,6 +47,7 @@ import numpy as np
 
 from patina.core import memory
 from patina.core import registry as R
+from patina.core.pace import Pace
 from patina.core.registry import Context, FieldType, RegistryError, WORKGROUP, get_registry
 from patina.core.wgpu_errors import WgpuLogCollector
 
@@ -73,7 +74,8 @@ FEED_TYPE = "__feed__"   # internal: a node whose outputs are uploaded arrays (t
 MIN_SIZE = 16
 READBACK_KEEP_MAX = 256 << 20   # mappable readback memory kept between calls
 READBACK_CHUNK = 1 << 30        # one mappable buffer at most (devices limit it; lavapipe to 2 GiB)
-SUBMIT_TEXELS = 1 << 32         # texels written per command buffer at most: long submits freeze the desktop
+SUBMIT_TEXELS = 1 << 32         # texels written per command buffer at most, on a CPU
+STEP_TEXELS = 1 << 22           # on a card the first step; patina.core.pace sizes the next: long ones freeze the desktop
 SUPERSAMPLE = (1, 2, 4, 8)      # evaluate(..., supersample=): render texels along one side of a texel of the result
 SURFACE_CHANNELS = ("albedo", "opacity", "normal", "roughness", "metallic")     # of a material: shrunk together
 MAX_IR_NODES = 10_000    # same as patina.lang.interp.MAX_NODES: larger documents are refused (E217)
@@ -1072,6 +1074,7 @@ class Evaluator:
         views = self.pool.views
         state = {"enc": dev.create_command_encoder(label="patina-eval"), "pending": False,
                  "submits": 0, "texels": 0}
+        pace = Pace(dev, STEP_TEXELS, 1 << 16, SUBMIT_TEXELS)
         host: dict[tuple, np.ndarray] = {}     # fields that left the GPU (patina.core.memory)
         timer = GpuTimer(dev, max_passes=max(1, n_passes)) if profile else None
         if timer is not None and not timer.enabled:
@@ -1088,7 +1091,7 @@ class Evaluator:
                 if timer is not None:
                     timer.resolve(state["enc"])
                 ts = time.perf_counter()
-                dev.queue.submit([state["enc"].finish()])
+                pace.submit(state["enc"], state["texels"])
                 ph["submit"] += (time.perf_counter() - ts) * 1e3
                 state["submits"] += 1
                 state["enc"] = dev.create_command_encoder(label="patina-eval")
@@ -1241,7 +1244,7 @@ class Evaluator:
                         cp.end()
                     state["pending"] = True
                     state["texels"] += dsize[0] * dsize[1]
-                    if state["texels"] >= SUBMIT_TEXELS:
+                    if state["texels"] >= pace.size:
                         flush()
 
                 for t in temps:

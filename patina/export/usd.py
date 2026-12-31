@@ -32,6 +32,7 @@ class RemixMaterial:
     comment: str = ""
     through: tuple[float, float, float] | None = None       # leaves: share of the light that comes through, per colour
     glass: tuple | None = None                  # ((r, g, b) of the light that comes through, refraction, metres of glass, single sheet): AperturePBR_Translucent instead
+    surface: dict | None = None                 # further inputs of AperturePBR_Opacity by name: a number, a colour, or the channel of a texture; not None = bsdf_model 1
 
 
 def prim_name(name: str) -> str:
@@ -126,6 +127,20 @@ def shader_body(m: RemixMaterial, indent: str) -> str:
         lines.append("    color3f inputs:subsurface_single_scattering_albedo = (" + ", ".join(_f(x) for x in m.through) + ")")
         if "albedo" in m.textures:
             tex("subsurface_single_scattering_texture", "albedo")
+    if m.surface is not None:                   # Remix Plus: its energy-conserving BSDF, which follows OpenPBR; older ones do not know the inputs and leave them out
+        if m.through is None:
+            lines.append("    int inputs:bsdf_model = 1")
+        for k, v in m.surface.items():
+            if isinstance(v, str):
+                tex(k, v)
+            elif isinstance(v, bool):
+                lines.append(f"    bool inputs:{k} = {int(v)}")
+            elif isinstance(v, int):
+                lines.append(f"    int inputs:{k} = {v}")
+            elif isinstance(v, tuple):
+                lines.append(f"    color3f inputs:{k} = (" + ", ".join(_f(x) for x in v) + ")")
+            else:
+                lines.append(f"    float inputs:{k} = {_f(v)}")
     lines += ["    token outputs:out", "}"]
     return "".join(f"{indent}{ln}\n" if ln else "\n" for ln in lines)
 
