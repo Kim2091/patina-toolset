@@ -610,7 +610,7 @@ def _first(o) -> str:
     return t
 
 
-KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, stone and other things that are the same all through", "wood": "solid wood", "painted_wood": "paint on wood", "leather": "leather", "rubber": "rubber", "plaster": "painted plaster on bricks", "asphalt": "asphalt"}       # the ready recipes for worn stuffs
+KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, stone and other things that are the same all through", "wood": "solid wood", "painted_wood": "paint on wood", "leather": "leather", "rubber": "rubber", "plaster": "painted plaster on bricks", "asphalt": "asphalt", "casting": "a large steel casting under a thin coat"}       # the ready recipes for worn stuffs
 
 
 def cmd_shape(a) -> int:

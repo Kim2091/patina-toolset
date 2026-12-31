@@ -50,6 +50,7 @@ GRID, FINER, PAD = 1024, 2048, 2                         # the pieces are laid o
 
 GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar", "casting": "a steel casting out of a sand mould, under a thin coat"}      # ready recipes that m.stuff(skin=) knows by name
 ON_STEEL = {"casting"}                                    # these have steel under a coat of their own: they may be metal, and rust
+SURFACE = {"casting": {"coat": 1.0, "coat_rough": 0.28, "coat_ior": 1.47, "diffuse_rough": 0.6}}             # what such a surface is like when stuff() is told nothing else; the coat is oil, the recipe says where
 ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid", "plaster": "solid", "asphalt": "solid"}    # recipes that go on where another one ends
 
 

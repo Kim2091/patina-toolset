@@ -15,7 +15,7 @@ import numpy as np
 from patina.model.looks import Look
 from patina.model.surface import Surface, says_places, surface
 from patina.shape.net import ShapeError
-from patina.shape.skin import FOLDER, GROWN, ON_STEEL, ON_TOP, Wear, filled, ready, settings
+from patina.shape.skin import FOLDER, GROWN, ON_STEEL, ON_TOP, SURFACE, Wear, filled, ready, settings
 
 
 def linear(colour) -> tuple[float, float, float]:
@@ -75,6 +75,8 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         skin = Path(skin) if Path(skin).is_absolute() else (base or Path.cwd()) / skin
         if not skin.is_file():
             raise ShapeError(f"stuff {name}: there is no file {skin}")
+    if own := SURFACE.get(grown):
+        coat, coat_rough, coat_ior, diffuse_rough = coat or own["coat"], *(own[k] if v is None else v for k, v in (("coat_rough", coat_rough), ("coat_ior", coat_ior), ("diffuse_rough", diffuse_rough)))
     more = surface(name, ShapeError, diffuse_rough=diffuse_rough, specular=specular, specular_colour=None if specular_colour is None else linear(specular_colour), ior=ior, anisotropy=anisotropy,
                    anisotropy_turn=anisotropy_turn, coat_rough=coat_rough, coat_colour=None if coat_colour is None else linear(coat_colour), coat_ior=coat_ior, coat_darkening=coat_darkening,
                    fuzz=fuzz, fuzz_colour=None if fuzz_colour is None else linear(fuzz_colour), fuzz_rough=fuzz_rough, film=film, film_thick=film_thick, film_ior=film_ior)
