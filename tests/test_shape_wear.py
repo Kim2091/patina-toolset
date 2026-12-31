@@ -536,11 +536,17 @@ def test_casting():
         m.add("a", box(.3, .3, .3, .01), "a")
         s = m.build().meshes[0].skin
         on = s.measured(1024)["coverage"] > 0
-        return {k: v[on] for k, v in s.evaluate(1024).fields.items() if np.shape(v)[:2] == on.shape}
+        e = s.evaluate(1024)
+        lo, hi = e.material["height_range"]                                      # the field goes from 0 to 1
+        h = e.fields["height"] * (hi - lo)
+        bend = np.abs(h[:, 16:] - 2 * h[:, 8:-8] + h[:, :-16])[on[:, 16:] & on[:, 8:-8] & on[:, :-16]]
+        return {k: v[on] for k, v in e.fields.items() if np.shape(v)[:2] == on.shape} | {"grain": np.median(bend)}
 
     new, smooth, old = one(), one(tune={"sand": .3, "faults": 0, "ground": 0, "parting": 0}), one(worn=.7, rust=.3, dirt=.4)
-    assert np.std(new["height"]) > 1.2 * np.std(smooth["height"])
-    assert new["metallic"].mean() < .02 < old["metallic"].mean() < .5            # the coat covers it, then steel shows here and there
+    rubbed = one(worn=.7)                                                        # rust would hide the steel again
+    print({k: float(f["metallic"].mean()) for k, f in (("new", new), ("rubbed", rubbed), ("old", old))})
+    assert new["grain"] > 1.5 * smooth["grain"]                                  # metres that a point stands off the middle of those 6 mm beside it: grain, not slopes
+    assert new["metallic"].mean() < .01 < .03 < rubbed["metallic"].mean() < .5            # the coat covers it, then steel shows here and there
     red = lambda f: (f["albedo"][..., 0] > 1.5 * f["albedo"][..., 2]).mean()  # noqa: E731
     assert red(new) < .01 < red(old)
     m = Model()
