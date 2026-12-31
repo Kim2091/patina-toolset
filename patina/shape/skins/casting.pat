@@ -31,7 +31,7 @@ def seen_(size): return 1 - (thing.pixel / size).smoothstep(0.35, 1.0)       # w
 
 # ---- the print of the sand: grains of three sizes run together by the skin of the steel, soft wrinkles between them; single grains stand proud, others were torn out
 dress  = worley3d(p + vec3(cloud(0.05, 735, 3) - 0.5, cloud(0.05, 736, 3) - 0.5, cloud(0.05, 737, 3) - 0.5) * 0.030, scale=11, seed=s + 738)
-dressed = (cloud(0.38, 739, 3) + 0.10 * (dress.id - 0.5) - 0.70 + 0.10 * ground).smoothstep(0, 0.16) * clamp(ground * 10, 0, 1)      # the fettler went over it with the disc: broad shallow facets that meet in soft edges
+dressed = (cloud(0.38, 739, 3) - 0.70 + 0.10 * ground).smoothstep(0, 0.16) * clamp(ground * 10, 0, 1)      # the fettler went over it with the disc: broad shallow facets that meet in soft edges
 area   = cloud(0.20, 700, 4, 0.55)                                   # the sand was not rammed equally hard everywhere
 mid    = cloud(0.030, 701, 6, 0.62)
 fine   = cloud(0.0045 * sand, 702, 4, 0.60)
@@ -54,14 +54,14 @@ where_ = (cloud(0.17, 713, 5, 0.62) + 0.12 * (bits.id - 0.5) + 0.10 * (fine - 0.
 proud  = (0.46 - g1.f1).smoothstep(0, 0.44) * (g1.id - 0.97 + 0.06 * loose_).smoothstep(0, 0.03) * see1
 torn_  = (0.46 - g1.f1).smoothstep(0, 0.40) * (0.05 * where_ - g1.id).smoothstep(0, 0.02) * see1
 loose_ = (0.6 * area + 0.55 * cloud(0.09, 730, 5, 0.6) - 0.52).smoothstep(0, 0.22)     # where the sand was loose it is coarse and full of holes; the rest is calm
-nook   = max(1 - (thing.edge_concave / 0.016).smoothstep(0.1, 1), thing.hollows.smoothstep(0.03, 0.18))      # inward corners, sharp or round: here the sand got hottest
+nook   = max(1 - (thing.edge_concave / 0.016).smoothstep(0.1, 1), (0.5 - thing.curvature(0.03)).smoothstep(0.01, 0.12))      # inward corners, sharp or round: here the sand got hottest
 calm   = cloud(0.32, 734, 3, 0.5)                                    # over 10 to 30 cm the print is strong here and nearly gone there
-force  = (0.32 + 1.05 * calm.smoothstep(0.20, 0.75) + 0.40 * loose_ + 0.35 * nook) * (1 - 0.75 * dressed)
+force  = (0.32 + 1.05 * calm.smoothstep(0.20, 0.75) + 0.40 * loose_ + 0.25 * nook) * (1 - 0.75 * dressed)
 coarse = sand * force * (0.00160 * (swell - 0.5) + 0.00060 * (wrink - 0.5) + 0.00030 * back1 + 0.0005 * proud - 0.0006 * torn_)
 finest = sand * (0.25 + 0.75 * force) * (0.00013 * back2 + 0.00008 * back3 + 0.00003 * grit)
 
 # ---- what went wrong in the mould
-lumps  = 0.0080 * (cloud(0.34, 710, 2) - 0.5) + 0.0046 * (cloud(0.10, 711, 2) - 0.5) + dressed * (0.0060 * dress.f1 * dress.f1 + 0.0008 * (dress.id - 0.5))              # its walls gave way a little
+lumps  = 0.0080 * (cloud(0.34, 710, 2) - 0.5) + 0.0046 * (cloud(0.10, 711, 2) - 0.5) + dressed * 0.0060 * dress.f1 * dress.f1              # its walls gave way a little
 scab   = where_ * mix(-0.0008, 0.0009, (bits.id - 0.5).smoothstep(-0.10, 0.10)) * (0.76 - bits.f1).smoothstep(0, 0.60)           # the sand broke away in crumbs and lay down again beside it
 flow   = fbm3d(p + bend * 0.004, scale=3.2, octaves=4, gain=0.42, seed=s + 714).levels(0.28, 0.72)
 far_   = (flow - 0.52) * 0.19                                        # about metres to a line where two streams of steel met too cold
@@ -74,7 +74,7 @@ pin1   = worley3d(p + bend * 0.0008, scale=105, seed=s + 718)        # pores in 
 swarm  = (cloud(0.14, 719, 4) - 0.73 + 0.05 * faults).smoothstep(0, 0.12) * clamp(faults * 2, 0, 1)
 pore   = swarm * (pin1.id - 0.70).smoothstep(0, 0.05) * (0.0004 + 0.0007 * fract(pin1.id * 31) - pin1.f1 / 105).smoothstep(0, 0.0008) * seen_(0.0016)
 sunk   = max(hole, pore)
-burnt  = (nook * 0.75 + 0.55 * (mid - 0.5) + 0.35 * (area - 0.5) + 0.12 * (g1.id - 0.5) - 0.62 + 0.10 * faults).smoothstep(0, 0.10) * clamp(faults * 2, 0, 1)
+burnt  = (nook * 0.75 + 0.55 * (mid - 0.5) + 0.35 * (area - 0.5) + 0.12 * (g1.id - 0.5) - 0.62 + 0.10 * faults).smoothstep(0, 0.55) * clamp(faults * 2, 0, 1)
 crust  = burnt * (0.0004 + 0.0010 * back1 + 0.0007 * back2 + 0.0006 * mid)
 mend   = worley3d(p + bend * 0.004 + vec3(mid - 0.5, 0.5 - mid, mid - 0.5) * 0.020, scale=3.4, seed=s + 727)
 mended = (0.016 + 0.022 * fract(mend.id * 71) - mend.f1 / 3.4).smoothstep(0, 0.003) * (mend.id - 0.86 + 0.06 * faults).smoothstep(0, 0.02) * clamp(faults * 2, 0, 1)      # a hole that was welded shut or filled, and rubbed smooth
@@ -92,7 +92,7 @@ disc1  = worley3d(p, scale=3.6, seed=s + 722)
 disc2  = worley3d(p, scale=3.1, seed=s + 723)
 turn_  = mix(disc1.f1 / 3.6, disc2.f1 / 3.1, (touch.id - 0.5).smoothstep(-0.01, 0.01))            # metres from the middle of the disc: its grit leaves arcs
 arc    = mix(0.5, fbm3d(vec3(turn_, touch.id * 0.1, 0.002 * area), scale=420, octaves=3, gain=0.75, seed=s + 724).levels(0.28, 0.72), seen_(0.0014))
-flat_  = 0.0011 + 0.0003 * (touch.id - 0.5) + 0.0006 * (touch.f1 - 0.5) + 0.00022 * (arc - 0.5) + lumps
+flat_  = 0.0012 + 0.0012 * (cloud(0.055, 741, 2) - 0.5) + 0.0005 * (touch.f1 - 0.5) + 0.00022 * (arc - 0.5) + lumps
 
 # ---- cut by a machine: flat faces round whatever goes through, with the rings of the tool. The shape tells: exactly level or upright, and close to an inward corner
 true_  = max(max(abs(n.x), abs(n.y)), abs(n.z)).smoothstep(0.9990, 0.9998)
@@ -113,7 +113,7 @@ runs_  = 0.60 * cloud(0.07, 730, 4, 0.55) + 0.50 * cloud(0.40, 731, 2)
 knock  = edge_ * runs_.smoothstep(0.30, 0.80)
 high_  = 0.40 * back1 + 0.35 * back2 + 0.35 * proud + 0.20 * wrink   # how far a grain stands out, 0 to about 1
 chips  = worley3d(p + bend * chip * 1.2, scale=0.6 / chip, seed=s + 732)
-rim    = (1 - ((thing.edge_convex + 0.0022 * (fine - 0.5)) / 0.0021).smoothstep(0.35, 1)) * (runs_ + 0.9 * worn - 0.62).smoothstep(0, 0.12) * worn.smoothstep(0, 0.1)     # the edge itself, a millimetre or two wide, here and there
+rim    = (1 - ((thing.edge_convex + 0.0022 * (fine - 0.5)) / 0.0021).smoothstep(0.35, 1)) * (runs_ + 0.9 * worn - 0.76).smoothstep(0, 0.12) * worn.smoothstep(0, 0.1)     # the edge itself, a millimetre or two wide, here and there
 bite   = (knock + 0.45 * (chips.id - 0.5) + 0.25 * (fine - 0.5) - (1.12 - 0.80 * worn)).smoothstep(0, 0.05) * worn.smoothstep(0, 0.05)
 stray  = (chips.id - 0.988 + 0.012 * worn).smoothstep(0, 0.003) * (0.55 - chips.f1).smoothstep(0, 0.1) * worn.smoothstep(0.1, 0.4) * (edge_ + 0.4 * thing.sky).smoothstep(0.15, 0.6)
 rubbed = max(0.95 * rim, 0) + (1 - 0.95 * rim) * (1.15 * knock + 0.45 * high_ * (1 - cut_) + 0.22 * (mid - 0.5) + 0.12 * (grit - 0.5) - (1.12 - 0.72 * worn)).smoothstep(0, 0.40) * worn.smoothstep(0, 0.05)
@@ -147,10 +147,10 @@ muddy  = max((low * 1.1 + 0.55 * (mid - 0.5) + 0.60 * (area - 0.5) + 0.25 * (low
 # ---- colour
 soaked = ((0.6 * calm + 0.7 * lane - 0.62).smoothstep(0, 0.35) * 0.55 + 0.5 * thing.edges) * (1 - settle)       # oil that was wiped about has soaked in: half-gloss here, dull where dust lies
 faded  = clamp(0.10 + 0.30 * thing.sky + 0.45 * (area - 0.5) + 0.25 * (mid - 0.5), 0, 1) * worn
-paint  = mix(base.albedo * color(0.94, 1.0, 1.08), "#858b90", 0.45 * faded) * (0.90 + 0.20 * cloud(0.5, 760, 5, 0.6)) * (0.94 + 0.12 * mid) * (0.93 + 0.14 * grit) * (0.90 + 0.22 * back2)
+paint  = mix(base.albedo * color(0.94, 1.0, 1.08), "#858b90", 0.07 + 0.50 * faded) * (0.90 + 0.20 * cloud(0.5, 760, 5, 0.6)) * (0.94 + 0.12 * mid) * (0.93 + 0.14 * grit) * (0.90 + 0.22 * back2)
 steel  = under.albedo * mix(0.55 + 0.25 * grit + 0.15 * mid, 0.80 + 0.22 * arc, cut_) * mix(color(1, 1, 1), color(0.92, 0.86, 0.80), 0.7 * damp)
 steel  = mix(steel, "#b4b3b0", 0.85 * rim)                              # rubbed bright
-steel  = mix(steel, mix(under.albedo, "#a6a39d", 0.55) * (0.85 + 0.22 * ring), faced)
+steel  = mix(steel, mix(under.albedo, "#a4a7ab", 0.65) * (0.85 + 0.22 * ring), faced)
 skinny = mix(steel, "#3a3634", 0.45 * (1 - cut_) * (1 - faced) * (1 - max(rubbed, rim)))                    # the skin that the mould burnt on is dark, rubbing brings the steel out
 ferric = mix(mix("#33241d", "#573c2d", grit * 0.6 + damp * 0.4), "#2b1912", 0.7 * sunk) * (0.75 + 0.5 * fine)
 gloss  = clamp(base.roughness + 0.10 * (mid - 0.5) + 0.10 * (area - 0.5) + 0.08 * (grit - 0.5) + 0.10 * faded + 0.16 * settle - 0.20 * soaked - 0.12 * rubbed, 0.05, 1)
