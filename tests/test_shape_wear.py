@@ -518,3 +518,16 @@ def test_ready_recipes_can_be_written_out(tmp_path):
     for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber", "plaster", "asphalt"):
         assert main(["shape", k, "--new", str(tmp_path / f"{k}.pat")]) == 0
         assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]
+
+
+@pytest.mark.parametrize("kind, more", [("painted", {"coat": 1}), ("bare", {"metal": 1}), ("solid", {})])
+def test_uneven_0_gives_a_new_surface_exactly_what_was_asked_for(kind, more):
+    from patina.core.evaluator import get_evaluator
+
+    ev, _ = get_evaluator(spec="cpu")
+    m = Model()
+    m.stuff("new", colour=(.2, .3, .4), rough=.4, worn=0, dirt=0, dust=0, rust=0, tune={"uneven": 0}, **more)
+    m.add("block", box(.16, .08, .055, round=.0025), "new")
+    skin = m.build().meshes[0].skin
+    on, f = skin.measured(128, ev.device)["coverage"] > 0, skin.evaluate(128, ev.device).fields
+    assert np.allclose(f["roughness"][on], .4, atol=1e-3) and np.allclose(f["albedo"][on][:, :3], (.2, .3, .4), atol=1e-3)

@@ -438,9 +438,9 @@ Lays a flat-built part onto a ground: its x and y are places on the drawing boar
 
 Bends a flat-built part (z up) round a cylinder of radius r, so that it lies on its outside: labels on a bottle, plates on a barrel. axis: the direction that stays straight, "y" or "x". Lengths along the bend stay true. The origin stays where it is; the middle of the cylinder lies at z = -r.
 
-### `lighter(part, tol=None, turn=2.0, far=None, rounds=40, old=None)`
+### `lighter(part, tol=None, turn=2.0, far=None, rounds=40, old=None, to=None)`
 
-The same part with the triangles it needs. A corner goes when the surface stays within ``tol`` metres of it (None: a quarter of detail()) and its direction within ``turn`` degrees. Corners on an edge, a border or a change of material go only along that line and only where it is straight; both sides go together, so nothing opens. far: no side gets longer than this. old: places (n, 3) that must stay.
+The same part with the triangles it needs. A corner goes when the surface stays within ``tol`` metres of it (None: a quarter of detail()) and its direction within ``turn`` degrees. Corners on an edge, a border or a change of material go only along that line and only where it is straight; both sides go together, so nothing opens. to: at most so many triangles, with as small a change as that allows (tol and turn then follow by themselves). far: no side gets longer than this. old: places (n, 3) that must stay.
 
 ## Ready-made details
 

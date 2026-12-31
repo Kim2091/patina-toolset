@@ -98,3 +98,19 @@ def test_plain_words():
         remesh(box(0.2, 0.2, 0.2), size=0.0001)
     with pytest.raises(ShapeError, match="metres of a cell"):
         remesh(box(0.2, 0.2, 0.2), size=-1)
+
+
+def test_lighter_keeps_to_a_number_of_triangles():
+    from patina.shape import box, detail, fuse, lighter, turned
+
+    detail(.0002)
+    try:
+        p = fuse(box(.2, .2, .05, .006), turned([(0, 0), (.03, 0), (.03, .08), (0, .08)], round=.003).move(0, 0, .04), round=.008)
+        assert lighter(p, to=10 ** 6) is p
+        for to in (1200, 500):
+            q = lighter(p, to=to)
+            assert .85 * to < q.triangles <= to and np.allclose(q.size, p.size, atol=.004)
+        with pytest.raises(ShapeError, match="is not enough"):
+            lighter(p, to=20)
+    finally:
+        detail()

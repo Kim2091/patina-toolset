@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import functools
 import math
 
 import numpy as np
 
 from patina.shape import lines as L
 from patina.shape.kept import kept
-from patina.shape.net import Part, cross, dot, long, unit, welded
+from patina.shape.net import Part, ShapeError, cross, dot, long, unit, welded
 from patina.shape.press import Work
 
 
@@ -77,9 +76,7 @@ def _swapped(P, N, U, F, tol: float, turn: float, uv: float, far: float, rounds:
 
 
 def _thinned(part: Part, tol: float | None = None, turn: float = 2.0, far: float | None = None, rounds: int = 40, old: np.ndarray | None = None) -> Part:
-    """The same part with the triangles it needs. A corner goes when the surface stays within ``tol`` metres of it (None: a quarter of detail()) and its direction within ``turn``
-    degrees. Corners on an edge, a border or a change of material go only along that line and only where it is straight; both sides go together, so nothing opens.
-    far: no side gets longer than this. old: places (n, 3) that must stay."""
+    """lighter() without the library, and with what that cannot do: far, old."""
     if part.triangles < 24:
         return part
     tol = tol if tol is not None else L.tolerance() / 4
@@ -194,17 +191,46 @@ def _thinned(part: Part, tol: float | None = None, turn: float = 2.0, far: float
 
 
 @kept
-@functools.wraps(_thinned)
-def lighter(part: Part, *how, **more) -> Part:
+def lighter(part: Part, tol: float | None = None, turn: float = 2.0, far: float | None = None, rounds: int = 40, old: np.ndarray | None = None, to: int | None = None) -> Part:
+    """The same part with the triangles it needs. A corner goes when the surface stays within ``tol`` metres of it (None: a quarter of detail()) and its direction within ``turn``
+    degrees. Corners on an edge, a border or a change of material go only along that line and only where it is straight; both sides go together, so nothing opens.
+    to: at most so many triangles, with as small a change as that allows (tol and turn then follow by themselves). far: no side gets longer than this. old: places (n, 3) that must stay."""
+    if to is None:
+        return _once(part, tol, turn, far, rounds, old)
+    if to < 4:
+        raise ShapeError(f"lighter: to={to}; a closed body has at least 4 triangles")
+    if part.triangles <= to:
+        return part
+    P = np.concatenate([n.P for n in part.nets])
+    first, most = L.tolerance() / 4, 0.1 * float(np.linalg.norm(np.ptp(P, axis=0)))
+    at = lambda x: _once(part, first * (most / first) ** x, min(2 + 38 * x, 40), far, rounds, old)  # noqa: E731
+    lo, hi, best, least = 0.0, 1.0, None, None
+    p = at(0.0)
+    if p.triangles <= to:
+        return p
+    for _ in range(9):                                   # the smallest change that is enough
+        x = (lo + hi) / 2
+        p = at(x)
+        least = p.triangles if least is None else min(least, p.triangles)
+        if p.triangles <= to:
+            hi, best = x, p
+            if p.triangles > 0.97 * to:
+                break
+        else:
+            lo = x
+    if best is None:
+        raise ShapeError(f"lighter: to={to} is not enough for this part, {least} is about the least that keeps its pieces and edges; take fewer pieces or a simpler form")
+    return best
+
+
+def _once(part: Part, tol, turn, far, rounds, old) -> Part:
     from patina.mesh import lean
 
-    if len(how) < 3 and "far" not in more and lean.ready():              # better and quicker; what it cannot do is done here
+    if far is None and old is None and rounds == 40 and lean.ready():                    # better and quicker; what it cannot do is done here
         from patina.shape.tidy import lightened
 
-        o = dict(zip(("tol", "turn"), how)) | more
-        if set(o) <= {"tol", "turn"}:
-            return lightened(part, o.get("tol") or L.tolerance() / 4, o.get("turn", 2.0))
-    return _thinned(part, *how, **more)
+        return lightened(part, tol or L.tolerance() / 4, turn)
+    return _thinned(part, tol, turn, far, rounds, old)
 
 
 __all__ = ["lighter"]

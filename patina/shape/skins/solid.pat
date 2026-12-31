@@ -9,6 +9,7 @@ chip  = 0.004                                                       # how wide a
 big   = 0.5                                                         # how large the whole thing is
 light = 0.05                                                        # how light its colour is, 0 to 1: the sun yellows a light one
 s     = 0                                                           # another number: the same wear in other places
+uneven = 1.0                                                        # how much tone and gloss vary where nothing has happened yet: 0 not at all, as straight from the factory
 
 # ------------------------------------------------------------ how it is made
 p = thing.position
@@ -26,7 +27,7 @@ film   = cloud(big * 0.14, 11, 6, 0.6)
 sun    = (0.55 * thing.ao.smoothstep(0.45, 1) + 0.45 * thing.sky) * worn * (0.85 + 0.3 * cloud(big * 0.4, 14, 3))
 pale   = clamp((light - 0.10) / 0.35, 0, 1)
 aged   = base.albedo * mix(color(1, 1, 1), color(0.98, 0.86, 0.60), clamp(sun * pale, 0, 1) * 0.55)
-tone   = mix(aged, "#a8a49b", clamp(sun * (1 - pale), 0, 1) * 0.16) * (0.95 + 0.10 * cloud(big * 0.3, 15, 5, 0.6))
+tone   = mix(aged, "#a8a49b", clamp(sun * (1 - pale), 0, 1) * 0.16) * (1 + 0.10 * uneven * (cloud(big * 0.3, 15, 5, 0.6) - 0.5))
 
 # 2. knocks: edges and what sticks out, in runs with clean stretches between them. Many small ones make a scuff, a hard one takes a bite out
 out    = max(thing.edges, 0.68 * thing.corners.smoothstep(0.15, 0.95))
@@ -55,7 +56,7 @@ stay   = dirt * (cut * 0.7 + nick * 0.4)                             # and in ev
 chalk  = mix(mix(tone, "#c9c4b8", 0.20), "#55504a", pale * 0.25)    # knocked plastic, dry rubber, bruised wood: a dark one goes paler, a light one greyer
 rubbed = clamp(scuff * 0.55 + hair * 0.35, 0, 1)
 seen_  = mix(tone, chalk, rubbed) * mix(color(1, 1, 1), color(0.42, 0.34, 0.25), clamp(thick * 0.95 + stay * 0.5, 0, 1))
-gloss  = clamp(base.roughness + 0.10 * (film - 0.5) + (0.88 - base.roughness) * clamp(0.12 * worn + 0.25 * sun + 0.40 * hair + 0.65 * scuff + 0.7 * thick, 0, 1), 0.05, 1)
+gloss  = clamp(base.roughness + 0.10 * uneven * (film - 0.5) + (0.88 - base.roughness) * clamp(0.12 * worn + 0.25 * sun + 0.40 * hair + 0.65 * scuff + 0.7 * thick, 0, 1), 0.05, 1)
 coat   = clamp((1 - scuff) * (1 - nick) * (1 - cut) * (1 - hair * 0.5) * (1 - thick) * (1 - settle), 0, 1)
 
 material(base=surface(albedo=seen_, roughness=gloss, metallic=base.metallic, height=base.height), layers=[

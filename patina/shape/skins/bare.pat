@@ -8,6 +8,7 @@ rust  = 0.0
 chip  = 0.004                                                       # how wide a typical nick is
 big   = 0.5                                                         # how large the whole thing is
 s     = 0                                                           # another number: the same wear in other places
+uneven = 1.0                                                        # how much tone and gloss vary where nothing has happened yet: 0 not at all, as straight from the factory
 
 # ------------------------------------------------------------ how it is made
 p = thing.position
@@ -70,8 +71,8 @@ aged   = mix(mix("#3a2925", "#78594c", mottle), "#8a7b76", (cloud(chip * 3, 46, 
 ferric = mix(mix(young, aged, clamp(old * (1 - 0.8 * off) + 0.25 * (mottle - 0.5), 0, 1)), "#24140f", pit * 0.75) * (0.75 + 0.5 * grain) * mix(color(1, 1, 1), color(0.72, 0.50, 0.42), off * old) * (0.82 + 0.30 * heap)
 rise   = 0.00004 + crust * (0.00016 * (1 - off) + 0.00004 * lip + 0.00034 * heap * (1 - 0.6 * off)) + 0.00005 * mottle - 0.00010 * pit
 
-tone   = base.albedo * (1 - 0.35 * skin) * (1 + 0.25 * bright) * (0.95 + 0.10 * cloud(big * 0.3, 14, 5, 0.6))
-gloss  = clamp(base.roughness + 0.15 * skin - 0.10 * bright + 0.18 * hair + 0.10 * (film - 0.5) + 0.05 * drops + 0.30 * blush, 0.08, 1)
+tone   = base.albedo * (1 - 0.35 * skin) * (1 + 0.25 * bright) * (1 + 0.10 * uneven * (cloud(big * 0.3, 14, 5, 0.6) - 0.5))
+gloss  = clamp(base.roughness + 0.15 * skin - 0.10 * bright + 0.18 * hair + 0.10 * uneven * (film - 0.5) + 0.05 * drops + 0.30 * blush, 0.08, 1)
 coat   = clamp((1 - bright * worn) * (1 - cut) * (1 - hair * 0.5) * (1 - grime) * (1 - haze * 0.6) * (1 - settle) * (1 - blush), 0, 1)
 
 material(base=surface(albedo=mix(tone * (1 + 0.2 * hair - 0.08 * drops), tone * color(0.50, 0.33, 0.22), blush * 0.8), roughness=gloss, metallic=base.metallic, height=base.height), layers=[

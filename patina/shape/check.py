@@ -120,7 +120,7 @@ def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: flo
     order = np.argsort(-count)
     if count.sum() > 60_000 and count[order[0]] > 0.45 * count.sum() and area[order[0]] < 0.35 * area.sum():
         i = order[0]
-        out.append(Finding("heavy", f"{names[i]} has {count[i]:,} of the {count.sum():,} triangles", "a larger step or detail(), fewer copies, or lighter(part) for this one"))
+        out.append(Finding("heavy", f"{names[i]} has {count[i]:,} of the {count.sum():,} triangles", "a larger step or detail(), fewer copies, or lighter(part, to=5000) for this one"))
     return out
 
 

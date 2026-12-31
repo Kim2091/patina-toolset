@@ -10,10 +10,11 @@ rust  = 0.0
 chip  = 0.004                                                       # how wide a typical chip is
 big   = 0.5                                                         # how large the whole thing is
 s     = 0                                                           # another number: the same wear in other places
-# three more to turn by hand
+# four more to turn by hand
 flake = 1.0                                                         # how large the pieces are that the paint breaks into: 0.5 small scales, 2 large plates
 curl  = 1.0                                                         # how far they stand up: 0 flat, 2 rolled up
 craze = 0.5                                                         # hairline cracks in paint that still holds, as in old enamel: 0 none, 1 all over
+uneven = 1.0                                                        # how much tone and gloss vary where nothing has happened yet: 0 not at all, as straight from the factory
 
 # ------------------------------------------------------------ how it is made
 p = thing.position
@@ -140,9 +141,9 @@ chalk  = (cloud(big * 0.16, 54, 9, 0.80) + 0.25 * (grain - 0.5)).smoothstep(0.30
 rubbed = (cloud(big * 0.10, 56, 9, 0.82) + 0.5 * rub + 0.6 * loose - 0.30).smoothstep(0.25, 0.62) * worn      # polished and worn thin: the ground coat shines through
 fuzz   = scratches3d(p, n, density=clamp(900 / (big * big), 200, 20000) * worn, length=(chip * 1.0, chip * 9), width=clamp(chip * 0.05, 0.00012, 0.0004), spread=180, bundle_size=6, bundle_width=chip * 1.5, seed=s + 57) * open_
 mott   = cloud(chip * 5, 58, 8, 0.85)       # gloss gone in patches
-paint  = mix(base.albedo, "#a8a49b", faded) * (0.90 + 0.20 * cloud(big * 0.3, 14, 5, 0.6)) * (1 + 0.15 * rub)
-gloss  = base.roughness + 0.14 * (film - 0.5) + 0.25 * hair + 0.2 * rub * worn + 0.08 * worn + 0.42 * chalk + 0.22 * rubbed + 0.22 * (mott - 0.5) + 0.10 * (grain - 0.5) + 0.25 * fuzz + 0.2 * speck
-film_  = max(0.0001 + base.height + 0.000025 * peel_ + 0.000008 * grain - 0.00004 * speck, 0)      # the film of paint itself, metres. Not as the height of its surface: add() multiplies the thickness by that
+paint  = mix(base.albedo, "#a8a49b", faded) * (1 + 0.20 * uneven * (cloud(big * 0.3, 14, 5, 0.6) - 0.5)) * (1 + 0.15 * rub)
+gloss  = base.roughness + uneven * (0.14 * (film - 0.5) + 0.22 * (mott - 0.5) + 0.10 * (grain - 0.5)) + 0.25 * hair + 0.2 * rub * worn + 0.08 * worn + 0.42 * chalk + 0.22 * rubbed + 0.25 * fuzz + 0.2 * speck
+film_  = max(0.0001 + base.height + uneven * (0.000025 * peel_ + 0.000008 * grain) - 0.00004 * speck, 0)      # the film of paint itself, metres. Not as the height of its surface: add() multiplies the thickness by that
 coat   = clamp((1 - thin) * (1 - loose * 0.8) * (1 - bleed) * (1 - rub * 0.6) * (1 - cut) * (1 - hair * 0.5) * (1 - grime) * (1 - haze * 0.6) * (1 - settle), 0, 1)
 
 torn_  = max(field.smoothstep(-0.13, -0.09) * worn.smoothstep(0, 0.03), (1 - rim_.smoothstep(0.00004, 0.00022)) * cloud(chip * 0.6, 92, 3).smoothstep(0.35, 0.7) * rust.smoothstep(0, 0.05))   # the pale broken edge of the film, here and there
@@ -150,7 +151,7 @@ bare   = mix(under.albedo * (0.6 + 0.4 * fine), mix("#3a2f27", "#6a5443", fine),
 
 material(base=surface(albedo=mix(bare, ferric, red), roughness=clamp(mix(under.roughness + 0.12 + 0.2 * (fine - 0.3), 0.90 + 0.16 * (grain - 0.5) - 0.12 * scale_ + 0.1 * flecks, red), 0.05, 1), metallic=under.metallic * (1 - red), height=(1.5 * bumps + 0.00030 * heap) * red), layers=[
     layer("primer", surface(albedo=mix(mix(mix("#4d4841", "#8b8579", crust), "#6b4128", (0.55 * rust + 0.6 * lift.smoothstep(0, 0.12) + (dustr - 0.5) * 1.3 - 0.20).smoothstep(0, 0.7) * rust.smoothstep(0, 0.2)), "#2a211a", pepper * 0.35 * crust + 0.35 * flecks * dirt) * (0.70 + 0.55 * grain), roughness=0.82 + 0.16 * (grain - 0.5), metallic=0), mask=(1 - deep) * (1 - eaten), height=add(thickness=0.00006 + 0.0001 * rust)),
-    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (0.84 + 0.18 * mott + 0.14 * grain), roughness=clamp(gloss + 0.22 * loose + 0.06 * (grain - 0.5), 0.02, 1), metallic=base.metallic), mask=(1 - thin) * (1 - flaked), height=add(thickness=film_ + thing.film_lift * rust.smoothstep(0, 0.05) + chip * (0.012 * rust + 0.03 * loose * cloud(chip * 1.8, 68, 4, 0.55) + 0.06 * swell))),
+    layer("paint", surface(albedo=mix(mix(mix(mix(paint, mix(base.albedo, "#8a8378", 0.55), rubbed * 0.45), "#b9bfb6", chalk * 0.14), "#3b2f24", speck * 0.55), "#cfc9bd", clamp(hair * 0.30 + fuzz * 0.24, 0, 1)) * (1 + uneven * (0.18 * mott + 0.14 * grain - 0.16)), roughness=clamp(gloss + 0.22 * loose + 0.06 * uneven * (grain - 0.5), 0.02, 1), metallic=base.metallic), mask=(1 - thin) * (1 - flaked), height=add(thickness=film_ + thing.film_lift * rust.smoothstep(0, 0.05) + chip * (0.012 * rust + 0.03 * loose * cloud(chip * 1.8, 68, 4, 0.55) + 0.06 * swell))),
     layer("torn", surface(albedo=mix(base.albedo, "#d6d2c6", 0.5), roughness=0.78), mask=torn_ * (1 - thin) * (1 - flaked) * 0.45, height=keep()),
     layer("cracks", surface(albedo=mix("#2a1810", "#5a3018", fine), roughness=0.9, metallic=0), mask=split * (1 - flaked) * (1 - thin) * 0.85, height=subtract(depth=0.00022)),
     layer("craze", surface(albedo=mix("#2c2a1c", "#4a3a22", fine), roughness=0.9, metallic=0), mask=crazed * (1 - flaked) * (1 - thin) * 0.70, height=subtract(depth=0.00006)),

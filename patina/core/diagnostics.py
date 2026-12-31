@@ -770,7 +770,7 @@ CODES: dict[str, tuple[str, str]] = {
     ),
     "W443": (
         "one part has most of the triangles",
-        "Nearly half of a heavy model's triangles are in one part that makes up little of its surface. Coarser: a larger `detail()`, fewer copies, `lighter(part)`.",
+        "Nearly half of a heavy model's triangles are in one part that makes up little of its surface. Coarser: a larger `detail()`, fewer copies, `lighter(part, to=5000)`.",
     ),
     "W444": (
         "open underneath",
