@@ -445,6 +445,34 @@ def test_leather_and_rubber():
         Model().stuff("a", colour="#ffffff", metal=1, skin="leather")
 
 
+def test_a_named_skin_stays_what_it_is():
+    """Rust or a coat on it must not turn it into painted steel; what does not go together is said."""
+    from patina.shape.skin import FOLDER, NAMED, RECIPES
+    from patina.shape.stuff import READY, skin_text, stuff
+
+    def text(**kw):
+        return skin_text(stuff("a", "#6a5a4a", worn=.4, **kw), READY.get, .004, .1)[0]
+
+    for k in NAMED:
+        own = (FOLDER / f"{k}.pat").read_text(encoding="utf-8").strip().splitlines()[0]
+        for kw in ({}, {"rust": .3}, {"coat": 1}):
+            assert own in text(skin=k, **kw), (k, kw)
+    assert "Solid wood" in text(wood=True, coat=1)
+    with pytest.raises(ShapeError, match="leave under= out"):
+        stuff("a", "#6a5a4a", skin="leather", under="steel")
+    guide = (FOLDER.parents[1] / "guide_shape.md").read_text(encoding="utf-8")
+    assert not [k for k in NAMED if k != "wood" and f'skin="{k}"' not in guide]
+    assert {f.stem for f in FOLDER.glob("*.pat")} == set(RECIPES)
+
+
+def test_a_coat_that_would_never_show_is_named(tmp_path):
+    (tmp_path / "a.pat").write_text("coat_weight = thing.ao\nmaterial(albedo=color(0.2, 0.2, 0.2), roughness=0.5, metallic=0, height=0)\n")
+    m = Model()
+    with pytest.raises(ShapeError, match="give it coat=1"):
+        m.stuff("a", colour="#444444", skin=str(tmp_path / "a.pat"), worn=.3)
+    m.stuff("b", colour="#444444", skin=str(tmp_path / "a.pat"), worn=.3, coat=1)
+
+
 def test_many_small_pieces_get_a_picture_that_is_sharp_enough():
     """Screws and letters need room between them: a picture that is only as large as their area asks for would be far too coarse."""
     m = Model()
@@ -583,7 +611,9 @@ def test_paint_on_wood_comes_off_in_strips_along_the_grain():
 def test_ready_recipes_can_be_written_out(tmp_path):
     from patina.cli import main
 
-    for k in ("painted", "bare", "solid", "wood", "painted_wood", "leather", "rubber", "plaster", "asphalt", "casting"):
+    from patina.shape.skin import RECIPES
+
+    for k in RECIPES:
         assert main(["shape", k, "--new", str(tmp_path / f"{k}.pat")]) == 0
         assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]
 

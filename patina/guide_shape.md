@@ -128,7 +128,7 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 (or `bare`, `solid`, `wood`, `painted_wood`, `leather`, `rubber`; for one number no file is needed: `tune={"flake": 2, "chip": 0.01}`; `patina shape painted` lists what each has: size of the flakes, how far they curl, cracks, knots, folds; `"uneven": 0`: no variation in tone and gloss where nothing is worn), then `skin="hull.pat"`; heights are metres (a coat of paint: 0.0001 to 0.0003), and close up they throw shadows. Give a layer its thickness with `height=add(thickness=...)` and its surface no `height`, or the two are multiplied. It is a texture recipe that also knows `thing.edges .edge_convex .edge_concave .hollows .corners .drips .ao .sky .position .part_mask("lid")`.
 **One line each, sizes in metres:** `thing.edge_wear(amount=0.4, width=0.002)` chips the paint along edges, `thing.dirt(width=0.006)` sits in corners and round bolts, `thing.dust()` on what faces up, `thing.streaks(length=0.05)` runs down
 from ledges and seams. Under them lie `thing.curvature(0.004)`, `.ambient_occlusion(0.05)`, `.thickness(0.02)`, `.runs(0.1)`; `patina bake FILE.py` shows these maps. The maps say where; noise only frays the outline.
-Thin bare metal along the edges only: `1 - thing.edge_convex.smoothstep(0.0002, 0.0008)`, metres from the edge; `thing.edges` alone reaches many millimetres into the faces.
+Thin bare metal along the edges only: `1 - thing.edge_convex.smoothstep(0.0002, 0.0008)`, metres from the edge (it knows roundings up to a radius of 1.5 mm; on rounder borders take `thing.edges`); `thing.edges` alone reaches many millimetres into the faces.
 
 ## Remaking an old mesh
 
@@ -146,8 +146,8 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 ## Looking
 
 `--mode clay` grey: the form alone (glass is a haze, one sees what lies behind it), and **pink where one sees the back of a face**. `--cut x=0.1` opens it there: walls without thickness, buried parts and two parts in the same place (red) show at once. `--mode stripes`: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
-`--mode wire`: the triangles. `--mode all`: all four. `--view 40,20` or `--view "front;left"` (sides: front back left right top below corner far_corner), `--focus lamp`, `--focus x,y,z` (that place from 10 cm away) or `--focus x0,y0,z0,x1,y1,z1` for close-ups,
-`--only lamp,lamp_glass` for a part alone, `--quick` while trying (the same damage and colours, edges a little rougher, several times as fast:
+`--mode relief`: grey too, but with the heights of the worn stuffs (clay shows the mesh alone); judge a skin there before its colour. `--mode wire`: the triangles. `--mode all`: material, clay, stripes and wire. `--view 40,20` or `--view "front;left"` (sides: front back left right top below corner far_corner), `--focus lamp`, `--focus x,y,z` (that place from 10 cm away) or `--focus x0,y0,z0,x1,y1,z1` for close-ups,
+`--only lamp,lamp_glass` for a part alone, `--quick` while trying (the same damage and colours, several times as fast, but coarser: grain finer than its pixels melts away, so judge grain and fine relief without it:
 `patina sheet FILE.py --quick --mode material --view 20,15 --focus x,y,z` is the way to judge one worn place), `--width 2400 --each` for large pictures, each also in its own file (one view alone: `--width 2560 --height 1440`). A look at what has not changed takes seconds: its textures are kept.
 `--studio`: large soft lights in a dark room; dull metal, lacquer and rubber only show there how they differ. `--eye 0.3,-0.5,0.2 --to 0,0,0.1` from an exact place, `--picture 2560x1080` in any proportion, `--sun -20,60` other light.
 

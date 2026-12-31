@@ -15,7 +15,7 @@ from patina.shape.net import area_of, unit
 from patina.shape.run import ShapeFailed, load
 
 EXIT_OK, EXIT_RECIPE = 0, 1
-MODES = {"material": "as it is", "clay": "grey; what one sees from behind is pink", "stripes": "mirrors a room of stripes: dents, kinks and waves break them", "wire": "with its triangles",
+MODES = {"material": "as it is", "clay": "grey, the mesh alone; what one sees from behind is pink", "relief": "grey, with the heights of its worn stuffs: look at this before any colour", "stripes": "mirrors a room of stripes: dents, kinks and waves break them", "wire": "with its triangles",
          "all": "the first view in all four"}
 SIDES = {"front": (0, 6), "back": (180, 6), "left": (90, 6), "right": (-90, 6), "top": (0, 88), "below": (30, -35), "corner": (32, 16), "far_corner": (212, 20)}
 CODES = {"behind": "W440", "below": "W444", "twice": "W441", "turned": "W442", "heavy": "W443", "loose": "W445", "gap": "W446", "through": "W447", "sharp": "W449", "coarse": "W450", "net": "W451"}
@@ -287,7 +287,7 @@ def shots(m, M, view: str | None, focus, mode: str) -> list:
     from patina.model.view import Shot
 
     size = float(np.linalg.norm(M.hi - M.lo))
-    asked, look = _views(view), {"material": {}, "clay": {"clay": True}, "stripes": {"stripes": True}, "wire": {"clay": True, "wire": True}}
+    asked, look = _views(view), {"material": {}, "clay": {"clay": True}, "relief": {"relief": True}, "stripes": {"stripes": True}, "wire": {"clay": True, "wire": True}}
     if focus is not None:
         if isinstance(focus, str):
             parts = _parts(m)
@@ -396,7 +396,7 @@ def sheet(m, a, focus=None):
     most = View.of().device.limits["max-storage-buffer-binding-size"] // 16
     if w * h > most:
         raise ShapeFailed(Diagnostic("E205", f"{w} x {h} pixels are more than this graphics card takes at once ({most / 1e6:.1f} million)", "a smaller --picture"))
-    M, text, pics = _built(m, a, m.seconds * 1000, skins=mode in ("material", "all")), [Path(a.file).name, *lines(m)], []
+    M, text, pics = _built(m, a, m.seconds * 1000, skins=mode in ("material", "relief", "all")), [Path(a.file).name, *lines(m)], []
     if a.against:
         old = _original(m, a)
         O, oldpart = (old.build(), old.whole()) if isinstance(old, Model) else (as_model([("original", old)], m.look), old)
@@ -610,18 +610,16 @@ def _first(o) -> str:
     return t
 
 
-KINDS = {"painted": "paint on metal", "bare": "bare metal", "solid": "plastic, stone and other things that are the same all through", "wood": "solid wood", "painted_wood": "paint on wood", "leather": "leather", "rubber": "rubber", "plaster": "painted plaster on bricks", "asphalt": "asphalt", "casting": "a large steel casting under a thin coat"}       # the ready recipes for worn stuffs
-
-
 def cmd_shape(a) -> int:
     import patina.shape as S
+    from patina.shape.skin import RECIPES
     from patina.shape.start import STARTER
 
-    if a.new and (a.new.endswith(".pat") or a.name in KINDS):
+    if a.new and (a.new.endswith(".pat") or a.name in RECIPES):
         from patina.shape.skin import ready
 
-        if (a.name or "painted") not in KINDS:
-            print("a recipe for a worn stuff starts from one of: " + ", ".join(f"{k} ({v})" for k, v in KINDS.items()), file=sys.stderr)
+        if (a.name or "painted") not in RECIPES:
+            print("a recipe for a worn stuff starts from one of: " + ", ".join(f"{k} ({v.says})" for k, v in RECIPES.items()), file=sys.stderr)
             return EXIT_RECIPE
         f = Path(a.new).with_suffix(".pat")
         if f.exists():
@@ -641,10 +639,10 @@ def cmd_shape(a) -> int:
         f.write_text(STARTER, encoding="utf-8")
         print(f"wrote {f}; look at it with: patina sheet {f}")
         return EXIT_OK
-    if a.name in KINDS:
+    if a.name in RECIPES:
         from patina.shape.skin import ready, settings
 
-        print(f'the recipe for {KINDS[a.name]}. These numbers can be set with m.stuff(..., tune={{"name": value}}); for more, --new FILE.pat writes the whole recipe. Unless it is set, chip goes by the size of the thing\n')
+        print(f'the recipe for {RECIPES[a.name].says}. These numbers can be set with m.stuff(..., tune={{"name": value}}); for more, --new FILE.pat writes the whole recipe. Unless it is set, chip goes by the size of the thing\n')
         for n, (v, says) in settings(ready(a.name)).items():
             print(f"    {n:<8} {v:<8g} {says}")
         return EXIT_OK
