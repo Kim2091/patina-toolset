@@ -17,6 +17,7 @@ cutter = 0.022                                                      # radius of 
 film  = 0.0                                                         # a dark film over the steel: 0 none, 1 oxide, phosphate or blueing. It is rubbed through to bright steel
 drag  = 0.0                                                         # how much has slid over it along one way: chutes, rails, feed ramps
 oil   = 0.4                                                         # a film of oil, which holds dust
+tarnish = 1.0                                                       # how far bare steel goes dull and straw coloured by itself: 0 for chrome and stainless steel
 
 # ------------------------------------------------------------ where the tool went
 p = thing.position
@@ -92,10 +93,10 @@ score  = scratches3d(p, n, density=1300 * worn, length=(0.008, 0.045), width=0.0
 
 bright = clamp(max(max(rub, slid), max(0.85 * score, max(0.7 * hair, 0.8 * lip))), 0, 1)                                      # here is clean steel
 skin_  = film * (1 - bright)                                        # the dark film where it still is
-dull   = (1 - film) * (1 - bright) * worn.smoothstep(0, 0.3) * (0.12 + 0.88 * (0.60 * slow + 0.45 * mid + 0.4 * seat - 0.30).smoothstep(0, 0.75))        # bare steel goes dull and a little brown by itself where nothing rubs it
+dull   = tarnish * (1 - film) * (1 - bright) * worn.smoothstep(0, 0.3) * (0.12 + 0.88 * (0.60 * slow + 0.45 * mid + 0.4 * seat - 0.30).smoothstep(0, 0.75))        # bare steel goes dull and a little brown by itself where nothing rubs it
 
 # oil creeps into corners and lies in thin clouds on the faces; dust sticks to it
-wet    = oil * clamp(0.9 * seat + 0.45 * (cloud(0.03, 40, 5, 0.6) - 0.35) + 0.25 * (slow - 0.4) - 0.3 * rub, 0, 1)
+wet    = oil * clamp(0.9 * seat + (1 - 0.95 * drag.smoothstep(0, 0.3)) * (0.45 * (cloud(0.03, 40, 5, 0.6) - 0.35) + 0.25 * (slow - 0.4)) - 0.3 * rub, 0, 1)
 grime  = ((0.85 * seat + 0.30 * wet + 0.30 * (cloud(0.008, 41, 5, 0.62) - 0.5) + 0.7 * dirt - 0.78).smoothstep(0, 0.6)) * dirt.smoothstep(0, 0.1) * (1 - 0.8 * bright)
 lies   = (thing.sky * (0.7 + 0.45 * cloud(0.05, 42, 5, 0.6)) + 0.35 * wet + 0.3 * seat * thing.sky + 0.12 * (grit - 0.5) - (1.12 - 0.70 * dust)).smoothstep(0, 0.6) * dust.smoothstep(0, 0.1) * (1 - 0.6 * slid)
 
@@ -109,10 +110,10 @@ bloom  = clamp(max(speck, (rusty - 0.55).smoothstep(0, 0.4)), 0, 1)
 # ------------------------------------------------------------ colour, last
 steel  = mix(base.albedo, under.albedo, film)
 clean  = steel * (1 + 0.16 * bright * (1 - film)) * (1 + tool * (0.12 * (fine - 0.5) + 0.08 * (broad - 0.5)))
-straw   = mix(color(0.97, 0.90, 0.74), color(0.78, 0.66, 0.54), (0.6 * cloud(0.035, 60, 5, 0.6) + 0.5 * dull - 0.35).smoothstep(0, 0.5))      # the oxide of bare steel is as thin as light waves: straw first, then brown
-tarnish = mix(clean, under.albedo * 1.08, 0.65 * slid) * mix(color(1, 1, 1), straw, dull)
+oxide_  = mix(color(0.97, 0.90, 0.74), color(0.78, 0.66, 0.54), (0.6 * cloud(0.035, 60, 5, 0.6) + 0.5 * dull - 0.35).smoothstep(0, 0.5))      # the oxide of bare steel is as thin as light waves: straw first, then brown
+bare_   = mix(clean, under.albedo * 1.08, 0.65 * slid) * mix(color(1, 1, 1), oxide_, dull)
 dark   = mix(base.albedo, steel, 0.24) * (0.86 + 0.20 * slow + 0.10 * (fuzz_ - 0.5)) * (1 + 0.12 * tool * (fine - 0.5))
-metal_ = mix(tarnish, dark, skin_)
+metal_ = mix(bare_, dark, skin_)
 oiled  = metal_ * (1 - 0.22 * wet)
 ferric = mix(mix("#3a2016", "#6e4326", fuzz_), "#96602f", (grit - 0.45).smoothstep(0, 0.4) * 0.5)
 dirt_  = mix("#1f1b16", "#3d352a", fuzz_)

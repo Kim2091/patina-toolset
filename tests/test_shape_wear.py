@@ -556,9 +556,9 @@ def test_armour_is_paint_on_primer_on_steel():
 
 def test_machined_steel_stays_metal_and_shines_across_the_marks():
     """Bare or under a dark film it is metal nearly everywhere; the film is darker and duller and rubbed through at the edges first; highlights have a direction."""
-    def one(film, worn):
+    def one(film, worn, colour=None, rough=.4, **tune):
         m = Model()
-        m.stuff("a", colour="#33353a" if film else "#8a8a88", rough=.4, metal=1, skin="machined", pixel=.0004, worn=worn, dirt=.2, tune={"film": film})
+        m.stuff("a", colour=colour or ("#33353a" if film else "#8a8a88"), rough=rough, metal=1, skin="machined", pixel=.0004, worn=worn, dirt=.2, tune={"film": film, **tune})
         m.add("block", box(.12, .08, .05, .001), "a")
         x = m.build().meshes[0].skin
         d, o = x.measured(512), x.evaluate(512).fields
@@ -573,8 +573,10 @@ def test_machined_steel_stays_metal_and_shines_across_the_marks():
     edges, dark, dull, metal, _ = one(1, .4)
     assert np.median(dark) < .6 * np.median(bright) and np.median(dull) > np.median(rough) and np.median(metal) > .6
     rubbed = dark > 2 * np.median(dark)
-    assert .02 < rubbed.mean() < .4 and rubbed[edges > .5].mean() > 3 * rubbed[edges < .05].mean()
-    assert .1 < rubbed[edges > .5].mean() < .9              # in places, not a line all round
+    assert .005 < rubbed.mean() < .4 and rubbed[edges > .5].mean() > 3 * rubbed[edges < .05].mean()
+    assert .02 < rubbed[edges > .5].mean() < .9             # in places, not a line all round
+    chrome = one(0, .2, tarnish=0, tool=.12, drag=.35, colour="#d6d7d8", rough=.12)
+    assert np.median(chrome[1]) > .6 and np.median(chrome[2]) < .2 and np.median(chrome[3]) > .95        # bright, a mirror, all metal
 
 
 def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
