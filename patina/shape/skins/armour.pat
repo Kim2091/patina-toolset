@@ -37,26 +37,32 @@ def fades(size): return 1 - (thing.pixel / size).smoothstep(0.25, 0.8)          
 grit   = fbm3d(q, scale=1500, octaves=2, gain=0.9, seed=s + 40).levels(0.25, 0.75)                 # 0.2 to 0.7 mm
 crumb  = cloud(0.006, 41, 5, 0.66)
 bend   = vec3(crumb - 0.5, cloud(0.012, 42, 4, 0.6) - 0.5, cloud(0.012, 43, 4, 0.6) - 0.5) * 0.007
-bits1  = worley3d(q + bend, scale=48, seed=s + 44)                   # brittle things break off in angular bits of three sizes
-bits2  = worley3d(q + bend, scale=130, seed=s + 45)
+bits2  = worley3d(q + bend, scale=130, seed=s + 45)                  # paint is brittle and breaks off in angular bits of two sizes
 bits3  = worley3d(q + bend * 0.4, scale=360, seed=s + 46)
 wave   = 0.0024 * (fbm3d(vec3(Q.x, Q.y, Q.z * 2.0), scale=1.1, octaves=3, gain=0.4, seed=s + 1).levels(0.28, 0.72) - 0.5) + 0.0003 * (cloud(0.14, 2, 2) - 0.5)
-harsh  = 0.12 + 1.25 * (cloud(0.20, 3, 4) + 0.15 * (bits1.id - 0.5)).smoothstep(0.22, 0.80)                            # here coarser, there finer
+harsh  = 0.40 + 0.90 * cloud(0.20, 3, 4).smoothstep(0.22, 0.80)                            # here coarser, there finer
 grains = worley3d(q + vec3(grit - 0.5, crumb - 0.5, grit - 0.5) * 0.0008, scale=420, seed=s + 4)
-pebble = mix(0.5, 1 - grains.f1, fades(0.0024)) * 0.55 + 0.45 * cloud(0.0035, 5, 4, 0.7)
+pebble = mix(0.5, 1 - grains.f1, fades(0.0024)) * 0.35 + 0.65 * cloud(0.0045, 5, 5, 0.62)
 holes  = worley3d(q + bend * 0.5, scale=105, seed=s + 6)
-spots  = (cloud(0.10, 7, 4) + 0.25 * (of(4) - 0.5) - 0.46).smoothstep(0, 0.16)
+spots  = (cloud(0.10, 7, 4) + 0.25 * (of(4) - 0.5) - 0.38).smoothstep(0, 0.16)
 pit    = (0.40 * holes.id + 0.05 - holes.f1 + 0.16 * (crumb - 0.5)).smoothstep(0, 0.10) * (holes.id - 0.45).smoothstep(0, 0.1) * spots
 gouge  = scratches3d(q, n, density=1.6, length=(0.02, 0.09), width=0.006, depth=(0.4, 1), spread=25, direction=(1, 1, 0.1), bundle_size=1, bundle_width=0.01, seed=s + 8)          # torn by the rolls, seldom
-ground = rough_ * (0.00034 * harsh * (pebble - 0.55) - 0.00050 * pit * (0.5 + 0.5 * grit) - 0.0007 * gouge * crumb)
+ground = rough_ * (0.00085 * harsh * (pebble - 0.52) - 0.00085 * pit * (0.5 + 0.5 * grit) - 0.0007 * gouge * crumb)
 
-# ---- mill scale: a hard smooth skin. It broke off in angular pieces before anybody painted, in two layers
-area   = 0.62 * cloud(0.16, 10, 4, 0.55) + 0.38 * cloud(0.035, 11, 4, 0.6) + 0.22 * (bits1.id - 0.5) + 0.13 * (bits2.id - 0.5) + 0.06 * (bits3.id - 0.5)
-keep_  = area - (0.86 - 0.72 * mill) - 0.16 * (of(5) - 0.5)
+# ---- mill scale: a hard smooth skin. Before anybody painted, bites of it had come off, round ones of three sizes, close together here and few there; between them it stays as islands
+# with a closed outline. Everything is a distance in metres (above 0 inside a bite), so the paint can lie round over every step, equally wide everywhere
+thick_ = cloud(0.13, 10, 4, 0.55) + 0.30 * (cloud(0.035, 11, 3, 0.55) - 0.5) - 0.40 * (mill - 0.45) + 0.16 * (of(5) - 0.5)
+ragged = 0.0022 * (crumb - 0.5) + 0.0007 * (cloud(0.0028, 12, 3, 0.6) - 0.5)
+def bites(cell, k, more):
+    w = worley3d(q + bend * 1.3, scale=1 / cell, seed=s + k)
+    return (clamp(0.95 * (thick_ - 0.36 + more) + 0.42 * (fract(w.id * 7.3) - 0.5), -0.5, 0.52) - w.f1) * cell
+gone_a = max(max(bites(0.030, 13, 0.00), bites(0.017, 14, 0.04)), bites(0.0085, 15, 0.02))
+gone_s = max(gone_a, 0.05 * (thick_ - 0.86)) + ragged                # and here and there all of it
+lip    = max(0.0005, 1.2 * thing.pixel)
+skin1  = 1 - (gone_s / lip).smoothstep(-1, 1)
+skin2  = 1 - ((gone_s + 0.0005 + 0.0075 * cloud(0.02, 16, 3, 0.55) - 0.0025) / lip).smoothstep(-1, 1)        # it lay in two layers; the upper one broke further back
+flat_  = 0.00034 * skin1 + 0.00016 * skin2 + 0.00005 * (crumb - 0.5)
 def torn(x, wide): return (x / (wide + 5 * thing.pixel)).smoothstep(-0.5, 0.5)
-skin1  = torn(keep_, 0.012)
-skin2  = torn(keep_ - 0.09 - 0.10 * (bits1.id - 0.5), 0.012)
-flat_  = 0.00026 * skin1 + 0.00020 * skin2 + 0.00004 * (crumb - 0.5)
 
 # ---- its sides were cut with a torch: a fine line for every beat of the flame, drawn back towards the far face, and a gouge where the hand stopped
 side   = split_vec3(thing.cut_side(0.09))
@@ -69,8 +75,8 @@ drag   = cutting * (0.0011 * (beat(0.0065, 21) - 0.5) + 0.0009 * (beat(0.028, 22
 steel  = mix(ground, drag, sawn)
 scale_ = mix(flat_, -1.0, sawn)
 body   = max(steel, scale_)
-mean_  = mix(0.00012, 0.0, sawn)
-proud  = clamp((body - mean_) / mix(0.00030, 0.0009, sawn), -1, 1)    # what stands out is worn first, what lies low keeps its paint and its dirt
+mean_  = mix(0.00016, 0.0, sawn)
+proud  = clamp((body - mean_) / mix(0.00042, 0.0009, sawn), -1, 1)    # what stands out is worn first, what lies low keeps its paint and its dirt
 
 # ---- three thin coats. They follow what lies below and fill its finest grain
 orange = mix(0.5, cloud(0.0028, 30, 2, 0.4), fades(0.0028))
@@ -87,13 +93,13 @@ knock  = edge.smoothstep(0.10, 0.90) * (0.10 + 1.15 * runs.smoothstep(0.28, 0.85
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
 bite   = 0.42 * (cloud(0.030, 48, 3, 0.5) - 0.5) + 0.26 * (bits2.id - 0.5) + 0.12 * (bits3.id - 0.5) + 0.14 * (crumb - 0.5)          # whole flakes, not specks
 field  = knock + bite * (0.25 + 0.55 * edge) + 0.16 * proud * (0.3 + edge) - (1.10 - 0.78 * worn)
-off1   = torn(field + 0.105 + 0.07 * (cloud(0.022, 49, 3) - 0.5), 0.012) * worn.smoothstep(0, 0.03)       # the top coat
-off2   = torn(field + 0.050 + 0.04 * (bits2.id - 0.5), 0.012) * worn.smoothstep(0, 0.03)       # the older one
-off3   = torn(field, 0.012) * worn.smoothstep(0, 0.03)               # and the primer
+off1   = torn(field + 0.105 + 0.07 * (cloud(0.022, 49, 3) - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the top coat
+off2   = torn(field + 0.050 + 0.04 * (bits2.id - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the older one
+off3   = torn(field, 0.005) * worn.smoothstep(0, 0.03)               # and the primer
 single = worley3d(q + bend * 0.6, scale=0.20 / chip, seed=s + 52)    # a stone, a tool: single knocks on open faces, few
 hit    = (0.10 + 0.20 * fract(single.id * 37) - single.f1 + 0.20 * (crumb - 0.5) + 0.08 * (bits3.id - 0.5)) * (single.id - 0.93 + 0.10 * (worn - 0.4) + 0.05 * (cloud(0.35, 53, 3) - 0.5)).smoothstep(0, 0.002) * open_ * worn.smoothstep(0, 0.1)
-hit1   = torn(hit - 0.012, 0.010)
-hit3   = torn(hit - 0.075, 0.010) * (fract(single.id * 91) - 0.35).smoothstep(0, 0.05)
+hit1   = torn(hit - 0.012, 0.006)
+hit3   = torn(hit - 0.075, 0.006) * (fract(single.id * 91) - 0.35).smoothstep(0, 0.05)
 twigs  = scratches3d(q, n, density=70 * worn, length=(0.03, 0.30), width=0.0009, depth=(0.2, 1), direction=(1, 1, 0.25), spread=32, bundle_size=7, bundle_width=0.05, seed=s + 54) * open_
 deep_  = scratches3d(q, n, density=7 * worn, length=(0.03, 0.16), width=0.0016, depth=(0.5, 1), direction=(1, 1, 0.4), spread=60, bundle_size=2, bundle_width=0.012, seed=s + 55) * open_
 rubbed = (0.55 * cloud(0.22, 56, 6, 0.62) + 0.35 * cloud(0.02, 57, 4, 0.7) + 0.30 * proud + 0.55 * edge - 1.02 + 0.45 * worn).smoothstep(0, 0.35) * open_ * worn.smoothstep(0, 0.2)     # worn thin, not through
@@ -116,7 +122,7 @@ coat2  = older * (1 - gone2) * (1 - 0.8 * deep_.smoothstep(0.75, 0.9))
 coat3  = primer * (1 - gone3)
 extra  = brush * (1 - gone1) * (0.00006 + 0.00005 * (wipe - 0.5)) + 0.00004 * ridge * (1 - gone1)
 film_  = coat1 + coat2 + coat3 + extra
-smooth_ = 0.00004 * peel * (orange - 0.5) * (1 - gone1) * (1 - 0.7 * brush) + 0.00002 * dry * (grit - 0.5) * (1 - gone1)
+smooth_ = 0.00008 * peel * (orange - 0.5) * (1 - gone1) * (1 - 0.7 * brush) + 0.00002 * dry * (grit - 0.5) * (1 - gone1)
 
 # ---- rust: where the steel is open, first in its pits and at the border of the paint; brown water runs down from there
 bare   = gone3
@@ -150,9 +156,11 @@ clod   = min(muddy * 0.012, 0.0016 + 0.0012 * (cloud(0.02, 92, 5, 0.6) - 0.5)) *
 clod   = mix(-1.0, clod, low_.smoothstep(0, 0.03))
 
 # ---- colour, last
-tone   = base.albedo * (1 + uneven * (0.12 * (of(6) - 0.5) + 0.08 * (pass_ - 0.5) + 0.10 * (cloud(0.18, 100, 6, 0.65) - 0.5) + 0.05 * (grit - 0.5)))
+tone   = base.albedo * (1 + uneven * (0.12 * (of(6) - 0.5) + 0.08 * (pass_ - 0.5) + 0.22 * (cloud(0.18, 100, 6, 0.65) - 0.5) + 0.06 * (grit - 0.5))) * mix(color(1, 1, 1), mix(color(1.05, 0.99, 0.90), color(0.94, 1.01, 1.08), cloud(0.26, 107, 5, 0.6)), uneven)
 fresh  = tone * mix(color(0.86, 0.90, 0.84), color(1.10, 1.06, 1.04), of(7) * 0.5 + 0.5 * cloud(0.7, 101, 2)) * (0.94 + 0.10 * wipe)        # touched up from another tin
-faded  = mix(mix(tone, fresh, brush), "#aba595", clamp(0.34 * sun + 0.10 * rubbed + 0.08 * dry, 0, 0.6))
+rimmed = clamp((1 - abs(gone_s + 0.0010) / 0.0016).smoothstep(0, 1) * (1 - sawn) * worn.smoothstep(0, 0.2) * (0.35 + 0.8 * cloud(0.05, 108, 4)), 0, 1)     # on the lips of the scale it is thin, and rubbed pale first
+sunk   = (1 - skin1) * (1 - sawn) * (0.45 + 0.55 * (0.55 - pebble).smoothstep(-0.2, 0.3)) + 0.6 * pit * (1 - sawn)                                                             # dust stays in the bites
+faded  = mix(mix(tone, fresh, brush), "#aba595", clamp(0.34 * sun + 0.10 * rubbed + 0.08 * dry + 0.26 * rimmed, 0, 0.6))
 paint  = mix(faded, "#c3bdae", clamp(0.42 * twigs + 0.25 * deep_ * (1 - gone1), 0, 0.6))
 second = mix(mix("#8a8468", "#4b5140", light.smoothstep(0.08, 0.26)), base.albedo, 0.25) * (0.86 + 0.28 * crumb)                       # a dark paint lies on a sand coloured one, a light one on olive
 first_ = under.albedo * (0.80 + 0.22 * young + 0.20 * grit)
@@ -166,10 +174,10 @@ on2    = seen(coat2, 0.000050)
 on1    = seen(coat1 + extra, 0.000070)
 clean  = mix(mix(mix(iron, first_, on3), second, on2), paint, on1)
 gloss  = mix(mix(mix(mix(0.46 + 0.14 * grit, 0.88, eaten), under.roughness, on3), 0.74, on2), clamp(base.roughness + 0.10 * uneven * (cloud(0.06, 104, 6, 0.7) - 0.5) + 0.05 * dry - 0.10 * rubbed + 0.22 * sun + 0.06 * (grit - 0.5) - 0.03 * brush, 0.2, 1), on1)
-wet    = mix(clean, clean * color(0.50, 0.41, 0.33), clamp(0.80 * grime, 0, 1))
+wet    = mix(clean, clean * color(0.50, 0.41, 0.33), clamp(0.80 * grime + 0.35 * dirt * sunk * (0.6 - pebble).smoothstep(0, 0.4), 0, 1))
 stained = mix(wet, mix("#4a2a18", "#80502a", young), clamp(0.62 * brown + 0.55 * stain, 0, 0.8))
 powder = mix("#9a8c74", "#b1a48c", crumb)
-dusty  = mix(stained, powder, clamp(0.55 * lies + 0.55 * film2, 0, 0.8))
+dusty  = mix(stained, powder, clamp(0.55 * lies + 0.55 * film2 + 0.42 * dust.smoothstep(0, 0.5) * sunk * (1 - 0.6 * washed) * cloud(0.09, 109, 5, 0.6), 0, 0.8))
 soil   = mix(mix("#5f4f3c", "#8d7a60", 0.5 * cloud(0.03, 105, 6, 0.7) + 0.5 * grit), "#a3927a", 0.35 * cloud(0.12, 106, 4))
 
 relief_ = body + film_ + smooth_ + 0.00003 * eaten * (young + grit)
