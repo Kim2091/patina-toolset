@@ -32,7 +32,7 @@ MAX_DEPTH = 32
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 MATERIAL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]{0,63}$")
 ANCHORS = ("center", "bottom_center", "top_center", "min_corner")
-ALWAYS_MAPS = ("position", "position_normalized", "world_normal", "id", "ambient_occlusion", "curvature", "convexity", "concavity", "thickness", "runs", "run_start",
+ALWAYS_MAPS = ("position", "position_normalized", "world_normal", "id", "ambient_occlusion", "curvature", "convexity", "concavity", "thickness", "runs", "run_start", "cut_side",
                "normal_ws", "part_id", "material_id", "island_id", "piece_id", "coverage")
 BAKE_MAPS = ("ao", "edge_convex", "edge_concave")
 # export(...) (docs/asset-export.md): the defaults of `patina export FILE.asset`; flags override it.

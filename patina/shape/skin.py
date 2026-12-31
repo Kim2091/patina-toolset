@@ -48,7 +48,8 @@ LACKS, CUT = 0.8, 1.2                                    # a close-up with fewer
 THIN = 0.12                                              # less of a square round a piece of the picture is seen: only strips of it
 GRID, FINER, PAD = 1024, 2048, 2                         # the pieces are laid out on this many squares, on more when they fill little of them, with so many between them
 
-GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar"}      # ready recipes that m.stuff(skin=) knows by name
+GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar", "armour": "matt paint on thick rolled plate"}      # ready recipes that m.stuff(skin=) knows by name
+OWN_UNDER = ("armour",)                                 # of these, those that say themselves what lies under them; m.stuff(under=) only gives it another colour
 ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid", "plaster": "solid", "asphalt": "solid"}    # recipes that go on where another one ends
 
 
@@ -91,7 +92,7 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
 
     class Skin(AtlasInterp):
         def no_method(self, m, name, span):
-            return self.err("E102", span, f"thing has no .{name}(...)", "it has .part_mask(name), .curvature(0.004), .convexity(0.004), .concavity(0.004), .ambient_occlusion(0.2), .thickness(0.1), .runs(0.15), "
+            return self.err("E102", span, f"thing has no .{name}(...)", "it has .part_mask(name), .curvature(0.004), .convexity(0.004), .concavity(0.004), .ambient_occlusion(0.2), .thickness(0.1), .runs(0.15), .cut_side(0.09), "
                                                                        ".edge_wear(...), .dirt(...), .dust(...), .streaks(...)") or POISON
 
         def mesh_map(self, m, name, select, span):

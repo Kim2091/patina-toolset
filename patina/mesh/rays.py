@@ -110,7 +110,7 @@ class Scene:
         self.lift = max(2e-6, 3e-7 * size)               # metres above the surface at which rays start: just more than what a 32 bit number loses
         C = C - self.mid
         order, B, self.leaves = tree(C)
-        self.order = order
+        self.order, self.first = order, C[:, 0] + self.mid
         flat = np.zeros((len(order), 9), np.float32)     # an empty place holds a triangle without an area, which no ray meets
         ok = order >= 0
         c = C[order[ok]]
@@ -124,6 +124,10 @@ class Scene:
     @classmethod
     def of(cls, whole: list, device=None) -> Scene:
         return cls(whole, device)
+
+    def corner(self, tri) -> np.ndarray:
+        """The first corner of these triangles, counted as hits() does."""
+        return self.first[tri]
 
     def close(self) -> None:
         self.boxes.destroy(), self.corners.destroy()

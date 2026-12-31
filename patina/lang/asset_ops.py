@@ -138,6 +138,7 @@ MAP_DESCRIPTIONS: dict[str, str] = {
     "thickness": "metres of material behind the surface, at most 0.1; prop.thickness(0.02) for another limit",
     "runs": "1 right below a ledge, a seam or a top edge, fading to 0 0.15 m further down the wall; takes a length",
     "run_start": "where that run comes from, metres: feed it to fbm3d for streaks; takes the same length as runs",
+    "cut_side": "on the narrow side of a plate at most 0.09 m thick, where it was cut: x metres along the cut, y metres from one face to the other, z 1 there and 0 elsewhere; takes the thickness",
     "normal_ws": "world-space surface normal; the normal input of triplanar",
     "part_id": "part index per texel",
     "material_id": "material slot index per texel",
