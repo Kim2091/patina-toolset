@@ -4,7 +4,7 @@
     thing.edges      0 on a face, about 0.7 along an edge, 1 at a corner; round edges count as well as sharp ones
     thing.edge_convex   thing.edge_concave  metres to the next outward edge (0 all over a tight rounding) and to the next inward corner, at most 0.05: for wear of a real width
     thing.hollows    1 at the foot of a wall, round a bolt, in a groove
-    thing.corners    like edges, but in the large: what sticks out of the whole thing and is knocked first
+    thing.corners    like edges, but in the large (6 % of the whole thing, 18 cm at most): what sticks out and is knocked first
     thing.drips      1 right below something that holds water or dirt, fading further down the wall
     thing.ao         1 = open, 0 = in the dark        thing.sky   1 = an open top, 0 = nothing falls on it from above
     thing.part_mask("lid")   thing.piece_id           one part; a number for each loose piece

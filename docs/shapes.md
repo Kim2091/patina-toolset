@@ -25,7 +25,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.edge_convex` | **metres** to the nearest outward edge of the same loose piece: a hard one, or a rounding of up to 1.5 mm, all of which is 0. At most 0.05 |
 | `thing.edge_concave` | **metres** to the nearest inward corner: a groove, the foot of a wall, the line where another part touches. At most 0.05 |
 | `thing.hollows` | 1 at the foot of a wall, round a bolt, in a groove |
-| `thing.corners` | like edges, in the large: what sticks out and is knocked first |
+| `thing.corners` | like edges, in the large (6 % of the whole thing, 18 cm at most): what sticks out and is knocked first |
 | `thing.drips` | on a wall, 1 right below a hollow that holds water or dirt, fading further down |
 | `thing.ao` | 1 open, 0 in the dark |
 | `thing.sky` | 1 where nothing is above it, 0 where nothing falls on it |
