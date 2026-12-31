@@ -391,6 +391,13 @@ def quads(I: np.ndarray, V: np.ndarray) -> np.ndarray:  # noqa: E741
     return np.concatenate([np.where(e, np.stack([a, b, c], -1), np.stack([a, b, d], -1)).reshape(-1, 3), np.where(e, np.stack([a, c, d], -1), np.stack([b, c, d], -1)).reshape(-1, 3)])
 
 
+def _paired(w: np.ndarray) -> np.ndarray:
+    """Which triangles (numbers of welded corners) have a neighbour at each of their edges."""
+    a, b = w.ravel().astype(np.int64), np.roll(w, -1, 1).ravel().astype(np.int64)
+    _, i, n = np.unique(np.minimum(a, b) * (int(w.max()) + 1) + np.maximum(a, b), return_inverse=True, return_counts=True)
+    return (n[i.ravel()] > 1).reshape(-1, 3).all(1)
+
+
 def finish(P: np.ndarray, angle: float = 40.0, uv: np.ndarray | None = None, stuff: str = "", C: np.ndarray | None = None) -> Net:
     """Loose triangles (t, 3, 3) -> a net. The surface runs round over edges that turn less than ``angle`` degrees and breaks at the others. Large and
     small faces count by their size, so flat faces stay flat and the narrow rounded edges between them carry the turn."""
@@ -401,19 +408,33 @@ def finish(P: np.ndarray, angle: float = 40.0, uv: np.ndarray | None = None, stu
     w = welded(P.reshape(-1, 3)).reshape(-1, 3)
     c = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
     A = np.linalg.norm(c, axis=1)
-    ok = (w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 0] != w[:, 2]) & (A > 1e-13)
-    P, w, c, A = P[ok], w[ok], c[ok], A[ok]
+    ok = (w[:, 0] != w[:, 1]) & (w[:, 1] != w[:, 2]) & (w[:, 0] != w[:, 2])
+    needle = ok & (A <= 1e-13)                           # a corner on the edge of a neighbour: no area, but without it the skin has a slit there
+    if needle.any():
+        needle[ok] &= _paired(w[ok])
+    ok &= needle | (A > 1e-13)
+    P, w, c, A, needle = P[ok], w[ok], c[ok], A[ok], needle[ok]
     uv, C = (None if x is None else np.asarray(x, float)[ok] for x in (uv, C))
     n = len(P)
     if not n:
         return Net(np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int), None, stuff)
-    f = c / A[:, None]
+    f = c / np.maximum(A, 1e-300)[:, None]
     turn = np.stack([np.arccos(np.clip(dot(unit(P[:, (i + 1) % 3] - P[:, i]), unit(P[:, (i + 2) % 3] - P[:, i])), -1, 1)) for i in range(3)], 1)
     a, b = w.ravel(), np.roll(w, -1, 1).ravel()
     key = np.minimum(a, b).astype(np.int64) * (int(w.max()) + 1) + np.maximum(a, b)
     o = np.argsort(key, kind="stable")
     k = np.flatnonzero(key[o][1:] == key[o][:-1])
     x, y = o[k], o[k + 1]
+    if needle.any():                                     # a needle looks where the face at its longest edge looks
+        long = np.linalg.norm(P - np.roll(P, -1, 1), axis=2).ravel()
+        for _ in range(8):
+            e, g = np.r_[x, y], np.r_[y, x]
+            e, g = (v[needle[e // 3] & ~needle[g // 3]] for v in (e, g))
+            if not len(e):
+                break
+            i = np.argsort(long[e], kind="stable")       # the last one written is the longest
+            f[e[i] // 3] = f[g[i] // 3]
+            needle[e // 3] = False
     soft = dot(f[x // 3], f[y // 3]) > math.cos(math.radians(angle))
     x, y = x[soft], y[soft]
     nxt = lambda e: e - e % 3 + (e % 3 + 1) % 3  # noqa: E731
@@ -421,7 +442,7 @@ def finish(P: np.ndarray, angle: float = 40.0, uv: np.ndarray | None = None, stu
     I = np.concatenate([x, nxt(x)])  # noqa: E741
     J = np.concatenate([np.where(same, y, nxt(y)), np.where(same, nxt(y), y)])
     lab = connected_components(coo_matrix((np.ones(len(I)), (I, J)), shape=(3 * n, 3 * n)), directed=False)[1]
-    m = (A[:, None] * turn).ravel()
+    m = (np.maximum(A, 1e-20)[:, None] * np.maximum(turn, 1e-6)).ravel()          # never nothing: a corner of needles only has a direction too
     N = unit(np.stack([np.bincount(lab, m * np.repeat(f[:, i], 3)) for i in range(3)], 1))[lab]
     cols = [w.reshape(-1, 1), lab[:, None]]
     if uv is not None:

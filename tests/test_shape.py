@@ -918,3 +918,17 @@ def test_a_tyre_gets_lighter_with_detail():
     sound(far)
     assert far.triangles < .65 * fine.triangles
     assert np.allclose(far.lo, fine.lo, atol=.001) and np.allclose(far.hi, fine.hi, atol=.001)
+
+
+def test_smooth_leaves_no_slit():
+    """A corner on the edge of a neighbour is closed by a triangle without area. Thrown away, the body is open and cannot be fused any more."""
+    from patina.shape.cross import closed, pieces_of
+    from patina.shape.net import finish, one_net
+
+    V = np.array([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), (.4, 0, 1)], float) * .1
+    F = [(0, 2, 1), (0, 3, 2), (0, 1, 4), (1, 5, 8), (1, 8, 4), (4, 8, 5), (4, 5, 6), (4, 6, 7), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]
+    n = finish(V[np.array(F)], 40)
+    assert closed(n.P, n.T, pieces_of(n.P, n.T)).all() and len(n.T) == len(F)
+    m = one_net(Part([n]).smooth(40).nets)
+    assert closed(m.P, m.T, pieces_of(m.P, m.T)).all()
+    assert np.allclose(np.abs(n.N).max(1), 1)                             # and the flat faces stay flat
