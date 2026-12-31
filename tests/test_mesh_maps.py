@@ -220,15 +220,15 @@ def test_bake_reads_a_mesh_from_elsewhere_and_refuses_what_is_not_there(tmp_path
 
 def test_the_start_of_a_run_does_not_jump_from_pixel_to_pixel():
     """Noise that is asked there (rusty water) would come out as rows of dots."""
+    from patina.mesh.maps import facing, measure
     from patina.shape import Model
 
     m = Model()
     m.stuff("a", colour="#777777", worn=.5, pixel=.001)
-    m.add("wall", box(.4, .02, .4, round=0), "a")
+    m.add("wall", box(.4, .1, .4, round=.03), "a")             # over a round edge the rays of neighbouring pixels start at different heights
     s = m.build().meshes[0].skin
     d = s.measured(512)
-    faces = np.concatenate([facing(P, T) for P, T in [(s.P, s.T)]])
-    r = measure(d, faces, s.whole, ["runs@0.1"], s.layout.density_at(512))["runs@0.1"]
+    r = measure(d, facing(s.P, s.T), s.whole, ["runs@0.1"], s.layout.density_at(512))["runs@0.1"]
     on = (np.asarray(d["normal_ws"])[..., 1] < -.9) & (r[..., 0] > .1)
     both = on[:, 1:] & on[:, :-1]
     step = np.linalg.norm(np.diff(r[..., 1:], axis=1), axis=2)[both]
