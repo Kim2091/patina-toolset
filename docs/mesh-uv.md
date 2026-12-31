@@ -119,10 +119,10 @@ and `maps.overlap_texels` the texels covered more than once (W420 when non-zero)
 **How it works.** Two compute passes, no hardware rasteriser, so the rule is the same on every device:
 
 1. One workgroup per triangle walks the texel centres in its bounding box. Vertices are first snapped
-   to a fixed-point grid of 1/256 texel (int32, clamped to the atlas); a texel centre `(x + 0.5, y + 0.5)`
+   to a fixed-point grid of 1/256 texel (int32); a texel centre `(x + 0.5, y + 0.5)`
    is exactly `(256 x + 128, 256 y + 128)` on that grid. The three edge functions are evaluated in exact
-   64-bit integer arithmetic (WGSL has no i64, so products are built from 16-bit halves; with sizes up
-   to 4096 every difference fits 22 bits and every product 44). A centre is inside when all three are
+   64-bit integer arithmetic (WGSL has no i64, so products are built from 16-bit halves; coordinates up
+   to 2^29 steps, also far beyond a picture that is only a cut-out of an atlas, fit in every product). A centre is inside when all three are
    positive; a centre exactly on an edge belongs to the triangle for which that edge is a **top edge**
    (horizontal, interior below it; image y grows down) or a **left edge** (interior to its right): the
    top-left fill rule. Because the arithmetic is exact, two triangles sharing an edge get exactly

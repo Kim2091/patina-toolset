@@ -39,11 +39,13 @@ MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
-NOTHING = -1000.0                                        # in a relief: here is no surface
+NOTHING = -60000.0                                       # in a relief: here is no surface. So low that a pixel with only a trace of it is not taken for a deep hole
 FILLED = 0.6                                             # share of a picture that the pieces fill, about
 PICTURES, NEAR = 6, 1.4                                  # so many at most for one stuff, enough that a pixel is at most about so many times larger than asked for
 SPARE = 1024                                             # no W322 for a picture up to this size: what is empty in it costs next to nothing
 COARSE = 1.8                                             # W323 when a pixel is so many times larger than asked for
+LACKS, CUT = 0.8, 1.2                                    # a close-up with fewer pixels of the picture per pixel seen than the first gets the second, more than its largest size has
+THIN = 0.12                                              # less of a square round a piece of the picture is seen: only strips of it
 GRID, FINER, PAD = 1024, 2048, 2                         # the pieces are laid out on this many squares, on more when they fill little of them, with so many between them
 
 GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar"}      # ready recipes that m.stuff(skin=) knows by name
@@ -170,8 +172,12 @@ class Skin:
     seen: tuple | None = field(default=None, repr=False)     # (name, what shows of given places and directions, is it a draft): only for looking at it, never for an export
     shade: np.ndarray | None = field(default=None, repr=False)   # how open the shape is there, 1 to 0, -1 beside it, for the texture made last
     relief: np.ndarray | None = field(default=None, repr=False)  # millimetres above the lowest place of the texture made last, NOTHING beside the shape; the pictures throw shadows with it
+    _shown: list = field(default_factory=list, repr=False)   # what _shows found last, and for which view
     names: list[str] = field(default_factory=list)       # all parts of the stuff, also those on another of its pictures: a part keeps its number
     every: tuple | None = field(default=None, repr=False)    # (P, T) of the whole stuff, when one piece of it goes over several pictures: what breaks off is decided for all of them together
+    cut: tuple[int, int, int, int] | None = None         # (left, top, side, S): only this square of the picture at S x S pixels, see closer()
+    of: Skin | None = field(default=None, repr=False)        # the whole one that it was cut out of
+    window: int = WINDOW                                 # a cut-out is made in smaller windows where that leaves less beside what is seen
     WINDOW = WINDOW
 
     @property
@@ -180,6 +186,8 @@ class Skin:
 
     @cached_property
     def shape_key(self) -> str:
+        if self.cut:
+            return hashlib.sha256(json.dumps([self.of.shape_key, self.cut]).encode()).hexdigest()[:32]
         h = hashlib.sha256(json.dumps([self._first, self.pixel, self.edge, self.parts, self.names]).encode() + Path(__file__).read_bytes())
         for f in ("bake.py", "bake.wgsl"):
             h.update(Path(__file__).with_name(f).read_bytes())
@@ -246,6 +254,13 @@ class Skin:
     @cached_property
     def layout(self):
         """The triangles spread out on the picture."""
+        if self.cut:
+            x, y, side, S = self.cut
+            whole = self.of.layout
+            uv = np.asarray(whole.mesh.uv, float)
+            uv = np.stack([(uv[:, 0] * S - x) / side, 1 - ((1 - uv[:, 1]) * S - y) / side], 1).astype(np.float32)
+            per = whole.density_at(S) / side
+            return SimpleNamespace(mesh=replace(whole.mesh, uv=uv), texel_density=per * side, resolution=side, density_at=lambda s: per * s, corner=whole.corner)
         from patina.mesh.frozen import from_arrays
 
         T = len(self.T)
@@ -278,24 +293,63 @@ class Skin:
     def size_for(self, fine: float) -> int:
         """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up needs the largest, and only of what it shows."""
         s = SMALLEST
-        if self.seen and self.pixels > WINDOW:
-            from patina.mesh import raster
-
-            m = raster.rasterize(self.layout.mesh, WINDOW).maps
-            on = np.nonzero(np.asarray(m["coverage"]) > 0)
-            if not self.seen[1](*(np.asarray(m[k])[on][:, :3].astype(float) for k in ("position", "normal_ws"))).any():
-                return s
+        if self.seen and self.pixels > WINDOW and self._shows is None:
+            return s
         while s < self.pixels and self.layout.density_at(s) < 0.6 * fine:
             s *= 2
         return s
 
-    def edge_distance(self, m: dict) -> dict:
+    @property
+    def _shows(self) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+        """The islands of which something is seen, and the part of the picture where each is: left, top, right, bottom, 0 to 1; and how much of a square round that is seen. None: nothing."""
+        from patina.mesh import raster
+
+        if self._shown[:1] != [self.seen[0]]:
+            m = raster.rasterize(self.layout.mesh, WINDOW).maps
+            at = np.nonzero(np.asarray(m["coverage"]) > 0)
+            see = self.seen[1](*(np.asarray(m[k])[at][:, :3].astype(float) for k in ("position", "normal_ws")))
+            y, x = (a[see] for a in at)
+            who, i = np.unique(np.asarray(m["island_id"])[y, x], return_inverse=True)
+            box = np.tile([WINDOW, WINDOW, 0, 0], (len(who), 1))
+            for j, (v, least) in enumerate(((x, np.minimum), (y, np.minimum), (x + 1, np.maximum), (y + 1, np.maximum))):
+                least.at(box[:, j], i, v)
+            self._shown[:] = [self.seen[0], (who, box / WINDOW, np.bincount(i) / (box[:, 2:] - box[:, :2]).max(1) ** 2) if len(who) else None]
+        return self._shown[1]
+
+    def closer(self, fine: float) -> list[tuple[Skin, np.ndarray]]:
+        """For a close-up: skins whose pictures are only those squares of this one that are seen, each with the triangles that it is for. Up to its largest size their pixels are those of the whole
+        picture (size_for); beyond that they are as fine as the view needs. Empty: the whole picture is no larger, or most of it is seen."""
+        S = self.size_for(fine)
+        near = self.layout.density_at(S) >= LACKS * fine or S < self.pixels or self.draft
+        if self.seen is None or near and S <= WINDOW or self._shows is None:
+            return []
+        who, box, full = self._shows
+        out, island, wide = [], self.layout.mesh.tri_island, full > THIN
+        S = max(S, 2 * WINDOW)
+        for on in (np.flatnonzero(wide), np.flatnonzero(~wide)):                                   # the faces, and the strips along their edges: those stay about as coarse as the whole picture
+            some = [on[g] for g in _together(box[on], 1000 / S)] if 0 < len(on) <= 60 else [on][: len(on)]
+            for g in some:
+                b = np.r_[box[g, :2].min(0), box[g, 2:].max(0)]
+                share, s = max(b[2] - b[0], b[3] - b[1]), S
+                if not near and wide[g[0]]:
+                    s = max(S, int(min(CUT * fine / self.layout.density_at(1), (LARGEST - 8 * EDGE) / share) // 64 * 64))
+                n = max(WINDOW // 2, math.ceil((share * s + 4 * EDGE) / 64) * 64)
+                if n > min(s, LARGEST):
+                    return []
+                x, y = (max(0, min(int((b[i] + b[i + 2]) / 2 * s - n / 2) // 32 * 32, s - n)) for i in (0, 1))
+                out.append((replace(self, cut=(x, y, n, s), of=self, maps={}, _shown=[]), np.isin(island, who[g])))
+        if near and sum(k.cut[2] ** 2 for k, _ in out) > 0.6 * S * S:
+            return []
+        out[0] = out[0][0], out[0][1] | ~np.isin(island, who)                                      # what is not seen still throws its shadow
+        return out
+
+    def edge_distance(self, m: dict, on=None) -> dict:
         """edge_convex and edge_concave (metres) for the exact maps of one size: a general measurement (patina.mesh.edge_lines), for every recipe and tool that asks for it."""
         from patina.mesh.edge_lines import FARTHEST
 
-        on = np.nonzero(np.asarray(m["coverage"]) > 0)
+        on, some = np.nonzero(np.asarray(m["coverage"]) > 0 if on is None else on), on is not None
         what = f"edges{len(m['coverage'])}"
-        d = self._load(what)
+        d = None if some else self._load(what)
         if d is None:
             lines = _lines(self.whole, self.shaded)
             of = lines.pieces(self.P[self.T[:, 0]])[np.asarray(m["triangle_id"])[on].astype(np.int64) - 1]
@@ -305,15 +359,15 @@ class Skin:
                 a = np.zeros(m["coverage"].shape, np.uint16)
                 a[on] = np.round(v / FARTHEST * 65535)
                 d[k] = a
-            self._save(what, d)
+            if not some:
+                self._save(what, d)
         return {k: v.astype(np.float32) / 65535 * FARTHEST for k, v in d.items()}
 
     def measured(self, size: int, device=None, view: bool = False) -> dict:
         """All maps at size x size pixels; the distances to edges and the measured maps (patina.mesh.maps) only when the recipe asks for them. view: what takes long only where it shows."""
         from patina.mesh import raster
-        from patina.shape.bake import measure
 
-        view = view and self.seen is not None and size > WINDOW
+        view = view and self.seen is not None and (size > WINDOW or self.cut is not None)
         key = (size, self.seen[0]) if view else size
         if key in self.maps:
             return self.maps[key]
@@ -324,28 +378,39 @@ class Skin:
             b = np.pad(b, 2)
             near = np.logical_or.reduce([np.roll(b, (y, x), (0, 1)) for y in range(-2, 3) for x in range(-2, 3)])[2:-2, 2:-2]
             on &= np.repeat(np.repeat(near, EDGE, 0), EDGE, 1)[:size, :size]
-        fine = size <= MEASURED
-        if fine:
-            what = f"maps{size}"
-            d = self._load(what)
-            if d is None:
-                at = np.nonzero(np.asarray(m["coverage"]) > 0)
-                d = self._put(m, at, measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, device=device))
-            m |= {k: v.astype(np.float32) / 65535 for k, v in d.items()}
-            if "thing.edge_con" in self.text or "thing.film_" in self.text:          # the film starts to fail along them
-                m |= self.edge_distance(m)
+        lines = "thing.edge_con" in self.text or "thing.film_" in self.text          # the film starts to fail along them
+        if size <= MEASURED and not self.cut:
+            m |= self._around(m, device, lines)
         else:
-            small = self.measured(MEASURED, device)
-            m |= between(small, m["island_id"], on, [k for k in ("edges", "hollows", "corners", "ao", "sky", "drips", "edge_convex", "edge_concave") if k in small])
+            whole = self.of or self
+            small = raster.rasterize(whole.layout.mesh, MEASURED, device).maps
+            sharp = self.cut is not None and self.cut[3] > LARGEST                    # finer than any whole picture: the lines are measured here
+            small = {"island_id": small["island_id"], **whole._around(small, device, lines and not sharp)}
+            m |= between(small, m["island_id"], on, [k for k in small if k != "island_id"], (self.cut[0] / self.cut[3], self.cut[1] / self.cut[3], self.cut[2] / self.cut[3]) if self.cut else (0, 0, 1))
+            if lines and sharp:
+                m |= self.edge_distance(m, on)
         m |= self.asked(m, MM.keys_of(self.ir) if "thing" in self.text else [], device)
         if "thing.grain" in self.text:
             m |= self.timber(m, on)
         if "thing.film_" in self.text:
-            m |= self.film(m, on, view)
+            m |= self.film(m, on, view, device)
         while len(self.maps) >= 2:
             self.maps.pop(next(iter(self.maps)))
         self.maps[key] = m
         return m
+
+    def _around(self, m: dict, device=None, lines: bool | None = None) -> dict:
+        """What is measured of the shape for the exact maps of one size, kept on disk. lines: with the distances to edges too."""
+        from patina.shape.bake import measure
+
+        d = self._load(f"maps{len(m['coverage'])}")
+        if d is None:
+            at = np.nonzero(np.asarray(m["coverage"]) > 0)
+            d = self._put(m, at, measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, device=device))
+        out = {k: v.astype(np.float32) / 65535 for k, v in d.items()}
+        if lines or lines is None and ("thing.edge_con" in self.text or "thing.film_" in self.text):
+            out |= self.edge_distance(m)
+        return out
 
     def _put(self, m: dict, at: tuple, got: dict) -> dict:
         """What was measured at the places `at` of these exact maps, as pictures, and kept on disk."""
@@ -362,6 +427,8 @@ class Skin:
 
     def fine(self, size: int | None = None) -> int:
         """The size at which evaluate(size) measures the shape."""
+        if self.cut:
+            return MEASURED
         size = min(size or self.pixels, self.pixels)
         return min(size * (2 if 2 * size <= LARGEST and not self.draft else 1), MEASURED)
 
@@ -390,7 +457,7 @@ class Skin:
         out["grain"][(*at, slice(0, 3))], out["grain_end"][at] = timber.places(*(np.asarray(m[k])[at][:, :3] for k in ("position", "normal_ws")), piece[np.asarray(m["triangle_id"])[at].astype(np.int64) - 1], axes, add)
         return out
 
-    def film(self, m: dict, on: np.ndarray, view: bool = False) -> dict:
+    def film(self, m: dict, on: np.ndarray, view: bool = False, device=None) -> dict:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
         from patina.mesh import pieces
 
@@ -409,16 +476,32 @@ class Skin:
             film, at = self._decided(rust, chip, seed, *how), [np.asarray(m[k])[on][:, :3].astype(np.float64) for k in ("position", "normal_ws")] + [m[k][on] for k in ("edge_convex", "edge_concave")]
             if "thing.grain" in self.text:
                 at[:2] = self._in_log(*at[:2], np.asarray(m["triangle_id"])[on].astype(np.int64) - 1)
-            got = film.at(*at)
+            got = film.at(*at, beside=self._beyond(m, film, device) if self.cut else None)
             for k in names:
                 d[k] = np.zeros(shape, np.float32)
                 d[k][on] = got[k.removeprefix("film_")]
             d["film_crack"] = np.maximum(d["film_crack"] - 0.4 / self.layout.density_at(shape[0]), 0)                 # a crack is never thinner than a pixel: else it is a row of dots
-            if shape[0] >= LARGEST and not self.draft:   # no room for a picture twice as large: its outlines alone get four points per pixel
+            if (self.cut[3] if self.cut else shape[0]) >= LARGEST and not self.draft:   # no room for a picture twice as large: its outlines alone get four points per pixel
                 self._smooth(m, film, on, at, d)
             if not view:
                 self._save(what, d)
         return d
+
+    def _beyond(self, m: dict, film, device=None) -> list | None:
+        """Places round a cut-out, as film.at wants them: a hole that lies beyond it still has its edge so far away."""
+        from patina.mesh import raster
+
+        g, (x, y, side, S) = raster.rasterize(self.of.layout.mesh, MEASURED, device).maps, self.cut
+        more = film.chip * self.layout.density_at(self.pixels) + 2 * S / MEASURED                    # pixels of the cut-out
+        c = (np.arange(MEASURED) + 0.5) * S / MEASURED
+        near, inside = (np.logical_and.outer((c > y - d) & (c < y + side + d), (c > x - d) & (c < x + side + d)) for d in (more, 0))
+        at = np.nonzero(near & ~inside & (np.asarray(g["coverage"]) > 0))
+        if not len(at[0]):
+            return None
+        P, N = (np.asarray(g[k])[at][:, :3].astype(np.float64) for k in ("position", "normal_ws"))
+        tri = np.asarray(g["triangle_id"])[at].astype(np.int64) - 1
+        lines = _lines(self.whole, self.shaded)
+        return [*(self._in_log(P, N, tri) if "thing.grain" in self.text else (P, N)), *lines.distance(P, N, lines.pieces(self.P[self.T[:, 0]])[tri])]
 
     def _smooth(self, m: dict, film, on: tuple, at: list, d: dict) -> None:
         """Where the film ends within a pixel, that pixel gets the share of it that is bare."""
@@ -504,7 +587,7 @@ class Skin:
     def _wanted(self, maps: dict, size: int) -> np.ndarray:
         """Where the picture is needed: on the shape, and when it is only to be looked at, where it shows."""
         on = np.asarray(maps["coverage"]) > 0
-        if self.seen is None or size <= WINDOW:
+        if self.seen is None or size <= WINDOW and not self.cut:
             return on
         at = np.nonzero(on[::4, ::4])
         see = np.zeros((size, size), bool)
@@ -515,7 +598,7 @@ class Skin:
         """Makes one window of the picture and adds it to `total`. A large picture in one go would need many gigabytes."""
         from patina.tex.atlas import evaluate_asset
 
-        n, whole = min(size, WINDOW), size <= WINDOW
+        n, whole = min(size, self.window), size <= self.window
         cut = (slice(y, y + n), slice(x, x + n))
         part = {k: np.ascontiguousarray(np.asarray(a)[cut]) if np.ndim(a) >= 2 else a for k, a in maps.items()}
         lay = self.layout
@@ -545,7 +628,7 @@ class Skin:
     def evaluate(self, size: int | None = None, device=None):
         """An EvalResult as that of an .asset; its fields may have a "coat" (h, w), 1 = the clear coat is there."""
         size = min(size or self.pixels, self.pixels)
-        k = 2 if 2 * size <= LARGEST and not self.draft else 1              # (see fine) a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
+        k = 2 if 2 * (self.cut[3] if self.cut else size) <= LARGEST and not self.draft else 1              # (see fine) a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
         m = self.measured(size * k, device, view=True)
         more = ["coat"] if "coat" in self.ir["names"] else []
         total, weight, r = {}, np.zeros((size, size), np.float32), None
@@ -553,7 +636,10 @@ class Skin:
             part = m if k == 1 else {n: np.asarray(a)[at[0]::k, at[1]::k] if np.ndim(a) >= 2 else a for n, a in m.items()}
             on = np.asarray(part["coverage"]) > 0
             end = tuple(int(np.flatnonzero(on.any(a)).max(initial=0)) + 1 for a in (1, 0))
-            for y, x in windows(size, self._wanted(part, size), end):
+            want = self._wanted(part, size)
+            if self.cut:
+                self.window = min((w for w in (WINDOW // 2, WINDOW) if w <= size), key=lambda w: len(windows(size, want, end, w)) * (w * w + 250_000))
+            for y, x in windows(size, want, end, self.window):
                 r = self._piece(part, size, y, x, total, weight, more, device, r, end)
         for n, v in total.items():
             v /= np.maximum(weight if v.ndim == 2 else weight[..., None], 1e-9)
@@ -562,7 +648,7 @@ class Skin:
             if n == "normal":
                 v[..., :3] /= np.maximum(np.linalg.norm(v[..., :3], axis=-1, keepdims=True), 1e-6)
         lo, hi = r.material["height_range"] if r.material and "height" in total else (0, 0)
-        if "height" in total and size > WINDOW:           # each window came in its own range; now one for all
+        if "height" in total and size > self.window:           # each window came in its own range; now one for all
             on = np.asarray(m["coverage"])[::k, ::k] > 0
             h = total["height"]
             lo, hi = (float(h[on].min()), float(h[on].max())) if on.any() else (lo, hi)
@@ -575,7 +661,7 @@ class Skin:
         r.fields.update({n: v.astype(np.asarray(r.fields[n]).dtype) for n, v in total.items()})
         if self.file.parent == FOLDER:                   # that a ready recipe finds no place for its rust or its cuts here is nothing to look into
             r.warnings = [w for w in r.warnings if w.get("code") != "W210"]
-        r.warnings = [*r.warnings, *self.thin(size)]
+        r.warnings = [*r.warnings, *(self.of.thin(min(self.cut[3], self.of.pixels)) if self.cut else self.thin(size))]
         if size > 1024:
             self.maps.clear()                            # a gigabyte at the largest size, for each stuff
         return r
@@ -590,7 +676,7 @@ def measure_all(skins: list[tuple[Skin, int]], device=None) -> None:
     from patina.mesh import raster
     from patina.shape.bake import measure
 
-    todo = [(s, n) for s, n in skins if not s._file(f"maps{n}").exists()]
+    todo = [(s, n) for s, n in ((s.of or s, n) for s, n in skins) if not s._file(f"maps{n}").exists()]
     if len(todo) < 2:
         return
     lot, count = [], 0
@@ -625,19 +711,31 @@ def _lines(whole: list, shaded: list):
     return _last[1]
 
 
+def _together(box: np.ndarray, extra: float) -> list[np.ndarray]:
+    """Which boxes (left, top, right, bottom) share a square cut-out: two of them, as long as that is less work than one for each. extra: what a cut-out costs besides, as the side of a square."""
+    lots = [np.array([i]) for i in range(len(box))]
+    work = lambda g: max(box[g, 2:].max(0) - box[g, :2].min(0)) ** 2 + extra**2  # noqa: E731
+    while len(lots) > 1:
+        gain, i, j = max((work(a) + work(b) - work(np.r_[a, b]), i, j) for j, b in enumerate(lots) for i, a in enumerate(lots[:j]))
+        if gain <= 0:
+            break
+        lots[i] = np.r_[lots[i], lots.pop(j)]
+    return lots
+
+
 def reach(size: int) -> float:
     """The share of a picture of this size (along each side) that is covered when its windows are laid side by side and none is pushed back to fit."""
     step = WINDOW - 2 * EDGE
     return 1.0 if size <= WINDOW else ((size - WINDOW) // step * step + WINDOW) / size
 
 
-def windows(size: int, on: np.ndarray, end: tuple[int, int] | None = None) -> list[tuple[int, int]]:
+def windows(size: int, on: np.ndarray, end: tuple[int, int] | None = None, window: int = WINDOW) -> list[tuple[int, int]]:
     """The upper left corners of the windows in which a picture is made; those with nothing in them are left out. end: beyond this row and this column there is nothing of the shape."""
-    if size <= WINDOW:
+    if size <= window:
         return [(0, 0)]
-    step = WINDOW - 2 * EDGE
-    rows, columns = ([min(i * step, size - WINDOW) for i in range(max(1, math.ceil((e - WINDOW) / step) + 1))] for e in end or (size, size))
-    return [(y, x) for y in rows for x in columns if on[y:y + WINDOW, x:x + WINDOW].any()]
+    step = window - 2 * EDGE
+    rows, columns = ([min(i * step, size - window) for i in range(max(1, math.ceil((e - window) / step) + 1))] for e in end or (size, size))
+    return [(y, x) for y in rows for x in columns if on[y:y + window, x:x + window].any()]
 
 
 def pictures(P, T, pixel: float) -> tuple[list[np.ndarray], bool]:
@@ -725,13 +823,13 @@ def _laid(ch, needs, grid: int):
     return best
 
 
-def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
-    """Maps at a finer size where `on` says so, each pixel from the four around it that belong to the same piece."""
+def between(small: dict, island: np.ndarray, on: np.ndarray, names, part=(0, 0, 1)) -> dict:
+    """Maps at a finer size where `on` says so, each pixel from the four around it that belong to the same piece. part: the finer ones are only this square (left, top, side; 0 to 1)."""
     n, s = island.shape[0], np.asarray(small["island_id"]).shape[0]
     old, at = np.asarray(small["island_id"]).ravel(), np.nonzero(on)
-    x = (np.arange(n) + 0.5) * s / n - 0.5
-    a = np.floor(x).astype(int)
-    f = (x - a).astype(np.float32)
+    x = [((np.arange(n) + 0.5) / n * part[2] + part[i]) * s - 0.5 for i in (1, 0)]                    # rows, columns
+    a = [np.floor(v).astype(int) for v in x]
+    f = [(v - w).astype(np.float32) for v, w in zip(x, a)]
     mine, src, full = island[at], {k: np.asarray(small[k]).ravel() for k in names}, {k: np.zeros(island.shape, np.float32) for k in names}
 
     def one(q):
@@ -739,8 +837,8 @@ def between(small: dict, island: np.ndarray, on: np.ndarray, names) -> dict:
         total, out = np.full(len(y), 1e-6, np.float32), {k: np.zeros(len(y), np.float32) for k in names}
         for dy in (0, 1):
             for dx in (0, 1):
-                i = np.clip(a[y] + dy, 0, s - 1) * s + np.clip(a[x_] + dx, 0, s - 1)
-                w = (np.abs(1 - dy - f[y]) * np.abs(1 - dx - f[x_]) + 1e-4) * (old[i] == mine[q])
+                i = np.clip(a[0][y] + dy, 0, s - 1) * s + np.clip(a[1][x_] + dx, 0, s - 1)
+                w = (np.abs(1 - dy - f[0][y]) * np.abs(1 - dx - f[1][x_]) + 1e-4) * (old[i] == mine[q])
                 total += w
                 for k in names:
                     out[k] += w * src[k][i]

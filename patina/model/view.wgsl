@@ -52,8 +52,13 @@ fn dither(i: V) -> f32 { return fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 
 fn sunk(i: V, n: vec3<f32>, pixel: f32, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> vec2<f32> {
     if (mine.solid.z <= 0.0 || pixel <= 1e-9) { return i.uv; }
     let v = normalize(u.eye.xyz - i.p);
-    let w = v - n * dot(n, v);
     let deep = mine.solid.z * 0.001 / max(dot(n, v), 0.4);            // metres on the way from the triangle to the lowest place; seen flat along the surface less, or it would smear
+    var w = v - n * dot(n, v);
+    let nx = dpdx(i.n);
+    let ny = dpdy(i.n);
+    let turn = select(ny, nx, dot(nx, nx) > dot(ny, ny));
+    let bend = length(turn) / pixel;                                  // 1 / the radius of a rounding. Across it one gets no deeper than a part of that: its two sides part before. Along it nothing changes
+    if (bend * deep > 0.25) { w -= turn / max(dot(turn, turn), 1e-20) * dot(w, turn) * (1.0 - 0.25 / (bend * deep)); }
     let pixels = deep * length(w) / pixel;
     if (pixels < 1.0) { return i.uv; }
     var way = -along_uv(w, dx, dy, ux, uy) * deep;
