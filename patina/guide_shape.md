@@ -142,7 +142,7 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 
 ## Looking
 
-`--mode clay` grey: the form alone, and **pink where one sees the back of a face**. `--cut x=0.1` opens it there: walls without thickness, buried parts and two parts in the same place (red) show at once. `--mode stripes`: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
+`--mode clay` grey: the form alone (glass is a haze, one sees what lies behind it), and **pink where one sees the back of a face**. `--cut x=0.1` opens it there: walls without thickness, buried parts and two parts in the same place (red) show at once. `--mode stripes`: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
 `--mode wire`: the triangles. `--mode all`: all four. `--view 40,20` or `--view "front;left"` (sides: front back left right top below corner far_corner), `--focus lamp`, `--focus x,y,z` (that place from 10 cm away) or `--focus x0,y0,z0,x1,y1,z1` for close-ups,
 `--only lamp,lamp_glass` for a part alone, `--quick` while trying (the same damage and colours, edges a little rougher, several times as fast:
 `patina sheet FILE.py --quick --mode material --view 20,15 --focus x,y,z` is the way to judge one worn place), `--width 2400 --each` for large pictures, each also in its own file (one view alone: `--width 2560 --height 1440`). A look at what has not changed takes seconds: its textures are kept.

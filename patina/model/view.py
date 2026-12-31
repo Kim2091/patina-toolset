@@ -212,14 +212,14 @@ class Loaded:
                 tx, high = view.skin(m, n), view.high[picture_key(m, n)]
             k = m.about
             shines = bool(k.maps and "emissive" in k.maps and not plain)
-            solid = 1 - k.clear if k.clear and not plain else 1.0
+            solid = 1.0 if not k.clear else 0.3 if plain else 1 - k.clear                       # a pane in grey is a haze: what lies behind it shows
             mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, *high, 0], np.float32).tobytes(), U.UNIFORM)
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
                                                                     {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()},
                                                                     {"binding": 5, "resource": tx[3].create_view()}])
             self.draws.append((buf(m.P, U.VERTEX), buf(rest, U.VERTEX), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
             self.keep.append(mine)
-            through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1 / solid, k.glow, float(shines)])
+            through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1.0 if plain else 1 / solid, k.glow, float(shines)])
         self.looks = buf(np.array(through, np.float32), U.STORAGE)
         self.lines = None
         self.lo, self.hi = model.lo.astype(float), model.hi.astype(float)
