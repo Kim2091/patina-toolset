@@ -222,7 +222,7 @@ def picture_key(mesh: Mesh, size: int) -> tuple:
     k = mesh.about
     if mesh.skin is not None:
         n = min(size, mesh.skin.pixels)
-        return "skin", mesh.skin.key, n, mesh.skin.draft, mesh.skin.seen[0] if mesh.skin.seen and n > mesh.skin.WINDOW else None
+        return "skin", mesh.skin.key, n, mesh.skin.draft, mesh.skin.seen[0] if mesh.skin.seen and mesh.skin.fine(n) > mesh.skin.WINDOW else None        # fine: from where that size on, only what shows is measured
     if k.brought:
         return "brought", id(k.image), id(k.maps), k.plain, size
     if k.plain:

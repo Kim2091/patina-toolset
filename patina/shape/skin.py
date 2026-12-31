@@ -72,6 +72,7 @@ RECIPES = {
     "plaster": Recipe("painted plaster on bricks", on="solid"),
     "asphalt": Recipe("asphalt, stones in tar", on="solid"),
     "armour": Recipe("matt paint on thick rolled plate", steel=True, surface={"coat": 0.25, "coat_rough": 0.5, "diffuse_rough": 0.6, "coat_darkening": 0.0}),      # a dull body full of pigment, and over it the thin skin of its binder
+    "casting": Recipe("a steel casting out of a sand mould, under a thin coat", steel=True, surface={"coat": 1.0, "coat_rough": 0.28, "coat_ior": 1.47, "diffuse_rough": 0.6}),      # the coat is oil, the recipe says where
 }
 NAMED = [k for k, r in RECIPES.items() if r.named]
 

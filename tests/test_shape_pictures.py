@@ -52,6 +52,33 @@ def test_eye_is_where_it_says(gpu_device):
     assert np.abs(a.astype(int) - b).max() <= 2
 
 
+def test_what_shows_is_what_the_eye_sees(tmp_path):
+    """Only what shows of a skin is measured: from --eye that is what is seen from there, and the picture is not kept for another place."""
+    from patina.model.build import picture_key
+    from patina.model.view import _in_view, _out, distance, Shot
+    from patina.shape import Model, box
+
+    m = Model()
+    m.stuff("iron", colour="#3b3e40", skin="casting", rough=0.6, worn=0.2)
+    m.add("block", box(0.1, 0.1, 0.1).move(z=0.05), "iron")
+    M = m.build()
+    P, N = np.array([[0, -0.05, 0.05], [0, 0.05, 0.05], [0, 0, 0.1]]), np.array([[0, -1.0, 0], [0, 1.0, 0], [0, 0, 1.0]])
+    front, back = Shot(eye=(0, -0.4, 0.05), at=(0, 0, 0.05)), Shot(eye=(0, 0.4, 0.05), at=(0, 0, 0.05))
+    assert _in_view(P, N, M, [front], 160, 120).tolist() == [True, False, False]
+    assert _in_view(P, N, M, [back], 160, 120).tolist() == [False, True, False]
+    s = Shot(yaw=40, pitch=20)
+    eye = tuple((M.lo + M.hi) / 2 + _out(s) * distance(M.lo, M.hi, s, 160, 120))
+    assert (_in_view(P, N, M, [s], 160, 120) == _in_view(P, N, M, [Shot(eye=eye)], 160, 120)).all()
+
+    part, keys = M.meshes[0], []
+    for shot in (front, back):
+        part.skin.seen = ((False, repr(shot)), lambda P, N, shot=shot: _in_view(P, N, M, [shot], 160, 120), False)
+        keys.append([picture_key(part, n) for n in (512, 1024)])
+    assert keys[0][0] == keys[1][0], "measured whole: good for every place"
+    if part.skin.fine(1024) > part.skin.WINDOW:
+        assert keys[0][1] != keys[1][1]
+
+
 @pytest.mark.parametrize("bad", [["--picture", "5000x100"], ["--picture", "big"], ["--eye", "1,2"], ["--to", "0,0,0"], ["--sun", "a,b"], ["--eye", "0,0,1", "--to", "0,0,1"]])
 def test_mistakes_are_named(shape, bad, capsys, gpu_device):
     assert main(["sheet", str(shape), *bad]) == 1

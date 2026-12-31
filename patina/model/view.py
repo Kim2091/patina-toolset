@@ -485,9 +485,9 @@ def _in_view(P: np.ndarray, N: np.ndarray, model: Model, shots: list[Shot], widt
     for s in shots:
         lo, hi = (np.asarray(x, float) for x in s.box or (model.lo, model.hi))
         to, far = (lo + hi) / 2 if s.at is None else np.asarray(s.at, float), distance(lo, hi, s, width, height)
-        out = _out(s)
-        x = np.array([math.cos(math.radians(s.yaw)), math.sin(math.radians(s.yaw)), 0.0])
-        d = P - (to + out * far)
+        eye = to + _out(s) * far if s.eye is None else np.asarray(s.eye, float)
+        x, _, out = _aim(eye, to, np.array([0.0, 0.0, 1.0]))[:3, :3]                 # as Drawing looks
+        d = P - eye
         deep = -(d @ out)
         on |= (deep > 0) & (np.abs(d @ x) < 1.1 * TAN * width / height * deep) & (np.abs(d @ np.cross(out, x)) < 1.1 * TAN * deep) & ((d * N).sum(1) < 0.1 * np.linalg.norm(d, axis=1))
     return on

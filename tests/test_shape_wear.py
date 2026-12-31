@@ -554,6 +554,32 @@ def test_armour_is_paint_on_primer_on_steel():
     assert k.coat > 0 and k.surface.base_diffuse_roughness > .3 and k.surface.coat_darkening == 0
 
 
+def test_casting():
+    """A steel casting has grain and faults of its own when it is new, steel comes out on it the more it is worn, and it may be metal and rust without turning into painted metal."""
+    def one(**kw):
+        m = Model()
+        kw = {"rough": .6, "worn": 0, "dirt": 0, "dust": 0} | kw
+        m.stuff("a", colour="#3b3e40", skin="casting", pixel=.0008, **kw)
+        m.add("a", box(.3, .3, .3, .01), "a")
+        s = m.build().meshes[0].skin
+        on = s.measured(1024)["coverage"] > 0
+        e = s.evaluate(1024)
+        lo, hi = e.material["height_range"]                                      # the field goes from 0 to 1
+        h = e.fields["height"] * (hi - lo)
+        bend = np.abs(h[:, 16:] - 2 * h[:, 8:-8] + h[:, :-16])[on[:, 16:] & on[:, 8:-8] & on[:, :-16]]
+        return {k: v[on] for k, v in e.fields.items() if np.shape(v)[:2] == on.shape} | {"grain": np.median(bend)}
+
+    new, smooth, old = one(), one(tune={"sand": .3, "faults": 0, "ground": 0, "parting": 0}), one(worn=.7, rust=.3, dirt=.4)
+    rubbed = one(worn=.7)                                                        # rust would hide the steel again
+    print({k: float(f["metallic"].mean()) for k, f in (("new", new), ("rubbed", rubbed), ("old", old))})
+    assert new["grain"] > 1.5 * smooth["grain"]                                  # metres that a point stands off the middle of those 6 mm beside it: grain, not slopes
+    assert new["metallic"].mean() < .01 < .03 < rubbed["metallic"].mean() < .5            # the coat covers it, then steel shows here and there
+    red = lambda f: (f["albedo"][..., 0] > 1.5 * f["albedo"][..., 2]).mean()  # noqa: E731
+    assert red(new) < .01 < red(old)
+    m = Model()
+    m.stuff("b", colour="#8a8b8d", metal=1, skin="casting", rust=.2)             # not refused
+
+
 def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
     from patina.shape.skin import settings
     from patina.cli import main
