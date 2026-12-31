@@ -2147,6 +2147,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "atlas resolution)")
     _add_supersample(c, 1, "as an export does; the default sheet is rendered directly, which is quicker")
     c.add_argument("--width", type=_sheet_width, default=None, help="sheet width in pixels (default 1536)")
+    c.add_argument("--height", type=_sheet_width, default=None, help="for a shape (.py): height of each picture (default three quarters of its width); one view: --width 2560 --height 1440")
     c.add_argument("--one-to-one", action="store_true",
                    help="lay the sheet out so every flat panel shows one texel per pixel (width = 4 x size + 40; "
                         "--size 128 to 1024)")

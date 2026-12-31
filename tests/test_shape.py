@@ -847,3 +847,25 @@ def test_a_large_flat_face_keeps_its_own_direction():
     q = level(bar)
     side = lambda p: np.concatenate([n.N[np.abs(n.N[:, 2]) < .5] for n in p.nets])  # noqa: E731
     assert np.allclose(side(bar), side(q))
+
+
+def test_small_parts_stay_light_and_a_ray_may_miss():
+    from patina.shape.tidy import tidied
+
+    detail(.0002)
+    try:
+        assert tidied(washer(.02, .01)).triangles < 300 and tidied(bolt(.013, washer=True)).triangles < 350 and tidied(nut(.013)).triangles < 350
+    finally:
+        detail()
+    assert land(box(.1, .1, .1), (5, -1, .05), miss=None) is None
+    with pytest.raises(ShapeError, match="misses the part"):
+        land(box(.1, .1, .1), (5, -1, .05))
+
+
+def test_one_view_has_the_size_that_was_asked_for(tmp_path):
+    from PIL import Image
+
+    f = tmp_path / "a.py"
+    f.write_text("from patina.shape import *\ndef build():\n    m = Model(); m.add('a', box(.1, .1, .1), 'steel'); return m\n")
+    assert cli.main(["sheet", str(f), "--mode", "clay", "--quick", "--view", "20,30", "--width", "1920", "--height", "1080", "--each", "-o", str(tmp_path / "a.png")]) == 0
+    assert Image.open(next((tmp_path / "a").glob("*.png"))).size == (1920, 1080)

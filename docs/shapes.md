@@ -270,7 +270,7 @@ A round bar or pipe along a line in space. r: its radius, one number, one for ea
 
 ### `sweep(section, path, up=None, closed=False, bend=0.0, scale=1.0, twist=0.0, ends=True, line=False, angle=40.0)`
 
-A section carried along a line in space: rails, frames, mouldings, seals, cables of any shape. section: a closed outline (x to the right when you walk along the line, y up); line=True: it is an open line and makes a strip that looks up when it is drawn from left to right. up: a direction that stays up; without it the section turns as little as it can. closed: the line runs back to its start. bend: rounds the line's corners by this radius; without it they are mitred. scale: one factor for each point of the path, or a function of 0..1 along it. twist: degrees it turns on the way.
+A section carried along a line in space: rails, frames, mouldings, seals, cables of any shape. section: a closed outline (x to the right when you walk along the line, y up); line=True: it is an open line and makes a strip that looks up when it is drawn from left to right. up: where the section's y points, all along the line; without it the section turns as little as it can and may start on its side. For an arch, a mudguard or a handle in one plane say up= the direction across that plane, (0, 1, 0) for one drawn in x and z: the section's x then lies in that plane. closed: the line runs back to its start. bend: rounds the line's corners by this radius; without it they are mitred. scale: one factor for each point of the path, or a function of 0..1 along it. twist: degrees it turns on the way.
 
 ### `loft(rows, closed=True, smooth=True, ends=True, crisp=(), n=None, angle=40.0)`
 
@@ -366,9 +366,9 @@ The smooth skin over a cage. sharp: faces that meet at more than this angle (deg
 
 A drawing board on the side of the part that looks towards ``look`` ((0, -1, 0) its front, (1, 0, 0) its +x side, (0, 0, 1) its top). at: the place in space whose picture on the board is (0, 0), else the middle of that side. Draw on it flat and small; the board does not stretch what it lays onto steep places.
 
-### `land(part, at, towards=(0, 1, 0), up=(0, 0, 1), turn=0.0)`
+### `land(part, at, towards=(0, 1, 0), up=(0, 0, 1), turn=0.0, miss='error')`
 
-The place where a ray from ``at`` along ``towards`` first meets the part. The place's z looks out of the surface, its y goes ``up``.
+The place where a ray from ``at`` along ``towards`` first meets the part. The place's z looks out of the surface, its y goes ``up``. miss: what comes back when the ray goes past the part, for a loop that leaves such places out: miss=None; without it that is an error.
 
 ### `nearest(part, at, up=(0, 0, 1), turn=0.0)`
 

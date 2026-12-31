@@ -36,7 +36,7 @@ patina shape painted|bare|solid --new FILE.pat    # the recipe of a worn stuff, 
 patina check FILE.py [--budget background|prop|hero|vehicle|wide] [--no-cache] [--json]
 patina mesh FILE.py [--only PART,PART] [--budget background|prop|hero|vehicle|wide] [-o out.npz] [--no-cache] [--json]
 patina sheet FILE.py [--mode material|clay|stripes|wire|all] [--view SIDE|ROUND,ABOVE] [--focus PART|x,y,z|x0,y0,z0,x1,y1,z1] [--only PART,PART] [--cut x=0.1]
-             [--against FILE|original] [--quick] [--width 1536] [--each] [--size 1024] [-o out.png] [--no-cache] [--json]
+             [--against FILE|original] [--quick] [--width 1536] [--height 1152] [--each] [--size 1024] [-o out.png] [--no-cache] [--json]
 patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_<HEX16>] [--size 2048] [--lods 1-4]
 ```
 

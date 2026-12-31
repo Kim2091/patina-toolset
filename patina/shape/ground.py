@@ -129,10 +129,13 @@ def _closest(P, A):
     return X, W
 
 
-def land(part: Part, at, towards=(0, 1, 0), up=(0, 0, 1), turn: float = 0.0) -> Place:
-    """The place where a ray from ``at`` along ``towards`` first meets the part. The place's z looks out of the surface, its y goes ``up``."""
+def land(part: Part, at, towards=(0, 1, 0), up=(0, 0, 1), turn: float = 0.0, miss="error") -> Place:
+    """The place where a ray from ``at`` along ``towards`` first meets the part. The place's z looks out of the surface, its y goes ``up``. miss: what comes back when the ray
+    goes past the part, for a loop that leaves such places out: miss=None; without it that is an error."""
     ok, X, N, _ = Surface.of(part).hit(at, towards)
     if not ok[0]:
+        if miss != "error":
+            return miss
         lo, hi = part.lo, part.hi
         raise ShapeError(f"land: the ray from {np.round(at, 3).tolist()} towards {np.round(unit(towards), 2).tolist()} misses the part, which reaches from {np.round(lo, 3).tolist()} to {np.round(hi, 3).tolist()}")
     n = N[0] if N[0] @ unit(towards) < 0 else -N[0]

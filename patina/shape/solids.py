@@ -303,7 +303,8 @@ def rings(path, wide, high, square: float = 2.0, n: int = 12, up=None) -> np.nda
 
 def sweep(section, path, up=None, closed: bool = False, bend: float = 0.0, scale=1.0, twist: float = 0.0, ends: bool = True, line: bool = False, angle: float = 40.0) -> Part:
     """A section carried along a line in space: rails, frames, mouldings, seals, cables of any shape. section: a closed outline (x to the right when you walk along the
-    line, y up); line=True: it is an open line and makes a strip that looks up when it is drawn from left to right. up: a direction that stays up; without it the section turns as little as it can.
+    line, y up); line=True: it is an open line and makes a strip that looks up when it is drawn from left to right. up: where the section's y points, all along the line; without it the section turns as little as it can and may start on its side. For an arch, a mudguard or a handle in one plane say
+    up= the direction across that plane, (0, 1, 0) for one drawn in x and z: the section's x then lies in that plane.
     closed: the line runs back to its start. bend: rounds the line's corners by this radius; without it they are mitred. scale: one factor for each point of the
     path, or a function of 0..1 along it. twist: degrees it turns on the way."""
     P = np.asarray(path, float)

@@ -36,7 +36,7 @@ def bolt(d: float, kind: str = "hex", high: float | None = None, washer: bool = 
         p = plate(L.ngon(n, r / math.cos(math.pi / n) if kind == "hex" else 1.35 * r, 0.02 * d), h, 0.05 * d) if kind == "square" else _hexed(r, h)
     elif kind == "dome":
         h = high or 0.5 * d
-        p = turned([(0, h), (0.45 * r, 0.94 * h), (0.8 * r, 0.68 * h), (0.97 * r, 0.3 * h), (r, 0), (0, 0)], n=L.steps(r, 360, 10))
+        p = turned([(0, h), (0.45 * r, 0.94 * h), (0.8 * r, 0.68 * h), (0.97 * r, 0.3 * h), (r, 0), (0, 0)], n=L.steps(r, 360, 10), round=0)
     elif kind == "socket":
         h = high or 0.9 * d
         p = plate(L.circle(r, n=L.steps(r, 360, 12)), h, 0.08 * d, holes=[L.ngon(6, 0.62 * r)], back="open")
@@ -89,7 +89,7 @@ def _floor(outline, z: float, up: bool = True) -> Part:
 def washer(d: float, hole: float, thick: float | None = None) -> Part:
     """A flat ring. d: outer, hole: inner diameter."""
     t = thick or 0.06 * d
-    return turned([(hole / 2, 0), (d / 2, 0), (d / 2, 0.75 * t), (d / 2 - 0.25 * t, t), (hole / 2, t), (hole / 2, 0)], n=L.steps(d / 2, 360, 14)).of("steel")
+    return turned([(hole / 2, 0), (d / 2, 0), (d / 2, 0.75 * t), (d / 2 - 0.25 * t, t), (hole / 2, t), (hole / 2, 0)], n=L.steps(d / 2, 360, 14), round=0).of("steel")
 
 
 def nut(d: float, high: float | None = None, turn: float = 11.0) -> Part:
@@ -104,13 +104,13 @@ def thread(d: float, long: float, pitch: float | None = None) -> Part:
     k = max(2, round(long / p))
     z = np.linspace(0, long, 2 * k + 1)
     r = np.where(np.arange(2 * k + 1) % 2 == 0, 0.43 * d, 0.5 * d)
-    return turned([(0, 0), *zip(r, z), (0, long)], n=L.steps(d / 2, 360, 10)).of("steel")
+    return turned([(0, 0), *zip(r, z), (0, long)], n=L.steps(d / 2, 360, 10), round=0).of("steel")
 
 
 def rivet(d: float, high: float | None = None) -> Part:
     """The round head of a rivet, light: rows of hundreds are fine."""
     h, a = high or 0.32 * d, np.linspace(0, np.pi / 2, 4)
-    return turned([*zip(d / 2 * np.cos(a) + 1e-12, h * np.sin(a))], n=max(8, min(14, L.steps(d / 2, 360, 8)))).of("steel")
+    return turned([*zip(d / 2 * np.cos(a) + 1e-12, h * np.sin(a))], n=max(8, min(14, L.steps(d / 2, 360, 8))), round=0).of("steel")
 
 
 # ------------------------------------------------------------------ openings

@@ -349,8 +349,8 @@ def sheet(m, a, focus=None):
     quick = getattr(a, "quick", False)
     frames, w = (10 if quick else FRAMES), width // 2
     if not a.against and len(shots(m, m.build(skins=False), getattr(a, "view", None), focus, mode)) == 1:
-        w = min(width, 1600)
-    h = w * 3 // 4
+        w = width
+    h = getattr(a, "height", None) or w * 3 // 4
     M, text, pics = _built(m, a, m.seconds * 1000, skins=mode in ("material", "all")), [Path(a.file).name, *lines(m)], []
     if a.against:
         old = _original(m, a)
@@ -397,11 +397,12 @@ def _cut(m, a, focus):
         parts, both = cut.cut_open(parts, axis, at)
     except ShapeError as e:
         raise ShapeFailed(Diagnostic("E205", str(e), None, a.file)) from None
-    M, w = as_model(parts, cut.look), min(a.width or 1536, 1600)
+    M, w = as_model(parts, cut.look), a.width or 1536
     s = shots(m, M, getattr(a, "view", None) or "{:g},{:g}".format(*cut.VIEWS["xyz"[axis]]), focus, "material")
-    pics = [(f"cut at {'xyz'[axis]} = {at:.4g} m", p, None) for p in pictures_of(M, s, w, w * 3 // 4, frames=10 if getattr(a, "quick", False) else FRAMES)]
+    h = getattr(a, "height", None) or w * 3 // 4
+    pics = [(f"cut at {'xyz'[axis]} = {at:.4g} m", p, None) for p in pictures_of(M, s, w, h, frames=10 if getattr(a, "quick", False) else FRAMES)]
     text = [Path(a.file).name, cut.SAYS, *([f"in the same place here: {', '.join(both[:8])}" + (f" and {len(both) - 8} more" if len(both) > 8 else "")] if both else [])]
-    return _laid(pics, text, w, w * 3 // 4, 2 if len(pics) > 1 else 1), pics, text
+    return _laid(pics, text, w, h, 2 if len(pics) > 1 else 1), pics, text
 
 
 def _laid(pics, text, w: int, h: int, cols: int):
