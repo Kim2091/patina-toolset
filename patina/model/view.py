@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from patina.core.lots import lots
+from patina.core.pace import Pace
 from patina.model.build import measured, Model, picture_key, pictures
 from patina.model.surface import table as surface_table
 
@@ -394,7 +395,7 @@ class Drawing:
             self._uniform = _flat(M) + _flat(np.linalg.inv(M)) + struct.pack("4f", *self.eye, 0) + struct.pack("4f", self.w, self.h, 0.0, float(ground)) \
                 + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, float(self.shot.studio), self.turn)
             d.queue.write_buffer(self.cam, 0, self._uniform)
-            enc = d.create_command_encoder()
+            pace, enc = Pace(d), d.create_command_encoder()
             for view_, g in zip(self.layers, self.g_light):
                 p = enc.begin_render_pass(color_attachments=[], depth_stencil_attachment={"view": view_, "depth_clear_value": 1.0, "depth_load_op": "clear", "depth_store_op": "store"})
                 p.set_pipeline(v.p_shadow)
@@ -406,6 +407,7 @@ class Drawing:
                     p.set_index_buffer(tri, "uint32")
                     p.draw_indexed(n)
                 p.end()
+                enc = pace.cut(enc)
             p = enc.begin_render_pass(color_attachments=[{"view": t.create_view(), "clear_value": (0, 0, 0, 0), "load_op": "clear", "store_op": "store"} for t in self.g],
                                       depth_stencil_attachment={"view": self.depth.create_view(), "depth_clear_value": 1.0, "depth_load_op": "clear", "depth_store_op": "discard"})
             p.set_pipeline(v.p_main)
@@ -425,6 +427,7 @@ class Drawing:
                     p.set_index_buffer(edges, "uint32")
                     p.draw_indexed(n)
             p.end()
+            enc = pace.cut(enc)
             if self.group_full is None:
                 self._run(enc, v.p_shade)
             else:
@@ -439,8 +442,9 @@ class Drawing:
                     p.set_index_buffer(tri, "uint32")
                     p.draw_indexed(n)
                 p.end()
+                enc = pace.cut(enc)
                 self._run(enc, v.full.p_shade, self.group_full)
-            d.queue.submit([enc.finish()])
+            pace.submit(enc)
 
     def _run(self, enc, pipe, group=None) -> None:
         p = enc.begin_compute_pass()

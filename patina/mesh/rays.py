@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+from patina.core.pace import Pace
+
 PER = 4                                                  # triangles in the lowest boxes, as in rays.wgsl
 LOT = 1 << 17                                            # places in one go: a short one, so that a card in use stays usable
 TURNS = 16                                               # patterns of directions: neighbours look in different ones (4 x 4 pixels)
@@ -133,8 +135,10 @@ class Scene:
         pipe = R.pipe(name)
         at = at.copy()
         at["p"] -= self.mid.astype(np.float32)
-        for i in range(0, len(at), LOT):
-            lot = at[i:i + LOT]
+        pace, i = Pace(d, 1 << 14, 1 << 10, LOT), 0
+        while i < len(at):
+            lot = at[i:i + pace.size]
+            i += len(lot)
             here, got = R.buffer(lot), R.buffer(bytes(16 * len(lot)))
             u = R.buffer(struct.pack("4I4f", len(lot), self.leaves, rays, TURNS, reach, self.lift, extra, 0), "UNIFORM")
             group = d.create_bind_group(layout=pipe.get_bind_group_layout(0), entries=[
@@ -145,7 +149,7 @@ class Scene:
             p.set_bind_group(0, group)
             p.dispatch_workgroups((len(lot) + 63) // 64, 1, 1)
             p.end()
-            d.queue.submit([enc.finish()])
+            pace.submit(enc, len(lot))
             out.append(np.frombuffer(d.queue.read_buffer(got), np.float32).reshape(-1, 4).copy())
             for x in (here, got, u):
                 x.destroy()
