@@ -917,7 +917,7 @@ def _lids(P, t):
             return None
         out.append(P[ids[T[:, ::-1]]])
         left = [q for q in left if q not in flat]
-    return np.concatenate(out)
+    return np.concatenate(out) if out else np.zeros((0, 3, 3))
 
 
 LID = "\0lid"                                            # the stuff of a lid that is taken off again
@@ -1048,4 +1048,96 @@ def one_skin(part: Part, apart: list) -> Part:
     return out
 
 
-__all__ = ["carve", "fuse", "one_skin", "weld"]
+# ------------------------------------------------------------------ parts that stand in each other
+
+
+def _cut(piece: Part, others: list) -> Part:
+    """What of a piece lies outside the closed bodies others, without the faces of the cut: they lie on the others and nobody sees them. An open piece is shut for the cut only."""
+    names = Names()
+    P, first = np.concatenate([n.P for n in piece.nets]), np.cumsum([0] + [len(n.P) for n in piece.nets])
+    T = np.concatenate([n.T + a for n, a in zip(piece.nets, first)])
+    g = welded(P)
+    at = np.zeros((int(g.max()) + 1, 3))
+    at[g] = P
+    lid = _lids(at, g[T])
+    if lid is None:
+        return piece
+    shut = piece
+    if len(lid):
+        n = np.repeat(unit(cross(lid[:, 1] - lid[:, 0], lid[:, 2] - lid[:, 0])), 3, 0)
+        Y = np.concatenate([P[T], lid]) - P.mean(0)
+        if dot(Y[:, 0], cross(Y[:, 1], Y[:, 2])).sum() < 6e-5 * float(np.linalg.norm(np.ptp(P, axis=0))) ** 3:             # a leaf, a sheet: there is no inside
+            return piece
+        shut = Part([*piece.nets, Net(lid.reshape(-1, 3), n, np.arange(len(n)).reshape(-1, 3), None, LID)])
+    try:
+        body, own = _body(shut, names, "part"), set(names.of)
+        body = body - _library().Manifold.batch_boolean([_body(p, names, "part", True) for p in others], _library().OpType.Add)
+        for i in set(names.of) - own:
+            names.of[i] = (LID, False, False, True)
+        return piece if body.is_empty() else Part([n for n in _as_part(body, names).nets if n.stuff != LID])
+    except (ShapeError, _library().ManifoldError):       # not to be cut: as it was, and patina check names it
+        return piece
+
+
+@kept
+def _ends(parts: list, apart: list, stay: list) -> tuple[Part, ...]:
+    """For cut_back: what has become of each part, empty where nothing has."""
+    from patina.shape.cross import closed, crossings, pieces_of, pushed_in
+
+    nets = [(i, n) for i, p in enumerate(parts) for n in p.nets if len(n.T)]
+    if not nets:
+        return ()
+    first, start = (np.cumsum([0] + [len(x) for x in q]) for q in ([n.P for _, n in nets], [n.T for _, n in nets]))
+    P, T = np.concatenate([n.P for _, n in nets]), np.concatenate([n.T + a for (_, n), a in zip(nets, first)])
+    net = np.repeat(np.arange(len(nets)), np.diff(start))
+    own = np.array([i for i, _ in nets])[net]
+    lab = np.unique(pieces_of(P, T) * len(parts) + own, return_inverse=True)[1].ravel()                               # two parts may share corners
+    k = int(lab.max()) + 1
+    of, X = np.zeros(k, int), P[T] - P.mean(0)
+    of[lab] = own
+    size = np.bincount(lab, dot(X[:, 0], cross(X[:, 1], X[:, 2])), k)
+    glass = np.zeros(k, bool)
+    glass[lab[np.isin(net, [j for j, (_, n) in enumerate(nets) if n.stuff in apart])]] = True
+    whole = closed(P, T, lab)
+    size[~whole] = 0
+    at, stays = P[T], np.isin(of, list(stay))
+    hits = crossings(at[~glass[lab]], lab[~glass[lab]])
+    hits = hits[~stays[hits[:, :2].astype(int)].any(1)]
+    one = of[hits[:, 0].astype(int)] == of[hits[:, 1].astype(int)]                 # of one part: only what the check would name, one_skin has seen to the rest
+    hits = np.unique(np.sort(np.concatenate([hits[~one], pushed_in(hits[one], at, lab, whole)])[:, :2].astype(int), axis=1), axis=0)
+    swap = size[hits[:, 0]] < size[hits[:, 1]]
+    hits[swap] = hits[swap][:, ::-1]                     # the one that stays comes first
+    hits = hits[size[hits[:, 0]] > 0]
+    if not len(hits):
+        return ()
+    order = np.argsort(lab, kind="stable")
+    ends = np.searchsorted(lab[order], np.arange(k + 1))
+
+    def piece(q):
+        t = order[ends[q]:ends[q + 1]]
+        return Part([nets[j][1].only(np.isin(np.arange(start[j], start[j + 1]), t[net[t] == j])) for j in np.unique(net[t])])
+
+    made = {q: piece(q) for q in np.unique(hits)}
+    out = [[] for _ in parts]
+    cut = np.unique(hits[:, 1])
+    for j, (i, n) in enumerate(nets):
+        rest = ~np.isin(lab[start[j]:start[j + 1]], cut)
+        if rest.any():
+            out[i].append(n.only(rest))
+    for q in cut:
+        by = hits[hits[:, 1] == q, 0]
+        new = _cut(made[q], [made[w] for w in by])
+        if new.triangles > 2 * made[q].triangles + 40 and (of[by] == of[q]).all():
+            new = made[q]                                # the fins of a radiator round each of its tubes: many triangles for what nobody sees
+        out[of[q]] += new.nets
+    changed = set(of[cut].tolist())
+    return tuple(Part(out[i]) if i in changed else Part() for i in range(len(parts)))
+
+
+def cut_back(parts: list, apart: list, stay: list) -> list[Part]:
+    """The parts of a model, none of whose pieces stands in another any more: each ends at the surface of the one that it was pushed into. Of two the smaller one gives way, and an open one to a closed one.
+    apart: stuffs that one looks through. stay: numbers of parts that are left as they are."""
+    return [new if new.nets else p for p, new in zip(parts, _ends(parts, apart, stay) or parts)]
+
+
+__all__ = ["carve", "cut_back", "fuse", "one_skin", "weld"]

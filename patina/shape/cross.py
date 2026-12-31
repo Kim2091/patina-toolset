@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from itertools import chain
+
 import numpy as np
 
+from patina.core.lots import lots
 from patina.shape import lines as L
 from patina.shape.ground import _closest
 from patina.shape.net import dot, unit, welded
@@ -61,12 +64,12 @@ def crossings(X: np.ndarray, lab: np.ndarray, deep: float | None = None) -> np.n
     X, lab = X[order], lab[order]
     lo, hi = boxes(X)
     n = unit(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]))
-    out = []
-    lots = np.array_split(np.arange(len(X)), len(X) // 128 + 1)
-    for lot in lots:
+
+    def look(lot):
+        lot, out = np.arange(lot.start, lot.stop), []
         c = np.flatnonzero(meet(lo, hi, lo[:, lot].min(1), hi[:, lot].max(1)))
         if lab[c].min() == lab[c].max():
-            continue
+            return out
         for part in np.array_split(c, len(c) // 8192 + 1):
             i, j = np.nonzero(meet(lo[:, lot, None], hi[:, lot, None], lo[:, None, part], hi[:, None, part]) & (lab[lot][:, None] != lab[part]))
             for w in np.array_split(np.arange(len(i)), len(i) // 50000 + 1):
@@ -81,7 +84,26 @@ def crossings(X: np.ndarray, lab: np.ndarray, deep: float | None = None) -> np.n
                         rim = np.min([np.linalg.norm(np.cross(x - X[b[s], e], unit(X[b[s], (e + 1) % 3] - X[b[s], e])), axis=1) for e in range(3)], 0)
                         s, x = s[rim > RIM], x[rim > RIM]                             # along its very border: it stands on that face
                         out.append(np.c_[lab[a[s]], lab[b[s]], x, np.where((u[s] < 0)[:, None], p[s], q[s]) - x])
+        return out
+
+    out = list(chain.from_iterable(lots(look, len(X), 128)))
     return np.concatenate(out) if out else np.zeros((0, 8))
+
+
+def pushed_in(hits: np.ndarray, X: np.ndarray, lab: np.ndarray, whole: np.ndarray) -> np.ndarray:
+    """Those of the crossings(X, lab) whose two pieces really stand in each other; the others only lie on each other. whole: which pieces are closed."""
+    far, out = max(3e-4, 2 * L.tolerance()), [hits[:0]]                              # what is laid on a curve goes in by about one detail()
+    area = np.bincount(lab, 0.5 * np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1), len(whole))
+    order = np.argsort(lab, kind="stable")
+    ends = np.searchsorted(lab[order], np.arange(len(whole) + 1))
+    pair, start = np.unique(hits[:, :2].astype(int), axis=0, return_inverse=True)
+    for k, (a, b) in enumerate(pair):
+        if not whole[b] and area[b] < area[a]:           # letters without a back: how deep something is in them says nothing, how deep they are in it does
+            continue
+        some = hits[start.ravel() == k]
+        if sunk(some, X[order[ends[b]:ends[b + 1]]], far):
+            out.append(some)
+    return np.concatenate(out)
 
 
 def sunk(hits: np.ndarray, X: np.ndarray, far: float, most: int = 60) -> bool:

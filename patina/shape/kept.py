@@ -101,10 +101,10 @@ def kept(fn):
                     p = Part([Net(*(z[f"{i}_{j}{k}"] for k in ("P", "N", "T")), z[f"{i}_{j}UV"] if f"{i}_{j}UV" in z else None, str(s), z[f"{i}_{j}C"] if f"{i}_{j}C" in z else None)
                               for j, s in enumerate(z[f"{i}s"])])
                     out.append(p)
-                extra = {k[1:]: z[k] for k in z.files if k[0] == "+"}
+                extra, many = {k[1:]: z[k] for k in z.files if k[0] == "+"}, "many" in z
             file.touch()
             RUNS["kept"] += 1
-            return run.remade(out, extra) if extra else tuple(out) if len(out) > 1 else out[0]
+            return run.remade(out, extra) if extra else tuple(out) if many else out[0]
         except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, zlib.error):
             pass
         t = time.perf_counter()
@@ -115,7 +115,7 @@ def kept(fn):
             TELL[0](fn.__name__, took)
         if took > SLOW:
             parts = r if isinstance(r, tuple) else (r,)
-            d = {"n": np.array(len(parts))}
+            d = {"n": np.array(len(parts))} | ({"many": np.array(1)} if isinstance(r, tuple) else {})
             for i, p in enumerate(parts):
                 d |= _data(p, i)
             if hasattr(r, "extra"):

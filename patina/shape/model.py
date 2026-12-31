@@ -84,7 +84,8 @@ class Model:
         self.open += names
 
     def goes_into(self, *names: str) -> None:
-        """Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447).
+        """Says that these parts go on inside others on purpose: what moves there (a piston in its cylinder) or what a collar, a cushion or a rim hides (a tyre on its wheel). They are not cut off at the surface
+        when the model is loaded, as every other part is, and `patina check` does not name them (W447).
         Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added."""
         for n in names:
             if not any(x == n or x.startswith(n + "_") for x in self.asked):
@@ -108,9 +109,9 @@ class Model:
         self.whole_ += names or [""]
 
     def tidy(self) -> None:
-        """What was added under one name becomes one part, its closed pieces that run into each other one skin; every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end."""
+        """What was added under one name becomes one part, its closed pieces that run into each other one skin; a part that stands in another one ends at its surface; every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end."""
         from patina.mesh import lean
-        from patina.shape.fuse import one_skin
+        from patina.shape.fuse import cut_back, one_skin
         from patina.shape.tidy import level, tidied
 
         same: dict[str, Named] = {}
@@ -120,14 +121,16 @@ class Model:
                 y.part, y.seconds, y.detail = y.part + x.part, y.seconds + x.seconds, min(y.detail, x.detail)
         self.parts[:] = same.values()
         go = lean.ready() and "" not in self.whole_
+        named = lambda x, by: any(n in ("", x.name) or x.name.startswith(n + "_") for n in by)  # noqa: E731
+        clear = sorted({n.stuff for x in self.parts for n in x.part.nets if self.look(n.stuff or "grey").clear})
         for x in self.parts:
             x.made = x.made or x.part.triangles
-            if any(n == "" or x.name == n or x.name.startswith(n + "_") for n in self.whole_):
-                continue
-            x.part = one_skin(x.part, sorted({n.stuff for n in x.part.nets if self.look(n.stuff or "grey").clear}))
-            if go:
-                x.part = tidied(x.part, x.detail)
-            x.part = level(x.part)
+            if not named(x, self.whole_):
+                x.part = one_skin(x.part, [c for c in clear if any(n.stuff == c for n in x.part.nets)])
+                x.part = tidied(x.part, x.detail) if go else x.part
+        ends = cut_back([x.part for x in self.parts], clear, [i for i, x in enumerate(self.parts) if named(x, [*self.whole_, *self.into])])
+        for x, part in zip(self.parts, ends):
+            x.part = part if named(x, self.whole_) else level(part)
 
     stuff.__doc__ = "Adds a material to this model; one of the ready materials with the same name is replaced. " + stuff_doc.split(". ", 1)[1]
 

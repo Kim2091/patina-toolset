@@ -125,7 +125,7 @@ Says that one may look through the narrow gaps at these parts (vents, slats, a l
 
 ### `Model.goes_into(*names)`
 
-Says that these parts end inside others on purpose, where a collar, a cushion or a rim hides the place (a cable in its gland, a tyre on its wheel), so that `patina check` does not name them (W447). Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added.
+Says that these parts go on inside others on purpose: what moves there (a piston in its cylinder) or what a collar, a cushion or a rim hides (a tyre on its wheel). They are not cut off at the surface when the model is loaded, as every other part is, and `patina check` does not name them (W447). Not for rings, ribs and words on a body: those become one skin with fuse(). A name that no part has exactly stands for all that begin with it. After the parts were added.
 
 ### `Model.measures(sizes, source='')`
 
@@ -137,7 +137,7 @@ Says that the triangles of these parts stay exactly as they were made; without n
 
 ### `Model.tidy()`
 
-What was added under one name becomes one part, its closed pieces that run into each other one skin; every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end.
+What was added under one name becomes one part, its closed pieces that run into each other one skin; a part that stands in another one ends at its surface; every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end.
 
 ### `Model.wants(name)`
 

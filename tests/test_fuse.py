@@ -206,7 +206,7 @@ def test_open_pieces_that_stand_in_another_are_joined_and_hollow_things_stay_ope
     top = max(n.P[:, 2].max() for n in slab.nets)
     m = Model()
     m.add("a", slab.of("chrome") + pad.move(z=top - .001).of("brass") + bolt(.012).move(z=top + .004))         # a screw on a pad on a slab, neither with an underside
-    m.add("hood", plate(rect(.1, .1), .04, back="open").of("chrome") + bolt(.012).move(z=.039))                  # a sheet with its open side down, and a screw in its lid
+    m.add("hood", (plate(rect(.1, .1), .04, back="open").of("chrome") + bolt(.012).move(z=.039)).move(x=.2))                  # a sheet with its open side down, and a screw in its lid
     m.tidy()
     p = m.parts[0].part
     assert _said(p) == [] and not open_borders(p) and {n.stuff for n in p.nets} == {"chrome", "brass", "dark_steel"}
@@ -214,10 +214,12 @@ def test_open_pieces_that_stand_in_another_are_joined_and_hollow_things_stay_ope
     assert _said(p) == [] and abs(open_borders(p) - .4) < .02 and {n.stuff for n in p.nets} == {"chrome", "dark_steel"}
     cup = plate(rect(.1, .1), .04, back="open").of("chrome")
     m = Model()
-    m.add("cup", cup + box(.12, .01, .01).move(z=.02))                                                           # a bar through a hollow thing: seen from below, so it stays whole
+    m.add("cup", cup + box(.12, .01, .01).move(z=.02))                                                           # a bar through a hollow thing: seen from below, so it stays whole, and the walls end at it
     m.tidy()
     P = np.concatenate([n.P for n in m.parts[0].part.nets])
-    assert len(_said(m.parts[0].part)) == 1 and (np.abs(P[:, 0]) > .059).sum() >= 8
+    n = m.parts[0].part
+    at = np.concatenate([x.P[x.T].mean(1) for x in n.nets])
+    assert _said(n) == [] and (np.abs(P[:, 0]) > .059).sum() >= 8 and (np.abs(at[:, 0]) < .04).any()
 
 
 def test_what_is_added_under_one_name_becomes_one_part():
@@ -266,6 +268,71 @@ def test_goes_into_names_what_ends_inside_on_purpose():
     assert "through" not in said()
     with pytest.raises(ShapeError, match="no part is called"):
         m.goes_into("wire")
+
+
+def _fitted(*parts, glass=(), into=(), keep=()):
+    from patina.shape import Model
+
+    m = Model()
+    for name, p in parts:
+        m.add(name, p, "glass" if name in glass else "steel")
+    m.goes_into(*into)
+    if keep:
+        m.keep(*keep)
+    m.tidy()
+    return {x.name: x.part for x in m.parts}
+
+
+def test_a_part_ends_at_the_surface_of_the_one_it_was_pushed_into():
+    slab = box(.1, .1, .02, .002)
+    top, low = (f(f(n.P[:, 2]) for n in slab.nets) for f in (max, min))
+    for pin in (tube([(0, 0, top - .008), (0, 0, .2)], .005), tube([(0, 0, top - .008), (0, 0, .2)], .005, ends="open")):      # with a lid and without one
+        got = _fitted(("slab", slab), ("pin", pin))
+        z = np.concatenate([n.P[:, 2] for n in got["pin"].nets])
+        assert abs(z.min() - top) < 1e-4 and abs(z.max() - .2) < 1e-6
+        assert _said(*got.values()) == [] and abs(volume(got["slab"]) - volume(slab)) < 1e-3 * volume(slab)               # the large one stays whole
+        assert {n.stuff for n in got["pin"].nets} == {"steel"}                                   # no lid of the cut is left
+    through = _fitted(("slab", slab), ("pin", tube([(0, 0, -.1), (0, 0, .2)], .005)))["pin"]
+    z = np.concatenate([n.P[n.T].mean(1)[:, 2] for n in through.nets])
+    assert not ((z > low + 1e-3) & (z < top - 1e-3)).any() and z.min() < low < top < z.max()     # nothing hidden, both ends there
+
+
+def test_what_is_meant_to_be_inside_and_what_has_no_inside_is_not_cut():
+    from patina.shape import net
+
+    slab, pin = box(.1, .1, .02, .002), tube([(0, 0, .01), (0, 0, .2)], .005)
+    deep = lambda got: min(n.P[:, 2].min() for n in got["pin"].nets)
+    assert deep(_fitted(("slab", slab), ("pin", pin))) > .015
+    for how in ({"into": ["pin"]}, {"keep": ["pin"]}, {"glass": ["slab"]}):
+        assert abs(deep(_fitted(("slab", slab), ("pin", pin), **how)) - .01) < 1e-6, how
+    P = np.array([[0, 0, .01], [.02, 0, .01], [.02, 0, .06], [0, 0, .06]])
+    leaf = net.Part([net.Net(P, np.tile([0., -1, 0], (4, 1)), np.array([[0, 1, 2], [0, 2, 3]]), None, "")])
+    assert deep(_fitted(("slab", slab), ("pin", leaf))) == pytest.approx(.01)
+
+
+def test_cooling_fins_are_not_cut_round_every_pipe():
+    """Many triangles for what nobody sees."""
+    fins = [(box(.2, .04, .0006, 0).move(z=.01 * i)) for i in range(4)]
+    pipes = [tube([(.015 * i, 0, -.02), (.015 * i, 0, .06)], .003) for i in range(-6, 7)]
+    from patina.shape import join
+    from patina.shape.fuse import cut_back
+
+    p = join(*fins, *pipes)
+    assert cut_back([p], [], [])[0].triangles < 1.5 * p.triangles
+
+
+def test_a_kept_tuple_of_one_comes_back_as_a_tuple(tmp_path, monkeypatch):
+    import importlib
+
+    K = importlib.import_module("patina.shape.kept")
+    monkeypatch.setattr(K, "SLOW", -1.0)
+
+    @K.kept
+    def one(p):
+        return (p,)
+
+    slab = box(.1, .1, .0213, .002)
+    assert isinstance(one(slab), tuple) and isinstance(one(slab), tuple)
 
 
 def test_slats_stay_inside_round_corners_and_a_lamp_glass_inside_its_rim():

@@ -56,7 +56,7 @@ out of a body and softens its rim. All of them must be closed; a sheet first get
 cast = fuse(box(0.2, 0.2, 0.05, 0.004), tube([(0, 0, 0.02), (0, 0, 0.14)], 0.04), round=0.008)
 cast = carve(cast, tube([(0, 0, -0.1), (0, 0, 0.2)], 0.025), round=0.001)
 ```
-`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). **Never push one part into another and leave it so** (W447). A cutter runs at least 1 mm past the surface. A `sheet` is open below: `thick(body, 0.002)` or a `cap` first, then `fuse`. Where a collar hides that a cable or a pipe ends inside: `m.goes_into("cable")`.
+`round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). What is pushed into another part of the model is cut off at its surface when the model is loaded, and nothing stays hidden inside; but the joint is then a bare line. **So never push a ring, a word or a pipe into a body and leave it so**: it was cast or welded on and needs its rounding (`fuse`). A cutter runs at least 1 mm past the surface. A `sheet` is open below: `thick(body, 0.002)` or a `cap` first, then `fuse`. What moves in another part (a piston in its cylinder) or must stay whole inside it: `m.goes_into("piston")`; it is not cut and not named (W447).
 
 `remesh(part, size=0.004)` draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
 edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open

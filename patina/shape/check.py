@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.shape import lines as L
 from patina.shape import raster
-from patina.shape.cross import boxes, closed, crossings, meet, pieces_of, pierced, sunk
+from patina.shape.cross import boxes, closed, crossings, meet, pieces_of, pierced, pushed_in
 from patina.shape.ground import _closest
 from patina.shape.net import Part, area_of, dot, unit, welded
 from patina.shape.raster import covered, seen, SIDES
@@ -333,17 +333,10 @@ def through(parts: list[tuple[str, Part]], meant=(), most: int = 6) -> list[Find
     hits = crossings(X, lab)
     ours = np.array([any(n == o or (o not in names and n.startswith(o + "_")) for o in meant) for n in names])
     hits = hits[~ours[of[hits[:, :2].astype(int)]].any(1)]
-    far, deep = max(3e-4, 2 * L.tolerance()), []                                     # what is laid on a curve goes in by about one detail()
-    whole, area = closed(P, T, lab), np.bincount(lab, area_of(P, T))
-    for a, b in np.unique(hits[:, :2].astype(int), axis=0):
-        if not whole[b] and area[b] < area[a]:             # letters without a back: how deep something is in them says nothing, how deep they are in it does
-            continue
-        some = hits[(hits[:, 0] == a) & (hits[:, 1] == b)]
-        if sunk(some, X[lab == b], far):
-            deep.append(some)
-    if not deep:
+    whole = closed(P, T, lab)
+    hits = pushed_in(hits, X, lab, whole)
+    if not len(hits):
         return []
-    hits = np.concatenate(deep)
     pair = np.sort(of[hits[:, :2].astype(int)], axis=1)
     out = []
     for i, j in np.unique(pair, axis=0):
