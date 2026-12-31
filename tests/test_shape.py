@@ -361,6 +361,16 @@ def test_the_checks_find_planted_faults(block):
     assert kinds(box(.1, .1, .1, back="open")) == {"below"}
 
 
+def test_glass_that_lies_on_what_one_sees_through_it_flickers():
+    pane, wall = box(.2, .004, .2, round=0).of("glass"), box(.3, .02, .3, round=0).of("steel")
+
+    def said(gap, clear=("glass",)):
+        return [f.what for f in findings([("wall", wall), ("pane", pane.move(0, -.012 - gap, .05))], clear=clear) if f.kind == "twice"]
+
+    assert any("pane" in w and "wall" in w for w in said(0))
+    assert not said(.0002) and not said(0, clear=())                      # behind steel nobody sees it
+
+
 def test_parts_that_cross_do_not_count_as_flickering():
     a = box(.1, .02, .02, round=0).move(z=-.01)
     assert not findings([("a", a), ("b", a.turn(20).move(z=.001))])

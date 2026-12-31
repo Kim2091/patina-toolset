@@ -52,13 +52,14 @@ def _most(X: np.ndarray, size: float) -> np.ndarray:
     return X[:: max(1, len(X) // 60)][(d < 0.05 * size).sum(1).argmax()]
 
 
-def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: float | None = None) -> list[Finding]:
-    """parts: (name, part) of the whole model. single: stuffs that are meant to be seen from both sides (one sheet of triangles)."""
+def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: float | None = None, clear=()) -> list[Finding]:
+    """parts: (name, part) of the whole model. single: stuffs that are meant to be seen from both sides (one sheet of triangles). clear: stuffs that one looks through."""
     P, N, T, own = _all(parts)
     names = [n for n, _ in parts]
     size = float(np.linalg.norm(np.ptp(P, axis=0)))
     near = near if near is not None else max(size * 2e-5, 2e-5)
     both = np.concatenate([np.full(len(n.T), n.stuff in single) for _, p in parts for n in p.nets])
+    glass = np.concatenate([np.full(len(n.T), n.stuff in clear) for _, p in parts for n in p.nets])
     out = []
     f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
     bad = (dot(f, N[T].sum(1)) < 0) & (np.linalg.norm(f, axis=1) > 1e-10)
@@ -69,7 +70,7 @@ def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: flo
     behind, twice, total = {}, {}, 0
     place = welded(P)[T]
     for look in LOOKS:
-        s = seen(P, T, look, res, near=near)
+        s = seen(P, T, look, res, near=near, glass=glass)
         total += int((s.tri >= 0).sum())
         m = s.back & (s.tri >= 0) & ~both[s.tri]
         i, j = np.nonzero(m)
@@ -111,7 +112,7 @@ def findings(parts: list[tuple[str, Part]], single=(), res: int = 300, near: flo
             continue
         at = _most(X, size)
         what = f"{names[i]} and {names[j]} have" if i != j else f"{names[i]} has two"
-        out.append(Finding("twice", f"{what} faces in the same place near {_where(at)}; they flicker", "set one on the other so that they only touch, make them one skin with fuse(), or leave the hidden face away", [at]))
+        out.append(Finding("twice", f"{what} faces in the same place near {_where(at)}; they flicker", "set one on the other so that they only touch, make them one skin with fuse(), or leave the hidden face away; a pane keeps 0.0002 off what one sees through it", [at]))
     for name, n in [(name, n) for name, p in parts for n in p.nets]:
         a = area_of(n.P, n.T)
         if len(a) and not np.isfinite(a).all():
@@ -307,7 +308,7 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
 
 
 def _everything(parts, single, clear, meant, whole, into=()) -> list[tuple[str, str, str]]:
-    found = findings(parts, single) + loose(parts, clear) + through(parts, into) + edges(parts, clear) + nets(parts)
+    found = findings(parts, single, clear=clear) + loose(parts, clear) + through(parts, into) + edges(parts, clear) + nets(parts)
     if whole:
         found += gaps(parts, meant)
     if clear:                                            # glass hides nothing: once more without it

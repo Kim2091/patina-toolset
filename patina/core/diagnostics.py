@@ -761,7 +761,7 @@ CODES: dict[str, tuple[str, str]] = {
     "W441": (
         "two faces in the same place",
         "Two faces that look the same way lie on top of each other (nearer than a 50000th of the shape's size). Which one is seen changes from picture to picture: they flicker. "
-        "Set one on the other so that they only touch, or make them one skin with `fuse`.",
+        "Set one on the other so that they only touch, or make them one skin with `fuse`. Glass that lies right on what one sees through it does the same: 0.0002 off.",
     ),
     "W442": (
         "faces and their shading disagree",

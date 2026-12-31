@@ -83,8 +83,9 @@ def _count(on: np.ndarray, first: np.ndarray, n: np.ndarray) -> np.ndarray:
     return s[y1, x1] - s[y0, x1] - s[y1, x0] + s[y0, x0]
 
 
-def seen(P: np.ndarray, T: np.ndarray, look, res: int = 320, box=None, near: float = 0.0, up=(0, 0, 1), at=None) -> Seen:
+def seen(P: np.ndarray, T: np.ndarray, look, res: int = 320, box=None, near: float = 0.0, up=(0, 0, 1), at=None, glass=None) -> Seen:
     """look: from where (a direction out of the thing). box: (lowest, highest corner) that fills the picture. near: also finds pairs of faces that lie closer behind each other than this.
+    glass: which triangles one looks through; the back of a pane that lies on something is then such a pair too (what it lies on, the pane).
     at: (h, w) only the triangles that may touch these pixels are drawn."""
     frame, px, h, w, a, b, c, det, u0, n, k = _laid(P, T, look, res, box, up)
     if at is not None:
@@ -105,6 +106,12 @@ def seen(P: np.ndarray, T: np.ndarray, look, res: int = 320, box=None, near: flo
     if near > 0 and len(pix) > 1:
         s = np.flatnonzero(first[:-1] & ~first[1:] & (dep[:-1] - dep[1:] < near) & ((det[who[:-1]] > 0) == (det[who[1:]] > 0)) & (who[:-1] != who[1:]))
         pairs = np.stack([who[s], who[s + 1], pix[s]], 1)
+        if glass is not None and glass.any():
+            g = glass[who]
+            solid = np.r_[0, np.cumsum(~g)]              # how many that are not glass come before
+            clean = solid[1:-1] == solid[np.maximum.accumulate(np.where(first, np.arange(len(pix)), 0))][:-1]          # none of them, up to and with this one
+            s = np.flatnonzero(clean & ~first[1:] & ~g[1:] & (dep[:-1] - dep[1:] < near) & (det[who[:-1]] > 0) & (det[who[1:]] < 0))
+            pairs = np.concatenate([pairs, np.stack([who[s + 1], who[s], pix[s]], 1)])
     return Seen(tri.reshape(h, w), deep.reshape(h, w), np.where(tri >= 0, det[tri] > 0, False).reshape(h, w), px, frame, pairs)
 
 
