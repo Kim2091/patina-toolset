@@ -24,20 +24,11 @@ grit   = fbm3d(p, scale=1400, octaves=3, gain=0.8, seed=s + 608).levels(0.25, 0.
 
 # the net of cracks: the borders between pieces, rough because they run round the stones
 sway   = vec3(cloud(piece * 0.5, 609, 4, 0.42) - 0.5, cloud(piece * 0.5, 610, 4, 0.42) - 0.5, 0) * piece * 0.45 + wob * stone * 0.8
-g0     = worley3d(p + sway, scale=1 / piece, seed=s + 611)
-gx     = worley3d(p + sway + vec3(piece * 0.02, 0, 0), scale=1 / piece, seed=s + 611)
-gy     = worley3d(p + sway + vec3(0, piece * 0.02, 0), scale=1 / piece, seed=s + 611)
-gz     = worley3d(p + sway + vec3(0, 0, piece * 0.02), scale=1 / piece, seed=s + 611)
-dx     = (gx.f2 - gx.f1 - g0.f2 + g0.f1) / 0.02
-dy     = (gy.f2 - gy.f1 - g0.f2 + g0.f1) / 0.02
-dz     = (gz.f2 - gz.f1 - g0.f2 + g0.f1) / 0.02
-dn     = dx * n.x + dy * n.y + dz * n.z
-steep  = pow(max(dx * dx + dy * dy + dz * dz - dn * dn, 0.04), 0.5)
-far    = (g0.f2 - g0.f1) / steep                                    # to the nearest crack, along the surface: a border that lies nearly flat below it would else show as a wide dark patch
+g0     = cracks3d(p + sway, n, scale=1 / piece, seed=s + 611)         # far: to the nearest crack, along the surface
 where_ = (failed * worn * 1.3 + 0.9 * (cloud(1.1, 612, 3, 0.5) - 0.5) + 0.25 * thing.edges - 0.36).smoothstep(0, 0.35) * worn.smoothstep(0, 0.2)
 wide   = clamp(where_ * 1.1 + 0.6 * (cloud(piece * 0.8, 613, 4) - 0.5) - 0.12, 0, 1)
-crack_ = (1 - (far / (0.004 + 0.026 * wide)).smoothstep(0.45, 1.0)) * wide.smoothstep(0, 0.10)
-crumb  = (1 - (far / 0.10).smoothstep(0.1, 1.0)) * wide                                              # beside a crack it crumbles and holds dirt
+crack_ = (1 - (g0.far / (0.004 + 0.026 * wide)).smoothstep(0.45, 1.0)) * wide.smoothstep(0, 0.10)
+crumb  = (1 - (g0.far / 0.10).smoothstep(0.1, 1.0)) * wide                                              # beside a crack it crumbles and holds dirt
 sunk   = where_ * (g0.id - 0.5)
 
 oil    = (cloud(0.10, 614, 3, 0.45) + 0.25 * cloud(0.7, 615, 2) - 0.98).smoothstep(0, 0.10) * dirt.smoothstep(0, 0.2)
