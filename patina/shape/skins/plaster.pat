@@ -114,10 +114,10 @@ mottle = cloud(0.07, 561, 8, 0.74)                                   # no wash i
 third  = (0.50 * cloud(0.10, 566, 6, 0.66) + 0.30 * flecks + 0.30 * rain - 0.60 + 0.08 * (brush - 0.5)).smoothstep(0, 0.05) * worn.smoothstep(0.1, 0.5) * 0.65      # and in places a cream coat from before that
 chalk  = (cloud(0.055, 568, 7, 0.70) + 0.25 * (rain - 0.5) + 0.12 * (grit - 0.5) - 0.60).smoothstep(0, 0.06) * worn.smoothstep(0.1, 0.5)      # lime that the water brought out, in pale runs
 net3   = net(0.017, 569)                                            # the last one has crazed here and there, and scales off along these lines
-crazed = (cloud(0.13, 570, 6, 0.65) - 0.55).smoothstep(0, 0.12) * worn.smoothstep(0.1, 0.5)
+crazed = (cloud(0.13, 570, 6, 0.65) - 0.63).smoothstep(0, 0.12) * worn.smoothstep(0.1, 0.5)
 scale_ = (crazed * (0.5 + 0.5 * bits2.id) - 0.70 + 0.50 * (1 - net3 / 0.0022).smoothstep(0, 1)).smoothstep(0, 0.05)
 hair   = line(net3, 0.00016 + 0.00014 * crazed) * crazed.smoothstep(0.1, 0.5) * (1 - scale_)
-first  = max(first, 0.85 * scale_)
+first  = max(first, 0.6 * scale_)
 thin   = 0.00014 * first + 0.00012 * second - 0.00010 * chalk - 0.00012 * hair.smoothstep(0.5, 1)
 
 # the lime skin on it, as thick as a fingernail, scales off in patches with a sharp border
