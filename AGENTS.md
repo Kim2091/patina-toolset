@@ -55,4 +55,4 @@ patina export RECIPE --profile package --size 2048 [--key 16HEX] -o out/<name>_p
 - General tools, not tricks for one texture. When a recipe needs a workaround, mend the tool.
 - Every change updates its docs in the same commit. Generated pages: `python -m patina.docs_gen`, `python -m patina.core.diagnostics > docs/diagnostics.md`,
   `python -m patina.cookbook_gen --check`, `python -m patina.model.docs`, `python -m patina.shape.docs`.
-- `patina/guide.md` stays one page (at most 130 lines); what is longer goes to `guide_layers.md`, `guide_materials.md`, `guide_checks.md`, `guide_mesh.md`, `guide_shape.md`.
+- `patina/guide.md` stays one page (at most 130 lines); what is longer goes to `guide_layers.md`, `guide_materials.md`, `guide_checks.md`, `guide_mesh.md`, `guide_shape.md`, `guide_motion.md`.

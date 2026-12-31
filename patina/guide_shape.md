@@ -178,4 +178,4 @@ Helper files beside yours can be imported. An error names the line of your file.
 
 What it does by itself: UVs. Cutting, laying out, sharpness and the number of pictures are not your work: one material is one stuff, and a worn one gets as many pictures as it needs. Make a second stuff only when it is another material.
 
-What it does not do: no single texture for the whole thing (each stuff has its own, repeating or, when worn, unwrapped), no bones, no hair or leaves. `patina gui` and the MCP server do not run Python files; use the commands.
+What it does not do: no single texture for the whole thing (each stuff has its own, repeating or, when worn, unwrapped), no bones in the export (machines that move, and a film of them: `patina guide motion`), no hair or leaves. `patina gui` and the MCP server do not run Python files; use the commands.

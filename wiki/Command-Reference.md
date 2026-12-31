@@ -6,7 +6,7 @@ The everyday commands, by task. If `patina` alone is not found, write `uv run pa
 
 | Command | What it does |
 |---|---|
-| `patina guide` | how to make a texture, on one page (`patina guide shape` for meshes) |
+| `patina guide` | how to make a texture, on one page (`patina guide shape` for meshes, `patina guide motion` for machines that move) |
 | `patina nodes --category pattern` | the building blocks of one kind (leave out `--category` for all) |
 | `patina describe colonies` | one node: its settings and ranges |
 | `patina units --tile 1 2cm` | what 2 cm is as a recipe number on a 1 m picture |

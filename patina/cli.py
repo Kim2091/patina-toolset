@@ -415,7 +415,8 @@ GUIDE_TOPICS = {"layers": "the language, materials, layers, height modes, masks,
                 "materials": "what works for which material: walls, wood, metal, cloth, concrete, asphalt, plants",
                 "checks": "the commands, reading the sheet, scans, every warning and its fix",
                 "mesh": "props: asset recipes, their textures, the sheet, errors",
-                "shape": "detailed meshes from scratch, written as Python: the method, the tools, what goes wrong"}
+                "shape": "detailed meshes from scratch, written as Python: the method, the tools, what goes wrong",
+                "motion": "a shape that moves: links, limits, collisions, walking, a film"}
 
 
 def guide_text(topic: str | None = None) -> str:

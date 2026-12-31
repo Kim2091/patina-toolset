@@ -154,6 +154,7 @@ nav:
           - Checks: patina/guide_checks.md
           - Props: patina/guide_mesh.md
           - Shapes: patina/guide_shape.md
+          - Shapes that move: patina/guide_motion.md
       - Taking part:
           - Contributing: CONTRIBUTING.md
           - Adding a tool: docs/CONTRIBUTING-NODES.md
