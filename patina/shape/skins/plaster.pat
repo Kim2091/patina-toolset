@@ -110,7 +110,8 @@ high_p = min(high_p, rim_ * 1.0 + layer_ * 0.60 + 0.0026 * (crumb - 0.5) + 0.001
 # ---- colour: a wash that wears through coat by coat, first where rain runs and from the backs of the grains
 rain   = fbm3d(vec3(P.x, P.y, P.z * 0.28), scale=55, octaves=8, gain=0.72, seed=s + 503).levels(0.30, 0.70)
 flecks = fbm3d(vec3(P.x, P.y, P.z * 0.6), scale=170, octaves=6, gain=0.75, seed=s + 504).levels(0.30, 0.70)
-wear_  = 0.40 * rain + 0.30 * flecks + 0.42 * area + 0.30 * out + 0.10 * (1 - (rim_ / 0.05).smoothstep(0, 1)) + 0.07 * (bead - 0.5)
+brush  = fbm3d(vec3(P.x, P.y, P.z * 0.05), scale=300, octaves=5, gain=0.8, seed=s + 565).levels(0.28, 0.72)             # strokes of the brush, and what the rain washed out along them
+wear_  = 0.46 * rain + 0.34 * flecks + 0.28 * area + 0.10 * (brush - 0.5) + 0.30 * out + 0.10 * (1 - (rim_ / 0.05).smoothstep(0, 1)) + 0.07 * (bead - 0.5)
 first  = (wear_ - (0.99 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
 second = (wear_ - (1.12 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
 older  = clamp(pow(base.albedo, 1.45) * 1.25, 0, 1)                 # the coat before it was stronger in colour
@@ -118,15 +119,16 @@ mottle = cloud(0.07, 561, 8, 0.74)                                   # no wash i
 warm   = cloud(0.24, 562, 6, 0.62)
 faded  = mix(tone, "#c3bbab", clamp(0.10 + 0.50 * worn * flecks * rain + 0.45 * worn * (warm - 0.35) + 0.40 * worn * (mottle - 0.45), 0, 0.7)) * mix(color(1.05, 0.99, 0.90), color(0.90, 1.0, 1.05), mottle * 0.6 + warm * 0.4)
 sandy_ = sandy("#83705a", "#b9a88c")
-limed  = mix(mix(faded, older, first), mix("#a39b8e", "#c2bbae", crumb), 0.85 * second)
-skin_  = mix(limed * (0.66 + 0.07 * hue1 + 0.18 * grit + 0.20 * crumb + 0.42 * mottle), sandy_, clamp(0.10 + 0.12 * first + 0.30 * second + (0.25 + 0.35 * second + 0.4 * mottle) * dark_, 0, 1) * 0.75) * (1 - 0.5 * void_)
+third  = (0.50 * cloud(0.10, 566, 6, 0.66) + 0.30 * flecks + 0.30 * rain - 0.60 + 0.08 * (brush - 0.5)).smoothstep(0, 0.05) * worn.smoothstep(0.1, 0.5) * 0.65      # and in places a cream coat from before that
+limed  = mix(mix(faded, mix(older, "#b9a98c", third), max(first, 0.75 * third)), mix("#a39b8e", "#c2bbae", crumb), 0.85 * second)
+skin_  = mix(limed * (0.56 + 0.07 * hue1 + 0.18 * grit + 0.20 * crumb + 0.42 * mottle + 0.20 * brush), sandy_, clamp(0.10 + 0.12 * first + 0.30 * second + (0.25 + 0.35 * second + 0.4 * mottle) * dark_, 0, 1) * 0.75) * (1 - 0.5 * void_)
 broken = (high_p - whole_).smoothstep(-0.0007, -0.0001)            # below its face one sees into the coat
 col_p  = mix(col_c * 1.08, mix(skin_, sandy_, peeled), broken)
 
 # ---- water: soot and algae where it runs and stays wet, grain by grain from the pits upward; damp at the foot
 runs0  = thing.runs(0.6) * (0.35 + 0.9 * rain)
 foot   = (1 - P.z / 0.35).smoothstep(0, 1) * wall
-wet    = 0.60 * runs0 + 0.75 * cloud(0.45, 508, 6, 0.6) + 0.30 * (rain - 0.5) + 0.35 * hold + 0.30 * foot + 0.35 * (cloud(0.10, 529, 7, 0.7) - 0.5)
+wet    = 0.60 * runs0 + 0.75 * cloud(0.45, 508, 6, 0.6) + 0.45 * (rain - 0.5) + 0.25 * (brush - 0.5) + 0.35 * hold + 0.30 * foot + 0.35 * (cloud(0.10, 529, 7, 0.7) - 0.5)
 black  = clamp((wet * (0.55 + 0.6 * dirt) + 0.20 * (0.5 - bead) + 0.26 * (0.5 - grit) + 0.16 * (0.5 - crumb) - 0.40).smoothstep(0, 0.55), 0, 1) * dirt.smoothstep(0, 0.2)
 tan_   = clamp(dirt * (cloud(0.14, 528, 7, 0.7) + 0.3 * (0.5 - bead)).smoothstep(0.28, 0.85), 0, 1)
 stain  = mix(color(1, 1, 1), color(0.76, 0.66, 0.53), 0.75 * tan_) * mix(color(1, 1, 1), color(0.20, 0.20, 0.20), 0.88 * black) * (1 - 0.25 * dirt * weak * (1 - (net1 / 0.004).smoothstep(0, 1)))
