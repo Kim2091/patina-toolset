@@ -32,6 +32,7 @@ class Shot:
     at: tuple[float, float, float] | None = None         # looks at this place (metres); else at the middle
     ground: bool = True
     clay: bool = False                                   # grey, without its textures: the shape alone (triangles seen from behind are pink)
+    relief: bool = False                                 # grey like clay, but with the heights of its textures: what a skin is like before it has a colour
     stripes: bool = False                                # mirrors a room of stripes: a dent, a kink or a wave in a surface breaks them
     wire: bool = False                                   # the edges of its triangles on top
     sun: tuple[float, float] = SUN
@@ -343,6 +344,7 @@ class Drawing:
         self.model, self.shot, self.frame = model, shot, 0
         v = self.view
         full = model.described or shot.studio and not (shot.clay or shot.stripes)
+        full = full and not shot.relief                   # one grey for all, whatever a stuff is said to be
         if full and not self.g2:
             self.g2 = [self._texture("rgba16float"), self._texture("rgba16float")]
         entries = [
@@ -405,7 +407,7 @@ class Drawing:
             M = self._camera((r[0] - 0.5, r[1] - 0.5))
             ground = self.shot.ground and self.eye[2] > 0
             self._uniform = _flat(M) + _flat(np.linalg.inv(M)) + struct.pack("4f", *self.eye, 0) + struct.pack("4f", self.w, self.h, 0.0, float(ground)) \
-                + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, float(self.shot.studio), self.turn)
+                + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else 3 if self.shot.relief else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, float(self.shot.studio), self.turn)
             d.queue.write_buffer(self.cam, 0, self._uniform)
             pace, enc = Pace(d), d.create_command_encoder()
             for view_, g in zip(self.layers, self.g_light):

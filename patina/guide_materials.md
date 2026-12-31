@@ -8,11 +8,11 @@ Look up the one you need. A finished start (`patina start`) already does all thi
 
 1. **Name the bodies, from the inside out**: steel, mill scale, rust, primer, paint; or brick, mortar, coarse coat, fine coat, washes. Each gets **its own height in metres** and its own colour, also where it is covered.
 2. **What stands highest is seen**: `over(a, b) = (a - b).smoothstep(-0.00015, 0.00015)` picks colour, gloss and height together. No drawn mask for a border: it comes from the two heights, as ragged as both bodies are.
-3. **Break each body the way it breaks**: angular bits of two sizes (`worley3d`) for what is brittle, splinters along the grain, lifted scales for a film. The upper body breaks off first, the lower one stays as a ledge, scraps are left behind.
+3. **Break each body the way it breaks**: angular bits of two sizes (`worley3d`) for what is brittle, splinters along the grain, lifted scales for a film. The upper body breaks off first, the lower one stays as a ledge, scraps are left behind. A chip is a flake: its large cells decide, fine noise moves its outline by less than a tenth of its width, or it becomes speckles.
 4. **What it is made of, down to the grain**: grains of several sizes, each with its own colour, some proud, some fallen out. `thing.pixel` melts what is finer than the picture into its mean.
 5. **No two pieces alike**: every brick, board or plate gets its own tone, tilt, size and wear from its number.
 6. **Then its life, in the order it happened**: it moves and cracks, loses its hold and falls off, thin coats wear through one by one, water runs, dirt stays where the water stood. Each step reads the one before (`film_rim`, `weak`, `wear_`), never a noise of its own.
-7. **Colour last**, from what the place now is. If grey relief alone does not look like the material yet, no colour will help.
+7. **Colour last**, from what the place now is. Before it, look at the relief alone, grey, from close up: `patina sheet FILE.py --mode relief --focus x,y,z` (without `--quick`, which melts the grain). If that does not look like the material yet, no colour will help.
 8. **Judge at 1:1**, from about 60 and 20 cm, beside the photo: name the worst difference, find the step above that causes it, change that step only, look again.
 
 - **Walls of field stones, setts, slate:** `s = stone_faces(id=masonry(style="rubble").id, size=0.07)`, then `fill_joints(s.height, id=s.id, size=0.07)`, `relief` = `size`. Stones stand out of the mortar, the mortar climbs up their sides; it never lies on the bricks as if a second brick were under it.
