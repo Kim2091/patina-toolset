@@ -173,17 +173,17 @@ def test_picture_shows_the_model(tiny):
 @pytest.mark.gpu
 def test_grey_pictures_show_what_lies_behind_a_pane():
     from patina.model.view import Shot, picture
-    from patina.shape import Model, box
+    from patina.shape import Model, ball, box
 
     def middle(*more):
         m = Model()
         m.add("pane", box(.1, .002, .1).move(y=-.05), "glass")
         m.add("wall", box(.1, .002, .1).move(y=.05), "steel")
         for p in more:
-            m.add("rod", p, "steel")
+            m.add("ball", p, "steel")
         return picture(m.build(0, False), Shot(0, 0, clay=True, ground=False), 160, 120, frames=16)[50:70, 70:90].astype(int)
 
-    assert np.abs(middle() - middle(box(.01, .01, .06).move(z=.02))).max() > 12
+    assert np.abs(middle() - middle(ball(.012).move(z=.05))).max() > 12
 
 
 @pytest.mark.gpu
