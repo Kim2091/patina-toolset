@@ -29,7 +29,7 @@ is like there, together with all other parts. A recipe then decides what that pl
 `patina shape painted` lists the numbers of a recipe and what they do; `m.stuff(..., tune={"flake": 2, "chip": 0.01})` sets them.
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
 on the shape itself, so every size of the picture shows the same damage. A thick coat such as `plaster` fails the same way, in whole pieces that also go round a corner.
-`height=` in a recipe is in metres. The pictures show it as real depth: the triangles are its highest place, what lies deeper shifts behind what stands before it and lies in its shadow. At the outline of the thing it stays the mesh's own edge,
+`height=` in a recipe is in metres. The pictures show it as real depth: the triangles are the face of the thing, what lies deeper shifts behind what stands before it and lies in its shadow. At the outline of the thing it stays the mesh's own edge,
 and a side steeper than about 45 degrees gets few pixels, so let a break lean.
 `patina shape painted --new FILE.pat` writes one to change; `m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)` uses it. It is written like an `.asset` recipe ([asset-ops.md](asset-ops.md)): `fbm3d`, `worley3d`, `scratches3d`
 and `triplanar` run over the shape without seams, and `thing` knows:

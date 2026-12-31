@@ -23,7 +23,7 @@ const PI: f32 = 3.14159265;
 @vertex fn vs_shadow(@location(0) p: vec3<f32>) -> @builtin(position) vec4<f32> { return light.m * vec4<f32>(p, 1.0); }
 
 // ------------------------------------------------------------------ what each pixel shows
-struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light; solid.x: share of the frames in which it is there (glass); solid.y: the highest place of its relief, millimetres, 0 = it has none
+struct Mine { num: vec4<u32>, solid: vec4<f32> };                                       // num: which look, 1 = seen from both sides, 1 = the coat's picture shows its light; solid.x: share of the frames in which it is there (glass); solid.y: the highest place of its relief, millimetres, 0 = it has none; solid.z: how high its face lies in it
 @group(1) @binding(0) var<uniform> mine: Mine;
 @group(1) @binding(1) var colour_metal: texture_2d<f32>;
 @group(1) @binding(2) var normal_rough: texture_2d<f32>;
@@ -47,13 +47,13 @@ fn relief_level(ux: vec2<f32>, uy: vec2<f32>) -> f32 {
 }
 fn dither(i: V) -> f32 { return fract(dot(floor(i.clip.xy), vec2<f32>(0.754877, 0.569840)) + f32(u.num.y) * 0.618034); }      // another number in every frame
 
-// The place of the picture at which the eye really looks. The triangles are the highest place of the relief; what lies deeper shifts behind what stands before it, so the
+// The place of the picture at which the eye really looks. The triangles are the face of the thing (mine.solid.z); what lies deeper shifts behind what stands before it, so the
 // edge of a hole in plaster has a side and a joint a bottom. Where that is less than a pixel nothing is done.
 fn sunk(i: V, n: vec3<f32>, pixel: f32, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f32>, uy: vec2<f32>) -> vec2<f32> {
-    if (mine.solid.y <= 0.0 || pixel <= 1e-9) { return i.uv; }
+    if (mine.solid.z <= 0.0 || pixel <= 1e-9) { return i.uv; }
     let v = normalize(u.eye.xyz - i.p);
     let w = v - n * dot(n, v);
-    let deep = mine.solid.y * 0.001 / max(dot(n, v), 0.4);            // metres on the way from the triangle to the lowest place; seen flat along the surface less, or it would smear
+    let deep = mine.solid.z * 0.001 / max(dot(n, v), 0.4);            // metres on the way from the triangle to the lowest place; seen flat along the surface less, or it would smear
     let pixels = deep * length(w) / pixel;
     if (pixels < 1.0) { return i.uv; }
     var way = -along_uv(w, dx, dy, ux, uy) * deep;
@@ -73,10 +73,10 @@ fn sunk(i: V, n: vec3<f32>, pixel: f32, dx: vec3<f32>, dy: vec3<f32>, ux: vec2<f
         var t = min((f32(j) + start + 0.01) / f32(steps), 1.0);
         let h = textureSampleLevel(relief, smp, i.uv + way * t, lod).r;
         if (h < -0.001) { break; }
-        if (h >= mine.solid.y * (1.0 - t)) {                          // below it: the place lies between the last two
+        if (h >= mine.solid.z * (1.0 - t)) {                          // below it: the place lies between the last two
             for (var k = 0u; k < 5u; k += 1u) {
                 let m = 0.5 * (t0 + t);
-                if (textureSampleLevel(relief, smp, i.uv + way * m, lod).r >= mine.solid.y * (1.0 - m)) { t = m; } else { t0 = m; }
+                if (textureSampleLevel(relief, smp, i.uv + way * m, lod).r >= mine.solid.z * (1.0 - m)) { t = m; } else { t0 = m; }
             }
             return i.uv + way * t;
         }
