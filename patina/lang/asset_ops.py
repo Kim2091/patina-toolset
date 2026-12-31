@@ -284,7 +284,7 @@ def mesh_maps() -> list[dict]:
              "description": MAP_DESCRIPTIONS[m]} for m in A.ALWAYS_MAPS + A.BAKE_MAPS]
 
 
-TEXTURE_NODES = ("fbm3d", "worley3d", "scratches3d")
+TEXTURE_NODES = ("fbm3d", "worley3d", "cracks3d", "scratches3d")
 
 # units of the texture nodes' parameters (by node, then name); anything else has none
 TEXTURE_UNITS = {

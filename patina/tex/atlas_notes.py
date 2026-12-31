@@ -63,7 +63,7 @@ def noise_findings(doc: dict, density: float, size: int) -> tuple[list[dict], di
     warns, notes = [], {}
     for n in doc.get("nodes", []):
         t = n.get("type")
-        if t not in ("fbm3d", "worley3d"):
+        if t not in ("fbm3d", "worley3d", "cracks3d"):
             continue
         p = n.get("params") or {}
         scale = float(p.get("scale", 4.0 if t == "fbm3d" else 10.0))
@@ -74,13 +74,13 @@ def noise_findings(doc: dict, density: float, size: int) -> tuple[list[dict], di
         need = 4.0 if mode in RIDGED else 2.0
         tex = cycle * density
         label = (f"fbm3d(scale={scale:g}{', mode=' + repr(mode) if mode != 'fbm' else ''})" if t == "fbm3d"
-                 else f"worley3d(scale={scale:g})")
-        what = "crests" if mode in RIDGED else ("cells" if t == "worley3d" else "cycles")
+                 else f"{t}(scale={scale:g})")
+        what = "crests" if mode in RIDGED else ("cycles" if t == "fbm3d" else "cells")
         if tex < need:
             at = _shows_from(need, cycle, density, size)
             warns.append({
                 "code": "W311", "severity": "warning", "node": n["id"],
-                "message": f"{label}: one {'cell' if t == 'worley3d' else 'cycle'} is {_fmt_m(cycle)}, "
+                "message": f"{label}: one {'cycle' if t == 'fbm3d' else 'cell'} is {_fmt_m(cycle)}, "
                            f"{tex:.1f} texels at {density:.0f} texels per metre ({size} px); its {what} are "
                            "finer than the texels and average to a flat value",
                 "hint": (f"it shows from atlas size {at} px" if at else f"it does not show even at {MAX_SIZE} px")

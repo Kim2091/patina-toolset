@@ -1,5 +1,5 @@
-"""numpy references of fbm3d and worley3d (patina/tex/wgsl/lib/noise3d.wgsl, noise/fbm3d.wgsl,
-noise/worley3d.wgsl): same operation order, float32."""
+"""numpy references of fbm3d, worley3d and cracks3d (patina/tex/wgsl/lib/noise3d.wgsl, noise/fbm3d.wgsl,
+noise/worley3d.wgsl, noise/cracks3d.wgsl): same operation order, float32."""
 
 from __future__ import annotations
 
@@ -112,3 +112,38 @@ def worley3d(ctx, inputs, params):
                 hid = np.where(n1, h, hid)
                 d1 = np.where(n1, d, d1)
     return {"f1": d1, "f2": d2, "edge": (d2 - d1).astype(F32), "id": u01(hid)}
+
+
+def cracks3d(ctx, inputs, params, reach=2):
+    """reach: how many cells round the own one are asked for their border; the shader takes 2."""
+    q = (np.asarray(inputs["position"], F32)[..., :3] * F32(params["scale"])).astype(F32)
+    n = np.asarray(inputs["normal"], F32)[..., :3]
+    nn = np.maximum(np.sum(n * n, -1, dtype=F32), F32(1e-12))
+    s = hash_seed(ctx.seed, params["seed"])
+    jit = F32(params["jitter"])
+
+    def ask(c):
+        h = hash3(s, _u(c[..., 0]), _u(c[..., 1]), _u(c[..., 2]))
+        j = np.stack([u01(lowbias32(h ^ U32(k))) for k in (0x68E31DA4, 0xB5297A4D, 0x1B56C4E9)], -1)
+        return h, (c.astype(F32) + F32(0.5) + (j - F32(0.5)) * jit - q).astype(F32)
+
+    i = np.floor(q).astype(np.int64)
+    best, own, e1, hid = np.full(q.shape[:2], 1e9, F32), i.copy(), np.zeros(q.shape, F32), np.zeros(q.shape[:2], U32)
+    for k in range(27):
+        c = i + np.array([k % 3, k // 3 % 3, k // 9]) - 1
+        h, e = ask(c)
+        d = np.sum(e * e, -1, dtype=F32)
+        near = d < best
+        best, hid = np.where(near, d, best), np.where(near, h, hid)
+        own, e1 = np.where(near[..., None], c, own), np.where(near[..., None], e, e1)
+    far, m = np.full(q.shape[:2], 2, F32), 2 * reach + 1
+    for k in range(m**3):
+        o = np.array([k % m, k // m % m, k // m**2]) - reach
+        if not o.any():
+            continue
+        e = ask(own + o)[1]
+        w = e - e1
+        along = np.sum(w * n, -1, dtype=F32)
+        flat = np.sqrt(np.maximum(np.sum(w * w, -1, dtype=F32) - along * along / nn, F32(1e-8)))
+        far = np.minimum(far, np.maximum(np.sum(e * e, -1, dtype=F32) - best, 0) * F32(0.5) / flat)
+    return {"far": far.astype(F32), "id": u01(hid)}

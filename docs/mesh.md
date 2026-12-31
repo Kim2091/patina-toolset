@@ -193,6 +193,9 @@ material(base=paint, layers=[
 - **3D noise**: `fbm3d(position, scale, octaves, gain, mode, seed)` and `worley3d(position, scale, jitter,
   ...)`. They run straight across UV cuts. 2D generators (`perlin`, `fbm`, `tiles`, ...) still work but
   follow the UV islands and show seams: W310.
+- **Cracks**: `cracks3d(position, normal, scale, jitter, seed)`: `far` is the distance to the nearest crack along the
+  surface in cell widths, so `far / scale` is metres and a line keeps its width everywhere; `id` is one gray per piece.
+  Bend the position with `fbm3d` first, else the cracks are straight.
 - **Scratches**: `scratches3d(position, normal, density, length, width, depth, direction, spread,
   bundle_size, bundle_width, fan, breakup, taper, seed)`: hairlines and scuff bundles measured on the
   surface (density in strokes per square metre, lengths and widths in metres), continuous across UV
@@ -200,7 +203,7 @@ material(base=paint, layers=[
   `spread` the random turn in degrees. A width under one texel at the atlas's texels per metre renders as a
   fainter line, so a threshold above that removes it: a layer that then covers almost nothing gets W210 with
   the cause and the atlas size from which the strokes are a full texel (`stats` adds the same as a note).
-  Likewise an `fbm3d` / `worley3d` whose first octave or cell is under about 2 texels (4 for `ridged` /
+  Likewise an `fbm3d` / `worley3d` / `cracks3d` whose first octave or cell is under about 2 texels (4 for `ridged` /
   `turbulence` crests) is W311, and `stats` notes octaves finer than 2 texels. Use `out` as a mask, `id` for a
   per-stroke variation:
 

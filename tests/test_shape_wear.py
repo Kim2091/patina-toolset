@@ -467,7 +467,7 @@ def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
         text(worn=.5, tune={"flakes": 2})
     assert main(["shape", "painted"]) == 0
     said = capsys.readouterr().out
-    assert all(k in said for k in ("chip", "flake", "curl", "craze"))
+    assert all(k in said for k in ("chip", "flake", "curl", "craze", "scratch"))
 
 
 def test_many_stuffs_are_measured_together():

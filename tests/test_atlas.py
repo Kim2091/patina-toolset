@@ -298,6 +298,33 @@ def test_noise3d_resolution_stable(ev, typ, out, params):
     assert d < 0.01, d
 
 
+def test_cracks3d_tells_the_distance_along_the_surface(ev):
+    """Going straight ahead, the distance to a crack falls by as much as one has gone, never faster; worley3d has the same pieces."""
+    n, scale = 256, 6.0
+    p = plane_positions(n)
+    a, b = np.zeros((n, n, 4), np.float32), np.zeros((n, n, 4), np.float32)
+    a[..., 0] = 1
+    b[..., :3] = p[2, 1, :3] - p[1, 1, :3]
+    up = np.zeros((n, n, 4), np.float32)
+    up[..., :3] = np.cross(a[0, 0, :3], b[0, 0, :3] / np.linalg.norm(b[0, 0, :3]))
+    ctx = AtlasContext(texel_density=float(n), coverage=np.ones((n, n), np.float32), island_id=np.ones((n, n), np.uint32))
+    doc = {"patina_ir": 1, "wrap": False, "seed": 1,
+           "nodes": [{"id": "p", "type": "__feed__"}, {"id": "n", "type": "__feed__"},
+                     {"id": "c", "type": "cracks3d", "params": {"scale": scale}, "inputs": {"position": "p.out", "normal": "n.out"}},
+                     {"id": "w", "type": "worley3d", "params": {"scale": scale}, "inputs": {"position": "p.out"}}],
+           "outputs": {"far": "c.far", "id": "c.id", "same": "w.id"}}
+    f = ev.evaluate(doc, size=(n, n), feeds={"p": {"out": (p, "Vec3")}, "n": {"out": (up, "Vec3")}}, atlas=ctx).fields
+    far, cell = f["far"] / scale, f["id"]
+    assert np.array_equal(cell, f["same"])
+    gy, gx = np.gradient(far, 1 / n)
+    steep = np.hypot(gx, gy)
+    same = np.ones_like(cell, bool)
+    same[1:-1, 1:-1] = (cell[1:-1, 1:-1] == cell[:-2, 1:-1]) & (cell[1:-1, 1:-1] == cell[2:, 1:-1]) & (cell[1:-1, 1:-1] == cell[1:-1, :-2]) & (cell[1:-1, 1:-1] == cell[1:-1, 2:])
+    assert np.quantile(steep[same], 0.99) < 1.03 and np.median(steep[same]) > 0.97
+    other = cell[:, 1:] != cell[:, :-1]
+    assert far[:, 1:][other].max() < 1.01 / n                                              # beside a border it is nearly nothing
+
+
 def test_noise3d_is_continuous_across_uv_cuts(ev):
     """Two islands that meet in 3D (one edge of a box) get the same noise along the shared edge, even
     though they are far apart in the atlas: that is what a 2D generator cannot do (W310)."""

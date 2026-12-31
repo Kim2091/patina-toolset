@@ -184,6 +184,12 @@ class Film:
             out[k][near] = v
         return out
 
+    def _bites(self, P):
+        """How far the edge of the film has crumbled away beside bare metal, metres: a crack breaks clean, but its edge gets small angular bites, here many and there none."""
+        chip, seed = self.chip, self.seed
+        grain = np.abs(noise(P, chip * 0.70, 5, 0.8, seed + 15))                                   # its creases give the bites their corners
+        return chip * (0.26 * step(noise(P, chip * 2.6, 2, 0.5, seed + 16), -0.5, 1.3) * (1.15 - grain) + 0.02 * noise(P, chip * 0.10, 2, 0.6, seed + 17))
+
     def at(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray) -> dict[str, np.ndarray]:
         """What has become of the film at any points: front (metres behind the rust's front, below 0 = sound), crack (metres), open (how far that crack gapes, 0 to 1),
         bare, primer (0 or 1), lift (metres that it stands off), rim (metres to where the film is gone; below 0 on bare metal: how far it is
@@ -208,10 +214,22 @@ class Film:
         # the top coat tears off the primer in a ragged strip beside the bare metal, here wide and there not at all
         on = np.flatnonzero(~bare & (out["front"] > -1.5 * chip))
         if bare.any() and len(on) and not self.thick:
-            strip = chip * (0.30 * noise(P[on], chip * 3.5, 2, 0.5, self.seed + 9) + 0.13 * noise(P[on], chip * 0.5, 4, 0.65, self.seed + 10) - 0.05)
-            maybe = strip > 0
-            on, strip = on[maybe], strip[maybe]
-            out["primer"][on[ask(bare, on) < strip]] = 1
+            tree = cKDTree(P[bare])
+
+            def tear(q):
+                i = on[q]
+                X = P[i]
+                strip = chip * (0.30 * noise(X, chip * 3.5, 2, 0.5, self.seed + 9) + 0.13 * noise(X, chip * 0.5, 4, 0.65, self.seed + 10) - 0.05)
+                bite = np.zeros(len(i)) if self.long > 1 else self._bites(X)
+                some = np.maximum(strip, bite) > 0
+                i, strip, bite = i[some], strip[some], bite[some]
+                d = tree.query(P[i], distance_upper_bound=chip)[0]
+                out["primer"][i[(d < strip) & (d >= bite)]] = 1
+                out["bare"][i[d < bite]] = 1
+                out["primer"][i[d < bite]] = 0
+
+            lots(tear, len(on), LOT)
+            bare = out["bare"] > 0
         lost = bare | (out["primer"] > 0)
         out["lift"][lost] = 0
         on = np.flatnonzero(~lost & (out["front"] > -1.5 * chip))                                  # further out nothing is loose

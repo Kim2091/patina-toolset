@@ -460,7 +460,7 @@ edge_detect, distance, bevel, directional_blur, slope_blur, smear, warp, ao.
   (`scripts/hash_renders.py` before/after).
 
 **3D generators.** `fbm3d(position, scale, octaves, gain, mode, seed)` and `worley3d(position, scale,
-jitter, ...)` read a Vec3 position in metres (normally `prop.position`); `scale` is cycles per metre, not
+jitter, ...)` (and `cracks3d`, which also reads the normal) read a Vec3 position in metres (normally `prop.position`); `scale` is cycles per metre, not
 periodic. They are continuous across UV seams by construction. 2D generators (categories noise, pattern,
 shape) in an atlas material warn W310; `white_noise` and constants are exempt.
 

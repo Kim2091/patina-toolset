@@ -10,10 +10,11 @@ rust  = 0.0
 chip  = 0.004                                                       # how wide a typical chip is
 big   = 0.5                                                         # how large the whole thing is
 s     = 0                                                           # another number: the same wear in other places
-# four more to turn by hand
+# five more to turn by hand
 flake = 1.0                                                         # how large the pieces are that the paint breaks into: 0.5 small scales, 2 large plates
 curl  = 1.0                                                         # how far they stand up: 0 flat, 2 rolled up
 craze = 0.5                                                         # hairline cracks in paint that still holds, as in old enamel: 0 none, 1 all over
+scratch = 1.0                                                       # how many scratches, fine and deep: 0 none, 3 a tool box that is thrown about
 uneven = 1.0                                                        # how much tone and gloss vary where nothing has happened yet: 0 not at all, as straight from the factory
 
 # ------------------------------------------------------------ how it is made
@@ -46,8 +47,8 @@ rub    = (out * (0.35 + 0.75 * runs) + torn * 0.3 - (0.9 - 0.7 * worn)).smoothst
 
 # scratches: many hairlines in the gloss, few that go through; none in the hollows
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
-hair   = scratches3d(p, n, density=clamp(150 / (big * big), 40, 4000) * worn, length=(big * 0.015, big * 0.10), width=clamp(big * 0.0009, 0.0002, 0.0007), spread=180, bundle_size=4, bundle_width=chip, seed=s + 9) * open_
-cut    = scratches3d(p, n, density=clamp(40 / (big * big), 10, 1000) * worn * worn, length=(big * 0.02, big * 0.12), width=clamp(big * 0.0016, 0.0004, 0.0012), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
+hair   = scratches3d(p, n, density=clamp(100 / (big * big), 28, 2800) * worn * scratch, length=(big * 0.015, big * 0.10), width=clamp(big * 0.0009, 0.0002, 0.0007), spread=180, bundle_size=4, bundle_width=chip, seed=s + 9) * open_
+cut    = scratches3d(p, n, density=clamp(40 / (big * big), 10, 1000) * worn * worn * scratch, length=(big * 0.02, big * 0.12), width=clamp(big * 0.0016, 0.0004, 0.0012), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
 
 # dirt: a greasy film in patches, a crust in hollows and dark corners, runs below them down the walls
 film   = cloud(big * 0.14, 11, 6, 0.6)
@@ -102,8 +103,8 @@ down   = thing.runs(long_)
 weep   = (down * 1.25 - 0.75 + 0.85 * thread).smoothstep(0, 0.8) * weeps * rust.smoothstep(0, 0.4) * (0.75 + 0.25 * cloud(chip * 1.5, 91, 5, 0.6))      # strong at its source, thinning out, each lane ending at another height
 old    = max(max(lift.smoothstep(0.03, 0.12), (field + 0.30 * (cloud(chip * 2.2, 120, 6, 0.7) - 0.5)).smoothstep(-0.02, 0.16) * deep * rust.smoothstep(0.2, 0.6)), (inside + 0.35 * (cloud(chip * 2.2, 120, 6, 0.7) - 0.5)).smoothstep(0.04, 0.34))      # young and orange beside the paint, old and dark further in
 
-crz    = worley3d(snap, scale=0.95 / chip, seed=s + 130)             # crazing: in patches, and round every hole, where the film is under strain
-crazed = (1 - (crz.f2 - crz.f1 + (cloud(chip * 0.4, 136, 3) - 0.5) * 0.05).smoothstep(0.006, 0.045)) * (max((cloud(chip * 9, 131, 4, 0.6) + 0.55 * craze - 0.80).smoothstep(0, 0.2), (1 - (rim_ / chip).smoothstep(0.3, 1.6)) * rust.smoothstep(0, 0.3)) * (0.15 + cloud(chip * 3.5, 135, 5, 0.65).smoothstep(0.25, 0.75))) * craze.smoothstep(0, 0.3) * worn.smoothstep(0, 0.3)
+crz    = cracks3d(p + (snap - p) * 0.45, n, scale=0.95 / chip, seed=s + 130)          # crazing: in patches, and round every hole, where the film is under strain
+crazed = (1 - (crz.far + (cloud(chip * 0.4, 136, 3) - 0.5) * 0.02).smoothstep(0.002, 0.019)) * (max((cloud(chip * 9, 131, 4, 0.6) + 0.55 * craze - 0.80).smoothstep(0, 0.2), (1 - (rim_ / chip).smoothstep(0.3, 1.6)) * rust.smoothstep(0, 0.3)) * (0.15 + cloud(chip * 3.5, 135, 5, 0.65).smoothstep(0.25, 0.75))) * craze.smoothstep(0, 0.3) * worn.smoothstep(0, 0.3)
 
 # what rust looks like: nearly flat and quite dry. Many browns that run into each other, about as strong at every size down to single grains;
 # dark pin pricks, orange powder in specks, thin plates of scale only where it is old
@@ -139,7 +140,7 @@ peel_  = cloud(clamp(chip * 0.5, 0.0012, 0.003), 51, 3)               # the oran
 speck  = (1 - worley3d(p, scale=1.1 / chip, seed=s + 52).f1.smoothstep(0.03, 0.13)) * (cloud(chip * 8, 53, 4) - 0.35).smoothstep(0, 0.4) * clamp(worn + dirt, 0, 1)      # fly specks and pin holes
 chalk  = (cloud(big * 0.16, 54, 9, 0.80) + 0.25 * (grain - 0.5)).smoothstep(0.30, 0.80) * worn * (0.25 + 0.75 * thing.sky)     # the sun makes it, from above
 rubbed = (cloud(big * 0.10, 56, 9, 0.82) + 0.5 * rub + 0.6 * loose - 0.30).smoothstep(0.25, 0.62) * worn      # polished and worn thin: the ground coat shines through
-fuzz   = scratches3d(p, n, density=clamp(900 / (big * big), 200, 20000) * worn, length=(chip * 1.0, chip * 9), width=clamp(chip * 0.05, 0.00012, 0.0004), spread=180, bundle_size=6, bundle_width=chip * 1.5, seed=s + 57) * open_
+fuzz   = scratches3d(p, n, density=clamp(260 / (big * big), 60, 6000) * worn * scratch, length=(chip * 1.0, chip * 9), width=clamp(chip * 0.05, 0.00012, 0.0004), spread=180, bundle_size=6, bundle_width=chip * 1.5, seed=s + 57) * open_
 mott   = cloud(chip * 5, 58, 8, 0.85)       # gloss gone in patches
 paint  = mix(base.albedo, "#a8a49b", faded) * (1 + 0.20 * uneven * (cloud(big * 0.3, 14, 5, 0.6) - 0.5)) * (1 + 0.15 * rub)
 gloss  = base.roughness + uneven * (0.14 * (film - 0.5) + 0.22 * (mott - 0.5) + 0.10 * (grain - 0.5)) + 0.25 * hair + 0.2 * rub * worn + 0.08 * worn + 0.42 * chalk + 0.22 * rubbed + 0.25 * fuzz + 0.2 * speck

@@ -28,6 +28,6 @@ _RES = ("the harness's smooth test fields are no positions (they swing 0.9 units
                    fuzz_overrides={"scale": lambda rng: float(rng.uniform(0.5, 32.0))}),
     doc="3D cellular (Voronoi) noise of a position (prop.position, metres), continuous across UV "
         "cuts. f1 / f2: distance to the nearest / second nearest cell point in cell widths (f1 mostly 0-0.9); edge = "
-        "f2 - f1 (0 on cell borders: threshold it for cracks); id: one random gray per cell.",
+        "f2 - f1 (0 on cell borders; for lines of even width take cracks3d); id: one random gray per cell.",
 )
 def worley3d(ctx, position, scale, jitter, seed): ...

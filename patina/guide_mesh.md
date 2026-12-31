@@ -69,6 +69,7 @@ material(base=paint, layers=[
 ```
 - Patterns: `fbm3d` / `worley3d` on `prop.position`, or `triplanar("tile.pat", ...)` for repeating
   detail from a tiling recipe. 2D noises (`fbm`, `perlin`, `tiles`) follow the UV islands and seam (W310).
+- Cracks: `cracks3d(prop.position, prop.normal_ws, scale=200).far / 200`, metres to the nearest one, along the surface
 - Scratches: `scratches3d(prop.position, prop.normal_ws, density=300, length=(0.03, 0.15), width=0.0008)`
   (per m2, metres; `direction=(0, 0, 1)` runs down walls); not 2D `scratches` (W310). Under a texel: W210 / W311.
 - Ready wear: `prop.edge_wear(amount=0.4, width=0.002)`, `.dirt(width=0.006)`, `.dust()`, `.streaks(length=0.05)`; the maps under them need no bake: `prop.curvature(0.004)`, `.ambient_occlusion(0.05)`, `.thickness(0.02)`.
