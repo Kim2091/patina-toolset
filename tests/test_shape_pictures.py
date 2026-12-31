@@ -78,7 +78,7 @@ def test_relief_is_grey_and_shows_what_clay_does_not(tmp_path, gpu_device):
     f = tmp_path / "old.py"
     f.write_text('from patina.shape import *\ndef build():\n    m = Model()\n    m.stuff("hide", colour="#7a2a10", skin="leather", worn=0.6)\n    m.add("pad", box(0.1, 0.03, 0.1, round=0.003).move(z=0.05), "hide")\n    return m\n')
     view = ["--picture", "320x240", "--view", "20,15", "--focus", "-0.01,-0.015,0.05"]
-    relief, clay, full = (_sheet(f, *view, "--mode", k)[0][60:180, 80:240] for k in ("relief", "clay", "material"))
+    relief, clay, full = (_sheet(f, *view, "--mode", k)[0][30:90, 100:280] for k in ("relief", "clay", "material"))
     spread = lambda x: (x.max(-1) - x.min(-1)).mean()  # noqa: E731
     assert spread(relief) < 0.4 * spread(full)
     assert relief.mean(-1).std() > 1.5 * clay.mean(-1).std()
