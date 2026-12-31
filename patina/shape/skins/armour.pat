@@ -70,13 +70,13 @@ sawn   = side.z.smoothstep(0.4, 0.9) * cutting.smoothstep(0, 0.2)
 at_    = side.x + 2.2 * side.y * side.y + 0.0016 * (cloud(0.02, 20, 3) - 0.5) + 11.0 * one
 def beat(size, k, o=3, tall=0.10): return fbm3d(vec3(at_, side.y * tall, 0.37), scale=1 / size, octaves=o, gain=0.62, seed=s + k).levels(0.28, 0.72)
 stops  = (beat(0.10, 23, 3, 0.02) - 0.70).smoothstep(0, 0.09) * (0.4 + 0.6 * (side.y / 0.03).smoothstep(0, 1))
-drag   = cutting * (0.0011 * (beat(0.0065, 21) - 0.5) + 0.0009 * (beat(0.028, 22, 2, 0.35) - 0.5) - 0.0016 * stops + 0.00012 * (crumb - 0.5))
+drag   = cutting * (0.0021 * (beat(0.0075, 21) - 0.5) + 0.0014 * (beat(0.028, 22, 2, 0.35) - 0.5) - 0.0016 * stops + 0.00012 * (crumb - 0.5))
 
 steel  = mix(ground, drag, sawn)
 scale_ = mix(flat_, -1.0, sawn)
 body   = max(steel, scale_)
 mean_  = mix(0.00016, 0.0, sawn)
-proud  = clamp((body - mean_) / mix(0.00042, 0.0009, sawn), -1, 1)    # what stands out is worn first, what lies low keeps its paint and its dirt
+proud  = clamp((body - mean_) / mix(0.00042, 0.0014, sawn), -1, 1)    # what stands out is worn first, what lies low keeps its paint and its dirt
 
 # ---- three thin coats. They follow what lies below and fill its finest grain
 orange = mix(0.5, cloud(0.0028, 30, 2, 0.4), fades(0.0028))
@@ -89,12 +89,12 @@ top    = 0.00018 + 0.00004 * (pass_ - 0.5)
 # ---- where it gets knocked: edges and corners in runs with clean stretches between; branches and boots on what is open
 edge   = max(thing.edges, 0.45 * thing.corners.smoothstep(0.4, 0.95))
 runs   = 0.60 * cloud(0.07, 50, 4, 0.55) + 0.50 * cloud(0.40, 51, 3)
-knock  = edge.smoothstep(0.10, 0.90) * (0.10 + 1.15 * runs.smoothstep(0.28, 0.85))
+knock  = edge.smoothstep(0.08, 0.72) * (0.10 + 1.15 * runs.smoothstep(0.28, 0.85))
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
 bite   = 0.42 * (cloud(0.030, 48, 3, 0.5) - 0.5) + 0.26 * (bits2.id - 0.5) + 0.12 * (bits3.id - 0.5) + 0.14 * (crumb - 0.5)          # whole flakes, not specks
-field  = knock + bite * (0.25 + 0.55 * edge) + 0.16 * proud * (0.3 + edge) - (1.10 - 0.78 * worn)
-off1   = torn(field + 0.105 + 0.07 * (cloud(0.022, 49, 3) - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the top coat
-off2   = torn(field + 0.050 + 0.04 * (bits2.id - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the older one
+field  = knock + bite * (0.25 + 0.55 * edge) + 0.16 * proud * (0.3 + edge) - (1.21 - 0.80 * worn)
+off1   = torn(field + 0.150 + 0.08 * (cloud(0.022, 49, 3) - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the top coat
+off2   = torn(field + 0.085 + 0.05 * (bits2.id - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the older one
 off3   = torn(field, 0.005) * worn.smoothstep(0, 0.03)               # and the primer
 single = worley3d(q + bend * 0.6, scale=0.20 / chip, seed=s + 52)    # a stone, a tool: single knocks on open faces, few
 hit    = (0.10 + 0.20 * fract(single.id * 37) - single.f1 + 0.20 * (crumb - 0.5) + 0.08 * (bits3.id - 0.5)) * (single.id - 0.93 + 0.10 * (worn - 0.4) + 0.05 * (cloud(0.35, 53, 3) - 0.5)).smoothstep(0, 0.002) * open_ * worn.smoothstep(0, 0.1)
@@ -127,9 +127,8 @@ smooth_ = 0.00008 * peel * (orange - 0.5) * (1 - gone1) * (1 - 0.7 * brush) + 0.
 # ---- rust: where the steel is open, first in its pits and at the border of the paint; brown water runs down from there
 bare   = gone3
 young  = cloud(0.012, 70, 6, 0.75)
-eaten  = bare * (0.45 * young + 0.35 * cloud(0.10, 71, 3) + 0.25 * (0.5 - proud) + 0.20 * (grit - 0.5) + 1.0 * rust - 0.30 * edge - 0.42).smoothstep(0, 0.22) * rust.smoothstep(0, 0.1)
-start  = thing.run_start(0.30)
-weeps  = (fbm3d(start, scale=9, octaves=4, gain=0.6, seed=s + 72).levels(0.28, 0.72) + 0.9 * rust - 0.80).smoothstep(0, 0.30) * rust.smoothstep(0, 0.2)
+eaten  = bare * (0.45 * young + 0.35 * cloud(0.10, 71, 3) + 0.25 * (0.5 - proud) + 0.20 * (grit - 0.5) + 0.85 * rust - 0.30 * edge - 0.42).smoothstep(0, 0.22) * rust.smoothstep(0, 0.1)
+weeps  = (fbm3d(vec3(P.x, P.y, P.z * 0.12), scale=9, octaves=4, gain=0.6, seed=s + 72).levels(0.28, 0.72) + 0.9 * rust - 0.92).smoothstep(0, 0.30) * rust.smoothstep(0, 0.2)
 lane   = fbm3d(vec3(Q.x, Q.y, Q.z * 0.02), scale=70, octaves=4, gain=0.6, seed=s + 73).levels(0.32, 0.70)
 broad  = fbm3d(vec3(Q.x, Q.y, Q.z * 0.03), scale=13, octaves=4, gain=0.55, seed=s + 74).levels(0.30, 0.70)
 down   = thing.runs(0.30)
@@ -165,7 +164,7 @@ paint  = mix(faded, "#c3bdae", clamp(0.42 * twigs + 0.25 * deep_ * (1 - gone1), 
 second = mix(mix("#8a8468", "#4b5140", light.smoothstep(0.08, 0.26)), base.albedo, 0.25) * (0.86 + 0.28 * crumb)                       # a dark paint lies on a sand coloured one, a light one on olive
 first_ = under.albedo * (0.80 + 0.22 * young + 0.20 * grit)
 metal_ = mix(mix("#4a4744", "#7d7a76", grit * 0.5 + 0.5 * cloud(0.004, 102, 4, 0.7)), "#3a3634", skin1 * 0.7 * (1 - edge))              # mill scale is blue black
-rusty  = mix(mix("#3a231a", "#6d4027", young), "#96602f", (cloud(0.006, 103, 5, 0.8) + 0.3 * (grit - 0.5) - 0.62).smoothstep(0, 0.25)) * (0.75 + 0.5 * grit)
+rusty  = mix(mix("#2e1e18", "#5a3a29", young), "#80532f", (cloud(0.006, 103, 5, 0.8) + 0.3 * (grit - 0.5) - 0.62).smoothstep(0, 0.25)) * (0.75 + 0.5 * grit)
 iron   = mix(metal_, rusty, eaten)
 
 def seen(a, b): return (a - b).smoothstep(-0.000012, 0.000012)
@@ -175,7 +174,7 @@ on1    = seen(coat1 + extra, 0.000070)
 clean  = mix(mix(mix(iron, first_, on3), second, on2), paint, on1)
 gloss  = mix(mix(mix(mix(0.46 + 0.14 * grit, 0.88, eaten), under.roughness, on3), 0.74, on2), clamp(base.roughness + 0.10 * uneven * (cloud(0.06, 104, 6, 0.7) - 0.5) + 0.05 * dry - 0.10 * rubbed + 0.22 * sun + 0.06 * (grit - 0.5) - 0.03 * brush, 0.2, 1), on1)
 wet    = mix(clean, clean * color(0.50, 0.41, 0.33), clamp(0.80 * grime + 0.35 * dirt * sunk * (0.6 - pebble).smoothstep(0, 0.4), 0, 1))
-stained = mix(wet, mix("#4a2a18", "#80502a", young), clamp(0.62 * brown + 0.55 * stain, 0, 0.8))
+stained = mix(wet, mix("#5a3219", "#8f5a2c", young), clamp(0.62 * brown + 0.55 * stain, 0, 0.8))
 powder = mix("#9a8c74", "#b1a48c", crumb)
 dusty  = mix(stained, powder, clamp(0.55 * lies + 0.55 * film2 + 0.42 * dust.smoothstep(0, 0.5) * sunk * (1 - 0.6 * washed) * cloud(0.09, 109, 5, 0.6), 0, 0.8))
 soil   = mix(mix("#5f4f3c", "#8d7a60", 0.5 * cloud(0.03, 105, 6, 0.7) + 0.5 * grit), "#a3927a", 0.35 * cloud(0.12, 106, 4))
