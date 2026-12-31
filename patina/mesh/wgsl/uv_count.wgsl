@@ -3,7 +3,7 @@
 @group(0) @binding(3) var<storage, read_write> counts: array<atomic<u32>>;
 @group(0) @binding(4) var<storage, read_write> owner: array<atomic<u32>>;
 
-// ceil(n / 256) and floor(n / 256) for n >= -256, with a non-negative dividend only
+// ceil(n / 256) and floor(n / 256) for n >= -256; below that some number under 0, which the borders of the picture make 0 or empty
 fn ceil_div_frac(n: i32) -> i32 {
     return (n + 2 * FRAC - 1) / FRAC - 1;
 }
@@ -24,7 +24,7 @@ fn count_main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_in
     let c = uvs[tri.z];
     let lo = min(min(a, b), c);
     let hi = max(max(a, b), c);
-    // texel centres 256 x + 128 inside [lo, hi] (coordinates are in [0, size * 256])
+    // texel centres 256 x + 128 inside [lo, hi]
     let x0 = max(ceil_div_frac(lo.x - HALF), 0);
     let x1 = min(floor_div_frac(hi.x - HALF), i32(P.size.x) - 1);
     let y0 = max(ceil_div_frac(lo.y - HALF), 0);

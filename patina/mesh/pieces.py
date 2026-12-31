@@ -184,13 +184,15 @@ class Film:
             out[k][near] = v
         return out
 
-    def at(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray) -> dict[str, np.ndarray]:
+    def at(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, beside=None) -> dict[str, np.ndarray]:
         """What has become of the film at any points: front (metres behind the rust's front, below 0 = sound), crack (metres), open (how far that crack gapes, 0 to 1),
         bare, primer (0 or 1), lift (metres that it stands off), rim (metres to where the film is gone; below 0 on bare metal: how far it is
-        from there to what is left). crack and rim: at most chip."""
+        from there to what is left). crack and rim: at most chip. beside: the same four of places round these, which rim looks at too."""
         from scipy.spatial import cKDTree
 
         chip, n = self.chip, len(P)
+        if beside is not None and self.cuts is not None:
+            return {k: v[:n] for k, v in self.at(*(np.concatenate([a, b]) for a, b in zip((P, N, convex, concave), beside))).items()}
         if self.cuts is None:
             return {k: np.full(n, v, np.float32) for k, v in (("front", -1), ("crack", chip), ("open", 0), ("bare", 0), ("primer", 0), ("lift", 0), ("rim", chip))}
         out = {k: np.empty(n, np.float32) for k in ("front", "crack", "open", "bare", "primer", "lift")}

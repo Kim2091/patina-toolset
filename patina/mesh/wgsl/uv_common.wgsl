@@ -15,8 +15,8 @@
 //    (horizontal, interior below it; y grows down) or a left edge (interior to its right):
 //    the top-left fill rule. A shared edge is covered exactly once.
 //  - zero-area triangles cover nothing.
-// Bounds: coordinates are clamped to [0, size * 256] on the host with size <= 4096, so every
-// difference fits in 22 bits and every product in 44 bits.
+// Bounds: coordinates are at most 2^29 steps from the corner of the picture (a cut-out has triangles that
+// reach beyond it), so every difference fits in 31 bits and every product in 62 bits.
 
 const FRAC: i32 = 256;
 const HALF: i32 = 128;

@@ -179,6 +179,11 @@ class View:
         return self.skins[key]
 
 
+def closer(mesh, fine: float) -> list:
+    """The mesh with only the parts of its picture that a close-up shows (Skin.closer), one for each, or as it is."""
+    return [replace(mesh, UV=((np.asarray(mesh.UV, float) * s.cut[3] - s.cut[:2]) / s.cut[2]).astype(np.float32), T=mesh.T[on], skin=s) for s, on in mesh.skin.closer(fine)] or [mesh]
+
+
 class Loaded:
     """A model on the card."""
 
@@ -190,10 +195,11 @@ class Loaded:
         self.view, self.model, self.draws, self.keep = view, model, [], []
         buf = lambda a, use: d.create_buffer_with_data(data=np.ascontiguousarray(a).tobytes(), usage=use)  # noqa: E731
         through = []
-        sizes = [m.skin.size_for(fine) if m.skin is not None and fine else size for m in model.meshes]
+        self.meshes = meshes = [x for m in model.meshes for x in (closer(m, fine) if m.skin is not None and fine and not plain else [m])]
+        sizes = [size if m.skin is None or not fine else m.skin.pixels if m.skin.cut else m.skin.size_for(fine) for m in meshes]
         if not plain:
-            measured(model, sizes, d)
-        for i, m in enumerate(model.meshes):
+            measured(replace(model, meshes=meshes), sizes, d)
+        for i, m in enumerate(meshes):
             rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
             rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
             if plain:
@@ -224,7 +230,7 @@ class Loaded:
             import wgpu
 
             self.lines = []
-            for m in self.model.meshes:
+            for m in self.meshes:
                 e = np.unique(np.sort(np.concatenate([m.T[:, [0, 1]], m.T[:, [1, 2]], m.T[:, [2, 0]]]), 1), axis=0).astype(np.uint32)
                 self.lines.append((self.view.device.create_buffer_with_data(data=e.tobytes(), usage=wgpu.BufferUsage.INDEX), e.size))
         return self.lines

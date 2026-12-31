@@ -252,6 +252,33 @@ def test_a_draft_and_a_part_of_the_picture_show_the_same_damage(tmp_path, monkey
         assert at.sum() > 10000 and (off.max() < 2e-3 if not draft else off.mean() < .02), (draft, off.max(), off.mean())
 
 
+def test_a_close_up_is_sharper_and_shows_the_same(tmp_path, monkeypatch):
+    """Only what is seen is made: with the very pixels of the whole picture, or with finer ones where even the largest is too coarse. The paint is gone in the same places."""
+    monkeypatch.setenv("PATINA_CACHE_DIR", str(tmp_path / "cache"))
+    m = Model()
+    m.stuff("paint", colour="#2f6b46", worn=.6, rust=.5, pixel=.0002)
+    m.add("plate", box(.12, .02, .12, round=.002), "paint")
+    s = m.build().meshes[0].skin
+    s.seen = ("near", lambda P, N: (np.abs(P[:, 0]) < .012) & (np.abs(P[:, 2] - .06) < .012) & (N[:, 1] < -.9), False)
+    per = s.layout.density_at(2048)
+    whole, shape = s.evaluate(2048), s.measured(2048)
+    assert s.pixels == 2048 and s.closer(per * .1) == []                                    # an overview needs nothing of the kind
+    (same, tri), = s.closer(per)
+    x, y, side, S = same.cut
+    assert S == 2048 and side <= 640 and tri.all()
+    here, r = (slice(y, y + side), slice(x, x + side)), same.evaluate()
+    see = (np.asarray(shape["coverage"])[here] > 0) & (np.abs(shape["position"][here][..., 0]) < .011) & (np.abs(shape["position"][here][..., 2] - .06) < .011) & (shape["normal_ws"][here][..., 1] < -.95)
+    off = np.abs(r.fields["albedo"][see] - whole.fields["albedo"][here][see]).max(-1)
+    assert see.sum() > 20000 and off.mean() < 2e-3 and np.quantile(off, .99) < .02, (off.mean(), np.quantile(off, .99))
+    (fine, _), = s.closer(4 * per)
+    k = fine.layout.density_at(fine.pixels) / per
+    assert k > 4 and fine.pixels <= 4096
+    f, g = fine.measured(fine.pixels, view=True), np.asarray(shape["film_bare"])
+    v, u = np.nonzero((np.asarray(f["coverage"]) > 0) & (np.abs(f["position"][..., 0]) < .011) & (np.abs(f["position"][..., 2] - .06) < .011))
+    old = g[((v + .5 + fine.cut[1]) * 2048 / fine.cut[3]).astype(int), ((u + .5 + fine.cut[0]) * 2048 / fine.cut[3]).astype(int)]
+    assert (np.abs(np.asarray(f["film_bare"])[v, u] - old) > .5).mean() < .01
+
+
 def test_no_window_is_made_for_a_narrow_strip():
     for size, n in ((512, 1), (1024, 1), (2048, 2), (4096, 4)):
         end = round(size * reach(size))

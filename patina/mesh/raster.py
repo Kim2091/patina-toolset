@@ -121,10 +121,10 @@ def vertex_texels(mesh: FrozenMesh, size: int) -> np.ndarray:
 
 
 def vertex_fixed(mesh: FrozenMesh, size: int) -> np.ndarray:
-    """The raster's exact input: texel coordinates snapped to 1/256 texel, int32, clamped to
-    [0, size * 256]. A texel centre (x + 0.5, y + 0.5) is (256 x + 128, 256 y + 128) on this grid."""
+    """The raster's exact input: texel coordinates snapped to 1/256 texel, int32. A cut-out of a picture
+    has triangles that reach far beyond it (at most 2^29 steps, so that differences fit). A texel centre (x + 0.5, y + 0.5) is (256 x + 128, 256 y + 128) on this grid."""
     f = np.rint(vertex_texels(mesh, size) * FRAC)
-    return np.clip(f, 0, size * FRAC).astype(np.int32)
+    return np.clip(f, -(1 << 29), 1 << 29).astype(np.int32)
 
 
 def _check(mesh: FrozenMesh, size) -> None:
