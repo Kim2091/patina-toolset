@@ -175,7 +175,7 @@ def export_model(model: Model, ir: dict, name: str, out_dir, *, size: int | None
         F, mat = {k_: np.asarray(v, np.float32) for k_, v in res.fields.items()}, dict(res.material or {})
         if m.skin is not None:
             F["emissive"] = np.zeros((px, px, 4), np.float32)
-        places = {n: F.pop(n) for n in ("coat", *PLACES) if n in F}
+        places = {n: F.pop(n) for n in ("coat", *PLACES, "geometry_tangent") if n in F}
         coat, inputs, more, lost = k.coat * places.get("coat", np.float32(1)), None, {}, []
         if k.surface is not None and k.clear and (n := set(k.surface.changed()) - {"specular_ior"}):
             lost = [f"Remix's glass has no {', '.join(sorted(n))}"]

@@ -232,9 +232,10 @@ class View:
         return self.skins[key]
 
     def shares(self, f: dict):
-        """Coat, anisotropy and specular weight as the recipe says them for every place."""
+        """Coat, anisotropy, specular weight as the recipe says them for every place; the anisotropy as an arrow of twice its angle, which can be averaged: brushed one way and the other is the same."""
         one = lambda k: np.asarray(f.get(k, 1.0), np.float32) * np.ones(f["albedo"].shape[:2], np.float32)  # noqa: E731
-        return self.texture(np.stack([one("coat") * one("coat_weight"), one("specular_roughness_anisotropy"), one("specular_weight"), one("")], 2), "rgba16float")
+        a, t = one("specular_roughness_anisotropy"), 2 * np.asarray(f.get("geometry_tangent", 0.0), np.float32)
+        return self.texture(np.stack([one("coat") * one("coat_weight"), a * np.cos(t), one("specular_weight"), a * np.sin(t)], 2), "rgba16float")
 
 
 def closer(mesh, fine: float) -> list:

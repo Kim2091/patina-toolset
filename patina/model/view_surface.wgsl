@@ -32,7 +32,9 @@ struct More { @location(0) along: vec4<f32>, @location(1) share: vec4<f32> };   
     let det = sign(ux.x * uy.y - uy.x * ux.y);
     let t = normalize((dx * uy.y - dy * ux.y) * det + vec3<f32>(1e-20, 0.0, 0.0));
     let s = normalize((dy * ux.x - dx * uy.x) * det + vec3<f32>(0.0, 1e-20, 0.0));         // along v, down the picture
-    return More(vec4<f32>(t * cos(mine.solid.w) - s * sin(mine.solid.w), k.g), select(vec4<f32>(select(k.r, 1.0, mine.num.z == 1u), 1.0, 0.0, 0.0), vec4<f32>(k.r, k.b, 0.0, 0.0), mine.num.w == 1u));
+    let own = mine.num.w == 1u && mine.num.z == 0u;                                       // the picture says it as an arrow of twice its angle (View.shares)
+    let turn = mine.solid.w + select(0.0, 0.5 * atan2(k.a, k.g + 1e-9), own);
+    return More(vec4<f32>(t * cos(turn) - s * sin(turn), select(1.0, length(k.ga), own)), select(vec4<f32>(select(k.r, 1.0, mine.num.z == 1u), 1.0, 0.0, 0.0), vec4<f32>(k.r, k.b, 0.0, 0.0), mine.num.w == 1u));
 }
 
 fn film_at(look: u32, c: f32) -> vec3<f32> {

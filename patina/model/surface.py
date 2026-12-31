@@ -4,7 +4,8 @@ https://academysoftwarefoundation.github.io/OpenPBR/). Names, defaults, ranges a
     fuzz over coat over (thin film over) metal or dielectric with a diffuse body
 
 ``INPUTS`` is the one list of it: the argument of ``m.stuff(...)``, the OpenPBR input it sets, its range, and what it means. The sheet, the GLB and the USD read a ``Surface``.
-A skin can say three of them for every place, under their OpenPBR names (``PLACES``); each is multiplied with the value of the stuff.
+A skin can say three of them for every place, under their OpenPBR names (``PLACES``); each is multiplied with the value of the stuff. Its line ``lay``, a direction in space along the marks of a tool,
+becomes "geometry_tangent": the angle for every place from u to where a highlight is drawn out.
 """
 
 from __future__ import annotations
@@ -181,7 +182,17 @@ def to_remix(look, rough: np.ndarray, places: dict) -> tuple[np.ndarray, dict, d
     if "specular_weight" in places:                      # it multiplies what is reflected straight on, as specular_weight does
         maps["specular_occlusion"], out["specular_occlusion_texture"] = places["specular_weight"], "specular_occlusion"
     a, brushed = _brushed(s, places)
-    if brushed:                                          # Remix stretches alpha to (1 + a, 1 - a), OpenPBR to sqrt(2 / (1 + (1 - a)^2)) x (1, 1 - a)
+    if brushed and "geometry_tangent" in places:         # every place has a direction of its own: what of the lobe's width lies along u, and what along v
+        t, b = aniso_split(a)
+        turn = np.asarray(places["geometry_tangent"], float) + math.radians(s.geometry_tangent)
+        c, d = np.cos(turn) ** 2, np.sin(turn) ** 2
+        u, v = np.sqrt((t * t * c + b * b * d)), np.sqrt((t * t * d + b * b * c))
+        rough = np.clip(rough * np.sqrt((u + v) / 2), 0, 1)
+        maps["anisotropy"], out["anisotropy_texture"] = (u - v) / (u + v) / 2 + 0.5, "anisotropy"
+        slanted = float(np.mean((np.abs(np.sin(2 * turn)) > 0.7)[a > 0.2])) if np.any(a > 0.2) else 0.0
+        if slanted > 0.1:
+            lost.append(f"the tool's marks lie slantwise in {slanted:.0%} of the picture: Remix stretches along u or v only, there the highlight is round")
+    elif brushed:                                        # Remix stretches alpha to (1 + a, 1 - a), OpenPBR to sqrt(2 / (1 + (1 - a)^2)) x (1, 1 - a)
         t, _ = aniso_split(a)
         rough = np.clip(rough * np.sqrt(t * (2 - a) / 2), 0, 1)
         turn = s.geometry_tangent % 180
@@ -224,7 +235,11 @@ def to_gltf(look, rough: np.ndarray, places: dict) -> tuple[np.ndarray, dict, di
         al, ab = np.clip(rough**2 * t, 0, 1), np.clip(rough**2 * b, 1e-6, 1)
         strength = np.sqrt(np.clip((al - ab) / np.maximum(1 - ab, 1e-6), 0, 1))
         e = out["KHR_materials_anisotropy"] = {"anisotropyStrength": float(strength.mean()), "anisotropyRotation": math.radians(s.geometry_tangent % 360)}
-        if np.ptp(strength) > 0.01:
+        if "geometry_tangent" in places:                 # red, green: the direction, from -1 to 1
+            t = np.asarray(places["geometry_tangent"], float)
+            pics["anisotropy"] = np.stack([np.cos(t) / 2 + 0.5, np.sin(t) / 2 + 0.5, strength * np.ones_like(t)], -1)
+            e |= {"anisotropyStrength": 1.0, "anisotropyTexture": "anisotropy"}
+        elif np.ptp(strength) > 0.01:
             pics["anisotropy"] = np.stack([np.ones_like(strength), np.full_like(strength, 0.5), strength], -1)           # red, green: the direction (1, 0)
             e |= {"anisotropyStrength": 1.0, "anisotropyTexture": "anisotropy"}
         rough = np.sqrt(ab) * np.ones_like(rough)

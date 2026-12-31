@@ -9,6 +9,7 @@
     thing.ao         1 = open, 0 = in the dark        thing.sky   1 = an open top, 0 = nothing falls on it from above
     thing.part_mask("lid")   thing.piece_id           one part; a number for each loose piece
     thing.pixel      metres that one pixel of the picture covers: a line that is thinner has to be drawn that wide and fainter, else it breaks up into dots
+    thing.lay        thing.turned                    which way the tool went that made this face, a direction; metres from the axis, metres along it, 1 where it was turned on a lathe
     thing.grain      thing.grain_end                 where in the log each piece was sawn from (x, y from the pith, z along the grain); 1 where the fibres are cut across
 
 The recipe is written like that of an ``.asset`` (``patina guide mesh``), only without a mesh of its own. A value called ``coat`` in it says where the clear coat still is.
@@ -35,7 +36,7 @@ from patina.shape.net import ShapeError, unit, welded
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
-        "edge_convex": "Gray", "edge_concave": "Gray", "grain": "Vec3", "grain_end": "Gray", "pixel": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
+        "edge_convex": "Gray", "edge_concave": "Gray", "grain": "Vec3", "grain_end": "Gray", "lay": "Vec3", "turned": "Vec3", "pixel": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
@@ -73,6 +74,7 @@ RECIPES = {
     "asphalt": Recipe("asphalt, stones in tar", on="solid"),
     "armour": Recipe("matt paint on thick rolled plate", steel=True, surface={"coat": 0.25, "coat_rough": 0.5, "diffuse_rough": 0.6, "coat_darkening": 0.0}),      # a dull body full of pigment, and over it the thin skin of its binder
     "casting": Recipe("a steel casting out of a sand mould, under a thin coat", steel=True, surface={"coat": 1.0, "coat_rough": 0.28, "coat_ior": 1.47, "diffuse_rough": 0.6}),      # the coat is oil, the recipe says where
+    "machined": Recipe("bare steel that was turned, milled or ground", steel=True, surface={"anisotropy": 1.0}),      # how much, and which way, the recipe says for every place
 }
 NAMED = [k for k, r in RECIPES.items() if r.named]
 
@@ -217,7 +219,7 @@ class Skin:
         h = hashlib.sha256(json.dumps([self._first, self.pixel, self.edge, self.parts, self.names]).encode() + Path(__file__).read_bytes())
         for f in ("bake.py", "bake.wgsl"):
             h.update(Path(__file__).with_name(f).read_bytes())
-        for f in ("uv.py", "charts.py"):                 # the unwrap is kept too
+        for f in ("uv.py", "charts.py", "lay.py"):       # the unwrap is kept too
             h.update((Path(__file__).parents[1] / "mesh" / f).read_bytes())
         for a in (self.P, self.N, self.T, *(x for w in self.whole for x in w), *self.shaded):
             h.update(np.ascontiguousarray(a).tobytes())
@@ -418,6 +420,8 @@ class Skin:
         m |= self.asked(m, MM.keys_of(self.ir) if "thing" in self.text else [], device)
         if "thing.grain" in self.text:
             m |= self.timber(m, on)
+        if "thing.lay" in self.text or "thing.turned" in self.text:
+            m |= self.tooled(m, on)
         if "thing.film_" in self.text:
             m |= self.film(m, on, view, device)
         while len(self.maps) >= 2:
@@ -482,6 +486,33 @@ class Skin:
         out = {"grain": np.zeros((*on.shape, 4), np.float32), "grain_end": np.zeros(on.shape, np.float32)}
         out["grain"][(*at, slice(0, 3))], out["grain_end"][at] = timber.places(*(np.asarray(m[k])[at][:, :3] for k in ("position", "normal_ws")), piece[np.asarray(m["triangle_id"])[at].astype(np.int64) - 1], axes, add)
         return out
+
+    @cached_property
+    def _tool(self):
+        from patina.mesh import lay
+        from patina.shape.cross import pieces_of
+
+        if self.of:                                      # its triangles are the same
+            return self.of._tool
+        return lay.frames(self.P, self.T, np.unique(pieces_of(self.P, self.T), return_inverse=True)[1].ravel())
+
+    def tooled(self, m: dict, on: np.ndarray) -> dict:
+        """Which way the tool went at each place, and where on the lathe it was (patina.mesh.lay)."""
+        from patina.mesh import lay
+
+        at, out = np.nonzero(on), {k: np.zeros((*on.shape, 4), np.float32) for k in ("lay", "turned")}
+        for k, v in zip(out, lay.places(*(np.asarray(m[k])[at][:, :3] for k in ("position", "normal_ws")), np.asarray(m["triangle_id"])[at].astype(np.int64) - 1, self._tool)):
+            out[k][(*at, slice(0, 3))] = v
+        return out
+
+    def _turn(self, way: np.ndarray, tri: np.ndarray) -> np.ndarray:
+        """A recipe's `lay`, a direction in space, as the angle that patina.model.surface wants; it goes on a little beside the shape, as the smaller sizes of the picture need it."""
+        from patina.mesh import lay
+        from patina.mesh.baked import carried_on
+
+        mesh, at, out = self.layout.mesh, np.nonzero(tri), np.zeros(tri.shape, np.float32)
+        out[at] = lay.angles(way[at][:, :3], tri[at].astype(np.int64) - 1, np.asarray(mesh.position, float), np.asarray(mesh.uv), np.asarray(mesh.triangles).astype(np.int64))
+        return carried_on(out, tri > 0, 8)
 
     def film(self, m: dict, on: np.ndarray, view: bool = False, device=None) -> dict:
         """What has become of the film of paint (patina.mesh.pieces.Film), with the recipe's own chip, rust and s."""
@@ -659,6 +690,7 @@ class Skin:
         k = 2 if 2 * (self.cut[3] if self.cut else size) <= LARGEST and not self.draft else 1              # (see fine) a torn edge of paint is a yes or no at each point: from one point per pixel it would be a staircase
         m = self.measured(size * k, device, view=True)
         more = [n for n in ("coat", *PLACES) if n in self.ir["names"]]
+        more += ["lay"] if "lay" in self.ir["names"] and "specular_roughness_anisotropy" in more else []
         total, weight, r = {}, np.zeros((size, size), np.float32), None
         for at in [(y, x) for y in range(k) for x in range(k)]:                    # k x k pictures, each a part of a pixel further, then their mean: needs no more room than one
             part = m if k == 1 else {n: np.asarray(a)[at[0]::k, at[1]::k] if np.ndim(a) >= 2 else a for n, a in m.items()}
@@ -675,6 +707,9 @@ class Skin:
                 v[weight == 0] = v[weight > 0.5].mean(0)
             if n == "normal":
                 v[..., :3] /= np.maximum(np.linalg.norm(v[..., :3], axis=-1, keepdims=True), 1e-6)
+        if "lay" in total:
+            r.fields.pop("lay")
+            r.fields["geometry_tangent"] = self._turn(total.pop("lay"), np.asarray(m["triangle_id"])[::k, ::k])
         lo, hi = r.material["height_range"] if r.material and "height" in total else (0, 0)
         if "height" in total and size > self.window:           # each window came in its own range; now one for all
             on = np.asarray(m["coverage"])[::k, ::k] > 0

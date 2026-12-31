@@ -45,8 +45,9 @@ coat_weight = 1 - rub                                                    # the v
 specular_weight = 1 - 0.7 * pores                                        # pits are dark also where they mirror
 ```
 
-An anisotropy needs a direction: that of `u` in the texture, turned by `anisotropy_turn`. Boxes and turned parts have it along their sides or round them; the texture of an aged stuff is cut into pieces that lie as they
-fit, so brushed metal should not be an aged one.
+An anisotropy needs a direction: that of `u` in the texture, turned by `anisotropy_turn`. Boxes and turned parts have it along their sides or round them. The texture of an aged stuff is cut into pieces that lie as they fit,
+so its recipe has to say the direction itself, along the marks of the tool: `lay = thing.lay`, or any other direction in space. glTF gets it exactly. Remix knows only along `u` and along `v`; where a piece of the texture
+lies slantwise the highlight gets round (W619 says how much of the picture that is). `skin="machined"` does all of it.
 
 ### Where it departs from the specification
 
@@ -100,6 +101,8 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.thickness(0.02)` | metres of material behind the surface, at most so many |
 | `thing.runs(0.1)`, `thing.run_start(0.1)` | 1 right below a ledge, a bolt, a seam or a top edge, fading to 0 that many metres further down; where that run comes from |
 | `thing.cut_side(0.09)` | on the narrow side of a plate at most that many metres thick, where it was cut: `.x` metres along the cut, `.y` metres from one face to the other, `.z` 1 there and 0 elsewhere |
+| `thing.lay` | which way the tool went that made this face, a direction in space: round the axis on what was turned, along the longest side of any other face. A line `lay = thing.lay` beside `specular_roughness_anisotropy` draws the highlight out across it |
+| `thing.turned` | on what was turned on a lathe, its flat ends too: `.x` metres from the axis, `.y` metres along it, `.z` 1 there and 0 elsewhere. Found from the shape, for every loose piece |
 | `thing.film_front` | what has become of a brittle film of paint on this shape, with the recipe's own `rust`, `chip` and `s`: **metres** that the rust has crept below it from edges, joints and points; below 0 it is still sound |
 | `thing.film_crack`, `thing.film_open` | metres to the nearest crack in it; how far that crack gapes, 0 to 1 |
 | `thing.film_bare`, `thing.film_primer` | 1 where the film has come off the metal; 1 where only its top coat has |

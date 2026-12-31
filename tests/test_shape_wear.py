@@ -580,6 +580,31 @@ def test_casting():
     m.stuff("b", colour="#8a8b8d", metal=1, skin="casting", rust=.2)             # not refused
 
 
+def test_machined_steel_stays_metal_and_shines_across_the_marks():
+    """Bare or under a dark film it is metal nearly everywhere; the film is darker and duller and rubbed through at the edges first; highlights have a direction."""
+    def one(film, worn, colour=None, rough=.4, **tune):
+        m = Model()
+        m.stuff("a", colour=colour or ("#33353a" if film else "#8a8a88"), rough=rough, metal=1, skin="machined", pixel=.0004, worn=worn, dirt=.2, tune={"film": film, **tune})
+        m.add("block", box(.12, .08, .05, .001), "a")
+        x = m.build().meshes[0].skin
+        d, o = x.measured(512), x.evaluate(512).fields
+        n = len(o["metallic"])
+        d = {k: np.asarray(v)[::len(v) // n, ::len(v) // n] for k, v in d.items() if k in ("coverage", "edges")}
+        on = d["coverage"] > 0
+        assert {"specular_roughness_anisotropy", "geometry_tangent"} <= set(o)
+        return d["edges"][on], *(np.asarray(o[k], float).reshape(n, n, -1)[on][:, :3].mean(1) for k in ("albedo", "roughness", "metallic", "specular_roughness_anisotropy"))
+
+    _, bright, rough, metal, drawn = one(0, .3)
+    assert np.median(metal) > .8 and np.median(drawn) > .4 and .2 < np.median(bright) < .32
+    edges, dark, dull, metal, _ = one(1, .4)
+    assert np.median(dark) < .6 * np.median(bright) and np.median(dull) > np.median(rough) and np.median(metal) > .6
+    rubbed = dark > 2 * np.median(dark)
+    assert .005 < rubbed.mean() < .4 and rubbed[edges > .5].mean() > 3 * rubbed[edges < .05].mean()
+    assert .02 < rubbed[edges > .5].mean() < .9             # in places, not a line all round
+    chrome = one(0, .2, tarnish=0, tool=.12, drag=.35, colour="#d6d7d8", rough=.12)
+    assert np.median(chrome[1]) > .6 and np.median(chrome[2]) < .2 and np.median(chrome[3]) > .95        # bright, a mirror, all metal
+
+
 def test_the_numbers_of_a_recipe_can_be_tuned(capsys):
     from patina.shape.skin import settings
     from patina.cli import main
