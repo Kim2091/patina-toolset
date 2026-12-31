@@ -15,11 +15,12 @@ fine_  = worley3d(odd, scale=1500, seed=s + 501)                    # grains of 
 sand   = worley3d(odd, scale=760, seed=s + 502)                     # and of 1.3 mm
 stone  = worley3d(odd, scale=230, seed=s + 503)                     # small stones, few
 clear1 = 1 - (thing.pixel * 1500).smoothstep(0.4, 1.4)             # grains that the picture is too coarse for melt into their mean
+clear2 = 1 - (thing.pixel * 760).smoothstep(0.2, 0.8)
 hue1   = mix(0.5, fract(fine_.id * 17), clear1)
 hue2   = fract(sand.id * 23)
-dark_  = max((hue2 - 0.90).smoothstep(0, 0.02) * (0.62 - sand.f1).smoothstep(0, 0.2), (hue1 - 0.90).smoothstep(0, 0.02) * 0.8)
-pale_  = max((0.08 - hue2).smoothstep(0, 0.02) * (0.62 * fract(hue1 * 7) - sand.f1).smoothstep(0, 0.2), (0.10 - hue1).smoothstep(0, 0.02) * 0.8)
-rusty  = (0.06 - abs(hue2 - 0.5)).smoothstep(0, 0.02) * (0.6 - sand.f1).smoothstep(0, 0.2)
+dark_  = max(clear2 * (hue2 - 0.90).smoothstep(0, 0.02) * (0.62 - sand.f1).smoothstep(0, 0.2), (hue1 - 0.90).smoothstep(0, 0.02) * 0.8)
+pale_  = max(clear2 * (0.08 - hue2).smoothstep(0, 0.02) * (0.62 * fract(hue1 * 7) - sand.f1).smoothstep(0, 0.2), (0.10 - hue1).smoothstep(0, 0.02) * 0.8)
+rusty  = clear2 * (0.06 - abs(hue2 - 0.5)).smoothstep(0, 0.02) * (0.6 - sand.f1).smoothstep(0, 0.2)
 bead   = (0.40 * mix(0.5, 1 - fine_.f1, clear1) + 0.60 * (1 - sand.f1) * sand.id + 0.25 * grit)   # their round backs, 0 to 1
 lump   = (0.50 - stone.f1).smoothstep(0, 0.35) * stone.id.smoothstep(0.72, 0.80)
 void_  = (0.10 + 3.2 * (0.045 - stone.id) - stone.f1 + 0.12 * (hue1 - 0.5)).smoothstep(0, 0.12) * (0.045 - stone.id).smoothstep(0, 0.015)          # a hole where one fell out
@@ -30,9 +31,9 @@ def sandy(a, b): return mix(mix(mix(mix(a, b, 0.28 * hue1 + 0.27 * hue2 + 0.25 *
 bend   = vec3(crumb - 0.5, cloud(0.012, 505, 4, 0.6) - 0.5, cloud(0.012, 506, 4, 0.6) - 0.5) * 0.005
 bits1  = worley3d(p + bend, scale=75, seed=s + 507)
 bits2  = worley3d(p + bend, scale=260, seed=s + 508)
-snap   = (0.45 - bits1.f1) * 0.0060 + (0.45 - bits2.f1) * 0.0022 + (cloud(0.045, 509, 6, 0.62) - 0.5) * 0.020
+snap   = (0.45 - bits1.f1) * 0.0060 + (0.45 - bits2.f1) * 0.0016 + (cloud(0.045, 509, 5, 0.55) - 0.5) * 0.020
 rim_   = thing.film_rim + snap * (1 - (abs(thing.film_rim) / 0.034).smoothstep(0.3, 1.0))
-ledge  = 0.030 * cloud(0.10, 510, 3, 0.55).smoothstep(0.30, 0.80) + (0.45 - bits1.f1) * 0.006 + (cloud(0.03, 511, 6, 0.62) - 0.5) * 0.014
+ledge  = 0.030 * cloud(0.10, 510, 3, 0.55).smoothstep(0.30, 0.80) + (0.45 - bits1.f1) * 0.006 + (cloud(0.03, 511, 5, 0.52) - 0.5) * 0.014
 rim2   = rim_ + ledge                                               # the coarse coat reaches so much further
 
 # ---- bricks, no two alike, laid by hand
@@ -71,7 +72,7 @@ col_m  = sandy("#85796a", "#bdb2a1") * (0.86 + 0.24 * swell)
 
 # ---- the two coats
 high_c = layer_ * 0.55 + 0.0020 * (cloud(0.05, 520, 4) - 0.5) + 0.0016 * (crumb - 0.5) + 0.0005 * bead + 0.0008 * lump - 0.0018 * void_
-high_c = min(high_c, rim2 * 0.85 + 0.0026 * (crumb - 0.5) + 0.0007 * bead - 0.0010)
+high_c = min(high_c, rim2 * 0.65 + 0.0014 * (crumb - 0.5) + 0.0007 * bead - 0.0010)
 scrap  = 0.0040 * (cloud(0.06, 512, 6, 0.60) - 0.60).smoothstep(0, 0.10) + 0.0012 * (crumb - 0.5) - 0.0032 + 0.0004 * bead        # thin scraps that stayed on the bricks
 high_c = max(high_c, scrap)
 col_c  = sandy("#7b6f60", "#aca08d") * (0.84 + 0.28 * cloud(0.05, 526, 6, 0.65))
@@ -105,13 +106,13 @@ holds  = cloud(0.13, 560, 6, 0.55) + 0.10 * (bits1.f1 - 0.5) + 0.05 * (bits2.f1 
 peeled = (holds / (0.002 + 9 * thing.pixel)).smoothstep(-1, 1) * worn.smoothstep(0, 0.1)
 high_p = high_p - peeled * (0.0007 + 0.0004 * crumb - 0.00022 * bead) - 0.0022 * split_
 whole_ = high_p
-high_p = min(high_p, rim_ * 1.0 + layer_ * 0.60 + 0.0026 * (crumb - 0.5) + 0.0010 * (0.45 - bits2.f1) + 0.0007 * bead)
+high_p = min(high_p, rim_ * 0.75 + layer_ * 0.60 + 0.0014 * (crumb - 0.5) + 0.0010 * (0.45 - bits2.f1) + 0.0007 * bead)
 
 # ---- colour: a wash that wears through coat by coat, first where rain runs and from the backs of the grains
 rain   = fbm3d(vec3(P.x, P.y, P.z * 0.28), scale=55, octaves=8, gain=0.72, seed=s + 503).levels(0.30, 0.70)
 flecks = fbm3d(vec3(P.x, P.y, P.z * 0.6), scale=170, octaves=6, gain=0.75, seed=s + 504).levels(0.30, 0.70)
-brush  = fbm3d(vec3(P.x, P.y, P.z * 0.05), scale=300, octaves=5, gain=0.8, seed=s + 565).levels(0.28, 0.72)             # strokes of the brush, and what the rain washed out along them
-wear_  = 0.46 * rain + 0.34 * flecks + 0.28 * area + 0.10 * (brush - 0.5) + 0.30 * out + 0.10 * (1 - (rim_ / 0.05).smoothstep(0, 1)) + 0.07 * (bead - 0.5)
+brush  = fbm3d(vec3(P.x, P.y, P.z * 0.10), scale=170, octaves=5, gain=0.75, seed=s + 565).levels(0.28, 0.72)             # strokes of the brush, and what the rain washed out along them
+wear_  = 0.46 * rain + 0.34 * flecks + 0.28 * area + 0.05 * (brush - 0.5) + 0.30 * out + 0.10 * (1 - (rim_ / 0.05).smoothstep(0, 1)) + 0.07 * (bead - 0.5)
 first  = (wear_ - (0.99 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
 second = (wear_ - (1.12 - 0.62 * worn)).smoothstep(0, 0.07) * worn.smoothstep(0, 0.1)
 older  = clamp(pow(base.albedo, 1.45) * 1.25, 0, 1)                 # the coat before it was stronger in colour
@@ -121,14 +122,14 @@ faded  = mix(tone, "#c3bbab", clamp(0.10 + 0.50 * worn * flecks * rain + 0.45 * 
 sandy_ = sandy("#83705a", "#b9a88c")
 third  = (0.50 * cloud(0.10, 566, 6, 0.66) + 0.30 * flecks + 0.30 * rain - 0.60 + 0.08 * (brush - 0.5)).smoothstep(0, 0.05) * worn.smoothstep(0.1, 0.5) * 0.65      # and in places a cream coat from before that
 limed  = mix(mix(faded, mix(older, "#b9a98c", third), max(first, 0.75 * third)), mix("#a39b8e", "#c2bbae", crumb), 0.85 * second)
-skin_  = mix(limed * (0.56 + 0.07 * hue1 + 0.18 * grit + 0.20 * crumb + 0.42 * mottle + 0.20 * brush), sandy_, clamp(0.10 + 0.12 * first + 0.30 * second + (0.25 + 0.35 * second + 0.4 * mottle) * dark_, 0, 1) * 0.75) * (1 - 0.5 * void_)
+skin_  = mix(limed * (0.62 + 0.07 * hue1 + 0.18 * grit + 0.20 * crumb + 0.42 * mottle + 0.04 * brush), sandy_, clamp(0.10 + 0.12 * first + 0.30 * second + (0.25 + 0.35 * second + 0.4 * mottle) * dark_, 0, 1) * 0.75) * (1 - 0.5 * void_)
 broken = (high_p - whole_).smoothstep(-0.0007, -0.0001)            # below its face one sees into the coat
 col_p  = mix(col_c * 1.08, mix(skin_, sandy_, peeled), broken)
 
 # ---- water: soot and algae where it runs and stays wet, grain by grain from the pits upward; damp at the foot
-runs0  = thing.runs(0.6) * (0.35 + 0.9 * rain)
+runs0  = thing.runs(0.6) * (0.35 + 0.35 * rain + 0.55 * mottle)
 foot   = (1 - P.z / 0.35).smoothstep(0, 1) * wall
-wet    = 0.60 * runs0 + 0.75 * cloud(0.45, 508, 6, 0.6) + 0.45 * (rain - 0.5) + 0.25 * (brush - 0.5) + 0.35 * hold + 0.30 * foot + 0.35 * (cloud(0.10, 529, 7, 0.7) - 0.5)
+wet    = 0.60 * runs0 + 0.75 * cloud(0.45, 508, 6, 0.6) + 0.16 * (rain - 0.5) + 0.30 * (mottle - 0.5) + 0.35 * hold + 0.30 * foot + 0.35 * (cloud(0.10, 529, 7, 0.7) - 0.5)
 black  = clamp((wet * (0.55 + 0.6 * dirt) + 0.20 * (0.5 - bead) + 0.26 * (0.5 - grit) + 0.16 * (0.5 - crumb) - 0.40).smoothstep(0, 0.55), 0, 1) * dirt.smoothstep(0, 0.2)
 tan_   = clamp(dirt * (cloud(0.14, 528, 7, 0.7) + 0.3 * (0.5 - bead)).smoothstep(0.28, 0.85), 0, 1)
 stain  = mix(color(1, 1, 1), color(0.76, 0.66, 0.53), 0.75 * tan_) * mix(color(1, 1, 1), color(0.20, 0.20, 0.20), 0.88 * black) * (1 - 0.25 * dirt * weak * (1 - (net1 / 0.004).smoothstep(0, 1)))
