@@ -78,7 +78,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         if under is not None and not own.steel and grown != "wood":
             raise ShapeError(f"stuff {name}: skin={grown!r} knows itself what lies below, leave under= out; or leave skin= out for paint on {under}")
         coat = coat or own.surface.get("coat", 0.0)
-        diffuse_rough, coat_rough, coat_ior, coat_darkening = (own.surface.get(k) if v is None else v for k, v in (("diffuse_rough", diffuse_rough), ("coat_rough", coat_rough), ("coat_ior", coat_ior), ("coat_darkening", coat_darkening)))
+        diffuse_rough, anisotropy, coat_rough, coat_ior, coat_darkening = (own.surface.get(k) if v is None else v for k, v in (("diffuse_rough", diffuse_rough), ("anisotropy", anisotropy), ("coat_rough", coat_rough), ("coat_ior", coat_ior), ("coat_darkening", coat_darkening)))
     if skin is not None:
         skin = Path(skin) if Path(skin).is_absolute() else (base or Path.cwd()) / skin
         if not skin.is_file():

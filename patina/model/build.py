@@ -291,7 +291,7 @@ def pictures(mesh: Mesh, size: int, device=None) -> dict[str, np.ndarray]:
             F = mesh.skin.evaluate(size, device).fields
             if time.perf_counter() - t > 3:
                 print(f"picture of {mesh.name}, {size} px: {time.perf_counter() - t:.0f} s on the {_where(device)}", file=sys.stderr, flush=True)
-            got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(k for k in ("coat", *PLACES) if k in F))}
+            got = {k: np.asarray(F[k][..., :3] if np.ndim(F[k]) == 3 else F[k], np.float16) for k in (*names, *(k for k in ("coat", *PLACES, "geometry_tangent") if k in F))}
             if mesh.skin.relief is not None:
                 got["relief"], mesh.skin.relief = mesh.skin.relief, None
             del F
