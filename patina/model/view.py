@@ -32,6 +32,7 @@ class Shot:
     at: tuple[float, float, float] | None = None         # looks at this place (metres); else at the middle
     ground: bool = True
     clay: bool = False                                   # grey, without its textures: the shape alone (triangles seen from behind are pink)
+    relief: bool = False                                 # grey like clay, but with the heights of its textures: what a skin is like before it has a colour
     stripes: bool = False                                # mirrors a room of stripes: a dent, a kink or a wave in a surface breaks them
     wire: bool = False                                   # the edges of its triangles on top
     sun: tuple[float, float] = SUN
@@ -259,8 +260,6 @@ class Loaded:
             measured(replace(model, meshes=meshes), sizes, d)
         self.described = not plain and any(m.about.surface is not None for m in meshes)
         for i, m in enumerate(meshes):
-            rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
-            rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
             if plain:
                 grey = np.full((1, 1, 4), 0.5, np.float32)
                 tx = [view.texture(grey, "rgba8unorm-srgb"), view.texture(grey, "rgba16float"), view.whole, view.level]
@@ -275,7 +274,7 @@ class Loaded:
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
                                                                     {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()},
                                                                     {"binding": 5, "resource": tx[3].create_view()}])
-            self.draws.append((buf(m.P, U.VERTEX), buf(rest, U.VERTEX), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
+            self.draws.append((buf(m.P, U.VERTEX | U.COPY_DST), buf(self._rest(m), U.VERTEX | U.COPY_DST), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
             self.keep.append(mine)
             through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1.0 if plain else 1 / solid, k.glow, float(shines)])
         self.looks = buf(np.array(through, np.float32), U.STORAGE)
@@ -283,6 +282,20 @@ class Loaded:
         self.lines = None
         self.lo, self.hi = model.lo.astype(float), model.hi.astype(float)
         self.middle, self.radius = (self.lo + self.hi) / 2, max(1e-3, float(np.linalg.norm(self.hi - self.lo)) / 2)
+
+    @staticmethod
+    def _rest(m) -> np.ndarray:
+        rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
+        rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
+        return rest
+
+    def place(self, meshes: list) -> None:
+        """The same meshes with their corners elsewhere (a film): their pictures stay on the card."""
+        if [len(m.P) for m in meshes] != [len(m.P) for m in self.meshes]:
+            raise ValueError("place: these are not the same meshes")
+        for m, (place, rest, *_) in zip(meshes, self.draws):
+            self.view.device.queue.write_buffer(place, 0, np.ascontiguousarray(m.P))
+            self.view.device.queue.write_buffer(rest, 0, self._rest(m))
 
     def wires(self) -> list:
         """Every edge once, as lines; made when they are asked for."""
@@ -331,6 +344,7 @@ class Drawing:
         self.model, self.shot, self.frame = model, shot, 0
         v = self.view
         full = model.described or shot.studio and not (shot.clay or shot.stripes)
+        full = full and not shot.relief                   # one grey for all, whatever a stuff is said to be
         if full and not self.g2:
             self.g2 = [self._texture("rgba16float"), self._texture("rgba16float")]
         entries = [
@@ -393,7 +407,7 @@ class Drawing:
             M = self._camera((r[0] - 0.5, r[1] - 0.5))
             ground = self.shot.ground and self.eye[2] > 0
             self._uniform = _flat(M) + _flat(np.linalg.inv(M)) + struct.pack("4f", *self.eye, 0) + struct.pack("4f", self.w, self.h, 0.0, float(ground)) \
-                + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, float(self.shot.studio), self.turn)
+                + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", self.lights, i, 2 if self.shot.stripes else 3 if self.shot.relief else int(self.shot.clay), int(close)) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 8.0 if close else 1.0, float(self.shot.studio), self.turn)
             d.queue.write_buffer(self.cam, 0, self._uniform)
             pace, enc = Pace(d), d.create_command_encoder()
             for view_, g in zip(self.layers, self.g_light):

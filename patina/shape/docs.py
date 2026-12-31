@@ -77,7 +77,8 @@ Paint is worked out in the order in which it fails: rust starts at edges, joints
 on the shape itself, so every size of the picture shows the same damage. A thick coat such as `plaster` fails the same way, in whole pieces that also go round a corner.
 `height=` in a recipe is in metres. The pictures show it as real depth: the triangles are the face of the thing, what lies deeper shifts behind what stands before it and lies in its shadow. At the outline of the thing it stays the mesh's own edge,
 and a side steeper than about 45 degrees gets few pixels, so let a break lean.
-`patina shape painted --new FILE.pat` writes one to change; `m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)` uses it. It is written like an `.asset` recipe ([asset-ops.md](asset-ops.md)): `fbm3d`, `worley3d`, `scratches3d`
+`patina shape painted --new FILE.pat` writes one to change; `m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)` uses it. These lines, when it has them, are filled in from what `m.stuff` was told: `base`, `under`, `worn`, `dirt`, `dust`, `rust`; and always `chip` and `big` (metres, from the size of the thing), `s` (the seed) and `light` (how light the colour is, 0 to 1).
+`patina sheet FILE.py --mode relief` shows it in grey, heights only: get that right before any colour. It is written like an `.asset` recipe ([asset-ops.md](asset-ops.md)): `fbm3d`, `worley3d`, `scratches3d`
 and `triplanar` run over the shape without seams, and `thing` knows:
 
 | Name | What it is |
@@ -142,7 +143,7 @@ its width at most, and enough pixels: three for each wave keep nearly all of its
 | `patina check FILE.py` | runs it and looks from 25 directions for holes, faces that are inside out and faces in the same place; finds pieces that hang in the air and narrow slits between parts that one sees through; for worn stuffs also how well the picture is used (W322), whether it is sharp enough (W323) and whether two places share a spot of it (W324) |
 | `patina bake FILE.py [--maps ...]` | the standard maps as pictures, flat and on the object: normal, world normal, ID, ambient occlusion, curvature, position, thickness ([mesh-bake.md](mesh-bake.md#the-standard-maps)) |
 | `patina mesh FILE.py [--only PART,PART] [--budget KIND] [-o FILE.npz]` | triangles, place and building time of every part, and how good the net is; `-o`: the raw arrays |
-| `patina sheet FILE.py` | pictures. `--mode material, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part, a place `x,y,z` as seen from 10 cm away, or a box; `--only`; `--quick`; `--width`; `--picture 2560x1080`; `--eye 0.3,-0.5,0.2 --to 0,0,0.1`; `--sun ROUND,ABOVE`; `--studio`; `--each`; `--against FILE` or `original`. Close up, the height of a worn stuff throws shadows: the lip of a chip, a lifted flake |
+| `patina sheet FILE.py` | pictures. `--mode material, relief, clay, stripes, wire, all`; `--view` a side or `DEGREES_ROUND,DEGREES_ABOVE`; `--focus` a part, a place `x,y,z` as seen from 10 cm away, or a box; `--only`; `--quick`; `--width`; `--picture 2560x1080`; `--eye 0.3,-0.5,0.2 --to 0,0,0.1`; `--sun ROUND,ABOVE`; `--studio`; `--each`; `--against FILE` or `original`. Close up, the height of a worn stuff throws shadows: the lip of a chip, a lifted flake |
 | `patina export FILE.py -o FOLDER [--format usda, glb, usda+glb] [--profile remix:metres] [--replaces HASH] [--lods 1-4]` | glTF and RTX Remix files |
 
 **Which light.** The sheet shows a sunny day. Dull metal, lacquer and rubber tell little there: how rough a surface is shows in what it mirrors. `--studio` is a dark room with four large soft lights and

@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import numpy as np
 from patina.model.looks import Look
 from patina.model.surface import Surface, says_places, surface
 from patina.shape.net import ShapeError
-from patina.shape.skin import FOLDER, GROWN, ON_TOP, OWN_UNDER, Wear, filled, ready, settings
+from patina.shape.skin import FOLDER, NAMED, RECIPES, Wear, filled, ready, settings
 
 
 def linear(colour) -> tuple[float, float, float]:
@@ -44,7 +45,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges
     and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another
     stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape
-    (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) or "plaster" (a painted wall, bricks below) or "asphalt" (a road) or "armour" (matt paint on thick rolled plate; under= is its primer) for those (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
+    (`patina shape painted --new my.pat` writes one to start from), or the name of a ready one: "leather" (grain and folds), "rubber" (it blooms and cracks), "plaster" (a painted wall, bricks below), "asphalt" (a road), "armour" (matt paint on thick rolled plate; under= is its primer) (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
     covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
     tune: other values for the numbers of its recipe, {"flake": 2, "chip": 0.01}; `patina shape painted` (or bare, solid, wood, painted_wood, leather, rubber, plaster, asphalt, armour) lists them.
     All others are the inputs of the OpenPBR surface, for what paint, roughness and metal do not tell: how it reflects (specular, specular_colour, ior), how rough the body under the shine
@@ -65,32 +66,36 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         if colour is not None:
             raise ShapeError(f"stuff {name}: give it a picture or a colour, not both; tint the part instead: part.tint((r, g, b))")
         path = path.resolve()
-    elif colour is None and (skin is None or skin in GROWN):
+    elif colour is None and (skin is None or skin in NAMED):
         raise ShapeError(f"stuff {name}: give it a colour or a picture")
     said = [k for k, v in (("base", colour if picture is None else picture), ("under", under), ("worn", worn), ("dirt", dirt), ("dust", dust), ("rust", rust)) if v is not None]
-    grown = "wood" if wood else skin if skin in GROWN else None
-    if skin in GROWN:
+    grown = "wood" if wood else skin if skin in NAMED else None
+    own = RECIPES[grown] if grown else None
+    if grown:
         skin = None
+        if metal and not own.steel or picture is not None:
+            raise ShapeError(f"stuff {name}: {'wood=True' if wood else 'skin=' + repr(grown)} goes with a colour, not with metal= or a picture")
+        if under is not None and not own.steel and grown != "wood":
+            raise ShapeError(f"stuff {name}: skin={grown!r} knows itself what lies below, leave under= out; or leave skin= out for paint on {under}")
+        coat = coat or own.surface.get("coat", 0.0)
+        diffuse_rough, coat_rough, coat_ior, coat_darkening = (own.surface.get(k) if v is None else v for k, v in (("diffuse_rough", diffuse_rough), ("coat_rough", coat_rough), ("coat_ior", coat_ior), ("coat_darkening", coat_darkening)))
     if skin is not None:
         skin = Path(skin) if Path(skin).is_absolute() else (base or Path.cwd()) / skin
         if not skin.is_file():
             raise ShapeError(f"stuff {name}: there is no file {skin}")
-    if grown == "armour":                                # matt paint: a dull body full of pigment, and over it the thin skin of its binder
-        coat = coat or 0.25
-        diffuse_rough, coat_rough, coat_darkening = (d if v is None else v for v, d in ((diffuse_rough, 0.6), (coat_rough, 0.5), (coat_darkening, 0.0)))
     more = surface(name, ShapeError, diffuse_rough=diffuse_rough, specular=specular, specular_colour=None if specular_colour is None else linear(specular_colour), ior=ior, anisotropy=anisotropy,
                    anisotropy_turn=anisotropy_turn, coat_rough=coat_rough, coat_colour=None if coat_colour is None else linear(coat_colour), coat_ior=coat_ior, coat_darkening=coat_darkening,
                    fuzz=fuzz, fuzz_colour=None if fuzz_colour is None else linear(fuzz_colour), fuzz_rough=fuzz_rough, film=film, film_thick=film_thick, film_ior=film_ior)
     try:
-        said_there = [says_places(f.read_text(encoding="utf-8")) for f in (path, skin) if f is not None]
+        said_there = [says_places(f.read_text(encoding="utf-8")) for f in (path, skin, FOLDER / f"{grown}.pat" if grown else None) if f is not None]
     except ValueError as e:
         raise ShapeError(f"stuff {name}: {e}") from None
+    if not coat and any(re.search(r"(?m)^coat_weight[ \t]*=", f.read_text(encoding="utf-8")) for f in (path, skin) if f is not None):
+        raise ShapeError(f"stuff {name}: its recipe says where the coat is (coat_weight), but the stuff has none, so it would never show: give it coat=1")
     if more is None and any(said_there):
         more = Surface()
     aged = None if all(x is None for x in (worn, dirt, dust, rust, skin)) else Wear(worn or 0.0, dirt or 0.0, dust or 0.0, rust or 0.0, under, seed, skin, pixel, True, tuple(said))
     if grown:
-        if metal or picture is not None:
-            raise ShapeError(f"stuff {name}: {'wood=True' if wood else 'skin=' + repr(grown)} goes with a colour, not with metal= or a picture")
         aged = replace(aged, kind=grown) if aged else Wear(under=under, given=False, kind=grown, pixel=pixel, seed=seed)
     elif aged is None and (under is not None or tune):
         aged = Wear(under=under, given=False)
@@ -111,10 +116,10 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
 
     metal = k.plain is not None and k.plain[2] > 0.5
     rusts = k.plain is not None and "rust" in w.said and w.rust > 0       # it was told to rust itself, not with the whole model: a colour that rusts is paint on steel
-    under = w.under or ("steel" if (k.coat or rusts) and not metal and w.kind not in OWN_UNDER else None)
-    kind = w.kind if w.kind in OWN_UNDER else "painted" if under else w.kind if w.kind else "bare" if metal else "solid"
+    under = w.under or ("steel" if (k.coat or rusts) and not metal and not w.kind else None)      # varnished wood and leather that shines stay what they are
+    kind = w.kind if w.kind and (not under or RECIPES[w.kind].steel) else "painted" if under else "bare" if metal else "solid"
     lines = {"base": one(k), "worn": f"{w.worn:g}", "dirt": f"{w.dirt:g}", "dust": f"{w.dust:g}", "rust": f"{w.rust:g}", "chip": f"{chip:.5f}", "big": f"{big:.3f}", "s": w.seed * 100}
-    if ON_TOP.get(kind, kind) == "solid" or kind in OWN_UNDER or w.skin is not None:
+    if w.skin is not None or re.search(r"(?m)^light[ \t]*=", ready(kind)):
         lines["light"] = "0.3" if k.plain is None else f"{float(np.dot(k.plain[0], (0.2126, 0.7152, 0.0722))):.3f}"
     if under is not None:
         below = stuff("under", under, 0.5) if under.startswith("#") else look(under)

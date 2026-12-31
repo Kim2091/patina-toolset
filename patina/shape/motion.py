@@ -1,4 +1,4 @@
-"""A shape that moves: rigid links turned by matrices, whatever stretches or bends drawn anew for each moment; its limits, its collisions and a grey film. The method: ``patina guide motion``."""
+"""A shape that moves: rigid links turned by matrices, hoses bent along their line, whatever else changes drawn anew for each moment; its limits, its collisions and a film, grey or finished. The method: ``patina guide motion``."""
 
 from __future__ import annotations
 
@@ -56,49 +56,125 @@ def limits(values, ranges: dict, times) -> dict:
     return out
 
 
+FINE = 200                                               # places on a bent line
+
+
+def along(line) -> tuple[np.ndarray, np.ndarray]:
+    """FINE places spread evenly over a line, and at each a frame (columns: across, across, along) that is carried along it without twisting."""
+    L = np.asarray(line, float)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))])
+    if not d[-1] > 0:
+        raise ShapeError("Rig: a bent link needs a line of two or more places that are apart")
+    s = np.linspace(0, d[-1], FINE)
+    Q = np.stack([np.interp(s, d, L[:, i]) for i in range(3)], 1)
+    Z = np.gradient(Q, axis=0)
+    Z /= np.linalg.norm(Z, axis=1, keepdims=True)
+    x = np.eye(3)[1 if abs(Z[0, 0]) > 0.75 else 0]
+    X = []
+    for z in Z:
+        x = x - z * (x @ z)
+        x = x / np.linalg.norm(x)
+        X.append(x)
+    X = np.array(X)
+    return Q, np.stack([X, np.cross(Z, X), Z], 2)
+
+
+class Bent:
+    """What hangs on a line that changes its form: each corner keeps its place beside the line (share of its length, distance across)."""
+
+    def __init__(self, line, P: np.ndarray, N: np.ndarray):
+        Q, F = along(line)
+        a, d = Q[:-1], np.diff(Q, axis=0)
+        k, u = np.zeros(len(P), int), np.zeros(len(P))
+        for i in range(0, len(P), 4096):
+            p = P[i:i + 4096, None]
+            w = np.clip(((p - a) * d).sum(2) / (d * d).sum(1), 0, 1)
+            b = np.linalg.norm(a + w[..., None] * d - p, axis=2).argmin(1)
+            k[i:i + 4096], u[i:i + 4096] = b, w[np.arange(len(b)), b]
+        self.k, self.u = k, u
+        o, R = self._at(Q, F)
+        self.P, self.N = np.einsum("nji,nj->ni", R, P - o), np.einsum("nji,nj->ni", R, N)
+
+    def _at(self, Q, F) -> tuple[np.ndarray, np.ndarray]:
+        u = self.u[:, None]
+        x, z = ((1 - u) * F[self.k][:, :, i] + u * F[self.k + 1][:, :, i] for i in (0, 2))
+        z = z / np.linalg.norm(z, axis=1, keepdims=True)
+        x = x - z * (x * z).sum(1, keepdims=True)
+        x = x / np.linalg.norm(x, axis=1, keepdims=True)
+        return (1 - u) * Q[self.k] + u * Q[self.k + 1], np.stack([x, np.cross(z, x), z], 2)
+
+    def on(self, line) -> tuple[np.ndarray, np.ndarray]:
+        o, R = self._at(*along(line))
+        return np.einsum("nij,nj->ni", R, self.P) + o, np.einsum("nij,nj->ni", R, self.N)
+
+
+def _placed(f) -> tuple[np.ndarray, np.ndarray | None]:
+    return (np.asarray(f[0], float), np.asarray(f[1], float)) if isinstance(f, tuple) else (np.asarray(f, float), None)
+
+
 class Rig:
-    """model: a loaded shape (patina.shape.run.load) in its pose at the time ``rest``. frames(t) -> {link: 4x4 matrix into the world}. link(part name, stuff) -> the link it belongs to,
-    or None for what is drawn anew. moving(t) -> Part: cylinders, hoses, chains at that time, in the world."""
+    """model: a loaded shape (patina.shape.run.load) in its pose at the time ``rest``. frames(t) -> {link: 4x4 matrix into the world}, and for a link that bends (a hose, a cable) (matrix, line): the places
+    of its middle line in the frame of that matrix. link(part name, stuff) -> the link it belongs to, or None for what is drawn anew. moving(t) -> Part: chains, gears at that time, in the world."""
 
     def __init__(self, model, frames, link, moving=None, rest: float = 0.0):
         self.frames, self.moving, self.built = frames, moving, model.build(0, False)
-        M0, self.links, self.sets = frames(rest), [], []
-        for clear in (False, True):
-            P, N, T, own, o = [], [], [], [], 0
-            meshes = [q for q in self.built.meshes if bool(q.about.clear) == clear]
-            for q in meshes:
-                for name, a, b in q.parts:
-                    if (l := link(name, q.look)) is None:  # noqa: E741
-                        continue
-                    if l not in M0:
-                        raise ShapeError(f"Rig: frames() has no link '{l}' (for the part {name}); there are: " + ", ".join(map(str, M0)))
-                    if l not in self.links:
-                        self.links.append(l)
-                    v, F = np.unique(q.T[a:b], return_inverse=True)
-                    I = np.linalg.inv(M0[l])  # noqa: E741
-                    P.append(at(I, q.P[v]))
-                    N.append(q.N[v] @ I[:3, :3].T)
-                    T.append(F.reshape(-1, 3) + o)
-                    own.append(np.full(len(v), self.links.index(l)))
-                    o += len(v)
-            if P:
-                self.sets.append((meshes[0], *map(np.concatenate, (P, N, T, own))))
+        M0, self.links, self.sets = {k: _placed(f) for k, f in frames(rest).items()}, [], []
+        for q in self.built.meshes:
+            V, T, own, o = [], [], [], 0
+            for name, a, b in q.parts:
+                if (l := link(name, q.look)) is None:  # noqa: E741
+                    continue
+                if l not in M0:
+                    raise ShapeError(f"Rig: frames() has no link '{l}' (for the part {name}); there are: " + ", ".join(map(str, M0)))
+                if l not in self.links:
+                    self.links.append(l)
+                v, F = np.unique(q.T[a:b], return_inverse=True)
+                V.append(v)
+                T.append(F.reshape(-1, 3) + o)
+                own.append(np.full(len(v), self.links.index(l)))
+                o += len(v)
+            if not V:
+                continue
+            V, T, own = map(np.concatenate, (V, T, own))
+            I = np.array([np.linalg.inv(M0[l][0]) for l in self.links])[own]  # noqa: E741
+            P, N, bent = np.einsum("nij,nj->ni", I[:, :3, :3], q.P[V]) + I[:, :3, 3], np.einsum("nij,nj->ni", I[:, :3, :3], q.N[V]), []
+            for i in np.unique(own):
+                if (line := M0[self.links[i]][1]) is not None:
+                    on = np.flatnonzero(own == i)
+                    bent.append((i, on, Bent(line, P[on], N[on])))
+            self.sets.append((q, P, N, T, own, V, bent))
 
-    def _links(self, t: float) -> np.ndarray:
+    def _at(self, t: float) -> list[tuple[np.ndarray, np.ndarray]]:
+        """Corners and normals of every mesh at one moment."""
         M = self.frames(t)
-        return np.array([M[k] for k in self.links])
+        M, out = [_placed(M[k]) for k in self.links], []
+        A = np.array([m for m, _ in M])
+        for _, P, N, _, own, _, bent in self.sets:
+            if bent:
+                P, N = P.copy(), N.copy()
+                for i, on, b in bent:
+                    P[on], N[on] = b.on(M[i][1])
+            R = A[own]
+            out.append((np.einsum("nij,nj->ni", R[:, :3, :3], P) + R[:, :3, 3], np.einsum("nij,nj->ni", R[:, :3, :3], N)))
+        return out
 
-    def model(self, t: float, scene: Part | None = None):
-        """All of it at one moment, for patina.model.view. Everything has the grey of clay; panes stay clear."""
-        M, out = self._links(t), []
+    def model(self, t: float, scene: Part | None = None, skins: bool = False):
+        """All of it at one moment, for patina.model.view. Everything has the grey of clay and panes stay clear; skins=True: each stuff as it is finished, and its picture is the one of the shape at rest."""
+        f, out, now = np.float32, [], self._at(t)
+        if skins:
+            if self.moving or scene:
+                raise ShapeError("Rig: with skins nothing is drawn anew: make cylinders two rigid parts (barrel, rod) and hoses bent links, and put the ground into the shape as a link that stands still")
+            return replace(self.built, meshes=[replace(q, P=P.astype(f), N=N.astype(f), T=T.astype(q.T.dtype), UV=q.UV[V], C=q.C[V], W=q.W[V], parts=[], kind=replace(q.about, two_sided=True))
+                                               for (q, _, _, T, _, V, _), (P, N) in zip(self.sets, now)])
         more = [n for p in (self.moving(t) if self.moving else None, scene) if p is not None for n in p.nets]
-        for i, (q, P, N, T, own) in enumerate(self.sets):
-            R = M[own]
-            P, N = np.einsum("nij,nj->ni", R[:, :3, :3], P) + R[:, :3, 3], np.einsum("nij,nj->ni", R[:, :3, :3], N)
-            if i == 0 and more:
-                o = len(P) + np.cumsum([0] + [len(n.P) for n in more])
-                P, N, T = np.concatenate([P, *(n.P for n in more)]), np.concatenate([N, *(n.N for n in more)]), np.concatenate([T, *(n.T + a for n, a in zip(more, o))])
-            f = np.float32
+        for clear in (False, True):
+            on = [(s[0], P, N, s[3]) for s, (P, N) in zip(self.sets, now) if bool(s[0].about.clear) == clear]
+            if not on:
+                continue
+            all_ = [(P, N, T) for _, P, N, T in on] + ([] if clear else [(n.P, n.N, n.T) for n in more])
+            o = np.cumsum([0] + [len(P) for P, _, _ in all_])
+            P, N, T = (np.concatenate(x) for x in zip(*((P, N, T + a) for (P, N, T), a in zip(all_, o))))
+            q = on[0][0]
             out.append(replace(q, P=P.astype(f), N=N.astype(f), T=T.astype(q.T.dtype), UV=np.zeros((len(P), 2), f), C=np.ones((len(P), 3), f), W=np.zeros(len(P), f), parts=[], skin=None,
                                kind=replace(q.about, two_sided=True)))
         return replace(self.built, meshes=out)
@@ -108,27 +184,28 @@ class Rig:
         A pin that turns in its bore may touch it all the time, with few hits at the axis; what comes and goes is a real collision."""
         from patina.shape.cross import crossings
 
-        _, P, _, T, own = self.sets[0]
-        lab, found = own[T[:, 0]], {}
+        solid = [i for i, q in enumerate(self.sets) if not q[0].about.clear]
+        lab, found = np.concatenate([self.sets[i][4][self.sets[i][3][:, 0]] for i in solid]), {}
         for t in map(float, times):
-            M = self._links(t)
-            R = M[own]
+            now, M = self._at(t), self.frames(t)
+            M = np.array([_placed(M[k])[0] for k in self.links])
             say: dict = {}
-            for h in crossings((np.einsum("nij,nj->ni", R[:, :3, :3], P) + R[:, :3, 3])[T], lab):
+            for h in crossings(np.concatenate([now[i][0][self.sets[i][3]] for i in solid]), lab):
                 say.setdefault(tuple(sorted((int(h[0]), int(h[1])))), []).append(h[2:5])
             for (a, b), v in say.items():
                 w = at(np.linalg.inv(M[a]), v)
                 found.setdefault((a, b), []).append((len(v), t, w.min(0).round(3).tolist(), w.max(0).round(3).tolist()))
         return [(self.links[a], self.links[b], len(v), *max(v)) for (a, b), v in sorted(found.items(), key=lambda q: -len(q[1]))]
 
-    def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 10, around=None) -> Path:
+    def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 10, around=None, skins: float = 0) -> Path:
         """view(t) -> patina.model.view.Shot, with a box= that stays the same. out: a .mp4 (needs ffmpeg), or a folder for single pictures: look at some of those first.
-        around: (middle, radius) that holds the shadows still, or a function of the time; else the model at the first moment."""
+        around: (middle, radius) that holds the shadows still, or a function of the time; else the model at the first moment.
+        skins: 0 = grey; else the pixels per metre that its pictures need, 400 for a machine that fills the film."""
         from PIL import Image
 
         from patina.model.view import Drawing, Loaded, View
 
-        out, v, pipe = Path(out), View.of(None), None
+        out, v, pipe, on = Path(out), View.of(None), None, None
         draw = Drawing(v, *size, 3072)
         if out.suffix:
             pipe = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "{}x{}".format(*size), "-r", str(fps), "-i", "-", "-c:v", "libx264",
@@ -137,20 +214,25 @@ class Rig:
             out.mkdir(parents=True, exist_ok=True)
         try:
             for t in map(float, times):
-                on = Loaded(v, self.model(t, scene), plain=True)
-                try:
-                    around = around or (on.middle, on.radius * 1.3)
-                    on.middle, on.radius = around(t) if callable(around) else around
-                    draw.aim(on, replace(view(t), clay=True))
-                    draw.add(frames)
-                    picture = draw.image()
-                finally:
-                    on.close()
+                now = self.model(t, scene, bool(skins))
+                if on is not None and skins:
+                    on.place(now.meshes)
+                else:
+                    if on is not None:
+                        on.close()
+                    on = Loaded(v, now, plain=not skins, fine=skins or None)
+                around = around or (on.middle, on.radius * 1.3)
+                on.middle, on.radius = around(t) if callable(around) else around
+                draw.aim(on, replace(view(t), clay=not skins))
+                draw.add(frames)
+                picture = draw.image()
                 if pipe:
                     pipe.stdin.write(picture.tobytes())
                 else:
                     Image.fromarray(picture).save(out / f"{t:07.2f}.png")
         finally:
+            if on is not None:
+                on.close()
             draw.close()
             if pipe:
                 pipe.stdin.close()

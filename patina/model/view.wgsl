@@ -8,7 +8,7 @@ struct U {
     eye: vec4<f32>,
     size: vec4<f32>,             // width, height, height of the ground, 1 = there is a ground
     middle: vec4<f32>,           // middle of the model, distance where the ground has faded
-    num: vec4<u32>,              // lights in this frame, frames so far, 1 = grey clay 2 = mirror stripes, 1 = the shadow maps show only what is close
+    num: vec4<u32>,              // lights in this frame, frames so far, 1 = grey clay 2 = mirror stripes 3 = grey with the relief of its textures, 1 = the shadow maps show only what is close
     tone: vec4<f32>,             // exposure, weight of this frame, 1 = in a studio, where its lights are turned to (radians)
 };
 struct Light { m: mat4x4<f32>, to: vec4<f32>, colour: vec4<f32> };                      // to.w: size of a texel in metres; colour.w: 1 = the sun
@@ -133,7 +133,8 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
     let cell = dot(dx, dx) * dot(dy, dy) - dot(dx, dy) * dot(dx, dy);
     let pixel = select(0.0, sqrt(min(dot(dx, dx), dot(dy, dy))), cell > 1e-24);                // metres
     var at = i.uv;
-    if (u.num.z == 0u) { at = sunk(i, up, pixel, dx, dy, ux, uy); }
+    let deep = u.num.z == 0u || u.num.z == 3u;
+    if (deep) { at = sunk(i, up, pixel, dx, dy, ux, uy); }
     let a = textureSampleGrad(colour_metal, smp, at, ux, uy);
     let b = textureSampleGrad(normal_rough, smp, at, ux, uy);
     var n = normalize(i.n);
@@ -153,12 +154,12 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
     var c = a.rgb * i.c.rgb;
     var metal = a.w;
     var shut = 0u;
-    if (u.num.z == 0u) { shut = hidden(i, at, up, pixel, dx, dy, ux, uy); }
+    if (deep) { shut = hidden(i, at, up, pixel, dx, dy, ux, uy); }
     if (u.num.z >= 1u) {
         c = vec3<f32>(0.5);
         metal = 0.0;
         rough = 0.8;
-        n = normalize(i.n) * sign(dot(normalize(i.n), face) + 1e-6);
+        if (!deep) { n = normalize(i.n) * sign(dot(normalize(i.n), face) + 1e-6); }
         if (!front && mine.num.y == 0u && mine.solid.x >= 1.0) { c = vec3<f32>(0.9, 0.03, 0.35); }                    // seen from behind: a hole, or a face that is turned round
     }
     if (mine.solid.x < 1.0) {                                                                   // glass, also in grey

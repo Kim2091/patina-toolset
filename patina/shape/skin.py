@@ -48,9 +48,32 @@ LACKS, CUT = 0.8, 1.2                                    # a close-up with fewer
 THIN = 0.12                                              # less of a square round a piece of the picture is seen: only strips of it
 GRID, FINER, PAD = 1024, 2048, 2                         # the pieces are laid out on this many squares, on more when they fill little of them, with so many between them
 
-GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar", "armour": "matt paint on thick rolled plate"}      # ready recipes that m.stuff(skin=) knows by name
-OWN_UNDER = ("armour",)                                 # of these, those that say themselves what lies under them; m.stuff(under=) only gives it another colour
-ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid", "plaster": "solid", "asphalt": "solid"}    # recipes that go on where another one ends
+
+
+@dataclass(frozen=True)
+class Recipe:
+    """A ready recipe, skins/NAME.pat. This table is the only place where a new one is entered; tests/test_shape_wear.py looks whether the guide names it."""
+
+    says: str
+    on: str | None = None                                # it goes on where that one ends, and has all its lines
+    named: bool = True                                   # m.stuff(skin="NAME") asks for it; the others are chosen by what a stuff is made of
+    steel: bool = False                                  # steel under a coat of its own: the recipe says what lies below. It may be metal=, and under= only fills in its line `under`
+    surface: dict = field(default_factory=dict)          # what stuff() takes for coat, coat_rough, diffuse_rough .. when it is told nothing else
+
+
+RECIPES = {
+    "painted": Recipe("paint on metal", named=False),
+    "bare": Recipe("bare metal", named=False),
+    "solid": Recipe("plastic, stone and other things that are the same all through", named=False),
+    "wood": Recipe("solid wood, sawn from a log"),
+    "painted_wood": Recipe("paint on wood", on="wood", named=False),
+    "leather": Recipe("leather with its grain and folds", on="solid"),
+    "rubber": Recipe("rubber that blooms and cracks", on="solid"),
+    "plaster": Recipe("painted plaster on bricks", on="solid"),
+    "asphalt": Recipe("asphalt, stones in tar", on="solid"),
+    "armour": Recipe("matt paint on thick rolled plate", steel=True, surface={"coat": 0.25, "coat_rough": 0.5, "diffuse_rough": 0.6, "coat_darkening": 0.0}),      # a dull body full of pigment, and over it the thin skin of its binder
+}
+NAMED = [k for k, r in RECIPES.items() if r.named]
 
 
 @dataclass(frozen=True)
@@ -67,7 +90,7 @@ class Wear:
     pixel: float | None = None                           # metres that one pixel covers
     given: bool = True                                   # False: only `under` is known, the model may still age it with wear()
     said: tuple[str, ...] = ()                           # what stuff() was told; only that goes into a recipe of one's own
-    kind: str | None = None                              # one of GROWN: it has a grain also when it is new
+    kind: str | None = None                              # one of NAMED: it has a grain also when it is new
     tune: tuple[tuple[str, float], ...] = ()             # other values for lines of the recipe, see settings()
 
 
@@ -130,9 +153,10 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
 
 
 def ready(kind: str) -> str:
-    """The text of a ready recipe. Paint on wood lies on the recipe of the wood itself, and so on (ON_TOP)."""
+    """The text of a ready recipe. Paint on wood lies on the recipe of the wood itself, and so on (Recipe.on)."""
     text = (FOLDER / f"{kind}.pat").read_text(encoding="utf-8")
-    return ready(ON_TOP[kind]).partition("\nmaterial(")[0] + text if kind in ON_TOP else text
+    on = RECIPES[kind].on
+    return ready(on).partition("\nmaterial(")[0] + text if on else text
 
 
 def settings(text: str) -> dict[str, tuple[float, str]]:
@@ -852,4 +876,4 @@ def between(small: dict, island: np.ndarray, on: np.ndarray, names, part=(0, 0, 
     return full
 
 
-__all__ = ["settings", "FOLDER", "GROWN", "MAPS", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]
+__all__ = ["settings", "FOLDER", "MAPS", "NAMED", "RECIPES", "Skin", "Wear", "compile_skin", "filled", "ready", "replace"]

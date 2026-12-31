@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from patina.shape import Model, box
+from patina.shape import Model, box, tube
 from patina.shape.motion import Rig, ease, limits, shift, turn
 from patina.shape.net import ShapeError
 from patina.shape.run import load
@@ -44,3 +44,47 @@ def test_a_collision_is_found_where_it_is():
     assert {a, b} == {"wall", "bar"} and n == 1 and t == pytest.approx(0.3) and hits > 0
     with pytest.raises(ShapeError, match="door"):
         Rig(m, lambda t: {"wall": np.eye(4)}, lambda name, stuff: "door")
+
+
+def _hose(sag):
+    x = np.linspace(0, 1, 30)
+    return np.stack([x, 0 * x, -sag * np.sin(np.pi * x)], 1)
+
+
+def test_a_hose_bends_and_keeps_its_thickness():
+    m = Model()
+    m.stuff("rubber", colour="#222222")
+    m.add("hose", tube(_hose(0.1), 0.02), "rubber")
+    rig = Rig(m, lambda t: {"hose": (shift(z=1 + t), _hose(0.1 + 0.3 * t))}, lambda name, stuff: name, rest=-1)
+    same, later = rig.model(-1), rig.model(0)
+    line = np.stack([np.linspace(0, 1, 2000), np.zeros(2000), 1 - 0.1 * np.sin(np.pi * np.linspace(0, 1, 2000))], 1)
+    away = np.linalg.norm(later.meshes[0].P[:, None] - line[None], axis=2).min(1)
+    assert away.max() == pytest.approx(0.02, abs=0.0015)
+    assert np.allclose(np.linalg.norm(later.meshes[0].N, axis=1), 1, atol=1e-5) and len(same.meshes[0].T) == len(later.meshes[0].T)
+
+
+def test_at_rest_a_bent_link_is_where_it_was():
+    m = Model()
+    m.stuff("rubber", colour="#222222")
+    m.add("hose", tube(_hose(0.2), 0.02), "rubber")
+    rig = Rig(m, lambda t: {"hose": (np.eye(4), _hose(0.2))}, lambda name, stuff: name)
+    q, v = rig.sets[0][0], rig.sets[0][5]
+    assert np.allclose(rig.model(0).meshes[0].P, q.P[v], atol=1e-5)
+
+
+def test_a_finished_film_keeps_stuff_and_picture(tmp_path):
+    from patina.model.view import Shot
+
+    m = Model()
+    m.stuff("red", colour="#c01010", rough=0.6)
+    m.add("bar", box(0.6, 0.3, 0.3), "red")
+    rig = Rig(m, lambda t: {"bar": turn(40 * t)}, lambda name, stuff: name)
+    q = rig.model(1, skins=True).meshes[0]
+    assert q.skin is rig.built.meshes[0].skin and np.array_equal(q.UV, rig.built.meshes[0].UV[rig.sets[0][5]])
+    rig.film(tmp_path / "f", [0, 1], lambda t: Shot(30, 20, box=((-0.4,) * 3, (0.4,) * 3)), size=(160, 120), frames=2, skins=200)
+    from PIL import Image
+    a, b = (np.asarray(Image.open(f), float) for f in sorted((tmp_path / "f").glob("*.png")))
+    r = a[50:70, 70:90].mean((0, 1))
+    assert r[0] > 1.6 * r[1] and np.abs(a - b).mean() > 0.5
+    with pytest.raises(ShapeError, match="drawn anew"):
+        rig.model(0, scene=box(1, 1, 0.1), skins=True)
