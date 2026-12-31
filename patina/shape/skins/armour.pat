@@ -40,7 +40,7 @@ bend   = vec3(crumb - 0.5, cloud(0.012, 42, 4, 0.6) - 0.5, cloud(0.012, 43, 4, 0
 bits1  = worley3d(q + bend, scale=48, seed=s + 44)                   # brittle things break off in angular bits of three sizes
 bits2  = worley3d(q + bend, scale=130, seed=s + 45)
 bits3  = worley3d(q + bend * 0.4, scale=360, seed=s + 46)
-wave   = 0.0022 * (fbm3d(vec3(Q.x, Q.y, Q.z * 2.0), scale=1.5, octaves=3, gain=0.4, seed=s + 1).levels(0.28, 0.72) - 0.5) + 0.0006 * (cloud(0.09, 2, 3) - 0.5)
+wave   = 0.0024 * (fbm3d(vec3(Q.x, Q.y, Q.z * 2.0), scale=1.1, octaves=3, gain=0.4, seed=s + 1).levels(0.28, 0.72) - 0.5) + 0.0003 * (cloud(0.14, 2, 2) - 0.5)
 harsh  = 0.35 + 0.9 * cloud(0.28, 3, 4)                              # here coarser, there finer
 grains = worley3d(q + vec3(grit - 0.5, crumb - 0.5, grit - 0.5) * 0.0008, scale=420, seed=s + 4)
 pebble = mix(0.5, 1 - grains.f1, fades(0.0024)) * 0.55 + 0.45 * cloud(0.0035, 5, 4, 0.7)
@@ -76,19 +76,19 @@ proud  = clamp((body - mean_) / mix(0.00030, 0.0009, sawn), -1, 1)    # what sta
 orange = mix(0.5, cloud(0.0028, 30, 2, 0.4), fades(0.0028))
 pass_  = fbm3d(vec3(Q.x * 0.22, Q.y * 0.22, Q.z), scale=4.2, octaves=3, gain=0.45, seed=s + 31).levels(0.28, 0.72)          # one pass of the gun over the other
 dry    = (cloud(0.35, 32, 4) - 0.55).smoothstep(0, 0.25)            # here it was sprayed from too far off, and lies like dust
-primer = 0.00007
-older  = 0.00007 + 0.00003 * cloud(0.06, 33, 3)
-top    = 0.00010 + 0.00003 * (pass_ - 0.5)
+primer = 0.00008                                                    # with every overhaul another coat: together about 0.4 mm
+older  = 0.00012 + 0.00004 * cloud(0.06, 33, 3)
+top    = 0.00018 + 0.00004 * (pass_ - 0.5)
 
 # ---- where it gets knocked: edges and corners in runs with clean stretches between; branches and boots on what is open
-edge   = max(thing.edges, 0.62 * thing.corners.smoothstep(0.2, 0.95))
+edge   = max(thing.edges, 0.45 * thing.corners.smoothstep(0.4, 0.95))
 runs   = 0.60 * cloud(0.07, 50, 4, 0.55) + 0.50 * cloud(0.40, 51, 3)
 knock  = edge.smoothstep(0.10, 0.90) * (0.10 + 1.15 * runs.smoothstep(0.28, 0.85))
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
-bite   = 0.40 * (bits2.id - 0.5) + 0.34 * (bits3.id - 0.5) + 0.42 * (crumb - 0.5) + 0.12 * (grit - 0.5)
-field  = knock + bite * (0.25 + 0.55 * edge) + 0.16 * proud * (0.3 + edge) - (1.12 - 0.78 * worn)
-off1   = torn(field + 0.090, 0.012) * worn.smoothstep(0, 0.03)       # the top coat
-off2   = torn(field + 0.035, 0.012) * worn.smoothstep(0, 0.03)       # the older one
+bite   = 0.42 * (cloud(0.030, 48, 3, 0.5) - 0.5) + 0.26 * (bits2.id - 0.5) + 0.12 * (bits3.id - 0.5) + 0.14 * (crumb - 0.5)          # whole flakes, not specks
+field  = knock + bite * (0.25 + 0.55 * edge) + 0.16 * proud * (0.3 + edge) - (1.10 - 0.78 * worn)
+off1   = torn(field + 0.105 + 0.07 * (cloud(0.022, 49, 3) - 0.5), 0.012) * worn.smoothstep(0, 0.03)       # the top coat
+off2   = torn(field + 0.050 + 0.04 * (bits2.id - 0.5), 0.012) * worn.smoothstep(0, 0.03)       # the older one
 off3   = torn(field, 0.012) * worn.smoothstep(0, 0.03)               # and the primer
 single = worley3d(q + bend * 0.6, scale=0.20 / chip, seed=s + 52)    # a stone, a tool: single knocks on open faces, few
 hit    = (0.10 + 0.20 * fract(single.id * 37) - single.f1 + 0.20 * (crumb - 0.5) + 0.08 * (bits3.id - 0.5)) * (single.id - 0.93 + 0.10 * (worn - 0.4) + 0.05 * (cloud(0.35, 53, 3) - 0.5)).smoothstep(0, 0.002) * open_ * worn.smoothstep(0, 0.1)
@@ -160,9 +160,9 @@ rusty  = mix(mix("#3a231a", "#6d4027", young), "#96602f", (cloud(0.006, 103, 5, 
 iron   = mix(metal_, rusty, eaten)
 
 def seen(a, b): return (a - b).smoothstep(-0.000012, 0.000012)
-on3    = seen(coat3, 0.000030)
-on2    = seen(coat2, 0.000035)
-on1    = seen(coat1 + extra, 0.000040)
+on3    = seen(coat3, 0.000035)
+on2    = seen(coat2, 0.000050)
+on1    = seen(coat1 + extra, 0.000070)
 clean  = mix(mix(mix(iron, first_, on3), second, on2), paint, on1)
 gloss  = mix(mix(mix(mix(0.46 + 0.14 * grit, 0.88, eaten), under.roughness, on3), 0.74, on2), clamp(base.roughness + 0.10 * uneven * (cloud(0.06, 104, 6, 0.7) - 0.5) + 0.05 * dry - 0.10 * rubbed + 0.22 * sun + 0.06 * (grit - 0.5) - 0.03 * brush, 0.2, 1), on1)
 wet    = mix(clean, clean * color(0.50, 0.41, 0.33), clamp(0.80 * grime, 0, 1))
@@ -173,6 +173,8 @@ soil   = mix(mix("#5f4f3c", "#8d7a60", 0.5 * cloud(0.03, 105, 6, 0.7) + 0.5 * gr
 
 relief_ = body + film_ + smooth_ + 0.00003 * eaten * (young + grit)
 on_    = (clod - (body - mean_) * 0.6).smoothstep(-0.00006, 0.00006)
-coat   = 0
+shown  = (1 - on_) * on1                                            # the skin of the binder is only on whole paint; sun and dust take it, hands and boots polish it
+coat_weight = clamp(shown * (1 - 0.8 * sun) * (1 - lies) * (1 - 0.7 * film2) * (1 - grime) * (0.7 + 0.6 * rubbed + 0.5 * brush), 0, 1)
+specular_weight = clamp(1 - 0.75 * max(max(eaten * (1 - on1), on_), max(0.8 * lies, 0.5 * grime)), 0, 1)      # rust, dirt and dust are full of holes
 
 material(base=surface(albedo=clamp(mix(dusty, soil, on_), 0, 1), roughness=clamp(mix(mix(gloss, 0.92, clamp(0.6 * grime + 0.8 * lies + 0.5 * film2 + 0.4 * brown, 0, 1)), 0.96, on_), 0.05, 1), metallic=(1 - on3) * (1 - on2) * (1 - on1) * (1 - eaten) * (1 - 0.8 * lies) * (1 - on_), height=wave + relief_ + max(clod, 0) * on_))

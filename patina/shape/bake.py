@@ -15,6 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
+from patina.core.pace import Pace
+
 EDGE, HOLLOW = 0.45, 0.32                                # what a cube's corner gives, and the foot of a wall: these become 1
 LOT = 1 << 21                                            # places on the card at once
 TURNS = 24                                               # directions in which walls are sorted, for what runs down them
@@ -119,13 +121,15 @@ class Bake:
         samples, start, buckets = _sorted(whole, reach, fine)
         d, out = self.device, []
         s, f = self._buffer(samples), self._buffer(start)
-        for i in range(0, len(places), LOT):
-            lot = places[i:i + LOT]
+        pace, i = Pace(d, 1 << 16, 1 << 12, LOT), 0
+        while i < len(places):
+            lot = places[i:i + pace.size]
+            i += len(lot)
             here, got = self._buffer(lot), self._buffer(bytes(8 * len(lot)))
             u = self._buffer(struct.pack("fIII", reach, buckets, len(lot), 0), "UNIFORM")
             enc = d.create_command_encoder()
             self._run(enc, self.p_bends, self._group(self.p_bends, (0, u), (1, here), (2, s), (3, f), (4, got)), len(lot))
-            d.queue.submit([enc.finish()])
+            pace.submit(enc, len(lot))
             out.append(np.frombuffer(d.queue.read_buffer(got), np.float32).reshape(-1, 2).copy())
             for x in (here, got, u):
                 x.destroy()
@@ -150,6 +154,7 @@ class Bake:
         u = [self._buffer(bytes(96), "UNIFORM") for _ in lots]
         g_depth = self._group(self.p_depth, (0, u[0]))
         g_open = [self._group(self.p_opens, (0, a), (1, b), (2, tex.create_view()), (3, c)) for a, b, c in zip(u, here, got)]
+        pace = Pace(d)
         for k in range(sides):
             z, a = 1 - (2 * k + 1) / sides, k * math.pi * (3 - math.sqrt(5))
             to = np.array([math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z])
@@ -165,8 +170,9 @@ class Bake:
             p.draw_indexed(T.size)
             p.end()
             for g, lot in zip(g_open, lots):
+                enc = pace.cut(enc)
                 self._run(enc, self.p_opens, g, len(lot))
-            d.queue.submit([enc.finish()])
+            pace.submit(enc)
         o = np.concatenate([np.frombuffer(d.queue.read_buffer(x), np.float32).reshape(-1, 4) for x in got])
         for x in (corners, tri, tex, *here, *got, *u):
             x.destroy()

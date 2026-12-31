@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from patina.model.looks import Look
+from patina.model.surface import Surface, says_places, surface
 from patina.shape.net import ShapeError
 from patina.shape.skin import FOLDER, GROWN, ON_TOP, OWN_UNDER, Wear, filled, ready, settings
 
@@ -33,6 +34,9 @@ def linear(colour) -> tuple[float, float, float]:
 
 def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
           worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, wood: bool = False, tune: dict | None = None,
+          diffuse_rough: float | None = None, specular: float | None = None, specular_colour=None, ior: float | None = None,
+          anisotropy: float | None = None, anisotropy_turn: float | None = None, coat_rough: float | None = None, coat_colour=None, coat_ior: float | None = None, coat_darkening: float | None = None,
+          fuzz: float | None = None, fuzz_colour=None, fuzz_rough: float | None = None, film: float | None = None, film_thick: float | None = None, film_ior: float | None = None,
           doc: str = "", base: Path | None = None) -> Look:
     """A material. colour: "#rrggbb" or linear (r, g, b); rough: 0 a mirror, 1 chalk; metal: 1 for bare metal; coat: 1 = a clear glossy layer on top (car paint, varnish);
     clear: glass, the share of the light that goes straight through; glow: it shines by itself, 1 = like a sunlit wall. picture: a .pat recipe instead of a plain
@@ -42,7 +46,10 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape
     (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) or "plaster" (a painted wall, bricks below) or "asphalt" (a road) or "armour" (matt paint on thick rolled plate; under= is its primer) for those (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
     covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
-    tune: other values for the numbers of its recipe, {"flake": 2, "chip": 0.01}; `patina shape painted` (or bare, solid, wood, painted_wood, leather, rubber, plaster, asphalt, armour) lists them."""
+    tune: other values for the numbers of its recipe, {"flake": 2, "chip": 0.01}; `patina shape painted` (or bare, solid, wood, painted_wood, leather, rubber, plaster, asphalt, armour) lists them.
+    All others are the inputs of the OpenPBR surface, for what paint, roughness and metal do not tell: how it reflects (specular, specular_colour, ior), how rough the body under the shine
+    is (diffuse_rough), brushed metal (anisotropy, anisotropy_turn), what its coat is like (coat_rough, coat_colour, coat_ior, coat_darkening), fibres (fuzz ..), a thin film (film ..).
+    "What a surface is like" in docs/shapes.md has a line for each. A stuff that is given one of them follows OpenPBR in all: the others have the values of its specification."""
     for k, v in {"rough": rough, "metal": metal, "coat": coat, "clear": clear, "worn": worn or 0, "dirt": dirt or 0, "dust": dust or 0, "rust": rust or 0}.items():
         if not 0 <= v <= 1:
             raise ShapeError(f"stuff {name}: {k}={v}, from 0 to 1")
@@ -68,6 +75,18 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         skin = Path(skin) if Path(skin).is_absolute() else (base or Path.cwd()) / skin
         if not skin.is_file():
             raise ShapeError(f"stuff {name}: there is no file {skin}")
+    if grown == "armour":                                # matt paint: a dull body full of pigment, and over it the thin skin of its binder
+        coat = coat or 0.25
+        diffuse_rough, coat_rough, coat_darkening = (d if v is None else v for v, d in ((diffuse_rough, 0.6), (coat_rough, 0.5), (coat_darkening, 0.0)))
+    more = surface(name, ShapeError, diffuse_rough=diffuse_rough, specular=specular, specular_colour=None if specular_colour is None else linear(specular_colour), ior=ior, anisotropy=anisotropy,
+                   anisotropy_turn=anisotropy_turn, coat_rough=coat_rough, coat_colour=None if coat_colour is None else linear(coat_colour), coat_ior=coat_ior, coat_darkening=coat_darkening,
+                   fuzz=fuzz, fuzz_colour=None if fuzz_colour is None else linear(fuzz_colour), fuzz_rough=fuzz_rough, film=film, film_thick=film_thick, film_ior=film_ior)
+    try:
+        said_there = [says_places(f.read_text(encoding="utf-8")) for f in (path, skin) if f is not None]
+    except ValueError as e:
+        raise ShapeError(f"stuff {name}: {e}") from None
+    if more is None and any(said_there):
+        more = Surface()
     aged = None if all(x is None for x in (worn, dirt, dust, rust, skin)) else Wear(worn or 0.0, dirt or 0.0, dust or 0.0, rust or 0.0, under, seed, skin, pixel, True, tuple(said))
     if grown:
         if metal or picture is not None:
@@ -77,7 +96,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
         aged = Wear(under=under, given=False)
     if tune:
         aged = replace(aged, tune=tuple((k, float(v)) for k, v in tune.items()))
-    return Look(name, doc, s, "tiles", None, two_sided, path, None if path else (linear("#808080" if colour is None else colour), float(rough), float(metal)), None, float(coat), float(clear), float(glow), aged)
+    return Look(name, doc, s, "tiles", None, two_sided, path, None if path else (linear("#808080" if colour is None else colour), float(rough), float(metal)), None, float(coat), float(clear), float(glow), aged, None, more)
 
 
 def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
@@ -141,6 +160,18 @@ READY: dict[str, Look] = {s.name: s for s in (
     stuff("mirror", "#e6e7e8", 0.02, 1, doc="a mirror; the bowl of a lamp"),
     stuff("lit", "#fff0d0", 0.5, glow=3, doc="a lamp that is on"),
     stuff("dark", "#060606", 0.95, doc="the inside of dark rooms behind openings"),
+    # with the whole surface: how it reflects, not only its colour. Reflectance is that of the substance (refraction, or the colour of the metal); roughness and colour are chosen by eye
+    stuff("anodised", (0.026, 0.027, 0.029), 0.44, ior=1.7, diffuse_rough=0.3, under="aluminium", doc="hard-anodised aluminium, black: dull, its oxide reflects more than plastic does"),
+    stuff("phosphated", (0.037, 0.038, 0.036), 0.66, ior=1.6, specular=0.75, diffuse_rough=0.8, under="steel", doc="phosphated steel: dark grey, full of tiny crystals, hardly shines"),
+    stuff("blued", (0.105, 0.115, 0.145), 0.24, 1, specular_colour=(0.93, 0.95, 1.0), under="steel", doc="blued steel: a thin dark oxide on polished steel"),
+    stuff("polymer", (0.020, 0.0205, 0.021), 0.56, ior=1.53, diffuse_rough=0.5, doc="glass-filled polymer, black: grips, stocks, tool housings"),
+    stuff("rubber_matte", (0.016, 0.016, 0.0155), 0.78, ior=1.52, diffuse_rough=1.0, fuzz=0.12, fuzz_colour=(0.5, 0.5, 0.48), fuzz_rough=0.6, doc="matte rubber with a breath of dust"),
+    stuff("lens_coated", (0.002, 0.002, 0.003), 0.02, ior=1.7, film=1, film_thick=0.12, film_ior=1.38, doc="coated lens over a dark tube: a deep blue to purple reflection; not see-through"),
+    stuff("painted_steel", (0.085, 0.098, 0.082), 0.42, coat=1, coat_rough=0.22, coat_ior=1.5, coat_darkening=0, under="steel", doc="steel under half-gloss lacquer; the colour is that of the finished paint"),
+    stuff("cast_iron", (0.24, 0.232, 0.224), 0.62, 1, specular_colour=(0.95, 0.95, 0.97), doc="cast iron: dull dark grey, its pores swallow light"),
+    stuff("brass_polished", (0.89, 0.72, 0.36), 0.16, 1, specular_colour=(1.0, 0.94, 0.80), doc="polished brass, cartridge cases"),
+    stuff("chrome_plated", (0.55, 0.555, 0.565), 0.05, 1, doc="hard chrome plating, darker and truer than chrome", specular_colour=(0.97, 0.98, 1.0)),
+    stuff("webbing", (0.135, 0.112, 0.062), 0.9, specular=0.5, diffuse_rough=1.0, fuzz=0.55, fuzz_colour=(0.55, 0.50, 0.38), fuzz_rough=0.5, doc="cotton webbing: slings, belts, straps"),
 )}
 
 
