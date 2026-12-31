@@ -259,8 +259,6 @@ class Loaded:
             measured(replace(model, meshes=meshes), sizes, d)
         self.described = not plain and any(m.about.surface is not None for m in meshes)
         for i, m in enumerate(meshes):
-            rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
-            rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
             if plain:
                 grey = np.full((1, 1, 4), 0.5, np.float32)
                 tx = [view.texture(grey, "rgba8unorm-srgb"), view.texture(grey, "rgba16float"), view.whole, view.level]
@@ -275,7 +273,7 @@ class Loaded:
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
                                                                     {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()},
                                                                     {"binding": 5, "resource": tx[3].create_view()}])
-            self.draws.append((buf(m.P, U.VERTEX), buf(rest, U.VERTEX), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
+            self.draws.append((buf(m.P, U.VERTEX | U.COPY_DST), buf(self._rest(m), U.VERTEX | U.COPY_DST), buf(m.T, U.INDEX), m.T.size, group, solid < 1))
             self.keep.append(mine)
             through.append([*(k.through or (0, 0, 0)), 0.0, k.coat, 1.0 if plain else 1 / solid, k.glow, float(shines)])
         self.looks = buf(np.array(through, np.float32), U.STORAGE)
@@ -283,6 +281,20 @@ class Loaded:
         self.lines = None
         self.lo, self.hi = model.lo.astype(float), model.hi.astype(float)
         self.middle, self.radius = (self.lo + self.hi) / 2, max(1e-3, float(np.linalg.norm(self.hi - self.lo)) / 2)
+
+    @staticmethod
+    def _rest(m) -> np.ndarray:
+        rest = np.zeros(len(m.P), [("n", "f4", 3), ("uv", "f4", 2), ("c", "u1", 4)])
+        rest["n"], rest["uv"], rest["c"][:, :3], rest["c"][:, 3] = m.N, m.UV, np.round(np.clip(m.C, 0, 1) * 255), 255
+        return rest
+
+    def place(self, meshes: list) -> None:
+        """The same meshes with their corners elsewhere (a film): their pictures stay on the card."""
+        if [len(m.P) for m in meshes] != [len(m.P) for m in self.meshes]:
+            raise ValueError("place: these are not the same meshes")
+        for m, (place, rest, *_) in zip(meshes, self.draws):
+            self.view.device.queue.write_buffer(place, 0, np.ascontiguousarray(m.P))
+            self.view.device.queue.write_buffer(rest, 0, self._rest(m))
 
     def wires(self) -> list:
         """Every edge once, as lines; made when they are asked for."""
