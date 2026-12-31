@@ -220,6 +220,20 @@ def test_relief_of_a_worn_skin_throws_shadows(monkeypatch):
 
 
 @pytest.mark.gpu
+@pytest.mark.parametrize("studio", [False, True])
+def test_a_close_look_has_no_borders_on_the_floor(studio):
+    """From near most frames see shadows in a square round the place looked at, each turned another way. Where such a square ended there was a hard line on the floor: 24 of 765 steps at once, now 3."""
+    from patina.model import view as V
+    from patina.shape import Model, box
+
+    m = Model()
+    m.stuff("a", colour="#777777", rough=.8)
+    m.add("floor", box(2, 2, .02, round=0), "a")
+    im = V.picture(m.build(), V.Shot(0, 25, 8, at=(0, 0, .01), ground=False, clay=True, studio=studio), 480, 360, size=256)[60:, :, :3].astype(float).sum(2)
+    assert np.abs(np.diff(im, axis=1)).max() <= 8
+
+
+@pytest.mark.gpu
 def test_export_holds_the_whole_model(tiny, tmp_path):
     from patina.model.export import export_model
 

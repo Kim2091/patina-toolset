@@ -236,6 +236,16 @@ fn seen(i: u32, p: vec3<f32>, n: vec3<f32>) -> f32 {                  // 1 lit, 
     return textureSampleCompareLevel(shadows, cmp, uv, i32(i), q.z);
 }
 
+fn told(p: vec3<f32>) -> f32 {                                        // how much a frame says about this place: a close map fades out towards its border, or that would stand in the picture as a hard line
+    if (u.num.w == 0u) { return 1.0; }
+    var least = 1.0;
+    for (var i = 0u; i < u.num.x; i += 1u) {
+        let q = lights[i].m * vec4<f32>(p, 1.0);
+        least = min(least, 0.98 - max(abs(q.x), abs(q.y)));
+    }
+    return smoothstep(0.0, 0.4, least);
+}
+
 fn ggx(n: vec3<f32>, v: vec3<f32>, l: vec3<f32>, f0: vec3<f32>, a: f32) -> vec3<f32> {
     let h = normalize(l + v);
     let nl = max(dot(n, l), 0.0);
@@ -277,6 +287,7 @@ fn backdrop(y: f32) -> vec3<f32> {
         }
     }
     var out = behind;
+    var weight = u.tone.y;
     if (g.w > 0.0 && fade < 1.0) {
         let p = g.xyz;
         let n = nr.xyz;
@@ -300,7 +311,7 @@ fn backdrop(y: f32) -> vec3<f32> {
         }
         //+ if (g.w < 999.0 && u.num.z == 0u && (fulls[u32(g.w) - 1u].spec.w > 0.5 || u.tone.z > 0.5)) {
         //+     let c = described(id.xy, u32(g.w) - 1u, p, n, v, vec4<f32>(cm.rgb, metal), nr.w, light, shut);
-        //+     if (c.w > 0.0) { sum[at] += vec4<f32>(c.rgb, 1.0) * u.tone.y; }
+        //+     if (c.w > 0.0) { sum[at] += vec4<f32>(c.rgb, 1.0) * u.tone.y * told(p); }
         //+     return;
         //+ }
         let edge = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
@@ -343,8 +354,9 @@ fn backdrop(y: f32) -> vec3<f32> {
             if (cm.r > 0.6) { c = cm.rgb; }
         }
         out = mix(c, behind, fade);
+        weight *= told(p);
     }
-    sum[at] += vec4<f32>(out, 1.0) * u.tone.y;
+    sum[at] += vec4<f32>(out, 1.0) * weight;
 }
 
 fn neutral(c0: vec3<f32>) -> vec3<f32> {                              // Khronos PBR neutral: colours stay what they are, only highlights are squeezed
