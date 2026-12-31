@@ -813,6 +813,11 @@ CODES: dict[str, tuple[str, str]] = {
         "Its shading is smooth, but from face to face it turns by more than 24 degrees, and the faces are large enough for the outline to show it; a path tracer also draws a stepped band where light turns "
         "into shadow. More steps (`n=`) or a smaller `detail()`. When it is meant to be an edge, `part.smooth(20)` shades it as one.",
     ),
+    "W451": (
+        "faces that are joined as no real skin is",
+        "At one edge three faces or more meet, or two neighbours look to different sides. Such a part cannot be fused or carved, its shading and shadows break there, and a game may drop it. "
+        "`print(faults(part))` says more; `fuse()` closed bodies instead of standing sheets on each other, or draw a new skin with `remesh(part)`.",
+    ),
     "W510": ("VRAM guard fell back to lavapipe", "The NVIDIA GPU had too little free memory; the CPU renderer was used."),
     "W511": ("free VRAM unknown", "`nvidia-smi` was unavailable or failed, so free video memory is unknown."),
     "W512": (

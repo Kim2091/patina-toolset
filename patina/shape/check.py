@@ -250,6 +250,25 @@ def gaps(parts: list[tuple[str, Part]], meant=()) -> list[Finding]:
     return out
 
 
+def nets(parts: list[tuple[str, Part]]) -> list[Finding]:
+    """Edges that no real skin has: three faces or more at one, or two that look to different sides. Single short ones, where things touch in a point, say nothing."""
+    from patina.shape.mend import faults
+
+    out = []
+    for name, p in parts:
+        if not p.nets:
+            continue
+        f, size = faults(p), float(np.linalg.norm(p.size))
+        for X, least, what, hint in (
+            (f.crowded, 0.05, "with three faces or more", "an inner wall or a sheet that stands on another one: fuse() closed bodies instead, or remesh(part)"),
+            (f.turned, 0.02, "between faces that look to different sides", "one of the pieces is inside out: flip=True in rows(), or its points the other way round"),
+        ):
+            far = float(np.linalg.norm(X[:, 1] - X[:, 0], axis=1).sum()) if len(X) else 0.0
+            if far > least * size:
+                out.append(Finding("net", f"{name}: {len(X):,} edges {what}, {_long(far)} in all, near {_where(X[len(X) // 2].mean(0))}", hint))
+    return out
+
+
 def everything(parts: list[tuple[str, Part]], single=(), clear=(), meant=(), whole: bool = True, keep: bool = True, into=()) -> list[Finding]:
     """All checks. Kept on disk for a shape that is the same as before. whole: all parts are there; else gaps say nothing. keep=False: work it out anew."""
     if keep:
@@ -288,7 +307,7 @@ def _remembered(fn, *args) -> list[tuple[str, ...]]:
 
 
 def _everything(parts, single, clear, meant, whole, into=()) -> list[tuple[str, str, str]]:
-    found = findings(parts, single) + loose(parts, clear) + through(parts, into) + edges(parts, clear)
+    found = findings(parts, single) + loose(parts, clear) + through(parts, into) + edges(parts, clear) + nets(parts)
     if whole:
         found += gaps(parts, meant)
     if clear:                                            # glass hides nothing: once more without it

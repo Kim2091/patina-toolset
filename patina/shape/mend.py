@@ -59,6 +59,7 @@ def _without_splinters(X, w, T, own, near: float):
     for i in live:
         book(i, True)
     where = lambda c: P[c] if c < len(P) else new[c - len(P)][:3]  # noqa: E731
+    done = set()                                         # splinters that lie on each other would split each other for ever: each three places have their turn once
     while todo:
         i = todo.pop()
         if i not in live:
@@ -66,8 +67,10 @@ def _without_splinters(X, w, T, own, near: float):
         t = live[i]
         book(i, False)
         del live[i]
-        if len({w[c] for c in t}) < 3:
+        three = frozenset(w[c] for c in t)
+        if len(three) < 3 or three in done:
             continue
+        done.add(three)
         k = int(np.argmax([np.linalg.norm(where(t[(j + 1) % 3]) - where(t[j])) for j in range(3)]))
         c, mid = t[(k + 2) % 3], where(t[(k + 2) % 3])
         for j in list(at[edge(t[k], t[(k + 1) % 3])]):
@@ -177,7 +180,7 @@ def faults(part: Part, near: float = NEAR) -> Faults:
     _, first, which, n = np.unique(lo.astype(np.int64) * len(P) + hi, return_index=True, return_inverse=True, return_counts=True)
     way = np.bincount(which.ravel(), np.where(a < b, 1, -1), len(n))
     seg = np.stack([P[lo[first]], P[hi[first]]], 1)
-    return Faults(rims(mend(part, near)), seg[n > 2], seg[(n == 2) & (way != 0)], int(bad.sum()), len(T) - len(one))
+    return Faults(rims(mend.__wrapped__(part, near)), seg[n > 2], seg[(n == 2) & (way != 0)], int(bad.sum()), len(T) - len(one))
 
 
 __all__ = ["Faults", "faults", "mend"]

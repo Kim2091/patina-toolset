@@ -114,3 +114,26 @@ def test_lighter_keeps_to_a_number_of_triangles():
             lighter(p, to=20)
     finally:
         detail()
+
+
+def test_check_names_an_inner_wall_and_a_turned_neighbour():
+    from patina.shape import plate, rect
+    from patina.shape.check import nets
+    from patina.shape.net import Soup
+
+    b = box(.1, .1, .1, 0)
+    wall = Soup().tris(np.array([(-.05, -.05, 0), (.05, -.05, 0), (.05, .05, .1), (-.05, .05, .1)]), [(0, 1, 2), (0, 2, 3)]).part()
+    assert not nets([("box", b), ("plate", plate(rect(.1, .1), .01))])
+    assert [f.kind for f in nets([("walled", b + wall)])] == ["net"] and "three faces" in nets([("walled", b + wall)])[0].what
+    grid = np.array([(0, 0, 0), (.1, 0, 0), (.1, .1, 0), (0, .1, 0)])
+    assert "different sides" in nets([("sheet", Soup().tris(grid, [(0, 1, 2), (0, 3, 2)]).part())])[0].what
+
+
+def test_mend_ends_where_splinters_lie_on_each_other():
+    """Four faces of a fan along the wall of a bore, three of them splinters: they split each other for ever."""
+    from patina.shape.mend import mend
+    from patina.shape.net import Net, Part
+
+    P = 1e-6 * np.array([(-42.861, -74.344, 5142.871), (-42.861, -74.344, -5049.74), (-42.861, -74.344, -5336.975), (-42.861, -74.343, 5161.242), (-44.512, -76.585, 5419.577), (215.958, 373.96, -5336.975)])
+    T = np.array([(2, 5, 4), (2, 4, 1), (1, 4, 0), (0, 4, 3)])
+    assert 1 <= mend(Part([Net(P, np.tile([0., 0, 1], (6, 1)), T, None, None, None)])).triangles <= 8
