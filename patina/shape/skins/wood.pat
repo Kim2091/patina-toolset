@@ -70,7 +70,8 @@ splint = (out * (0.35 + 0.9 * runs) + (rough_ - 0.5) * 0.55 * (1 - 0.7 * end) - 
 rub    = clamp((out * (0.45 + 0.6 * runs) + (cloud(chip * 3, 18) - 0.5) * 0.3 - (0.85 - 0.6 * worn)).smoothstep(0, 0.5) * worn * (1 - splint), 0, 1)
 dent_  = worley3d(p, scale=0.16 / chip, seed=s + 214)
 dent   = (1 - (dent_.f1 / (0.05 + 0.10 * dent_.id)).smoothstep(0.35, 1.0)) * (dent_.id - 1.02 + 0.35 * worn).smoothstep(0, 0.02) * open_
-hairs  = scratches3d(p, n, density=clamp(260 / (big * big), 60, 6000) * worn, length=(big * 0.015, big * 0.09), width=clamp(big * 0.0008, 0.00015, 0.0006), spread=180, bundle_size=5, bundle_width=chip, seed=s + 9) * open_
+hand   = min(big, 3)                                                # scratches are made by hands, tools and gravel: on a house they are as long as on a car
+hairs  = scratches3d(p, n, density=clamp(260 / (hand * hand), 60, 6000) * worn, length=(hand * 0.015, hand * 0.09), width=clamp(hand * 0.0008, 0.00015, 0.0006), spread=180, bundle_size=5, bundle_width=chip, seed=s + 9) * open_
 
 # 4. dirt sits in hollows, splits, pores and washed out early wood; the ends drink water and go dark
 fine   = cloud(chip * 0.7, 12, 6, 0.68)

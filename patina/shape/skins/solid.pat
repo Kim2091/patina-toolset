@@ -37,8 +37,9 @@ scuff  = (out * (0.55 + 0.8 * runs) + (torn * 0.35 + (fine - 0.5) * 0.25) * (0.3
 cells  = worley3d(p, scale=0.8 / chip, seed=s + 6)
 nick   = (out * (0.25 + 0.95 * runs) + (cells.id - 0.5) * 0.5 + torn * 0.5 - (1.32 - 0.74 * worn)).smoothstep(0, 0.05) * worn.smoothstep(0, 0.05)
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
-hair   = scratches3d(p, n, density=clamp(260 / (big * big), 60, 6000) * worn, length=(big * 0.015, big * 0.09), width=clamp(big * 0.0008, 0.00015, 0.0006), spread=180, bundle_size=5, bundle_width=chip, seed=s + 9) * open_
-cut    = scratches3d(p, n, density=clamp(50 / (big * big), 12, 1000) * worn * worn, length=(big * 0.02, big * 0.10), width=clamp(big * 0.0012, 0.0003, 0.001), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
+hand   = min(big, 3)                                                # scratches are made by hands, tools and gravel: on a house they are as long as on a car
+hair   = scratches3d(p, n, density=clamp(260 / (hand * hand), 60, 6000) * worn, length=(hand * 0.015, hand * 0.09), width=clamp(hand * 0.0008, 0.00015, 0.0006), spread=180, bundle_size=5, bundle_width=chip, seed=s + 9) * open_
+cut    = scratches3d(p, n, density=clamp(50 / (hand * hand), 12, 1000) * worn * worn, length=(hand * 0.02, hand * 0.10), width=clamp(hand * 0.0012, 0.0003, 0.001), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
 
 # 3. dirt is a layer with a thickness: it gathers in hollows and dark corners, water takes some of it down the walls in lanes, hands and cloths wipe it off what is open
 lane   = fbm3d(vec3(P.x, P.y, P.z * 0.010), scale=0.32 / chip, octaves=3, gain=0.5, seed=s + 80).levels(0.30, 0.70)

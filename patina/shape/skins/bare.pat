@@ -30,8 +30,9 @@ drops  = (0.22 + 0.25 * spots.id - spots.f1).smoothstep(0, 0.12) * spots.id.smoo
 
 # scratches: hairlines everywhere that is open, a few deep ones
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
-hair   = scratches3d(p, n, density=clamp(220 / (big * big), 60, 6000) * worn, length=(big * 0.015, big * 0.10), width=clamp(big * 0.0008, 0.0002, 0.0006), spread=180, bundle_size=5, bundle_width=chip, seed=s + 9) * open_
-cut    = scratches3d(p, n, density=clamp(40 / (big * big), 10, 1000) * worn * worn, length=(big * 0.02, big * 0.12), width=clamp(big * 0.0014, 0.0004, 0.001), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
+hand   = min(big, 3)                                                # scratches are made by hands, tools and gravel: on a house they are as long as on a car
+hair   = scratches3d(p, n, density=clamp(220 / (hand * hand), 60, 6000) * worn, length=(hand * 0.015, hand * 0.10), width=clamp(hand * 0.0008, 0.0002, 0.0006), spread=180, bundle_size=5, bundle_width=chip, seed=s + 9) * open_
+cut    = scratches3d(p, n, density=clamp(40 / (hand * hand), 10, 1000) * worn * worn, length=(hand * 0.02, hand * 0.12), width=clamp(hand * 0.0014, 0.0004, 0.001), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
 
 # dirt has a cause: hollows, dark corners and the runs below them. An open face has next to none
 film   = cloud(big * 0.14, 11, 6, 0.6)

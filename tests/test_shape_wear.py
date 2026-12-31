@@ -527,6 +527,15 @@ def test_plaster_and_asphalt():
     assert old.mean() > 1.5 * new.mean() and np.percentile(old, 95) > 2 * np.median(new)
 
 
+@pytest.mark.parametrize("kw", [dict(metal=1), dict(under="steel"), dict(), dict(wood=True)])
+def test_a_thing_as_large_as_a_house_can_be_worn(kw):
+    """Its scratches are not longer than those of a car: else there are more in a cell than scratches3d takes."""
+    m = Model()
+    m.stuff("a", colour="#777777", worn=1, pixel=.02, **kw)
+    m.add("wall", box(12, .1, 9, .01), "a")
+    assert np.isfinite(m.build().meshes[0].skin.evaluate(512).fields["albedo"]).all()
+
+
 def test_armour_is_paint_on_primer_on_steel():
     """The paint of a thick plate keeps its colour, new and used; knocked off its edges there is metal; it brings its own surface along, and rust= does not turn it into another recipe."""
     def one(**kw):

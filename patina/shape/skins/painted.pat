@@ -47,8 +47,9 @@ rub    = (out * (0.35 + 0.75 * runs) + torn * 0.3 - (0.9 - 0.7 * worn)).smoothst
 
 # scratches: many hairlines in the gloss, few that go through; none in the hollows
 open_  = (1 - thing.hollows.smoothstep(0.05, 0.4)) * thing.ao.smoothstep(0.25, 0.6)
-hair   = scratches3d(p, n, density=clamp(100 / (big * big), 28, 2800) * worn * scratch, length=(big * 0.015, big * 0.10), width=clamp(big * 0.0009, 0.0002, 0.0007), spread=180, bundle_size=4, bundle_width=chip, seed=s + 9) * open_
-cut    = scratches3d(p, n, density=clamp(40 / (big * big), 10, 1000) * worn * worn * scratch, length=(big * 0.02, big * 0.12), width=clamp(big * 0.0016, 0.0004, 0.0012), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
+hand   = min(big, 3)                                                # scratches are made by hands, tools and gravel: on a house they are as long as on a car
+hair   = scratches3d(p, n, density=clamp(100 / (hand * hand), 28, 2800) * worn * scratch, length=(hand * 0.015, hand * 0.10), width=clamp(hand * 0.0009, 0.0002, 0.0007), spread=180, bundle_size=4, bundle_width=chip, seed=s + 9) * open_
+cut    = scratches3d(p, n, density=clamp(40 / (hand * hand), 10, 1000) * worn * worn * scratch, length=(hand * 0.02, hand * 0.12), width=clamp(hand * 0.0016, 0.0004, 0.0012), depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=chip * 0.6, seed=s + 10) * open_
 
 # dirt: a greasy film in patches, a crust in hollows and dark corners, runs below them down the walls
 film   = cloud(big * 0.14, 11, 6, 0.6)
@@ -140,7 +141,7 @@ peel_  = cloud(clamp(chip * 0.5, 0.0012, 0.003), 51, 3)               # the oran
 speck  = (1 - worley3d(p, scale=1.1 / chip, seed=s + 52).f1.smoothstep(0.03, 0.13)) * (cloud(chip * 8, 53, 4) - 0.35).smoothstep(0, 0.4) * clamp(worn + dirt, 0, 1)      # fly specks and pin holes
 chalk  = (cloud(big * 0.16, 54, 9, 0.80) + 0.25 * (grain - 0.5)).smoothstep(0.30, 0.80) * worn * (0.25 + 0.75 * thing.sky)     # the sun makes it, from above
 rubbed = (cloud(big * 0.10, 56, 9, 0.82) + 0.5 * rub + 0.6 * loose - 0.30).smoothstep(0.25, 0.62) * worn      # polished and worn thin: the ground coat shines through
-fuzz   = scratches3d(p, n, density=clamp(260 / (big * big), 60, 6000) * worn * scratch, length=(chip * 1.0, chip * 9), width=clamp(chip * 0.05, 0.00012, 0.0004), spread=180, bundle_size=6, bundle_width=chip * 1.5, seed=s + 57) * open_
+fuzz   = scratches3d(p, n, density=clamp(260 / (hand * hand), 60, 6000) * worn * scratch, length=(chip * 1.0, chip * 9), width=clamp(chip * 0.05, 0.00012, 0.0004), spread=180, bundle_size=6, bundle_width=chip * 1.5, seed=s + 57) * open_
 mott   = cloud(chip * 5, 58, 8, 0.85)       # gloss gone in patches
 paint  = mix(base.albedo, "#a8a49b", faded) * (1 + 0.20 * uneven * (cloud(big * 0.3, 14, 5, 0.6) - 0.5)) * (1 + 0.15 * rub)
 gloss  = base.roughness + uneven * (0.14 * (film - 0.5) + 0.22 * (mott - 0.5) + 0.10 * (grain - 0.5)) + 0.25 * hair + 0.2 * rub * worn + 0.08 * worn + 0.42 * chalk + 0.22 * rubbed + 0.25 * fuzz + 0.2 * speck
