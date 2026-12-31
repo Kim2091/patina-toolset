@@ -40,50 +40,12 @@ def places(P, N, F=None, pattern=None) -> np.ndarray:
     return out
 
 
-def pieces(C: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The boxes to sort triangles (n, 3, 3) by: (which triangle, lowest, highest corner). A triangle whose box is large gets several, each round a part of it. What booleans and
-    flat faces leave behind are splinters from one end of a part to the other: with one box each they all lie over each other, and every ray has to look into thousands."""
-    which, lo, hi = np.arange(len(C)), C.min(1), C.max(1)
-    if not len(C):
-        return which, lo, hi
-
-    def area(d):
-        return 2 * (d[:, 0] * d[:, 1] + d[:, 1] * d[:, 2] + d[:, 2] * d[:, 0])
-
-    most = 4 * area((hi.max(0) - lo.min(0))[None])[0] / max(len(C), 64)       # as large as the boxes would be if all were alike, and some more
-    done = []
-    for _ in range(24):
-        big = area(hi - lo) > most
-        done.append((which[~big], lo[~big], hi[~big]))
-        which, lo, hi = which[big], lo[big], hi[big]
-        if not len(which):
-            break
-        ax = np.argmax(hi - lo, 1)
-        row = np.arange(len(which))
-        half = (lo[row, ax] + hi[row, ax]) / 2
-        A = C[which]
-        B = np.roll(A, -1, 1)                            # the three sides run from A to B
-        a, b = (np.take_along_axis(X, ax[:, None, None].repeat(3, 1), 2)[..., 0] - half[:, None] for X in (A, B))
-        cut = (a < 0) != (b < 0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            X = np.where(cut[..., None], A + (a / (a - b))[..., None] * (B - A), np.nan)
-        parts = []
-        for side in (a <= 0, a >= 0):
-            P = np.concatenate([np.where(side[..., None], A, np.nan), X], 1)
-            some = np.isfinite(P[..., 0]).any(1)
-            l, h = np.maximum(np.fmin.reduce(P[some], 1), lo[some]), np.minimum(np.fmax.reduce(P[some], 1), hi[some])
-            ok = (l <= h).all(1)                         # else this part of the triangle lies in another of its boxes
-            parts.append((which[some][ok], l[ok], h[ok]))
-        which, lo, hi = (np.concatenate(x) for x in zip(*parts))
-    done.append((which, lo, hi))
-    return tuple(np.concatenate(x) for x in zip(*done))
-
-
-def tree(lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
-    """Boxes (n, 3) to (n, 3) sorted into a full binary tree, halved at the middle one along the longest side: (order with -1 where a lowest box is not full, boxes, lowest boxes)."""
-    n = len(lo)
+def tree(C: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
+    """Triangles (n, 3, 3) sorted into a full binary tree, halved at the middle one along the longest side: (order with -1 where a box is not full, boxes, lowest boxes)."""
+    n = len(C)
     deep = max(0, int(np.ceil(np.log2(max(n, 1) / PER))))
     leaves = 1 << deep
+    lo, hi = C.min(1), C.max(1)
     mid = np.full((leaves * PER, 3), np.inf)
     mid[:n] = (lo + hi) / 2
     order = np.arange(leaves * PER)
@@ -149,9 +111,7 @@ class Scene:
         self.mid, size = (self.lo + self.hi) / 2, float(np.linalg.norm(self.hi - self.lo))
         self.lift = max(2e-6, 3e-7 * size)               # metres above the surface at which rays start: just more than what a 32 bit number loses
         C = C - self.mid
-        which, lo, hi = pieces(C)
-        order, B, self.leaves = tree(lo, hi)
-        order = np.where(order >= 0, which[order], -1)
+        order, B, self.leaves = tree(C)
         self.order, self.first = order, C[:, 0] + self.mid
         flat = np.zeros((len(order), 9), np.float32)     # an empty place holds a triangle without an area, which no ray meets
         ok = order >= 0
@@ -159,6 +119,7 @@ class Scene:
         flat[ok] = np.concatenate([c[:, 0], c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]], 1)
         room = 2 * self.lift
         box = np.zeros((2 * len(B), 4), np.float32)
+        B[(B[:, 0] > B[:, 1]).any(1)] = 1e30             # nothing in it: a point far away. With its corners the wrong way round it was endless to a ray, and each went through all of these
         box[0::2, :3], box[1::2, :3] = B[:, 0] - room, B[:, 1] + room
         self.rays = Rays.of(device)
         self.boxes, self.corners = self.rays.buffer(box), self.rays.buffer(flat)
@@ -229,4 +190,4 @@ class Scene:
         return t, tri, np.stack([1 - r[:, 2] - r[:, 3], r[:, 2], r[:, 3]], 1)
 
 
-__all__ = ["Rays", "Scene", "pieces", "places", "tree"]
+__all__ = ["Rays", "Scene", "places", "tree"]
