@@ -187,15 +187,16 @@ def closer(mesh, fine: float) -> list:
 class Loaded:
     """A model on the card."""
 
-    def __init__(self, view: View, model: Model, size: int = 1024, plain: bool = False, fine: float | None = None):
-        """size: of the pictures. plain: without them (they are not even made). fine: pixels per metre that are seen; a picture that was made for its mesh is then as large as that takes."""
+    def __init__(self, view: View, model: Model, size: int = 1024, plain: bool = False, fine: float | None = None, near: bool = False):
+        """size: of the pictures. plain: without them (they are not even made). fine: pixels per metre that are seen; a picture that was made for its mesh is then as large as that takes. near: only a part of the model
+        is looked at, and of such pictures only what shows of them is made."""
         import wgpu
 
         d, U = view.device, wgpu.BufferUsage
         self.view, self.model, self.draws, self.keep = view, model, [], []
         buf = lambda a, use: d.create_buffer_with_data(data=np.ascontiguousarray(a).tobytes(), usage=use)  # noqa: E731
         through = []
-        self.meshes = meshes = [x for m in model.meshes for x in (closer(m, fine) if m.skin is not None and fine and not plain else [m])]
+        self.meshes = meshes = [x for m in model.meshes for x in (closer(m, fine) if m.skin is not None and fine and near and not plain else [m])]
         sizes = [size if m.skin is None or not fine else m.skin.pixels if m.skin.cut else m.skin.size_for(fine) for m in meshes]
         if not plain:
             measured(replace(model, meshes=meshes), sizes, d)
@@ -397,7 +398,7 @@ def pictures_of(model: Model, shots: list[Shot], width: int = 1280, height: int 
     for m in model.meshes:
         if m.skin is not None:
             m.skin.seen = seen                           # of a texture larger than one window only the windows that show are made
-    on = Loaded(view, model, size or 1024, plain=all(s.clay or s.stripes for s in shots), fine=fine)
+    on = Loaded(view, model, size or 1024, plain=all(s.clay or s.stripes for s in shots), fine=fine, near=all(s.at is not None and s.zoom > 1 for s in shots))
     draw = Drawing(view, width, height)
     try:
         out = []

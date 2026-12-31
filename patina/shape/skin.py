@@ -320,12 +320,13 @@ class Skin:
         """For a close-up: skins whose pictures are only those squares of this one that are seen, each with the triangles that it is for. Up to its largest size their pixels are those of the whole
         picture (size_for); beyond that they are as fine as the view needs. Empty: the whole picture is no larger, or most of it is seen."""
         S = self.size_for(fine)
-        if self.seen is None or S <= WINDOW or self._shows is None:
+        near = self.layout.density_at(S) >= LACKS * fine or S < self.pixels or self.draft
+        if self.seen is None or near and S <= WINDOW or self._shows is None:
             return []
         who, box, full = self._shows
         out, island, wide = [], self.layout.mesh.tri_island, full > THIN
-        near = self.layout.density_at(S) >= LACKS * fine or S < self.pixels or self.draft
-        for on in (np.flatnonzero(wide), np.flatnonzero(~wide)):                                   # the faces, and the strips along their edges: those stay as coarse as the whole picture
+        S = max(S, 2 * WINDOW)
+        for on in (np.flatnonzero(wide), np.flatnonzero(~wide)):                                   # the faces, and the strips along their edges: those stay about as coarse as the whole picture
             some = [on[g] for g in _together(box[on], 1000 / S)] if 0 < len(on) <= 60 else [on][: len(on)]
             for g in some:
                 b = np.r_[box[g, :2].min(0), box[g, 2:].max(0)]

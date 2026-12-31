@@ -279,6 +279,27 @@ def test_a_close_up_is_sharper_and_shows_the_same(tmp_path, monkeypatch):
     assert (np.abs(np.asarray(f["film_bare"])[v, u] - old) > .5).mean() < .01
 
 
+def test_a_small_picture_is_made_finer_for_a_close_up_only(monkeypatch):
+    from patina.model import view as V
+
+    m = Model()
+    m.stuff("paint", colour="#2f6b46", worn=.6, pixel=.0003)
+    m.add("plate", box(.06, .02, .06, round=.002), "paint")
+    model = m.build()
+    s = model.meshes[0].skin
+    s.seen = ("near", lambda P, N: (np.abs(P[:, 0]) < .005) & (np.abs(P[:, 2] - .03) < .005) & (N[:, 1] < -.9), False)
+    per = s.layout.density_at(s.pixels)
+    assert s.pixels <= 1024 and s.closer(per) == []
+    (fine, _), = s.closer(4 * per)
+    assert fine.layout.density_at(fine.pixels) > 3 * per
+    asked = []
+    monkeypatch.setattr(V, "closer", lambda mesh, fine: asked.append(fine) or [mesh])
+    V.picture(model, V.Shot(), 160, 120, frames=2)
+    assert not asked                                                                        # an overview stays as it is
+    V.picture(model, V.Shot(zoom=4, at=(0, 0, .03)), 160, 120, frames=2)
+    assert asked
+
+
 def test_no_window_is_made_for_a_narrow_strip():
     for size, n in ((512, 1), (1024, 1), (2048, 2), (4096, 4)):
         end = round(size * reach(size))
