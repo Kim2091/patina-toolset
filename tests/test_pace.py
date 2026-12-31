@@ -49,7 +49,17 @@ def test_share(monkeypatch, text, want):
 
 def test_it_rests_as_long_as_it_worked(monkeypatch):
     monkeypatch.setenv("PATINA_GPU_SHARE", "0.5")
-    clock, slept = iter([0.0, 0.02]), []
+    clock, slept = iter([0.0, 0.02, 0.02, 0.02]), []
     monkeypatch.setattr(P, "time", SimpleNamespace(perf_counter=lambda: next(clock), sleep=slept.append))
     P.Pace(Card()).submit(Card().create_command_encoder())
     assert slept == [pytest.approx(0.02)]
+
+
+def test_waiting_for_a_game_is_not_our_work(monkeypatch):
+    """30 ms, of which 25 are the turn of somebody else: neither tiny steps nor long rests follow."""
+    monkeypatch.setenv("PATINA_GPU_SHARE", "0.5")
+    clock, slept = iter([0.0, 0.030, 0.030, 0.055]), []
+    monkeypatch.setattr(P, "time", SimpleNamespace(perf_counter=lambda: next(clock), sleep=slept.append))
+    p = P.Pace(Card(), 1000, 10, 5000)
+    p.submit(Card().create_command_encoder(), 1000)
+    assert slept == [pytest.approx(0.005)] and p.size == 1600

@@ -1074,7 +1074,7 @@ class Evaluator:
         views = self.pool.views
         state = {"enc": dev.create_command_encoder(label="patina-eval"), "pending": False,
                  "submits": 0, "texels": 0}
-        pace = Pace(dev, STEP_TEXELS, 1 << 16, SUBMIT_TEXELS)
+        pace = Pace(dev, STEP_TEXELS, 1 << 18, SUBMIT_TEXELS)
         host: dict[tuple, np.ndarray] = {}     # fields that left the GPU (patina.core.memory)
         timer = GpuTimer(dev, max_passes=max(1, n_passes)) if profile else None
         if timer is not None and not timer.enabled:
