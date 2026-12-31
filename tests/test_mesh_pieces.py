@@ -68,3 +68,23 @@ def test_flake_and_curl_turn_what_they_say(film):
     large, flat = (Film(*plate(300), rust=0.6, chip=CHIP, seed=3, **k) for k in ({"flake": 2.0}, {"curl": 0.0}))
     assert large.cuts.count < 0.5 * film.cuts.count
     assert flat.at(*q)["lift"].max() == 0 < film.at(*q)["lift"].max() and np.array_equal(flat.at(*q)["bare"], film.at(*q)["bare"])
+
+
+def test_a_thick_coat_breaks_round_a_corner_in_one_piece():
+    a, z = (q.ravel() for q in np.meshgrid((np.arange(200) + .5) / 200 * .5, (np.arange(200) + .5) / 200 * .5))
+    o, n = 0 * a, len(a)
+    P, N = np.r_[np.c_[a, o, z], np.c_[o, a, z]], np.r_[np.tile([0, -1., 0], (n, 1)), np.tile([-1., 0, 0], (n, 1))]
+    near = np.minimum.reduce([a, z, .5 - z])
+    q = P, N, np.minimum(np.r_[near, near], .05), np.full(2 * n, .05)
+
+    def differs(thick):                                  # just left and just right of the corner: is it off on one side only?
+        total, some = 0, 0
+        for seed in range(6):
+            b = Film(*q, rust=.35, chip=.05, points=.3, seed=seed, thick=thick).at(*q)
+            assert not (thick and b["primer"].any())     # it has no top coat of its own
+            left, right = (b["bare"][k:k + n][a < .005] > 0 for k in (0, n))
+            some += left.mean()
+            total += (left != right).mean()
+        assert .5 < some < 5.5
+        return total / 6
+    assert differs(True) < .10 and differs(True) < .5 * differs(False)

@@ -173,7 +173,8 @@ class View:
                                self.texture(np.concatenate([f["normal"][..., :3], one("roughness")], 2), "rgba16float"),
                                self.texture(f["emissive"], "rgba8unorm-srgb") if "emissive" in f else self.texture(one("coat"), "r8unorm") if "coat" in f else self.whole,
                                self.texture(one("relief"), "r16float") if "relief" in f else self.level]
-            self.high[key] = max(0.0, float(f["relief"].max())) if "relief" in f else 0.0
+            on = f["relief"][f["relief"] >= 0] if "relief" in f else np.zeros(0)
+            self.high[key] = (float(on.max()), float(np.percentile(on[::7], 95))) if len(on) > 7 else (0.0, 0.0)               # its highest place, and the face of the thing: only a curled flake stands above that
         self.skins[key] = self.skins.pop(key)            # used last
         return self.skins[key]
 
@@ -198,14 +199,14 @@ class Loaded:
             if plain:
                 grey = np.full((1, 1, 4), 0.5, np.float32)
                 tx = [view.texture(grey, "rgba8unorm-srgb"), view.texture(grey, "rgba16float"), view.whole, view.level]
-                high = 0.0
+                high = 0.0, 0.0
             else:
                 n = sizes[i]
                 tx, high = view.skin(m, n), view.high[picture_key(m, n)]
             k = m.about
             shines = bool(k.maps and "emissive" in k.maps and not plain)
             solid = 1 - k.clear if k.clear and not plain else 1.0
-            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, high, 0, 0], np.float32).tobytes(), U.UNIFORM)
+            mine = buf(np.array([(i, k.two_sided, shines, 0)], np.uint32).tobytes() + np.array([solid, *high, 0], np.float32).tobytes(), U.UNIFORM)
             group = d.create_bind_group(layout=view.l_look, entries=[{"binding": 0, "resource": {"buffer": mine, "offset": 0, "size": 32}}, {"binding": 1, "resource": tx[0].create_view()},
                                                                     {"binding": 2, "resource": tx[1].create_view()}, {"binding": 3, "resource": view.repeat}, {"binding": 4, "resource": tx[2].create_view()},
                                                                     {"binding": 5, "resource": tx[3].create_view()}])

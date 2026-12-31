@@ -28,7 +28,9 @@ Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 is like there, together with all other parts. A recipe then decides what that place looks like. These come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `painted_wood` (the same with `under="wood"`), `bare` (metal), `wood` (`wood=True`), `leather`, `rubber`, `plaster` and `asphalt` (`skin="leather"` and so on), `solid` (everything else).
 `patina shape painted` lists the numbers of a recipe and what they do; `m.stuff(..., tune={"flake": 2, "chip": 0.01})` sets them.
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
-on the shape itself, so every size of the picture shows the same damage.
+on the shape itself, so every size of the picture shows the same damage. A thick coat such as `plaster` fails the same way, in whole pieces that also go round a corner.
+`height=` in a recipe is in metres. The pictures show it as real depth: the triangles are the face of the thing, what lies deeper shifts behind what stands before it and lies in its shadow. At the outline of the thing it stays the mesh's own edge,
+and a side steeper than about 45 degrees gets few pixels, so let a break lean.
 `patina shape painted --new FILE.pat` writes one to change; `m.stuff("hull", colour=.., skin="FILE.pat", worn=0.6)` uses it. It is written like an `.asset` recipe ([asset-ops.md](asset-ops.md)): `fbm3d`, `worley3d`, `scratches3d`
 and `triplanar` run over the shape without seams, and `thing` knows:
 
@@ -44,6 +46,7 @@ and `triplanar` run over the shape without seams, and `thing` knows:
 | `thing.ao` | 1 open, 0 in the dark |
 | `thing.sky` | 1 where nothing is above it, 0 where nothing falls on it |
 | `thing.part_mask("lid")`, `thing.piece_id` | one part; a number for each loose piece |
+| `thing.pixel` | **metres** that one pixel of the picture covers. A crack or scratch thinner than that has to be drawn one pixel wide and fainter, or it breaks up into dots; sand that is finer melts into its mean |
 | `thing.grain`, `thing.grain_end` | where in the log each loose piece was sawn from, metres: x and y from the pith, z along the grain, which is the longest direction of the piece; 1 where the fibres are cut across. `skins/wood.pat` draws rings, fibres and knots with it, and the `thing.film_...` maps of such a recipe are those of paint on wood: strips along the grain |
 | `thing.curvature(0.004)` | 0.5 flat, above it an edge (0.83 along a sharp right angle, 1 at the corner of a box), below it a hollow, within so many metres; `.convexity` has only the edges, `.concavity` only the hollows, both 0 when flat |
 | `thing.ambient_occlusion(0.05)` | 1 open, 0 shut in; what hides it counts less the farther off it is, nothing beyond so many metres. Exactly 1 on an open face |
@@ -75,7 +78,7 @@ A map can also be frayed directly: `wear_mask(thing.convexity(0.004), noise=fbm3
 `1 - thing.edge_concave.smoothstep(0, 0.001)`. The measurement is a general one, [mesh-bake.md](mesh-bake.md#edge-distance-of-any-mesh-patinameshedge_linespy).
 
 The lines `base under worn dirt dust rust chip big light s` at its top (those that are there) are filled in with what `stuff()` was told (`chip`: a typical chip, `big`: the size of the thing, both metres). A value named `coat` says where the clear coat still is.
-Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, the stuff gets several by itself, up to six (`hull`, `hull_2`, ..), divided between loose pieces and never across a surface; W323 says when that is still not enough. **There is nothing to lay out by hand:** one material is one stuff, however large; do not split it to make it sharper. An export makes it at most `--size` large. Large ones are made in windows of 1024 pixels, so they need time, not memory; a close-up only makes the windows that show.
+Such a texture has 256 to 4096 pixels, about one for each 3000th of the thing; `pixel=0.0002` (metres) asks for finer ones. When one picture cannot give that, the stuff gets several by itself, up to six; a single piece that is too large for one, such as a wall, goes over them side by side, never across a face (`hull`, `hull_2`, ..), divided between loose pieces and never across a surface; W323 says when that is still not enough. **There is nothing to lay out by hand:** one material is one stuff, however large; do not split it to make it sharper. An export makes it at most `--size` large. Large ones are made in windows of 1024 pixels, so they need time, not memory; a close-up only makes the windows that show.
 
 **The maps say where, noise only breaks up the outline.** Chips belong where `edge_convex`, `edges` and `corners` are, dirt where `hollows` are and `ao` is dark, dust where `sky` is open, runs where `drips` are. Multiply such a map by noise; noise that is added puts wear where it has no cause. In the middle of an open face only a scratch or a pinhole starts rust.
 

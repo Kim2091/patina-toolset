@@ -38,9 +38,11 @@ def noise(P: np.ndarray, size: float, octaves: int = 3, gain: float = 0.5, seed:
 
 class Cuts:
     """How a skin is split again and again by curved cuts; each ends at an older one, as real cracks do. P, N: points and their normals, size: how wide pieces are at each of them, about.
-    long: more than 1 for a skin on wood. P is then squeezed so many times along the grain (z), and a cut runs along the grain or straight across it."""
+    long: more than 1 for a skin on wood. P is then squeezed so many times along the grain (z), and a cut runs along the grain or straight across it.
+    apart: how far the two sides of a sheet are kept apart, in pieces. A thick coat needs less: it goes round a corner in one piece."""
 
-    def __init__(self, P: np.ndarray, N: np.ndarray, size: np.ndarray, *, bend: float = 1.0, seed: int = 0, most: int = 4000, long: float = 1.0):
+    def __init__(self, P: np.ndarray, N: np.ndarray, size: np.ndarray, *, bend: float = 1.0, seed: int = 0, most: int = 4000, long: float = 1.0, apart: float = 0.5):
+        self.apart = apart
         rng = np.random.default_rng(seed)
         self.typical, self.bend, self.seed, self.cuts = float(np.median(size)), bend, seed, []
         Q, curve = self._bent(P, N)
@@ -74,7 +76,7 @@ class Cuts:
     def _bent(self, P, N):
         t, b, s = self.typical, self.bend, self.seed
         curve = t * b * (0.26 * noise(P, t * 1.5, 2, 0.45, s + 11) + 0.03 * noise(P, t * 0.45, 2, 0.5, s + 12)) + min(t * 0.010, 1e-4) * noise(P, t * 0.12, 3, 0.6, s + 13)
-        return P + N * t * 0.5, curve                                                              # moved outward: two sides of a sheet are no neighbours
+        return P + N * t * self.apart, curve                                                              # moved outward: two sides of a sheet are no neighbours
 
     def at(self, P: np.ndarray, N: np.ndarray):
         """(number of the piece, metres to the nearest crack) at any points."""
@@ -113,16 +115,17 @@ class Film:
     """A film of paint on steel that rusts. P, N: points all over the shape and their normals; convex, concave: metres from them to the nearest outer edge and inner corner.
     chip: how wide a typical loss is. points: rust that starts on open faces, per 100 cm2. long: more than 1 for paint on wood, whose pieces are so many times longer than wide;
     P and N are then places in the log (patina.mesh.timber), rust is how far it has weathered, and it also starts at the ends of the boards and in patches.
-    flake: pieces so many times as wide. curl: they stand up so many times as high."""
+    flake: pieces so many times as wide. curl: they stand up so many times as high. 
+    thick: a coat of plaster and not a film: it goes round a corner in one piece, and only whole pieces of it fall off, no crumbs and no top coat alone."""
 
     def __init__(self, P: np.ndarray, N: np.ndarray, convex: np.ndarray, concave: np.ndarray, *, rust: float = 0.5, chip: float = 0.004, points: float = 25.0, seed: int = 0, long: float = 1.0,
-                 flake: float = 1.0, curl: float = 1.0):
+                 flake: float = 1.0, curl: float = 1.0, thick: bool = False):
         from scipy.spatial import cKDTree
 
         rng = np.random.default_rng([seed, 5])
         some = rng.permutation(len(P))[:SAMPLE]
         P, N = P[some], N[some]
-        self.rust, self.chip, self.seed, self.spots, self.cuts, self.long, self.squeeze = rust, chip, seed, None, None, long, np.array([1, 1, 1 / long])
+        self.rust, self.chip, self.seed, self.spots, self.cuts, self.long, self.thick, self.squeeze = rust, chip, seed, None, None, long, thick, np.array([1, 1, 1 / long])
         if rust <= 0 or not len(P):
             return
         k = min(int(rng.poisson(points * rust * spread_area(P) / 0.01 / long)), 20_000)
@@ -133,11 +136,11 @@ class Film:
         front, _ = self._front(P, N, convex[some], concave[some])
         self.far = 5 * chip * max(1.0, flake)                                                      # no piece that comes off reaches further
         size = flake * chip * (3.4 - 2.2 * step(front, -1.8 * chip, 0.5 * chip))
-        self.cuts = Cuts(P, N, size, seed=seed + 20) if long == 1 else Cuts(P, N, 0.7 * size, seed=seed + 20, bend=0.6, most=12_000, long=long)
+        self.cuts = Cuts(P, N, size, seed=seed + 20, apart=0.06 if thick else 0.5) if long == 1 else Cuts(P, N, 0.7 * size, seed=seed + 20, bend=0.6, most=12_000, long=long)
         number, m = self.cuts.number, self.cuts.count
         hold = of_each(number, (front > 0.25 * chip).astype(float), m)                             # the share of a piece that has no hold
         self.gone = hold > (rng.uniform(0.38, 0.95, m) if long == 1 else rng.uniform(0.45, 1.35, m))        # on wood single strips stay on where all round them has gone
-        self.primer = ~self.gone & (hold > 0.04) & (hold < 0.5) & (rng.random(m) < 0.18)
+        self.primer = ~self.gone & (hold > 0.04) & (hold < 0.5) & (rng.random(m) < 0.18) & (not thick)
         self.curl, self.lean = curl * rng.gamma(1.6, 0.32, m), curl * rng.normal(0, 1, (m, 3))                    # it stands up along its cracks, each by another amount, and more on one side
         self.mid = np.stack([of_each(number, P[:, i], m) for i in range(3)], 1)
 
@@ -171,7 +174,7 @@ class Film:
         P, front, small = P[near], front[near], small[near]
         number, crack = self.cuts.at(P, N[near])
         frayed = small + chip * (0.048 * noise(P, chip * 0.75, 2, 0.5, seed + 4) + 0.03 * noise(P, chip * 0.22, 2, 0.5, seed + 5)) > 0.10 * chip
-        bare = self.gone[number] | frayed
+        bare = self.gone[number] | (frayed & (not self.thick))
         prim = self.primer[number] & (noise(P, chip * 1.1, 4, 0.6, seed + 8) > 0.35) & ~bare       # the top coat alone comes off in small bits
         loose = step(front + 0.2 * chip * noise(P, chip * 1.5, 2, 0.5, seed + 6), -0.65 * chip, 0.45 * chip)
         tilt = np.clip(((P - self.mid[number]) * self.lean[number]).sum(1) * 0.05, -0.03 * chip, 0.10 * chip)
@@ -204,7 +207,7 @@ class Film:
 
         # the top coat tears off the primer in a ragged strip beside the bare metal, here wide and there not at all
         on = np.flatnonzero(~bare & (out["front"] > -1.5 * chip))
-        if bare.any() and len(on):
+        if bare.any() and len(on) and not self.thick:
             strip = chip * (0.30 * noise(P[on], chip * 3.5, 2, 0.5, self.seed + 9) + 0.13 * noise(P[on], chip * 0.5, 4, 0.65, self.seed + 10) - 0.05)
             maybe = strip > 0
             on, strip = on[maybe], strip[maybe]

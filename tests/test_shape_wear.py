@@ -520,14 +520,53 @@ def test_ready_recipes_can_be_written_out(tmp_path):
         assert not [e for e in compile_skin((tmp_path / f"{k}.pat").read_text(), "x.pat", ["a"])["nodes"] if e is None]
 
 
-@pytest.mark.parametrize("kind, more", [("painted", {"coat": 1}), ("bare", {"metal": 1}), ("solid", {})])
-def test_uneven_0_gives_a_new_surface_exactly_what_was_asked_for(kind, more):
-    from patina.core.evaluator import get_evaluator
+def test_a_wall_gets_a_picture_for_each_of_its_large_sides():
+    from patina.shape.skin import pictures, SMALLEST
 
-    ev, _ = get_evaluator(spec="cpu")
     m = Model()
-    m.stuff("new", colour=(.2, .3, .4), rough=.4, worn=0, dirt=0, dust=0, rust=0, tune={"uneven": 0}, **more)
-    m.add("block", box(.16, .08, .055, round=.0025), "new")
-    skin = m.build().meshes[0].skin
-    on, f = skin.measured(128, ev.device)["coverage"] > 0, skin.evaluate(128, ev.device).fields
-    assert np.allclose(f["roughness"][on], .4, atol=1e-3) and np.allclose(f["albedo"][on][:, :3], (.2, .3, .4), atol=1e-3)
+    m.stuff("a", colour="#8fb0ab", worn=.5, pixel=.0006)
+    m.add("wall", box(2.4, .2, 1.8, .01), "a")
+    x = m.build().meshes
+    front = [(s.N[s.T].mean(1)[:, 1] < -.9).any() for s in x]
+    assert len(x) == 2 and sum(front) == 1                                                  # one of them has all of the front
+    assert 1 / x[front.index(True)].skin.layout.density_at(4096) < 1.4 * .0006
+    assert all(s.skin.every is not None for s in x)                                         # what breaks off is decided for both together
+    small = m.build().meshes[0].skin
+    lots, divided = pictures(small.P, small.T, .01)
+    assert len(lots) == 1 and not divided and len(lots[0]) == len(small.T)
+    s = x[front.index(True)].skin
+    s.seen = ("behind", lambda P, N: N[:, 1] > .9, False)                                   # what does not show costs nothing
+    assert s.size_for(1e4) == SMALLEST
+    s.seen = ("before", lambda P, N: N[:, 1] < -.9, False)
+    assert s.size_for(1e4) == s.pixels
+
+
+def test_a_recipe_knows_how_large_its_pixels_are(tmp_path):
+    (tmp_path / "p.pat").write_text('material(base=surface(albedo="#808080", roughness=0.5, height=thing.pixel))\n')
+    (tmp_path / "a.py").write_text('from patina.shape import *\ndef build():\n    m = Model()\n    m.stuff("a", skin="p.pat")\n    m.add("b", box(.2, .2, .2), "a")\n    return m\n')
+    s = load(tmp_path / "a.py").build().meshes[0].skin
+    for size in (256, 512):
+        assert np.isclose(s.evaluate(size).material["height_range"][1], 1 / s.layout.density_at(size), rtol=1e-3)
+
+
+def test_a_deep_hole_has_sides_and_a_whole_shadow(tmp_path):
+    """The relief is seen from the side: what lies deep shifts behind what stands before it, and its shadow is as long as it is deep."""
+    from patina.model.view import picture, Shot
+
+    def seen(deep):
+        (tmp_path / f"p{deep}.pat").write_text(f'''P = split_vec3(thing.position)
+hole = (0.05 - max(abs(P.x), abs(P.z - 0.1))).smoothstep(-0.0005, 0.0005)
+material(base=surface(albedo=mix("#c0c0c0", "#c01010", hole), roughness=1, height=0 - 0.001 * {deep} * hole))
+''')
+        f = tmp_path / f"a{deep}.py"
+        f.write_text(f'from patina.shape import *\ndef build():\n    m = Model()\n    m.stuff("a", skin="p{deep}.pat", pixel=.0005)\n    m.add("b", box(.2, .02, .2), "a")\n    return m\n')
+        i = picture(load(f).build(), Shot(yaw=30, pitch=0, ground=False), 400, 400).astype(float)
+        return i[..., 0] > 2 * i[..., 1], i[..., 0]
+
+    flat, _ = seen(0)
+    red, light = seen(15)
+    x0, x1 = np.flatnonzero(flat.sum(0) > 20)[[0, -1]]
+    row, bright = red[190:210].mean(0) > .5, light[190:210].mean(0)
+    at = lambda mm: bright[int(x0 + (x1 - x0) * mm / 100)]                                  # noqa: E731
+    assert .8 < row[x0:x1].sum() / (x1 - x0) < .97                                          # its right side hides a strip of the floor
+    assert at(20) < .75 * at(60)                                                            # the sun stands on the left: 19 mm of shadow, and the floor lies 9 mm further left than its rim
