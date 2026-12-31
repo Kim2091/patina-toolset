@@ -48,7 +48,8 @@ LACKS, CUT = 0.8, 1.2                                    # a close-up with fewer
 THIN = 0.12                                              # less of a square round a piece of the picture is seen: only strips of it
 GRID, FINER, PAD = 1024, 2048, 2                         # the pieces are laid out on this many squares, on more when they fill little of them, with so many between them
 
-GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar"}      # ready recipes that m.stuff(skin=) knows by name
+GROWN = {"wood": "solid wood, sawn from a log", "leather": "leather with its grain and folds", "rubber": "rubber that blooms and cracks", "plaster": "painted plaster on bricks", "asphalt": "asphalt, stones in tar", "casting": "a steel casting out of a sand mould, under a thin coat"}      # ready recipes that m.stuff(skin=) knows by name
+ON_STEEL = {"casting"}                                    # these have steel under a coat of their own: they may be metal, and rust
 ON_TOP = {"painted_wood": "wood", "leather": "solid", "rubber": "solid", "plaster": "solid", "asphalt": "solid"}    # recipes that go on where another one ends
 
 

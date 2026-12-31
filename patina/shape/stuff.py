@@ -14,7 +14,7 @@ import numpy as np
 
 from patina.model.looks import Look
 from patina.shape.net import ShapeError
-from patina.shape.skin import FOLDER, GROWN, ON_TOP, Wear, filled, ready, settings
+from patina.shape.skin import FOLDER, GROWN, ON_STEEL, ON_TOP, Wear, filled, ready, settings
 
 
 def linear(colour) -> tuple[float, float, float]:
@@ -40,9 +40,9 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
     worn, dirt, dust, rust: how it has aged, each from 0 (new) to 1 (a wreck); it gets a picture of its own that follows this very shape: chips and scratches on edges
     and what sticks out, dirt in hollows and round bolts, dust on what lies open to the sky. under: what shows where the surface has come off, "#rrggbb" or another
     stuff; paint (a coat, or a colour with a rust= of its own) has steel under it, anything else shows more of itself; under="wood" is paint on boards, it cracks along the grain and comes off in strips. skin: a recipe of your own that knows the shape
-    (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) or "plaster" (a painted wall, bricks below) or "asphalt" (a road) for those (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
+    (`patina shape painted --new my.pat` writes one to start from), or "leather" (grain and folds) or "rubber" (it blooms and cracks) or "plaster" (a painted wall, bricks below) or "asphalt" (a road) or "casting" (steel out of a sand mould, under a thin coat) for those (in a recipe of your own its lines worn, dirt, base .. get what is said here). pixel: metres that one pixel of that picture
     covers; seed: the same wear in other places. wood: solid wood of this colour, sawn from a log: the grain runs along the longest direction of each loose piece, rings show on the ends.
-    tune: other values for the numbers of its recipe, {"flake": 2, "chip": 0.01}; `patina shape painted` (or bare, solid, wood, painted_wood, leather, rubber, plaster, asphalt) lists them."""
+    tune: other values for the numbers of its recipe, {"flake": 2, "chip": 0.01}; `patina shape painted` (or bare, solid, wood, painted_wood, leather, rubber, plaster, asphalt, casting) lists them."""
     for k, v in {"rough": rough, "metal": metal, "coat": coat, "clear": clear, "worn": worn or 0, "dirt": dirt or 0, "dust": dust or 0, "rust": rust or 0}.items():
         if not 0 <= v <= 1:
             raise ShapeError(f"stuff {name}: {k}={v}, from 0 to 1")
@@ -70,7 +70,7 @@ def stuff(name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: 
             raise ShapeError(f"stuff {name}: there is no file {skin}")
     aged = None if all(x is None for x in (worn, dirt, dust, rust, skin)) else Wear(worn or 0.0, dirt or 0.0, dust or 0.0, rust or 0.0, under, seed, skin, pixel, True, tuple(said))
     if grown:
-        if metal or picture is not None:
+        if metal and grown not in ON_STEEL or picture is not None:
             raise ShapeError(f"stuff {name}: {'wood=True' if wood else 'skin=' + repr(grown)} goes with a colour, not with metal= or a picture")
         aged = replace(aged, kind=grown) if aged else Wear(under=under, given=False, kind=grown, pixel=pixel, seed=seed)
     elif aged is None and (under is not None or tune):
@@ -93,7 +93,7 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     metal = k.plain is not None and k.plain[2] > 0.5
     rusts = k.plain is not None and "rust" in w.said and w.rust > 0       # it was told to rust itself, not with the whole model: a colour that rusts is paint on steel
     under = w.under or ("steel" if (k.coat or rusts) and not metal else None)
-    kind = "painted" if under else w.kind if w.kind else "bare" if metal else "solid"
+    kind = w.kind if w.kind in ON_STEEL else "painted" if under else w.kind if w.kind else "bare" if metal else "solid"
     lines = {"base": one(k), "worn": f"{w.worn:g}", "dirt": f"{w.dirt:g}", "dust": f"{w.dust:g}", "rust": f"{w.rust:g}", "chip": f"{chip:.5f}", "big": f"{big:.3f}", "s": w.seed * 100}
     if ON_TOP.get(kind, kind) == "solid" or w.skin is not None:
         lines["light"] = "0.3" if k.plain is None else f"{float(np.dot(k.plain[0], (0.2126, 0.7152, 0.0722))):.3f}"

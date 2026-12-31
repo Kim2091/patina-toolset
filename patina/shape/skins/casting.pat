@@ -1,0 +1,154 @@
+# A large steel casting out of a sand mould, under one thin sprayed coat. Built from the inside out: steel; the cast skin with the print of the sand, blow holes, scabs, cold laps and sand burnt on in inward corners;
+# places where runners were cut off and ground; faces cut by a machine round pins and bolts; the coat, which fills the finest grain. Each is a body with a height of its own (metres), and what stands highest is seen.
+# Then its life in order: the coat wears off the backs of the grains and off knocked edges, open steel rusts, oil creeps out below the joints, rain runs, dust lies on top, mud dries low down.
+# The lines up to "how it is made" are filled in by m.stuff(..., worn=, dirt=, dust=, rust=). Lengths in metres.
+base  = surface(albedo="#3b3e40", roughness=0.6, metallic=0, height=0)      # the coat when it was new
+under = surface(albedo="#77767a", roughness=0.42, metallic=1)       # the steel
+worn  = 0.35
+dirt  = 0.4
+dust  = 0.3
+rust  = 0.0
+chip  = 0.004                                                       # how wide a typical chip is
+big   = 2.0                                                         # how large the whole thing is
+s     = 0                                                           # another number: the same wear in other places
+sand  = 1.0                                                         # how coarse the sand of the mould was: 0.5 a small neat casting, 1.5 a rough one
+faults = 1.0                                                        # how much went wrong in the mould: scabs, laps, holes, burnt-on sand; 0 none, 2 a poor casting
+ground = 1.0                                                        # how much of it was ground: 0 nothing, 2 many places
+machined = 0.030                                                    # how wide the face is that is cut flat round pins and bolts, metres; 0 none
+oil    = 1.0                                                        # how much grease creeps out of the joints: 0 none, 2 a leaking machine
+mud    = 0.10                                                       # how high mud was thrown up, as a share of the size of the whole thing; 0 none
+
+# ------------------------------------------------------------ how it is made
+p = thing.position
+n = thing.normal_ws
+P = split_vec3(p)
+wall = 1 - abs(n.z).smoothstep(0.5, 0.85)
+
+def cloud(size, k, octaves=5, gain=0.5):                            # patches about as large as size, 0 to 1
+    return fbm3d(p, scale=0.6 / size, octaves=octaves, gain=gain, seed=s + k).levels(0.28, 0.72)
+def seen_(size): return 1 - (thing.pixel / size).smoothstep(0.35, 1.0)       # what the picture is too coarse for melts into its mean
+
+# ---- the print of the sand: grains of three sizes run together by the skin of the steel, soft wrinkles between them; single grains stand proud, others were torn out
+area   = cloud(0.20, 700, 4, 0.55)                                   # the sand was not rammed equally hard everywhere
+mid    = cloud(0.030, 701, 6, 0.62)
+fine   = cloud(0.0045 * sand, 702, 4, 0.60)
+grit   = fbm3d(p, scale=2400, octaves=2, gain=0.9, seed=s + 703).levels(0.25, 0.75)
+bend   = vec3(fine - 0.5, cloud(0.0045 * sand, 704, 4, 0.60) - 0.5, cloud(0.0045 * sand, 705, 4, 0.60) - 0.5)
+q      = p + bend * 0.0035 * sand
+g1     = worley3d(q, scale=260 / sand, seed=s + 706)                 # 4 mm: lumps of sand
+g2     = worley3d(q, scale=560 / sand, seed=s + 707)                 # 2 mm
+g3     = worley3d(p + bend * 0.001, scale=1500 / sand, seed=s + 708) # single grains
+see1   = seen_(0.0038 * sand)
+see2   = seen_(0.0018 * sand)
+see3   = seen_(0.0007 * sand)
+back1  = mix(0.30, (1 - g1.f1) * g1.id, see1)
+back2  = mix(0.30, (1 - g2.f1) * g2.id, see2)
+back3  = mix(0.35, (1 - g3.f1) * g3.id, see3)
+wrink  = fbm3d(q, scale=170 / sand, octaves=3, gain=0.55, seed=s + 709).levels(0.27, 0.73)
+proud  = (0.40 - g1.f1).smoothstep(0, 0.22) * (g1.id - 0.93).smoothstep(0, 0.03) * see1
+torn_  = (0.42 - g1.f1).smoothstep(0, 0.16) * (0.055 - g1.id).smoothstep(0, 0.02) * see1
+force  = 0.55 + 0.75 * area
+coarse = sand * force * (0.00040 * (wrink - 0.5) + 0.00036 * back1 + 0.0007 * proud - 0.0009 * torn_)
+finest = sand * force * (0.00020 * back2 + 0.00011 * back3 + 0.00003 * grit)
+
+# ---- what went wrong in the mould
+lumps  = 0.0030 * (cloud(0.42, 710, 2) - 0.5) + 0.0016 * (cloud(0.11, 711, 3) - 0.5)              # its walls gave way a little
+bits   = worley3d(p + bend * 0.006 + vec3(mid - 0.5, 0.5 - mid, mid - 0.5) * 0.010, scale=85, seed=s + 712)
+where_ = (cloud(0.17, 713, 5, 0.62) + 0.12 * (bits.id - 0.5) + 0.10 * (fine - 0.5) - 0.80 + 0.07 * faults).smoothstep(0, 0.05) * clamp(faults, 0, 1)
+scab   = where_ * mix(-0.0012, 0.0011, (bits.id - 0.5).smoothstep(-0.10, 0.10)) * (0.72 - bits.f1).smoothstep(0, 0.30)           # the sand broke away in crumbs and lay down again beside it
+flow   = fbm3d(p + bend * 0.004, scale=3.2, octaves=4, gain=0.42, seed=s + 714).levels(0.28, 0.72)
+far_   = (flow - 0.52) * 0.19                                        # about metres to a line where two streams of steel met too cold
+lapped = (cloud(0.24, 715, 3) - 0.62).smoothstep(0, 0.12) * clamp(faults, 0, 1)
+lap    = lapped * (0.0009 * (1 - (abs(far_ - 0.002) / 0.0035).smoothstep(0, 1)) + 0.0006 * far_.smoothstep(0, 0.002) * (1 - far_.smoothstep(0.004, 0.050)) - 0.0008 * (1 - (abs(far_ + 0.0010) / 0.0013).smoothstep(0, 1)))
+gas    = worley3d(p + bend * 0.0012, scale=26, seed=s + 716)         # blow holes, few, 2 to 7 mm wide
+gas_   = (gas.id - 0.91 + 0.05 * faults + 0.20 * (cloud(0.35, 717, 3) - 0.5)).smoothstep(0, 0.03) * clamp(faults * 2, 0, 1)
+hole   = gas_ * (0.0012 + 0.0028 * fract(gas.id * 57) - gas.f1 / 26).smoothstep(0, 0.0011)
+pin1   = worley3d(p + bend * 0.0008, scale=105, seed=s + 718)        # pores in swarms, about 1 mm
+swarm  = (cloud(0.14, 719, 4) - 0.56 + 0.05 * faults).smoothstep(0, 0.12) * clamp(faults * 2, 0, 1)
+pore   = swarm * (pin1.id - 0.55).smoothstep(0, 0.05) * (0.0004 + 0.0007 * fract(pin1.id * 31) - pin1.f1 / 105).smoothstep(0, 0.0005) * seen_(0.0016)
+sunk   = max(hole, pore)
+nook   = max(1 - (thing.edge_concave / 0.016).smoothstep(0.1, 1), (0.5 - thing.curvature(0.03)).smoothstep(0.05, 0.22))      # inward corners, sharp or round: here the sand got hottest
+burnt  = (nook * 0.75 + 0.55 * (mid - 0.5) + 0.35 * (area - 0.5) + 0.12 * (g1.id - 0.5) - 0.62 + 0.10 * faults).smoothstep(0, 0.10) * clamp(faults * 2, 0, 1)
+crust  = burnt * (0.0004 + 0.0010 * back1 + 0.0007 * back2 + 0.0006 * mid)
+skin_  = lumps + scab + lap + crust
+
+# ---- a stub of a runner stood here. It was cut off and ground nearly flush, one touch of the disc beside the other, each a little tilted
+stub   = worley3d(p + vec3(mid - 0.5, 0.5 - mid, 0) * 0.02, scale=1.9, seed=s + 720)
+stubs  = (stub.id - 0.86 + 0.20 * ground).smoothstep(0, 0.02) * clamp(ground * 10, 0, 1)
+left   = 0.0032 * stubs * (1 - (stub.f1 / (0.10 + 0.13 * fract(stub.id * 13))).smoothstep(0.55, 1.15))
+touch  = worley3d(p + vec3(mid - 0.5, mid - 0.5, 0.5 - mid) * 0.012, scale=24, seed=s + 721)
+disc1  = worley3d(p, scale=3.6, seed=s + 722)
+disc2  = worley3d(p, scale=3.1, seed=s + 723)
+turn_  = mix(disc1.f1 / 3.6, disc2.f1 / 3.1, (touch.id - 0.5).smoothstep(-0.01, 0.01))            # metres from the middle of the disc: its grit leaves arcs
+arc    = mix(0.5, fbm3d(vec3(turn_, touch.id * 0.1, 0.002 * area), scale=420, octaves=3, gain=0.75, seed=s + 724).levels(0.28, 0.72), seen_(0.0014))
+flat_  = 0.0011 + 0.0007 * (touch.id - 0.5) + 0.0006 * (touch.f1 - 0.5) + 0.00010 * (arc - 0.5) + lumps
+
+# ---- cut by a machine: flat faces round whatever goes through, with the rings of the tool. The shape tells: exactly level or upright, and close to an inward corner
+true_  = max(max(abs(n.x), abs(n.y)), abs(n.z)).smoothstep(0.9990, 0.9998)
+faced  = true_ * (1 - (thing.edge_concave - machined).smoothstep(0, 0.0006)) * clamp(machined * 1000, 0, 1)
+ring   = mix(0.5, fbm3d(vec3(thing.edge_concave, 0, 0), scale=900, octaves=3, gain=0.8, seed=s + 725).levels(0.28, 0.72), seen_(0.0012))
+bright_ = -0.0016 + 0.00003 * (ring - 0.5)
+
+# ---- steel and coat: the coat lies in the finest grain and is thin on every back
+raw    = skin_ + left + coarse + finest - 0.0030 * hole - 0.0008 * pore
+smooth_ = skin_ + left + coarse + 0.30 * finest + 0.00009 - 0.0026 * hole - 0.0006 * pore
+cut_   = (raw - flat_).smoothstep(-0.00008, 0.00008) * (left / 0.0010).smoothstep(0.4, 1)         # here the disc reached it: as ragged as the grain that stood there
+steel_ = mix(mix(raw, flat_, cut_), bright_, faced)
+
+# ---- worn: hands, boots and other parts take the coat off what sticks out, first the backs of the grains
+edge_  = max(max(1 - (thing.edge_convex / 0.004).smoothstep(0.1, 1), 0.85 * thing.edges), 0.55 * thing.corners.smoothstep(0.2, 0.95))
+runs_  = 0.60 * cloud(0.07, 730, 4, 0.55) + 0.50 * cloud(0.40, 731, 2)
+knock  = edge_ * runs_.smoothstep(0.30, 0.80)
+high_  = 0.40 * back1 + 0.35 * back2 + 0.35 * proud + 0.20 * wrink   # how far a grain stands out, 0 to about 1
+chips  = worley3d(p + bend * chip * 1.2, scale=0.6 / chip, seed=s + 732)
+bite   = (knock + 0.45 * (chips.id - 0.5) + 0.25 * (fine - 0.5) - (1.12 - 0.80 * worn)).smoothstep(0, 0.05) * worn.smoothstep(0, 0.05)
+stray  = (chips.id - 0.988 + 0.012 * worn).smoothstep(0, 0.003) * (0.55 - chips.f1).smoothstep(0, 0.1) * worn.smoothstep(0.1, 0.4) * (cloud(0.25, 733, 3) - 0.5).smoothstep(0, 0.2)
+rubbed = (1.15 * knock + 0.45 * high_ + 0.22 * (mid - 0.5) + 0.12 * (grit - 0.5) - (1.12 - 0.72 * worn)).smoothstep(0, 0.40) * worn.smoothstep(0, 0.05)
+coat_  = mix(mix(smooth_, flat_ + 0.00006, cut_), bright_ - 0.0002, faced) + 0.000015 * (mid - 0.5) - 0.00030 * rubbed - 0.00060 * max(bite, stray)
+over_  = (coat_ - steel_).smoothstep(-0.00003, 0.00003)
+over_  = mix(over_, 1 - max(max(bite, stray), 0.8 * rubbed), 1 - seen_(0.0022 * sand)) * (1 - faced)      # from afar single grains can not be told apart
+bare_  = 1 - over_
+relief_ = max(steel_, mix(steel_, coat_, over_))
+
+# ---- rust: a thin brown breath where steel is open, thicker in pores
+damp   = cloud(0.05, 740, 6, 0.70)
+brown  = clamp(max((bare_ * (1 - 0.55 * faced) * (0.45 + 0.9 * (damp - 0.3)) + rust * 1.1 - 0.62).smoothstep(0, 0.45) * bare_, max(sunk, torn_) * (damp + rust - 0.55).smoothstep(0, 0.3)), 0, 1) * rust.smoothstep(0, 0.12)
+bleed  = (max(sunk, 0.7 * bite) + 0.55 * thing.runs(0.05) * gas_ + 0.45 * nook * (mid - 0.3) + 0.5 * (damp - 0.5) + 0.5 * rust - 0.68).smoothstep(0, 0.5) * rust.smoothstep(0, 0.3) * over_
+
+# ---- oil and grease from the joints; rain; dust; mud
+fast   = fbm3d(vec3(P.x, P.y, P.z * 0.04), scale=70, octaves=5, gain=0.62, seed=s + 750).levels(0.30, 0.70)
+lane   = fbm3d(vec3(P.x, P.y, P.z * 0.06), scale=11, octaves=3, gain=0.5, seed=s + 751).levels(0.30, 0.70)
+joint  = 1 - (thing.edge_concave / 0.030).smoothstep(0.15, 1)
+seep   = thing.runs(0.45) * thing.drips.smoothstep(0, 0.4)
+wet    = (0.75 * joint + 0.85 * seep * (0.35 + 0.8 * lane) * wall + 0.30 * (fast - 0.5) * wall + 0.35 * (mid - 0.5) + 0.25 * (area - 0.5) - 0.12 * high_ + 0.50 * dirt - 0.82 + 0.12 * oil).smoothstep(0, 0.45) * dirt.smoothstep(0, 0.2) * clamp(oil * 2, 0, 1)
+caked  = (wet * 1.2 * (1 - 0.7 * joint) + 0.5 * (mid - 0.5) + 0.4 * (fine - 0.5) + 0.35 * dust - 0.45).smoothstep(0, 0.4) * wet     # dust that stuck in it
+rain   = wall * (0.55 * fast + 0.70 * lane + 0.35 * thing.drips - 0.78).smoothstep(0, 0.45) * dirt * (1 - wet)
+low_   = 0.55 * (1 - high_) + 0.30 * (1 - grit) + 0.15 * (1 - fine)   # dirt keeps to the valleys between the grains
+seat   = max(thing.hollows, 1 - thing.ao) + 0.45 * (mid - 0.5)
+grime  = (0.65 * seat + 0.45 * (area - 0.5) + 0.55 * (low_ - 0.5) + 0.75 * dirt - 0.62).smoothstep(0, 0.8) * dirt.smoothstep(0, 0.2)
+settle = (thing.sky * (0.72 + 0.35 * area) + 0.30 * thing.hollows * thing.sky + 0.40 * (low_ - 0.5) + 0.15 * (mid - 0.5) - (1.0 - 0.75 * dust)).smoothstep(0, 0.6) * dust.smoothstep(0, 0.1)
+splash = worley3d(p + bend * 0.004, scale=60, seed=s + 755)
+low    = 1 - (P.z / (mud * big + 0.0001)).smoothstep(0.2, 1.4)
+muddy  = max((low * 1.1 + 0.55 * (mid - 0.5) + 0.60 * (area - 0.5) + 0.25 * (low_ - 0.5) + 0.35 * thing.hollows - 1.10 + 0.55 * dirt).smoothstep(0, 0.14), (0.45 * splash.id - splash.f1).smoothstep(0, 0.10) * (splash.id - 1.05 + 0.50 * low).smoothstep(0, 0.05)) * dirt.smoothstep(0, 0.2) * clamp(mud * 100, 0, 1)
+
+# ---- colour
+faded  = clamp(0.10 + 0.30 * thing.sky + 0.45 * (area - 0.5) + 0.25 * (mid - 0.5), 0, 1) * worn
+paint  = mix(base.albedo, "#8d8c86", 0.22 * faded) * (0.90 + 0.20 * cloud(0.5, 760, 5, 0.6)) * (0.94 + 0.12 * mid) * (0.93 + 0.14 * grit) * (0.90 + 0.22 * back2)
+steel  = under.albedo * mix(0.55 + 0.25 * grit + 0.15 * mid, 0.80 + 0.22 * arc, cut_) * mix(color(1, 1, 1), color(0.92, 0.86, 0.80), 0.7 * damp)
+steel  = mix(steel, under.albedo * (0.85 + 0.22 * ring), faced)
+skinny = mix(steel, "#3a3634", 0.45 * (1 - cut_) * (1 - faced) * (1 - rubbed))                    # the skin that the mould burnt on is dark, rubbing brings the steel out
+ferric = mix(mix("#4a2a1b", "#8a5230", grit * 0.6 + damp * 0.4), "#2b1912", 0.7 * sunk) * (0.75 + 0.5 * fine)
+gloss  = clamp(base.roughness + 0.10 * (mid - 0.5) + 0.10 * (area - 0.5) + 0.08 * (grit - 0.5) + 0.12 * faded - 0.12 * rubbed, 0.05, 1)
+shine  = mix(mix(under.roughness + 0.16 + 0.12 * grit, under.roughness + 0.04 + 0.10 * arc, cut_), under.roughness - 0.08 + 0.08 * ring, faced)
+soil   = mix("#2e271f", "#51463a", mid * 0.6 + grit * 0.4)
+coat   = 0
+
+material(base=surface(albedo=mix(mix(skinny, ferric, brown), paint * (1 - 0.35 * sunk), over_), roughness=mix(mix(shine, 0.90, brown), gloss, over_), metallic=mix(under.metallic * (1 - brown), base.metallic, over_), height=relief_), layers=[
+    layer("bleed", surface(albedo=mix("#4f301d", "#7d5434", damp), roughness=0.85, metallic=0), mask=bleed * 0.65, height=keep()),
+    layer("grime", surface(albedo=soil * 0.62, roughness=0.86, metallic=0), mask=grime * 0.50 * (1 - 0.6 * faced), height=keep()),
+    layer("rain", surface(albedo=mix("#5e594f", "#7b7467", fast), roughness=0.84, metallic=0), mask=rain * 0.32, height=keep()),
+    layer("oil", surface(albedo=mix("#12100d", "#251f17", fine), roughness=clamp(0.30 + 0.25 * mid + 0.10 * grit, 0, 1), metallic=0), mask=wet * mix(0.80, 0.45, faced), height=keep()),
+    layer("caked", surface(albedo=soil * (0.8 + 0.3 * fine), roughness=0.92, metallic=0), mask=caked * 0.75, height=add(thickness=0.0002)),
+    layer("dust", surface(albedo=mix("#857d6f", "#a0988a", grit * 0.5 + fine * 0.5), roughness=0.97, metallic=0), mask=settle * 0.50, height=keep()),
+    layer("mud", surface(albedo=mix("#564a3a", "#85775f", mid * 0.5 + grit * 0.3 + fine * 0.2), roughness=0.96, metallic=0), mask=muddy, height=add(thickness=0.0008 + 0.0022 * mid + 0.0004 * fine)),
+])
