@@ -78,6 +78,8 @@ RECIPES = {
 }
 NAMED = [k for k, r in RECIPES.items() if r.named]
 
+CORNER = 0.18                                            # metres round a place that thing.corners looks at, at most
+
 
 @dataclass(frozen=True)
 class Wear:
@@ -436,7 +438,7 @@ class Skin:
         d = self._load(f"maps{len(m['coverage'])}")
         if d is None:
             at = np.nonzero(np.asarray(m["coverage"]) > 0)
-            d = self._put(m, at, measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, device=device))
+            d = self._put(m, at, measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, far=CORNER, device=device))
         out = {k: v.astype(np.float32) / 65535 for k, v in d.items()}
         if lines or lines is None and ("thing.edge_con" in self.text or "thing.film_" in self.text):
             out |= self.edge_distance(m)

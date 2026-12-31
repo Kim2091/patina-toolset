@@ -212,15 +212,16 @@ def drips(P, N, source, long: float, wide: float) -> np.ndarray:
     return out
 
 
-def measure(places, looks, whole: list, edge: float, corner: float | None = None, sides: int = SIDES, device=None) -> dict[str, np.ndarray]:
+def measure(places, looks, whole: list, edge: float, corner: float | None = None, far: float = 0.18, sides: int = SIDES, device=None) -> dict[str, np.ndarray]:
     """For each of the places (n, 3), where the surface looks to looks (n, 3): edges (0.7 along a sharp or slightly rounded edge, 1 at a corner), hollows (1 at the foot
     of a wall, round a bolt), corners (the same as edges, but in the large: what sticks out of the whole thing and gets knocked), ao (1 = open, 0 = in the dark), sky (1 = an open
-    top, 0 = nothing falls on it from above). edge: metres round a place that count; corner: the same for corners."""
+    top, 0 = nothing falls on it from above). edge: metres round a place that count; corner: the same for corners, else 6 % of the
+    whole thing, but not more than far: on a machine of 9 m half of every plate was a corner."""
     b = Bake.of(device)
     at = _packed(np.asarray(places, float), looks)
     size = float(np.linalg.norm(np.max([p.max(0) for p, t in whole if len(t)], 0) - np.min([p.min(0) for p, t in whole if len(t)], 0)))
     near = b.bends(at, whole, edge)
-    wide = b.bends(at, whole, corner or max(0.06 * size, 3 * edge))
+    wide = b.bends(at, whole, corner or max(min(0.06 * size, far), 3 * edge))
     o = b.opens(at, whole, sides)
     clip = lambda x: np.clip(x, 0, 1).astype(np.float32)  # noqa: E731
     return {"edges": clip(near[:, 0] / EDGE), "hollows": clip(near[:, 1] / HOLLOW), "corners": clip(wide[:, 0] / EDGE), "ao": clip(o[:, 0]), "sky": clip(o[:, 1])}

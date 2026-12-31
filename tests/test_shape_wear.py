@@ -527,6 +527,18 @@ def test_plaster_and_asphalt():
     assert old.mean() > 1.5 * new.mean() and np.percentile(old, 95) > 2 * np.median(new)
 
 
+def test_a_plate_of_a_large_machine_is_no_corner():
+    """What sticks out is measured round a hand's breadth, however large the whole is: at 6 % of 14 m the middle of every plate counted, and paint came off there."""
+    m = Model()
+    m.stuff("a", colour="#777777", worn=.4, pixel=.01)
+    m.add("plate", box(1.2, .06, 1.2, .005), "a")
+    m.add("mast", box(.1, .1, 12, round=0).move(5, 0, 6), "a")
+    d = m.build().meshes[0].skin.measured(1024)
+    p = d["position"][..., :3]
+    middle = (d["coverage"] > 0) & (np.abs(p[..., 0]) < .3) & (np.abs(p[..., 2] - p[(d["coverage"] > 0) & (np.abs(p[..., 0]) < .61)][:, 2].mean()) < .2)
+    assert middle.sum() > 100 and d["corners"][middle].max() < .02 and d["corners"].max() > .3
+
+
 @pytest.mark.parametrize("kw", [dict(metal=1), dict(under="steel"), dict(), dict(wood=True)])
 def test_a_thing_as_large_as_a_house_can_be_worn(kw):
     """Its scratches are not longer than those of a car: else there are more in a cell than scratches3d takes."""
