@@ -159,7 +159,7 @@ struct G { @location(0) place: vec4<f32>, @location(1) normal: vec4<f32>, @locat
         metal = 0.0;
         rough = 0.8;
         n = normalize(i.n) * sign(dot(normalize(i.n), face) + 1e-6);
-        if (!front && mine.num.y == 0u) { c = vec3<f32>(0.9, 0.03, 0.35); }                    // seen from behind: a hole, or a face that is turned round
+        if (!front && mine.num.y == 0u && mine.solid.x >= 1.0) { c = vec3<f32>(0.9, 0.03, 0.35); }                    // seen from behind: a hole, or a face that is turned round
     }
     if (mine.solid.x < 1.0) {                                                                   // glass, also in grey
         let k = dot(vec3<f32>(floor(i.clip.xy), f32(mine.num.x) * 7.0 + select(0.0, 3.0, front)), vec3<f32>(0.754877, 0.569840, 0.380277));

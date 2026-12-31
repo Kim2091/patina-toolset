@@ -184,6 +184,7 @@ def test_grey_pictures_show_what_lies_behind_a_pane():
         return picture(m.build(0, False), Shot(0, 0, clay=True, ground=False), 160, 120, frames=16)[50:70, 70:90].astype(int)
 
     assert np.abs(middle() - middle(ball(.012).move(z=.05))).max() > 12
+    assert np.ptp(middle(), axis=2).max() < 8                                                    # the far side of the pane is not a face seen from behind
 
 
 @pytest.mark.gpu
