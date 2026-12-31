@@ -220,6 +220,20 @@ def test_relief_of_a_worn_skin_throws_shadows(monkeypatch):
 
 
 @pytest.mark.gpu
+def test_a_dark_thing_in_the_shade_keeps_its_colour():
+    """A dull dark green (0.060, 0.089, 0.069) that the sun does not reach was #0d1c15 in the picture: nearly black, and three times as green."""
+    from patina.model import view as V
+    from patina.shape import Model, box
+
+    m = Model()
+    m.stuff("a", colour="#45544a", rough=.8)
+    m.add("wall", box(1, .1, 1, round=0), "a")
+    s = V.picture(m.build(), V.Shot(0, 0, 3, ground=False, sun=(180, 30)), 160, 120, frames=16, size=256)[60, 80, :3] / 255
+    c = np.where(s < .04045, s / 12.92, ((s + .055) / 1.055) ** 2.4)
+    assert c.min() > .008 and c.max() / c.min() < 2.6, c
+
+
+@pytest.mark.gpu
 @pytest.mark.parametrize("studio", [False, True])
 def test_a_close_look_has_no_borders_on_the_floor(studio):
     """From near most frames see shadows in a square round the place looked at, each turned another way. Where such a square ended there was a hard line on the floor: 24 of 765 steps at once, now 3."""

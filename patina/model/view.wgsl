@@ -361,7 +361,7 @@ fn backdrop(y: f32) -> vec3<f32> {
 
 fn neutral(c0: vec3<f32>) -> vec3<f32> {                              // Khronos PBR neutral: colours stay what they are, only highlights are squeezed
     let x = min(c0.r, min(c0.g, c0.b));
-    let off = select(0.04, x - 6.25 * x * x, x < 0.08);
+    let off = min(0.25 * x, 0.04);                                    // of the haze that a surface mirrors. Their own curve takes nearly all light from a dark thing in the shade: it went black, and its faint tint loud
     var c = c0 - off;
     let peak = max(c.r, max(c.g, c.b));
     if (peak < 0.76) { return c; }

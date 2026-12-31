@@ -72,7 +72,7 @@ Example: [ray_gun.py](../examples/shapes/ray_gun.py).
 ## Worn stuffs
 
 `m.wear(0.4)` for the whole model, `m.stuff(..., worn=, dirt=, dust=, rust=, under=)` for one stuff (when most of the surface is worn, those that say nothing age along; `worn=0` keeps one new). Such a stuff gets a texture of its own: its triangles are unwrapped, and at every pixel it is measured what the shape
-is like there, together with all other parts. A recipe then decides what that place looks like. These come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `painted_wood` (the same with `under="wood"`), `bare` (metal), `wood` (`wood=True`), `leather`, `rubber`, `plaster`, `asphalt`, `armour` and `casting` (`skin="leather"` and so on), `solid` (everything else).
+is like there, together with all other parts. A recipe then decides what that place looks like. These come along: `painted` (a `coat`, a colour with a `rust=` of its own, or something `under` it), `painted_wood` (the same with `under="wood"`), `bare` (metal), `wood` (`wood=True`), `leather`, `rubber`, `plaster`, `asphalt`, `armour`, `casting` and `machined` (`skin="leather"` and so on), `solid` (everything else).
 `patina shape painted` lists the numbers of a recipe and what they do; `m.stuff(..., tune={"flake": 2, "chip": 0.01})` sets them.
 Paint is worked out in the order in which it fails: rust starts at edges, joints and points, creeps below the film, the film cracks into pieces, pieces without hold fall off, the rest curls up. That is decided once
 on the shape itself, so every size of the picture shows the same damage. A thick coat such as `plaster` fails the same way, in whole pieces that also go round a corner.
