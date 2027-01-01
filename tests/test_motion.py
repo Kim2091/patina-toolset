@@ -47,6 +47,18 @@ def test_a_collision_is_found_where_it_is():
         Rig(m, lambda t: {"wall": np.eye(4)}, lambda name, stuff: "door")
 
 
+def test_what_touches_at_rest_is_no_collision():
+    m = Model()
+    m.stuff("paint", colour="#888888")
+    m.add("wall", box(0.1, 1, 1), "paint")
+    m.add("bar", box(0.6, 0.1, 0.1).move(0.3, 0, 0.5), "paint")                          # its end is let into the wall
+    m.goes_into("bar")
+    rig = Rig(m, lambda t: {"wall": np.eye(4), "bar": shift(z=-0.3 * t)}, lambda name, stuff: name)
+    assert rig.sweep([0]) == [] and len(rig.sweep([0], all=True)) == 1
+    (*_, n, hits, t, lo, hi), = rig.sweep([0, 1])                                        # now it cuts through the wall somewhere else
+    assert n == 1 and t == 1 and hits > 0
+
+
 def _hose(sag):
     x = np.linspace(0, 1, 30)
     return np.stack([x, 0 * x, -sag * np.sin(np.pi * x)], 1)

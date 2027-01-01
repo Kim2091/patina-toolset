@@ -16,7 +16,7 @@ python examples/shapes/moving_arm.py film out/arm.mp4  # the film (needs ffmpeg)
 3. **Write the joints down as a list** (`Joints`, below), with the range of each, before the mesh: does every leg have the freedoms that the motion needs? A foot that is to stand anywhere, turned any way, needs six; without a turning joint in the hip a machine only walks straight on.
 4. **The motion is a function of the time:** `pose(t)` gives the angle of each joint. No state from frame to frame: every moment can be looked at alone.
 5. **Cylinders are two rigid parts,** barrel and rod: `J.cylinder()` finds their length and stroke and says when one cannot be built or cannot hold its joint, `ram()` draws them. **Limits before pictures:** `J.check(pose, times)` names what leaves its range, and when, in a second.
-6. **Then collisions:** `rig.sweep(times)`, every 0.5 to 1 s. Hits at a pin that are there all the time are the joint itself. What comes and goes is real: change the motion first (a smaller turn, a lower lift), and the mesh when the motion would lose too much.
+6. **Then collisions:** `rig.sweep(times)`, every 0.5 to 1 s. It leaves out what already touches at rest (pins in their bores), a rod in its own barrel, and what only lies on something; `all=True` shows that too. What it names is real: change the motion first (a smaller turn, a lower lift), and the mesh when the motion would lose too much.
 7. **Single pictures**, one for each camera, and look at them. Then the film, and then one picture per second of the film once more.
 
 ## The joints (`from patina.shape.joints import Joints, ram`)

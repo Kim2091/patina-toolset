@@ -121,6 +121,7 @@ class Rig:
         if joints is not None:                                            # frames(t) is then a pose, {joint: angle}
             pose, frames, link = frames, lambda t: joints.frames(pose(t)), link or joints.link
         self.frames, self.moving, self.built = frames, moving, model.build(0, False)
+        self.rest, self._closed = rest, None
         M0, self.links, self.sets = {k: _placed(f) for k, f in frames(rest).items()}, [], []
         for q in self.built.meshes:
             V, T, own, o = [], [], [], 0
@@ -182,23 +183,53 @@ class Rig:
                                kind=replace(q.about, two_sided=True)))
         return replace(self.built, meshes=out)
 
-    def sweep(self, times) -> list[tuple]:
+    def sweep(self, times, all: bool = False, near: float | None = None) -> list[tuple]:  # noqa: A002
         """Links that run into each other on the way: (link, link, at how many moments, most hits, when, lowest and highest corner of the place in the frame of the first), the most frequent first.
-        A pin that turns in its bore may touch it all the time, with few hits at the axis; what comes and goes is a real collision."""
-        from patina.shape.cross import crossings
+        Left out is what only lies on the other, what touches within ``near`` metres (None: a hundredth of the machine) of where it does at rest too, seen from both links (pins in their bores, a hose on its
+        fitting), and the rod in its own barrel (links "lift_barrel" and "lift_rod"). all=True: everything that touches."""
+        from scipy.spatial import cKDTree
+
+        from patina.shape.cross import closed, crossings, pushed_in
 
         solid = [i for i, q in enumerate(self.sets) if not q[0].about.clear]
-        lab, found = np.concatenate([self.sets[i][4][self.sets[i][3][:, 0]] for i in solid]), {}
-        for t in map(float, times):
+        T = [self.sets[i][3] for i in solid]
+        lab, found = np.concatenate([self.sets[i][4][q[:, 0]] for i, q in zip(solid, T)]), {}
+
+        def hits(t, light=all):
             now, M = self._at(t), self.frames(t)
-            M = np.array([_placed(M[k])[0] for k in self.links])
-            say: dict = {}
-            for h in crossings(np.concatenate([now[i][0][self.sets[i][3]] for i in solid]), lab):
-                say.setdefault(tuple(sorted((int(h[0]), int(h[1])))), []).append(h[2:5])
-            for (a, b), v in say.items():
-                w = at(np.linalg.inv(M[a]), v)
-                found.setdefault((a, b), []).append((len(v), t, w.min(0).round(3).tolist(), w.max(0).round(3).tolist()))
+            X = np.concatenate([now[i][0][q] for i, q in zip(solid, T)])
+            out: dict = {}
+            H = crossings(X, lab)
+            if not light and len(H):
+                H = pushed_in(H, X, lab, self._whole(closed, X, lab))
+            for h in H:
+                out.setdefault(tuple(sorted((int(h[0]), int(h[1])))), []).append(h[2:5])
+            M = [np.linalg.inv(_placed(M[k])[0]) for k in self.links]
+            return {(a, b): (at(M[a], v), at(M[b], v)) for (a, b), v in out.items()}
+
+        near = near if near is not None else 0.01 * float(np.linalg.norm(self.built.hi - self.built.lo))
+        pair = lambda a, b: str(a).replace("_barrel", "_rod") == str(b) or str(b).replace("_barrel", "_rod") == str(a)  # noqa: E731
+        bends = {i for s in self.sets for i, _, _ in s[6]}
+        rest = {} if all else {k: [cKDTree(x) for x in v] for k, v in hits(self.rest, True).items()}
+        for t in map(float, times):
+            for k, (a, b) in hits(t).items():
+                if not all and pair(self.links[k[0]], self.links[k[1]]):
+                    continue
+                if k in rest:
+                    far = [q.query(x)[0] for i, q, x in zip(k, rest[k], (a, b)) if i not in bends] or [rest[k][0].query(a)[0]]       # the frame of a hose says nothing about a place on it
+                    new = np.max(far, 0) > near
+                    if not new.any():
+                        continue
+                    a = a[new]
+                found.setdefault(k, []).append((len(a), t, a.min(0).round(3).tolist(), a.max(0).round(3).tolist()))
         return [(self.links[a], self.links[b], len(v), *max(v)) for (a, b), v in sorted(found.items(), key=lambda q: -len(q[1]))]
+
+    def _whole(self, closed, X, lab) -> np.ndarray:
+        """Which links have no open border; the same at every moment."""
+        if self._closed is None:
+            self._closed = closed(X.reshape(-1, 3), np.arange(3 * len(X)).reshape(-1, 3), lab)
+            self._closed = np.r_[self._closed, np.ones(len(self.links) - len(self._closed), bool)]
+        return self._closed
 
     def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 10, around=None, skins: float = 0) -> Path:
         """view(t) -> patina.model.view.Shot, with a box= that stays the same. out: a .mp4 (needs ffmpeg), or a folder for single pictures: look at some of those first.
