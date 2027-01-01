@@ -40,6 +40,26 @@ def test_a_hose_finds_its_way_round():
     assert not J.check(lambda t: {"arm": t}, times)
 
 
+def test_two_hoses_that_cross_get_out_of_each_others_way():
+    J = Joints()
+    J.joint("base")
+    J.joint("top", "base", (0, 0, 1), range=(-10, 10))
+    for name, s in (("one", 1), ("two", -1)):
+        J.hose(name, ("base", (0.3 * s, 0, 0), (0, 0, 1)), ("top", (-0.3 * s, 0, 0.2), (0, 0, -1)))
+    m = Model()
+    m.add("base", lambda: box(1, 0.1, 0.05).move(z=-0.3))
+    m.add("top", lambda: box(1, 0.1, 0.05).move(z=1.5))
+    times = np.linspace(-10, 10, 5)
+
+    def near():
+        fine = lambda q: np.stack([np.interp(np.linspace(0, 1, 800), np.linspace(0, 1, len(q)), c) for c in q.T], 1)  # noqa: E731
+        return min(np.linalg.norm(fine(a[1])[:, None] - fine(b[1])[None], axis=2).min() for a, b in ((J.frames({"top": t})["one"], J.frames({"top": t})["two"]) for t in times))
+
+    assert near() < 0.005
+    way = route(Rig(m, lambda t: {"top": t}, joints=J), {"one": 0.02, "two": 0.02}, times, gap=0.015, tries=200)
+    assert near() > 0.05 and way["two"][3] > 0.01
+
+
 def test_it_says_what_it_needs():
     J, rig = _arm()
     with pytest.raises(ShapeError, match="no hose called"):
