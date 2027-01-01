@@ -123,6 +123,7 @@ class Rig:
         self.joints = joints
         self.frames, self.moving, self.built = frames, moving, model.build(0, False)
         self.rest, self._closed = rest, None
+        self._last, self._made = None, []                                 # the moment before: what stands still since then is not worked out again
         M0, self.links, self.sets = {k: _placed(f) for k, f in frames(rest).items()}, [], []
         for q in self.built.meshes:
             V, T, own, o = [], [], [], 0
@@ -153,17 +154,22 @@ class Rig:
         """Corners and normals of every mesh at one moment."""
         M = self.frames(t)
         M, out = [_placed(M[k]) for k in self.links], []
-        A = np.array([m for m, _ in M])
-        for _, P, N, _, own, _, bent in self.sets:
+        A, last = np.array([m for m, _ in M]), self._last
+        for k, (_, P, N, _, own, _, bent) in enumerate(self.sets):
+            ends = np.r_[0, np.flatnonzero(np.diff(own)) + 1, len(own)]
+            if last is not None and not bent and np.array_equal(A[own[ends[:-1]]], last[0][own[ends[:-1]]]):
+                out.append(last[1][k])
+                continue
             if bent:
                 P, N = P.copy(), N.copy()
                 for i, on, b in bent:
                     P[on], N[on] = b.on(M[i][1])
-            p, n, ends = np.empty(P.shape), np.empty(N.shape), np.r_[0, np.flatnonzero(np.diff(own)) + 1, len(own)]
+            p, n = np.empty(P.shape), np.empty(N.shape)
             for a, b in zip(ends, ends[1:]):                                     # the corners of a link lie together
                 R = A[own[a]]
                 p[a:b], n[a:b] = P[a:b] @ R[:3, :3].T + R[:3, 3], N[a:b] @ R[:3, :3].T
             out.append((p, n))
+        self._last = A, out
         return out
 
     def model(self, t: float, scene: Part | None = None, skins: bool = False):
@@ -172,8 +178,10 @@ class Rig:
         if skins:
             if self.moving or scene:
                 raise ShapeError("Rig: with skins nothing is drawn anew: make cylinders two rigid parts (barrel, rod) and hoses bent links, and put the ground into the shape as a link that stands still")
-            return replace(self.built, meshes=[replace(q, P=P.astype(f), N=N.astype(f), T=T.astype(q.T.dtype), UV=q.UV[V], C=q.C[V], W=q.W[V], parts=[], kind=replace(q.about, two_sided=True))
-                                               for (q, _, _, T, _, V, _), (P, N) in zip(self.sets, now)])
+            made = self._made or [(None, None)] * len(now)
+            self._made = [(x, m) if x is was else (x, replace(q, P=x[0].astype(f), N=x[1].astype(f), T=T.astype(q.T.dtype), UV=q.UV[V], C=q.C[V], W=q.W[V], parts=[], kind=replace(q.about, two_sided=True)))
+                          for (q, _, _, T, _, V, _), x, (was, m) in zip(self.sets, now, made)]
+            return replace(self.built, meshes=[m for _, m in self._made])
         more = [n for p in (self.moving(t) if self.moving else None, scene) if p is not None for n in p.nets]
         for clear in (False, True):
             on = [(s[0], P, N, s[3]) for s, (P, N) in zip(self.sets, now) if bool(s[0].about.clear) == clear]
@@ -254,7 +262,7 @@ class Rig:
         try:
             for t in map(float, times):
                 now = self.model(t, scene, bool(skins))
-                if on is not None and skins:
+                if on is not None and not self.moving:                            # chains are drawn anew: other triangles
                     on.place(now.meshes)
                 else:
                     if on is not None:
@@ -262,6 +270,7 @@ class Rig:
                     on = Loaded(v, now, plain=not skins, fine=skins or None)
                 around = around or (on.middle, on.radius * 1.3)
                 on.middle, on.radius = around(t) if callable(around) else around
+                on.middle = np.asarray(on.middle, float)
                 draw.aim(on, replace(view(t), clay=not skins))
                 draw.add(frames)
                 picture = draw.image()

@@ -291,12 +291,15 @@ class Loaded:
         return rest
 
     def place(self, meshes: list) -> None:
-        """The same meshes with their corners elsewhere (a film): their pictures stay on the card."""
+        """The same meshes with their corners elsewhere (a film): their pictures stay on the card. What is the very same object as last time stands still and is not sent again."""
         if [len(m.P) for m in meshes] != [len(m.P) for m in self.meshes]:
             raise ValueError("place: these are not the same meshes")
-        for m, (place, rest, *_) in zip(meshes, self.draws):
+        for m, was, (place, rest, *_) in zip(meshes, self.meshes, self.draws):
+            if m is was:
+                continue
             self.view.device.queue.write_buffer(place, 0, np.ascontiguousarray(m.P))
             self.view.device.queue.write_buffer(rest, 0, self._rest(m))
+        self.meshes = meshes
 
     def wires(self) -> list:
         """Every edge once, as lines; made when they are asked for."""

@@ -105,6 +105,32 @@ def test_a_finished_film_keeps_stuff_and_picture(tmp_path):
         rig.model(0, scene=box(1, 1, 0.1), skins=True)
 
 
+def test_what_stands_still_is_not_worked_out_again(tmp_path):
+    from PIL import Image
+
+    from patina.model.view import Shot
+
+    def rig():
+        m = Model()
+        m.stuff("red", colour="#c01010", rough=0.6)
+        m.stuff("blue", colour="#1010c0", rough=0.6)
+        m.add("bar", box(0.6, 0.3, 0.3), "red")
+        m.add("foot", box(0.5, 0.5, 0.1).move(z=-0.3), "blue")
+        return Rig(m, lambda t: {"bar": turn(40 * max(t - 1, 0)), "foot": np.eye(4)}, lambda name, stuff: name)
+
+    r = rig()
+    a, b, c = (r.model(t, skins=True).meshes for t in (0, 1, 2))
+    still, moves = (next(i for i, q in enumerate(r.sets) if r.links[q[4][0]] == k) for k in ("foot", "bar"))
+    assert a[still] is b[still] is c[still] and a[moves] is b[moves] and c[moves] is not b[moves]
+    assert np.array_equal(r.model(0, skins=True).meshes[moves].P, a[moves].P)                # and back again
+    view = lambda t: Shot(30, 20, box=((-0.4,) * 3, (0.4,) * 3))  # noqa: E731
+    for skins in (0, 200):                                                                     # in a row as each alone
+        rig().film(tmp_path / "row", [0, 1, 2], view, size=(160, 120), frames=2, skins=skins, around=((0, 0, 0), 1))
+        rig().film(tmp_path / "alone", [2], view, size=(160, 120), frames=2, skins=skins, around=((0, 0, 0), 1))
+        x, y = (np.asarray(Image.open(tmp_path / k / "0002.00.png"), int) for k in ("row", "alone"))
+        assert np.abs(x - y).max() <= 1
+
+
 MOVER = """
 from patina.shape import *
 from patina.shape.joints import Joints
