@@ -125,8 +125,18 @@ class Joints:
         (matrix, line), its middle line in the frame of the link where it begins."""
         if wrong := [k for k in pose if k != "root" and k not in self.all]:
             raise ShapeError("Joints: no joint called " + ", ".join(wrong) + "; there are: " + ", ".join(self.all))
-        M = self._links(pose)
-        for k, c in self.cylinders.items():
+        M = self._halves(self._links(pose), self.cylinders)
+        out: dict = dict(M)
+        for k, h in self.hoses.items():
+            A, B = M[h.a[0]], M[h.b[0]]
+            back = np.linalg.inv(A) @ B                                                   # in the frame of its beginning, so that it never twists when the machine turns
+            out[k] = A, _bow(np.array(h.a[1]), at(back, h.b[1]), np.array(h.a[2]), back[:3, :3] @ h.b[2], h.length)
+        return out
+
+    def _halves(self, M: dict, names) -> dict:
+        """The same with the two halves of these cylinders."""
+        for k in names:
+            c = self.cylinders[k]
             A, B = at(M[c.a[0]], c.a[1]), at(M[c.b[0]], c.b[1])
             z, R = (B - A) / np.linalg.norm(B - A), M[c.a[0]][:3, :3]
             x = R @ np.asarray(c.pin, float)
@@ -136,15 +146,20 @@ class Joints:
                 F = np.eye(4)
                 F[:3] = np.stack([x, np.cross(z, x) * np.sign(np.linalg.det(R)), z, o], 1)
                 M[_half(k, what)] = F
-        out: dict = dict(M)
-        for k, h in self.hoses.items():
-            A, B = M[h.a[0]], M[h.b[0]]
-            back = np.linalg.inv(A) @ B                                                   # in the frame of its beginning, so that it never twists when the machine turns
-            out[k] = A, _bow(np.array(h.a[1]), at(back, h.b[1]), np.array(h.a[2]), back[:3, :3] @ h.b[2], h.length)
-        return out
+        return M
+
+    def _on(self, link: str) -> tuple[list[str], list[str]]:
+        """The joints that move a link, and the cylinder it is half of."""
+        for k, c in self.cylinders.items():
+            if link in (_half(k, "barrel"), _half(k, "rod")):
+                return self._up(c.a[0]) + self._up(c.b[0]), [k]
+        if link not in self.all:
+            raise ShapeError(f"Joints: no link is called '{link}'")
+        return self._up(link), []
 
     def _length(self, pose: dict, c: Cylinder | Hose) -> float:
-        M = self._links(pose, dict.fromkeys(self._up(c.a[0]) + self._up(c.b[0])))
+        (a, i), (b, j) = self._on(c.a[0]), self._on(c.b[0])
+        M = self._halves(self._links(pose, dict.fromkeys(a + b)), i + j)
         return float(np.linalg.norm(at(M[c.a[0]], c.a[1]) - at(M[c.b[0]], c.b[1])))
 
     def cylinder(self, name: str, a: tuple, b: tuple, room: float, pin=(1, 0, 0), spare: float = 0.02) -> Cylinder:
@@ -167,10 +182,9 @@ class Joints:
 
     def _lengths(self, name: str, c: Cylinder | Hose) -> tuple[list[str], list[np.ndarray], np.ndarray]:
         """The joints between its two ends, their values, and its length at each combination of them."""
-        for link in (c.a[0], c.b[0]):
-            if link not in self.all:
-                raise ShapeError(f"Joints: '{name}' ends on '{link}', and no link is called that")
-        between = [n for n in self.all if (n in self._up(c.a[0])) != (n in self._up(c.b[0])) and self.all[n].range[0] < self.all[n].range[1]]
+        a, b = self._on(c.a[0])[0], self._on(c.b[0])[0]
+        both = [self._on(e[0])[1] for e in (c.a, c.b)]
+        between = [n for n in self.all if ((n in a) != (n in b) or any(both) and (n in a or n in b)) and self.all[n].range[0] < self.all[n].range[1] and not self.all[n].follows]
         if not between:
             raise ShapeError(f"Joints: '{name}': nothing moves between '{c.a[0]}' and '{c.b[0]}'")
         n = {1: 41, 2: 15, 3: 9}.get(len(between), 5)
@@ -179,7 +193,7 @@ class Joints:
 
     def hose(self, name: str, a: tuple, b: tuple, length: float | None = None) -> float:
         """A hose or cable between two links, made of rubber: it keeps its length and bows out when its ends come together. a, b: (link, place of the fitting, direction in which the hose leaves it), in the
-        frame of that link. length: metres (None: a tenth more than the farthest that its ends get apart). Gives its length. Draw it at rest: M, line = J.frames(rest)[name];
+        frame of that link; a cylinder has two, "lift_barrel_l" and "lift_rod_l". length: metres (None: a tenth more than the farthest that its ends get apart). Gives its length. Draw it at rest: M, line = J.frames(rest)[name];
         m.add(name, tube(line, 0.02).put(M)). check() names it when its ends get too far apart."""
         if name in self.all or name in self.cylinders or name in self.hoses:
             raise ShapeError(f"Joints: there are two called '{name}'")

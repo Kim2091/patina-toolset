@@ -186,3 +186,17 @@ def test_a_hose_moves_with_the_machine():
         assert 0.02 < np.percentile(away, 5) and away.max() < 0.032                       # as thick as it was
         a, b, c = (q.P[q.T[:, i]].astype(float) for i in range(3))
         assert (np.einsum("ij,ij->i", np.cross(b - a, c - a), q.N[q.T[:, 0]]) > 0).mean() > 0.99                   # both sides look outwards
+
+
+def test_a_hose_ends_on_a_cylinder():
+    J = leg(False)
+    J.hose("oil_l", ("thigh_l", (0.2, 0.4, -0.7), (0, 1, 0)), ("lift_barrel_l", (0.12, 0, 0.2), (1, 0, 0)))
+    J.mirror()
+    F = J.frames({"shin_l": 60, "shin_r": 60})
+    for s in "lr":
+        M, line = F[f"oil_{s}"]
+        assert np.allclose(at(M, line[-1]), at(F[f"lift_barrel_{s}"], (0.12, 0, 0.2)))
+    assert np.allclose(at(*F["oil_l"]) * (-1, 1, 1), at(*F["oil_r"]), atol=1e-6)
+    assert J.check(lambda t: {"shin_l": 12 + t}, range(60)) == {}
+    with pytest.raises(ShapeError, match="no link is called"):
+        J.hose("lost", ("thigh_l", (0, 0, 0), (0, 1, 0)), ("lift_piston_l", (0, 0, 0), (0, 1, 0)))
