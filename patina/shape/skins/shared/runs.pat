@@ -23,7 +23,7 @@ def run_one(cell, beside, wide, long, k):
     far = run_d / (long * (0.15 + 0.85 * run_any(i, k) * run_any(i, k + 1)))
     sway = (fbm3d(vec3(run_d, i * 0.37, k * 1.7), scale=7, octaves=4, gain=0.45, seed=71).levels(0.28, 0.72) - 0.5) * run_d.smoothstep(0, 0.12) * 0.7
     off = abs(x - i - 0.5 - 0.7 * (run_any(i, k + 2) - 0.5) - sway) * cell
-    half = wide * (0.25 + 0.5 * run_any(i, k + 3)) * (1 - 0.5 * clamp(far, 0, 1)) * (1 + 0.9 * far.smoothstep(0.90, 0.96)) * (0.8 + 0.4 * fract(sway * 9))
+    half = wide * (0.25 + 0.5 * run_any(i, k + 3)) * (1 - 0.5 * clamp(far, 0, 1)) * (1 + 0.9 * far.smoothstep(0.88, 0.95)) * (1 - 0.85 * far.smoothstep(0.955, 1.0)) * (1 + 0.18 * sin(sway * 31))
     rim = (off / half).smoothstep(0.35, 0.95)
     return (1 - ((off - half) / max(0.0003, thing.pixel)).smoothstep(-0.7, 0.7)) * (0.55 + 0.45 * rim) * (1 - 0.55 * clamp(far, 0, 1) + 0.25 * far.smoothstep(0.90, 0.97)) * (1 - far.smoothstep(0.97, 1.0)) * (run_much - run_any(i, k + 4)).smoothstep(0, 0.05)
 def run_row(cell, wide, long, k): return max(max(run_one(cell, -1, wide, long, k), run_one(cell, 0, wide, long, k)), run_one(cell, 1, wide, long, k))

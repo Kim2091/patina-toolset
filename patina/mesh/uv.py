@@ -295,10 +295,11 @@ def compute_charts(mesh: FrozenMesh) -> _Charts:
     remap = np.zeros(int(tc.max()) + 2, np.int64)
     remap[order + 1] = np.arange(1, len(order) + 1)
     chart_id = remap[tc + 1]
+    xref, uv, tri1, chart_id = _true(mesh, xref, uv, tri1, chart_id)
     # un-mirror: a chart whose signed area (u right, v up) is negative is flipped in u
     sa = _signed_area(uv, tri1)
     flipped = 0
-    for c in range(1, len(order) + 1):
+    for c in range(1, int(chart_id.max()) + 1):
         sel = chart_id == c
         if sa[sel].sum() < 0:
             verts = np.unique(tri1[sel])
@@ -307,6 +308,26 @@ def compute_charts(mesh: FrozenMesh) -> _Charts:
     ch = _Charts(xref=xref.astype(np.uint32), uv=uv.astype(np.float32), triangles=tri1.astype(np.uint32),
                  chart=chart_id.astype(np.uint32), groups=n_groups, flipped=flipped)
     return _joined(mesh, ch, groups) if JOIN else ch
+
+
+def _true(mesh: FrozenMesh, xref, uv, tri, chart):
+    """xatlas divides by the height of a triangle: one of 35 mm by 0.0001 mm came out 200 m long, and nothing else had room beside it. A chart with such a triangle is taken apart, and each
+    of its triangles laid flat as it is; what belongs together is joined again afterwards."""
+    from patina.mesh.charts import flat
+
+    P = mesh.position.astype(np.float64)
+    bad = np.zeros(int(chart.max()) + 1, bool)
+    bad[chart[(_edge_lengths(uv, tri).max(1) > 4 * _edge_lengths(P, mesh.triangles).max(1)) & (chart > 0)]] = True
+    t = np.flatnonzero(bad[chart])
+    if not len(t):
+        return xref, uv, tri, chart
+    tri, n, last = tri.copy(), len(uv), int(chart.max())
+    tri[t] = n + np.arange(3 * len(t)).reshape(-1, 3)
+    chart = chart.copy()
+    chart[t] = last + 1 + np.arange(len(t))
+    ids = np.unique(chart[chart > 0])                        # without gaps
+    chart = np.where(chart > 0, np.searchsorted(ids, chart) + 1, 0)
+    return np.concatenate([xref, mesh.triangles[t].ravel().astype(xref.dtype)]), np.concatenate([uv, flat(P, mesh.triangles[t].astype(np.int64))[0].reshape(-1, 2)]), tri, chart
 
 
 def _joined(mesh: FrozenMesh, ch: _Charts, groups: np.ndarray) -> _Charts:
