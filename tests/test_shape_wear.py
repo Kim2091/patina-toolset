@@ -527,6 +527,23 @@ def test_plaster_and_asphalt():
     assert old.mean() > 1.5 * new.mean() and np.percentile(old, 95) > 2 * np.median(new)
 
 
+def test_a_flat_face_out_of_several_pieces_is_one_piece_of_the_picture():
+    """Strips that lie side by side with corners of their own, as cutting and joining leaves them: 920 pieces for the foot of a walker, with a dark dashed line along every border."""
+    from patina.shape.net import Net, Part
+
+    def strip(x):
+        P = np.array([(x, 0, 0), (x + .1, 0, 0), (x + .1, 1, 0), (x, 1, 0)], float)
+        return Net(P, np.tile([0., 0, 1], (4, 1)), np.array([(0, 1, 2), (0, 2, 3)]), P[:, :2], "a")
+    m = Model()
+    m.stuff("a", colour="#777777", worn=.3, pixel=.004)
+    tiny = Net(np.array([(0, 0, 0), (2e-6, 0, 0), (0, 1, 0)], float), np.tile([0., 0, 1], (3, 1)), np.array([(0, 1, 2)]), np.zeros((3, 2)), "a")       # cutting leaves such ones too
+    m.add("plate", Part([*(strip(.1 * i) for i in range(8)), tiny]))
+    s = m.build().meshes[0].skin
+    lay = s.layout.mesh
+    assert len(np.unique(lay.tri_island[:16])) == 1
+    assert np.allclose(lay.position[lay.triangles], s.P[s.T], atol=1e-6) and np.array_equal(s.layout.corner[lay.triangles], s.T)      # the model itself stays as it was
+
+
 def test_a_plate_of_a_large_machine_is_no_corner():
     """What sticks out is measured round a hand's breadth, however large the whole is: at 6 % of 14 m the middle of every plate counted, and paint came off there."""
     m = Model()

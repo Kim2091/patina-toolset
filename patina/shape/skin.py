@@ -310,8 +310,14 @@ class Skin:
         ids = {"tri_part": part, "tri_material": np.zeros(T, np.uint32), **none}
         d = self._load("layout")
         if d is None:
-            lay, size = _unwrap(from_arrays({**base, "triangles": tri.astype(np.uint32), **ids}, head), self._first, 0 if self.side else COARSE * self.pixel)
+            same = _same(P, base["normal"])[tri]
+            tiny = (same == np.roll(same, 1, 1)).any(1)                            # so small that its corners lie at one place
+            same[tiny] = tri[tiny]
+            lay, size = _unwrap(from_arrays({**base, "triangles": same.astype(np.uint32), **ids}, head), self._first, 0 if self.side else COARSE * self.pixel)
             m = lay.mesh
+            at = tri.ravel() * len(m.uv) + m.triangles.ravel()                      # every corner keeps its own vertex of the model
+            _, first, new = np.unique(at, return_index=True, return_inverse=True)
+            m = replace(m, xref=tri.ravel()[first].astype(np.uint32), uv=m.uv[m.triangles.ravel()[first]], triangles=new.reshape(-1, 3).astype(np.uint32))
             full = reach(size)                           # all of it where whole windows reach: else a row more is made for a narrow strip
             uv = np.stack([m.uv[:, 0] * full, 1 - (1 - m.uv[:, 1]) * full], 1).astype(np.float32)
             d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution), "size": np.array(size)}
@@ -835,6 +841,19 @@ def pictures(P, T, pixel: float) -> tuple[list[np.ndarray], bool]:
         cut = int(np.abs(sums[:-1] - sums[-1] / 2).argmin()) + 1
         lots[i:i + 1] = [lot[:cut], lot[cut:]]
     return [np.flatnonzero(np.isin(piece, lot)) for lot in lots], bool(large.any())
+
+
+def _same(P: np.ndarray, N: np.ndarray) -> np.ndarray:
+    """For each vertex the first one that lies at the same place and looks the same way (to 1 degree). A flat face out of several pieces has corners of its own for each of them;
+    taken as they are, every border between them would be a cut in the picture."""
+    _, g = np.unique(np.round(np.asarray(P, float), 5), axis=0, return_inverse=True)
+    g, out = g.ravel(), np.full(len(P), -1)
+    while (todo := np.flatnonzero(out < 0)).size:
+        _, i, back = np.unique(g[todo], return_index=True, return_inverse=True)
+        head = todo[i][back.ravel()]
+        like = (np.einsum("ij,ij->i", N[todo], N[head]) > math.cos(math.radians(1))) | (head == todo)
+        out[todo[like]] = head[like]
+    return out
 
 
 def _unwrap(mesh, size: int, coarse: float = 0.0):
