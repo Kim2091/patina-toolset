@@ -77,6 +77,6 @@ def pose(t):
 | hoses cross | their middle points differ only along their own direction | set them apart across it, and measure the distance of the lines in several poses |
 | two poses, two results of the check | a body closed in one pose only | tell us: a closed body has to stay closed however it is turned |
 | flickering shadows | the shadows follow the size of the model | `around=` |
-| the film takes long | each moment is drawn from nothing | about a second for 350,000 triangles; try `frames=6` and every fifth moment first |
+| the film takes long | the pose, not the drawing: working out the matrices, and the hoses | half a second for 400,000 triangles; look at every fifth moment first. Fewer `frames=` save next to nothing and make the shade blotchy |
 
 Not there yet: bones or animation in the export.

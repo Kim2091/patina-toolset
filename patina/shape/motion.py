@@ -158,8 +158,11 @@ class Rig:
                 P, N = P.copy(), N.copy()
                 for i, on, b in bent:
                     P[on], N[on] = b.on(M[i][1])
-            R = A[own]
-            out.append((np.einsum("nij,nj->ni", R[:, :3, :3], P) + R[:, :3, 3], np.einsum("nij,nj->ni", R[:, :3, :3], N)))
+            p, n, ends = np.empty(P.shape), np.empty(N.shape), np.r_[0, np.flatnonzero(np.diff(own)) + 1, len(own)]
+            for a, b in zip(ends, ends[1:]):                                     # the corners of a link lie together
+                R = A[own[a]]
+                p[a:b], n[a:b] = P[a:b] @ R[:3, :3].T + R[:3, 3], N[a:b] @ R[:3, :3].T
+            out.append((p, n))
         return out
 
     def model(self, t: float, scene: Part | None = None, skins: bool = False):
@@ -231,9 +234,10 @@ class Rig:
             self._closed = np.r_[self._closed, np.ones(len(self.links) - len(self._closed), bool)]
         return self._closed
 
-    def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 10, around=None, skins: float = 0) -> Path:
+    def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 40, around=None, skins: float = 0) -> Path:
         """view(t) -> patina.model.view.Shot, with a box= that stays the same. out: a .mp4 (needs ffmpeg), or a folder for single pictures: look at some of those first.
         around: (middle, radius) that holds the shadows still, or a function of the time; else the model at the first moment.
+        frames: looks at each moment, every one with three other places of the sky: below 20 the shade gets blotches.
         skins: 0 = grey; else the pixels per metre that its pictures need, 400 for a machine that fills the film."""
         from PIL import Image
 
