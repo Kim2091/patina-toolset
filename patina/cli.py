@@ -2095,6 +2095,9 @@ def build_parser() -> argparse.ArgumentParser:
     from patina.mesh.cli_mesh import add_parsers as _add_mesh_parsers
 
     _add_mesh_parsers(sub)
+    from patina.shape.motion_cli import add_parser as _add_motion
+
+    _add_motion(sub)
 
     c = sub.add_parser("compile", help="print the JSON IR of a recipe")
     c.add_argument("file")

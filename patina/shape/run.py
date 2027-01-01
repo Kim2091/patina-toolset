@@ -72,6 +72,7 @@ def load(path, only: tuple[str, ...] | None = None) -> Model:
         m.tidy()
         m.name = m.name or file.stem
         m.seconds = time.perf_counter() - t
+        m.space = space                                  # the other names of the file: joints and poses, for patina motion
         return m
     except ShapeFailed:
         raise

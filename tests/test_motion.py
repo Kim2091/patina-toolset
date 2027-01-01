@@ -1,10 +1,12 @@
 """Shapes that move: the example keeps its limits, a collision and a broken limit are found."""
 import runpy
+import shutil
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from patina.cli import main
 from patina.shape import Model, box, tube
 from patina.shape.motion import Rig, ease, limits, shift, turn
 from patina.shape.net import ShapeError
@@ -101,3 +103,54 @@ def test_a_finished_film_keeps_stuff_and_picture(tmp_path):
     assert r[0] > 1.6 * r[1] and np.abs(a - b).mean() > 0.5
     with pytest.raises(ShapeError, match="drawn anew"):
         rig.model(0, scene=box(1, 1, 0.1), skins=True)
+
+
+MOVER = """
+from patina.shape import *
+from patina.shape.joints import Joints
+J = Joints()
+J.joint("base")
+J.joint("arm", "base", (0, 0, 1), range=(0, 40))
+END = 1.0
+def pose(t): return {"arm": %s * t}
+def build():
+    m = Model()
+    m.add("base", box(0.3, 0.3, 0.8))
+    m.add("arm", box(0.2, 0.2, 0.5).move(z=1))
+    return m
+"""
+
+
+def test_the_command_checks_a_file(tmp_path, capsys):
+    f = tmp_path / "mover.py"
+    f.write_text(MOVER % 30)
+    assert main(["motion", "check", str(f)]) == 0 and "0 leave their range, 0 pairs touch" in capsys.readouterr().out
+    f.write_text(MOVER % 60)
+    assert main(["motion", "check", str(f)]) == 1 and "arm leaves its range" in capsys.readouterr().out
+    f.write_text("from patina.shape import *\ndef build(): return box(1, 1, 1)\n")
+    assert main(["motion", "check", str(f)]) != 0 and "needs J, pose, END" in "".join(capsys.readouterr())
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_a_stopped_film_goes_on(tmp_path, capsys, monkeypatch):
+    from patina.shape import motion_cli
+
+    f, made, film = tmp_path / "mover.py", [], Rig.film
+    f.write_text((MOVER % 30))
+    monkeypatch.setattr(motion_cli, "PIECE", 0.5)
+
+    def once(self, out, times, *a, **k):
+        if made == [1]:
+            made.append(2)
+            raise KeyboardInterrupt
+        made.append(1 if not made else 3)
+        return film(self, out, times, *a, **k)
+
+    monkeypatch.setattr(Rig, "film", once)
+    ask = ["motion", "film", str(f), "-o", str(tmp_path / "a.mp4"), "--size", "64x48", "--fps", "4", "--looks", "1"]
+    try:
+        main(ask)
+    except KeyboardInterrupt:
+        pass
+    assert made == [1, 2] and not (tmp_path / "a.mp4").exists()
+    assert main(ask) == 0 and made == [1, 2, 3] and (tmp_path / "a.mp4").stat().st_size > 500 and not (tmp_path / "a.parts").exists()

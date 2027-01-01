@@ -4,10 +4,13 @@ For machines with joints: walkers, cranes, guns that recoil, doors. A shape has 
 stuffs, and a check that says where the shape cannot move. Worked example, copy it: `examples/shapes/moving_arm.py`.
 
 ```bash
-python examples/shapes/moving_arm.py check             # joints and cylinders within their limits, collisions on the way
-python examples/shapes/moving_arm.py film out/arm      # single pictures: look at them first
-python examples/shapes/moving_arm.py film out/arm.mp4  # the film (needs ffmpeg)
+patina motion check  examples/shapes/moving_arm.py                   # joints, cylinders, hoses within their limits, collisions on the way
+patina motion hoses  FILE.py                                         # lays the hoses named in HOSES, prints them for the file
+patina motion stills examples/shapes/moving_arm.py -o out/arm        # single pictures: look at them first
+patina motion film   examples/shapes/moving_arm.py -o out/arm.mp4    # the film (needs ffmpeg); stopped, it goes on where it was
 ```
+
+For the command the file has, beside `build()`: **`J`** (its `Joints`), **`pose(t)`**, **`END`** (seconds), and if it likes `view(t)` (a `Shot`), `scene()` (the ground, grey films only), `HOSES`, `around(t)`, `link(part, stuff)`, `REST` (the moment in which `build()` draws it).
 
 ## The order that works
 
@@ -39,8 +42,8 @@ rig = Rig(load("walker.py"), pose, joints=J)                                  # 
 - `c.lever` is the shortest distance between the cylinder and the axis: twice as much, twice as strong. Move the eyes and look at it again.
 - **A hose keeps its length** and bows out when its ends come together. Draw it at rest: `M, line = J.frames(rest)["feed_l"]`, `m.add("feed_l", tube(line, 0.02).put(M))`. Draw it along all places of that line, also where it is straight: with fewer rings it turns into a polygon when it bends. Let it leave its fittings away from the machine, and `rig.sweep` says where it rubs.
   `sleeve=0.1` keeps that much straight at both ends, inside of the metal fitting. An end may sit on a cylinder: `("lift_barrel_l", place, direction)`.
-- **Do not lay hoses by hand: `patina.shape.route.route(rig, {"feed_l": 0.02}, times)`** tries directions and lengths until each hose stays clear of all parts and of the other hoses in all these moments, and does not bend tighter than 6 of its radii. It gives `{name: (direction, direction, length, air, bend)}`:
-  write those into the file, so that the search is not run again. Look at 30 moments or more of a whole step; for a machine with two sides add the same moments with left and right exchanged, then route only the left hoses before `mirror()`. Air below the gap or a bend below 5 says that the fittings sit in the wrong place: move them.
+- **Do not lay hoses by hand: `HOSES = {"feed_l": 0.02}` in the file (outside radius) and `patina motion hoses FILE.py`** tries directions and lengths until each hose stays clear of all parts and of the other hoses in all these moments, and does not bend tighter than 6 of its radii. It gives `{name: (direction, direction, length, air, bend)}`:
+  write those into the file, so that the search is not run again, **and run `patina motion check` afterwards**. When only left hoses are named, it looks at what the right side does as well (`J.mirrored(pose)`). Air below the gap or a bend below 5 says that the fittings sit in the wrong place: their metal ends are half as thick again as the hose, so put them at least 4 of its radii apart.
 - Links whose matrix you make yourself: give `Rig` your own `frames(t)` as below, `{**J.frames(pose(t)), "chain": matrix}`, with `link=J.link` for the rest.
 
 ## The pieces (`from patina.shape.motion import Rig, at, ease, limits, shift, turn`)

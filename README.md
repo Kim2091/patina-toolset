@@ -137,6 +137,7 @@ patina start / measure / compare     # remake an existing picture
 patina nodes / describe NAME         # the tools a recipe can use
 patina ops --group model             # finished models: fences, gratings; see docs/models.md
 patina shape [NAME] [--new FILE.py]  # detailed meshes from scratch: the tools; then sheet, check, mesh, export FILE.py
+patina motion check|film FILE.py     # machines that move: joints, cylinders, hoses, collisions, the film
 patina guide [shape]                 # how to make a texture, on one page; shape: how to make a mesh
 ```
 

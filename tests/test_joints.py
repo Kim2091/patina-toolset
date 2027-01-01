@@ -212,3 +212,15 @@ def test_a_hose_stays_straight_in_its_sleeves():
         assert np.allclose(line[0], (0, 0.2, 0)) and np.allclose(line[1], (0, 0.3, 0))
         assert np.linalg.norm(np.diff(line, axis=0), axis=1).sum() == pytest.approx(long, abs=1e-3)
     assert not J.check(lambda t: {"arm": t}, np.linspace(-40, 40, 9))
+
+
+def test_a_pose_in_the_mirror():
+    J = Joints()
+    J.joint("hull")
+    J.joint("head", "hull", axis="z", range=(-50, 50))
+    J.joint("leg_l", "hull", (0.5, 0, 0), range=(-50, 50))
+    J.mirror()
+    q = {"head": 20, "leg_l": 30, "leg_r": -10, "hull": 0}
+    assert J.mirrored(q) == {"head": -20, "leg_r": 30, "leg_l": -10, "hull": 0}
+    a, b, S = J.frames(q), J.frames(J.mirrored(q)), np.diag([-1.0, 1, 1, 1])
+    assert np.allclose(S @ a["leg_l"], b["leg_r"]) and np.allclose(S @ a["head"] @ S, b["head"])

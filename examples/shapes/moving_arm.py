@@ -1,12 +1,13 @@
 """An excavator's arm that moves: two links and a hydraulic cylinder, which is two rigid parts that slide in each other.
 
     patina sheet examples/shapes/moving_arm.py                           # the pose at rest
-    python examples/shapes/moving_arm.py check                           # limits of joints and cylinder, collisions on the way
-    python examples/shapes/moving_arm.py film out/arm                    # some pictures; out/arm.mp4: the film
+    patina motion check examples/shapes/moving_arm.py                    # limits of joints and cylinder, collisions on the way
+    patina motion film examples/shapes/moving_arm.py -o out/arm.mp4      # the film; stills: some pictures
 """
+from patina.model.view import Shot
 from patina.shape import *
 from patina.shape.joints import Joints, ram
-from patina.shape.motion import Rig, ease
+from patina.shape.motion import ease
 
 EYE_A, EYE_B, PIN = (0, 0.21, 0.28), (0, 0.24, 0), 0.0155                # eyes of the cylinder: on the boom, on the lever of the stick
 BORE, END = 0.028, 6.0                                                   # of the cylinder; seconds
@@ -21,6 +22,10 @@ LIFT = J.cylinder("lift", ("boom", EYE_A), ("stick", EYE_B), room=0.17)   # its 
 def pose(t):
     """The motion: everything follows from the time."""
     return {"boom": ease(t, (0, 0), (2, 35), (3, 35), (5.5, 0)), "stick": ease(t, (0, 20), (1.5, 15), (3.2, 58), (5, 20))}
+
+
+def view(t):
+    return Shot(60, 8, 1.0, (0, -0.3, 1.0), box=((-0.8, -1.3, 0), (0.8, 0.7, 2.2)))
 
 
 # ---- the parts, each in the frame of its link: its hinge is the origin, the axis is x
@@ -68,18 +73,3 @@ def build():
     m.see_through("boom", "lift")                                        # the play beside the stick in its fork
     return m
 
-
-if __name__ == "__main__":
-    import sys
-
-    from patina.model.view import Shot
-    from patina.shape.run import load
-
-    rig = Rig(load(__file__), pose, joints=J)
-    if sys.argv[1] == "check":
-        print(f"cylinder: {LIFT.closed:.3f} m run in, stroke {LIFT.stroke:.3f} m, shortest lever {LIFT.lever:.3f} m")
-        print(*[f"{k} leaves its range {J.range[k]} at {v[2]} moments, worst at {v[3]:.2f} s" for k, v in J.check(pose, np.arange(0, END, 0.05)).items()] or ["every joint keeps its range"], sep="\n")
-        print(*rig.sweep(np.arange(0, END, 0.5)) or ["no link touches another"], sep="\n")
-    else:
-        film = sys.argv[2].endswith(".mp4")
-        rig.film(sys.argv[2], np.arange(0, END, 1 / 30 if film else 1.0), lambda t: Shot(60, 8, 1.0, (0, -0.3, 1.0), box=((-0.8, -1.3, 0), (0.8, 0.7, 2.2))), skins=0 if "grey" in sys.argv else 400)

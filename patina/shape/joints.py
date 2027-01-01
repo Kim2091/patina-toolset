@@ -236,6 +236,11 @@ class Joints:
                         for e in (c.a, c.b)]                                              # an end on a link in the middle goes to its other side
                 kind[name(k)] = replace(c, a=ends[0], b=ends[1])
 
+    def mirrored(self, pose: dict) -> dict:
+        """The same pose seen in a mirror: left does what right did. Without its root."""
+        other = lambda n: n[:-2] + {"_l": "_r", "_r": "_l"}.get(n[-2:], n[-2:])  # noqa: E731
+        return {other(k): v if other(k) != k or (self.all[k].axis[-1] == "x") != self.all[k].slide else -v for k, v in pose.items() if k != "root"}
+
     def link(self, part: str, stuff: str = "") -> str:
         """The link of a part, by its name: the longest beginning that fits, on the same side: `thigh_plate_l` goes with `thigh_l`, snow with what it lies on."""
         part = part.removeprefix("snow_")

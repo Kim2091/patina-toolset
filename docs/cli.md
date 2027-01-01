@@ -33,6 +33,7 @@ patina sheet FILE.asset [--mode clay|wire|normals|uv_checker|parts|textured|uv_l
 patina ops [--group G] [--json]         # the asset language: parts, profiles, methods, maps, units
 patina shape [NAME] [--new FILE.py]     # detailed meshes written as Python: the tools, one in full, a file to start from
 patina shape painted|bare|solid --new FILE.pat    # the recipe of a worn stuff, to change
+patina motion check|hoses|stills|film FILE.py [-o OUT] [--skins 400]    # a shape that moves: limits and collisions, the way of its hoses, pictures, a film
 patina check FILE.py [--budget background|prop|hero|vehicle|wide] [--no-cache] [--json]
 patina mesh FILE.py [--only PART,PART] [--budget background|prop|hero|vehicle|wide] [-o out.npz] [--no-cache] [--json]
 patina sheet FILE.py [--mode material|relief|clay|stripes|wire|all] [--view SIDE|ROUND,ABOVE] [--focus PART|x,y,z|x0,y0,z0,x1,y1,z1] [--only PART,PART] [--cut x=0.1]
