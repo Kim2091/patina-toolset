@@ -96,8 +96,8 @@ field  = knock + bite * (0.25 + 0.55 * edge) + 0.16 * proud * (0.3 + edge) - (1.
 off1   = torn(field + 0.150 + 0.08 * (cloud(0.022, 49, 3) - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the top coat
 off2   = torn(field + 0.085 + 0.05 * (bits2.id - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the older one
 off3   = torn(field, 0.005) * worn.smoothstep(0, 0.03)               # and the primer
-single = worley3d(q + bend * 0.6, scale=0.20 / chip, seed=s + 52)    # a stone, a tool: single knocks on open faces, few
-hit    = (0.10 + 0.20 * fract(single.id * 37) - single.f1 + 0.20 * (crumb - 0.5) + 0.08 * (bits3.id - 0.5)) * (single.id - 0.93 + 0.10 * (worn - 0.4) + 0.05 * (cloud(0.35, 53, 3) - 0.5)).smoothstep(0, 0.002) * open_ * worn.smoothstep(0, 0.1)
+single = worley3d(q + bend * 0.6, scale=0.20 / chip, seed=s + 52)    # a stone, a tool: single knocks on open faces, few, and several where it was hit
+hit    = (0.10 + 0.20 * fract(single.id * 37) - single.f1 + 0.20 * (crumb - 0.5) + 0.08 * (bits3.id - 0.5)) * (single.id - 0.93 + 0.10 * (worn - 0.4) + 0.22 * (cloud(0.45, 53, 3) - 0.56)).smoothstep(0, 0.002) * open_ * worn.smoothstep(0, 0.1)
 hit1   = torn(hit - 0.012, 0.006)
 hit3   = torn(hit - 0.075, 0.006) * (fract(single.id * 91) - 0.35).smoothstep(0, 0.05)
 twigs  = scratches3d(q, n, density=70 * worn, length=(0.03, 0.30), width=0.0009, depth=(0.2, 1), direction=(1, 1, 0.25), spread=32, bundle_size=7, bundle_width=0.05, seed=s + 54) * open_
