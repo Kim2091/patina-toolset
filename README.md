@@ -151,7 +151,7 @@ recipe, remaking an old texture, meshes and exporting. The pages below are the f
 |---|---|
 | [patina/guide.md](patina/guide.md) | How to make a texture, on one page (`patina guide`); longer: [layers](patina/guide_layers.md), [materials](patina/guide_materials.md), [checks](patina/guide_checks.md), [props](patina/guide_mesh.md) |
 | [patina/guide_shape.md](patina/guide_shape.md) | How to make a detailed mesh from scratch, on one page (`patina guide shape`); every tool: [docs/shapes.md](docs/shapes.md) |
-| [patina/guide_motion.md](patina/guide_motion.md) | How to make a shape move, check its limits and collisions, and film it (`patina guide motion`) |
+| [patina/guide_motion.md](patina/guide_motion.md) | How to make a shape move: its joints and cylinders, limits, collisions, and the film (`patina guide motion`) |
 | [docs/gui.md](docs/gui.md) | The page that shows the material live |
 | [docs/models.md](docs/models.md) | Models with their own textures: fences, nets and gratings, all their settings |
 | [docs/cookbook.md](docs/cookbook.md) | The included materials, and tricks learned from many others |

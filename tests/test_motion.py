@@ -27,8 +27,9 @@ def test_limits_name_the_worst_moment():
 
 def test_the_arm_moves_without_a_collision():
     a = runpy.run_path(str(ARM), run_name="arm")
-    rig = Rig(load(ARM), a["frames"], lambda name, stuff: None if name == "cylinder" else name, a["cylinder"])
-    assert set(rig.links) == {"base", "boom", "stick"} and rig.sweep([0, 3]) == []
+    rig = Rig(load(ARM), a["pose"], joints=a["J"])
+    assert set(rig.links) == {"base", "boom", "stick", "lift_barrel", "lift_rod"} and rig.sweep([0, 3]) == []
+    assert a["J"].check(a["pose"], np.arange(0, a["END"], 0.1)) == {}
     at_rest, later = rig.model(0), rig.model(3)
     assert at_rest.triangles > 5000 and later.hi[2] < at_rest.hi[2] - 0.3                # the arm has come down
     assert np.allclose(at_rest.lo[2], later.lo[2], atol=1e-6)                            # its foot has not

@@ -13,11 +13,29 @@ python examples/shapes/moving_arm.py film out/arm.mp4  # the film (needs ffmpeg)
 
 1. **The mesh first.** `patina check` without loose pieces, slits or parts pushed into each other, in the pose at rest and in one bent pose. What is wrong at rest is wrong in every frame, and a link that is not closed cannot be cut or joined.
 2. **Real joints.** A pin in a bore with 2 to 5 mm of play, a fork round an eye, both ends of the pin held. Draw every link in **its own frame: the hinge is the origin**, the axis runs along x. A joint that is only drawn, and not built, shows at the first turn.
-3. **The rig is a function of the time:** `joints(t)` gives angles, `frames(t)` a matrix for each link, from the ground up: `boom = shift(z=0.5) @ turn(lift)`, `stick = boom @ shift(z=1) @ turn(bend)`. No state from frame to frame: every moment can be looked at alone.
-4. **Cylinders are two rigid parts,** barrel and rod, each in the frame of its own eye with z along the rod. Draw the rod at its full length: it must sit in the gland when it is run out, and must not reach the bottom of the barrel when it is run in (`stroke < closed length - both eyes - gland`); a cylinder that breaks this is one that nobody could build.
-5. **Limits before pictures.** Each joint gets a range, and so does each cylinder (its length run in, its stroke). `limits(values, RANGE, times)` finds the worst moment in a second. A cylinder and a joint need different names, or their numbers get mixed.
+3. **Write the joints down as a list** (`Joints`, below), with the range of each, before the mesh: does every leg have the freedoms that the motion needs? A foot that is to stand anywhere, turned any way, needs six; without a turning joint in the hip a machine only walks straight on.
+4. **The motion is a function of the time:** `pose(t)` gives the angle of each joint. No state from frame to frame: every moment can be looked at alone.
+5. **Cylinders are two rigid parts,** barrel and rod: `J.cylinder()` finds their length and stroke and says when one cannot be built or cannot hold its joint, `ram()` draws them. **Limits before pictures:** `J.check(pose, times)` names what leaves its range, and when, in a second.
 6. **Then collisions:** `rig.sweep(times)`, every 0.5 to 1 s. Hits at a pin that are there all the time are the joint itself. What comes and goes is real: change the motion first (a smaller turn, a lower lift), and the mesh when the motion would lose too much.
 7. **Single pictures**, one for each camera, and look at them. Then the film, and then one picture per second of the film once more.
+
+## The joints (`from patina.shape.joints import Joints, ram`)
+
+```python
+J = Joints()
+J.joint("pelvis")
+J.joint("thigh_l", "pelvis", at=(0.7, 0, 0), range=(-55, 10))                 # on what, where its hinge is, how far it turns (axis "x")
+J.joint("shin_l", "thigh_l", at=(0, 0, -1.8), range=(12, 74), parts=("knee_guard_l",))
+c = J.cylinder("lift_l", ("thigh_l", (0, 0.6, 0)), ("shin_l", (0, 0.46, -0.5)), room=0.5)   # its eyes; c.closed, c.stroke, c.lever
+J.mirror()                                                                    # all of it once more as .._r
+
+barrel, rod = ram(0.1, c.closed, c.stroke)                                    # m.add("lift_barrel_l", barrel.put(J.frames(rest)["lift_barrel_l"])) ..
+rig = Rig(load("walker.py"), pose, joints=J)                                  # pose(t) -> {"thigh_l": -20, "root": matrix of the whole machine}
+```
+- **Parts find their links by name:** `thigh_plate_l` moves with `thigh_l`, `snow_thigh_l` too. Other names: `parts=`.
+- **`J.reach("foot_l", goal, {"root": body})`** gives the pose in which the foot stands at `goal` (a 4x4 matrix, or only three numbers), under a millisecond for a leg. It keeps every range, and says which joint is at its end when the place is out of reach.
+- `c.lever` is the shortest distance between the cylinder and the axis: twice as much, twice as strong. Move the eyes and look at it again.
+- Hoses, and links whose matrix you make yourself: give `Rig` your own `frames(t)` as below, `{**J.frames(pose(t)), "hose": (matrix, line)}`, with `link=J.link` for the rest.
 
 ## The pieces (`from patina.shape.motion import Rig, at, ease, limits, shift, turn`)
 
@@ -31,9 +49,19 @@ rig = Rig(load("arm.py"), frames, lambda name, stuff: None if name == "cylinder"
 - `ease(t, (0, 0), (2, 35), (3, 35), (5, 0))`: through times and values, at rest at each of them.
 - `film(out, times, view, scene=, around=)`: `view(t)` gives a `Shot`; keep its `box=` the same, or the picture breathes. `scene`: lines on the ground every 2 m and a person of 1.80 m, without them nobody sees speed or size. For a thing that walks away, `around=lambda t: (middle, radius)`.
 
-## Walking
+## Walking (`from patina.shape.gait import Walk, recoil`)
 
-- **The feet decide, the body follows.** Fix footsteps (place, lift-off, contact), let the foot stand still in the world while it carries, and find hip, knee and ankle backwards from it (law of cosines for two bones). Feet never slide that way.
+```python
+W = Walk(J, "foot_l", stands=(1.5, -0.24, 1.05), heel=(0.88, -1.05), toe=(-0.92, -0.80), body=4.54, toes="toe_l",
+         path=[(0.9, 0), (1.5, 0), (1.5, 0), (1.4, 20), (1.4, 20), (0.9, 0)])            # each step: metres, degrees to its left
+kick = recoil([W.end + 1, W.end + 2], back=0.34)
+
+def pose(t):
+    return {**W.pose(t), "torso": 2.2 * W.swing(t), "arm_l": -3.4 * W.swing(t - 0.1), "barrel": kick(t)}
+```
+`J.check(pose, times)` and `rig.sweep(times)` say whether the machine can do it. Times follow from the length of the legs (a step of a 4 m leg takes 1.3 s, of a 1 m leg 0.7 s); `slow=` changes them. What it does, and what to keep to in a motion of your own:
+
+- **The feet decide, the body follows.** Fix footsteps (place, lift-off, contact), let the foot stand still in the world while it carries, and find hip, knee and ankle backwards from it (`J.reach`). Feet never slide that way.
 - Roll over the heel at contact and over the toes at lift-off: the ankle turns about that edge, not about itself.
 - The pelvis runs at an even pace, sways towards the foot that carries and sinks a little after each contact (`-0.05 * exp(-3.4 d) * sin(8 d)`). Smooth its path with a wide bell curve.
 - Weight shows in what comes late: the arms follow the hips by a tenth of a second, the torso turns against the legs, a shot pushes the barrel back in 0.05 s, lets it return slowly and rocks the whole machine.

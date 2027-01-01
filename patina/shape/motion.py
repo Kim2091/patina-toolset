@@ -114,9 +114,12 @@ def _placed(f) -> tuple[np.ndarray, np.ndarray | None]:
 
 class Rig:
     """model: a loaded shape (patina.shape.run.load) in its pose at the time ``rest``. frames(t) -> {link: 4x4 matrix into the world}, and for a link that bends (a hose, a cable) (matrix, line): the places
-    of its middle line in the frame of that matrix. link(part name, stuff) -> the link it belongs to, or None for what is drawn anew. moving(t) -> Part: chains, gears at that time, in the world."""
+    of its middle line in the frame of that matrix. link(part name, stuff) -> the link it belongs to, or None for what is drawn anew. moving(t) -> Part: chains, gears at that time, in the world.
+    joints: a patina.shape.joints.Joints; then frames(t) gives a pose, {joint: angle}, and the parts find their links by their names."""
 
-    def __init__(self, model, frames, link, moving=None, rest: float = 0.0):
+    def __init__(self, model, frames, link=None, moving=None, rest: float = 0.0, joints=None):
+        if joints is not None:                                            # frames(t) is then a pose, {joint: angle}
+            pose, frames, link = frames, lambda t: joints.frames(pose(t)), link or joints.link
         self.frames, self.moving, self.built = frames, moving, model.build(0, False)
         M0, self.links, self.sets = {k: _placed(f) for k, f in frames(rest).items()}, [], []
         for q in self.built.meshes:
