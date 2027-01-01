@@ -138,3 +138,51 @@ def test_recoil_is_quick_out_and_slow_home():
 
     f = recoil([1.0, 2.0], back=0.3)
     assert f(0.9) == 0 and f(1.05) == pytest.approx(0.3) and 0 < f(1.5) < 0.1 and f(2.05) == pytest.approx(0.3)
+
+
+def test_a_hose_keeps_its_length():
+    J = leg(False)
+    long = J.hose("pipe_l", ("thigh_l", (-0.3, 0.4, -0.5), (0, 1, 0)), ("shin_l", (-0.3, 0.3, -0.6), (0, 1, 0)))
+    J.hose("feed_l", ("pelvis", (0.2, 0.3, 0.2), (0, 1, 0)), ("thigh_l", (-0.2, 0.3, -0.4), (0, 1, 0)))
+    J.mirror()
+    for a in (12, 40, 74):
+        q = {"shin_l": a, "shin_r": a, "thigh_l": -a / 2, "thigh_r": -a / 2}
+        F = J.frames(q)
+        M, line = F["pipe_l"]
+        assert np.linalg.norm(np.diff(line, axis=0), axis=1).sum() == pytest.approx(long, rel=2e-3)
+        assert np.allclose(at(M, line[0]), at(F["thigh_l"], (-0.3, 0.4, -0.5))) and np.allclose(at(M, line[-1]), at(F["shin_l"], (-0.3, 0.3, -0.6)))
+        assert line[1, 1] - line[0, 1] > 3 * abs(line[1, 2] - line[0, 2])                 # it leaves its fitting straight
+        for k in ("pipe", "feed"):
+            assert np.allclose(at(*F[f"{k}_l"]) * (-1, 1, 1), at(*F[f"{k}_r"]), atol=1e-6)
+    assert J.check(lambda t: {"shin_l": 12 + t}, range(60)) == {} and J.link("pipe_r") == "pipe_r"
+    J.hose("short", ("thigh_l", (0, 0.4, -0.5), (0, 1, 0)), ("shin_l", (0, 0.3, -0.6), (0, 1, 0)), length=1.5)
+    assert "short" in J.check(lambda t: {"shin_l": 12}, [0])
+
+
+def test_a_gear_follows():
+    J = Joints()
+    J.joint("torso", axis="z", range=(-60, 60))
+    J.joint("pinion", "torso", at=(0.5, 0, 0), axis="z", follows=("torso", -5))
+    assert np.allclose(J.frames({"torso": 10})["pinion"], turn(10, "z") @ shift(x=0.5) @ turn(-50, "z")) and J.range["pinion"] == (-300, 300)
+
+
+def test_a_hose_moves_with_the_machine():
+    from patina.shape import tube
+    from patina.shape.model import Model
+    from patina.shape.motion import Rig
+
+    J = leg(False)
+    J.hose("pipe_l", ("thigh_l", (-0.3, 0.4, -0.5), (0, 1, 0)), ("shin_l", (-0.3, 0.3, -0.6), (0, 1, 0)))
+    J.mirror()
+    m, rest = Model(), {"shin_l": 50, "shin_r": 50}
+    for s in "lr":
+        M, line = J.frames(rest)[f"pipe_{s}"]
+        m.add(f"pipe_{s}", tube(line, 0.03).put(M))
+    rig = Rig(m, lambda t: {"shin_l": 50 - 30 * t, "shin_r": 50 - 30 * t, "root": turn(90 * t, "z")}, joints=J)
+    for t in (0, 1):
+        q = rig.model(t).meshes[0]
+        line = np.concatenate([np.stack([np.interp(np.linspace(0, 47, 4000), np.arange(48), at(M, l)[:, i]) for i in range(3)], 1) for M, l in (J.frames({"shin_l": 50 - 30 * t, "shin_r": 50 - 30 * t, "root": turn(90 * t, "z")})[f"pipe_{s}"] for s in "lr")])
+        away = np.array([np.linalg.norm(line - p, axis=1).min() for p in q.P[::7]])
+        assert 0.02 < np.percentile(away, 5) and away.max() < 0.032                       # as thick as it was
+        a, b, c = (q.P[q.T[:, i]].astype(float) for i in range(3))
+        assert (np.einsum("ij,ij->i", np.cross(b - a, c - a), q.N[q.T[:, 0]]) > 0).mean() > 0.99                   # both sides look outwards

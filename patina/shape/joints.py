@@ -33,6 +33,7 @@ class Joint:
     range: tuple
     slide: bool
     parts: tuple
+    follows: tuple | None = None
     mirrored: bool = False
 
     def matrix(self, v: float) -> np.ndarray:
@@ -52,18 +53,38 @@ class Cylinder:
     lever: float
 
 
+@dataclass(frozen=True)
+class Hose:
+    a: tuple
+    b: tuple
+    length: float
+
+
+def _bow(A, B, a, b, long: float, n: int = 48) -> np.ndarray:
+    """A line of that length from A to B, leaving along a and arriving along b (unit, both away from their fittings): it bows out as far as its length asks for."""
+    u = np.linspace(0, 1, n)[:, None]
+    ends, out, back = A + (B - A) * (u * u * (3 - 2 * u)), a * (u * (1 - u) ** 2), b * (u * u * (1 - u))
+    lo, hi = 0.0, 6 * long
+    for _ in range(24):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if np.linalg.norm(np.diff(ends + k * (out + back), axis=0), axis=1).sum() < long else (lo, k)
+    return ends + lo * (out + back)
+
+
 class Joints:
-    """joint() for every link, from the ground up; then cylinder(), then mirror(). A pose is {joint: degrees, or metres when it slides}, what it leaves out stands at 0 or at the nearest end of its range.
+    """joint() for every link, from the ground up; then cylinder() and hose(), then mirror(). A pose is {joint: degrees, or metres when it slides}, what it leaves out stands at 0 or at the nearest end of its range.
     "root" in a pose: the matrix of everything."""
 
     def __init__(self):
         self.all: dict[str, Joint] = {}
         self.cylinders: dict[str, Cylinder] = {}
+        self.hoses: dict[str, Hose] = {}
 
-    def joint(self, name: str, on: str | None = None, at=(0, 0, 0), axis: str = "x", range=(0, 0), slide: bool = False, parts=()) -> None:  # noqa: A002
+    def joint(self, name: str, on: str | None = None, at=(0, 0, 0), axis: str = "x", range=(0, 0), slide: bool = False, parts=(), follows: tuple | None = None) -> None:  # noqa: A002
         """A link and the hinge it turns about. on: the link that carries it (None: the ground); at: the hinge in the frame of that link, and the origin of this one; axis: "x", "y", "z", or "-x" to turn the
-        other way; range: lowest and highest, in degrees or, with slide=True, metres along the axis. parts: first words of the names of its parts, when they do not begin with the name of the link."""
-        if name in self.all or name in self.cylinders:
+        other way; range: lowest and highest, in degrees or, with slide=True, metres along the axis. parts: first words of the names of its parts, when they do not begin with the name of the link.
+        follows: (joint, how much) for what has no will of its own: a gear of 12 teeth that runs on a ring of 60 turns by ("yaw", -5); at rest it stands as it was drawn."""
+        if name in self.all or name in self.cylinders or name in self.hoses:
             raise ShapeError(f"Joints: there are two called '{name}'")
         if on is not None and on not in self.all:
             raise ShapeError(f"Joints: '{name}' sits on '{on}', which comes later or not at all; there are: " + ", ".join(self.all))
@@ -71,7 +92,11 @@ class Joints:
             raise ShapeError(f"Joints: axis of '{name}' is '{axis}', not x, y or z")
         if range[0] > range[1]:
             raise ShapeError(f"Joints: the range of '{name}' begins above its end")
-        self.all[name] = Joint(name, on, tuple(map(float, at)), axis, tuple(map(float, range)), slide, tuple(parts))
+        if follows:
+            if follows[0] not in self.all:
+                raise ShapeError(f"Joints: '{name}' follows '{follows[0]}', which comes later or not at all")
+            range = sorted(follows[1] * v for v in self.all[follows[0]].range)  # noqa: A001
+        self.all[name] = Joint(name, on, tuple(map(float, at)), axis, tuple(map(float, range)), slide, tuple(parts), follows)
 
     def _up(self, name: str) -> list[str]:
         """From the ground to this link."""
@@ -82,6 +107,8 @@ class Joints:
         return out[::-1]
 
     def _value(self, pose: dict, name: str) -> float:
+        if f := self.all[name].follows:
+            return f[1] * self._value(pose, f[0])
         lo, hi = self.all[name].range
         return float(pose[name]) if name in pose else min(max(0.0, lo), hi)
 
@@ -94,7 +121,8 @@ class Joints:
         return M
 
     def frames(self, pose: dict) -> dict[str, np.ndarray]:
-        """The matrix of every link into the world, for Rig; a cylinder "lift_l" gives two, "lift_barrel_l" and "lift_rod_l", each at its own eye with z along the rod and x along the pin."""
+        """The matrix of every link into the world, for Rig; a cylinder "lift_l" gives two, "lift_barrel_l" and "lift_rod_l", each at its own eye with z along the rod and x along the pin; a hose gives
+        (matrix, line), its middle line in the frame of the link where it begins."""
         if wrong := [k for k in pose if k != "root" and k not in self.all]:
             raise ShapeError("Joints: no joint called " + ", ".join(wrong) + "; there are: " + ", ".join(self.all))
         M = self._links(pose)
@@ -108,9 +136,14 @@ class Joints:
                 F = np.eye(4)
                 F[:3] = np.stack([x, np.cross(z, x) * np.sign(np.linalg.det(R)), z, o], 1)
                 M[_half(k, what)] = F
-        return M
+        out: dict = dict(M)
+        for k, h in self.hoses.items():
+            A, B = M[h.a[0]], M[h.b[0]]
+            back = np.linalg.inv(A) @ B                                                   # in the frame of its beginning, so that it never twists when the machine turns
+            out[k] = A, _bow(np.array(h.a[1]), at(back, h.b[1]), np.array(h.a[2]), back[:3, :3] @ h.b[2], h.length)
+        return out
 
-    def _length(self, pose: dict, c: Cylinder) -> float:
+    def _length(self, pose: dict, c: Cylinder | Hose) -> float:
         M = self._links(pose, dict.fromkeys(self._up(c.a[0]) + self._up(c.b[0])))
         return float(np.linalg.norm(at(M[c.a[0]], c.a[1]) - at(M[c.b[0]], c.b[1])))
 
@@ -118,16 +151,8 @@ class Joints:
         """A hydraulic cylinder between two links. a, b: (link, place of the eye in its frame), the barrel sits at a. room: metres that its length run in must have beyond its stroke, for both eyes, the
         piston and the gland: about 5 times its bore (inside radius), and 7 times the radius of its pins. Its length run in and its stroke follow from the ranges of all joints between the two, with `spare` at each end. Gives (.closed, .stroke, .lever): lever
         is the shortest distance of its line from the axis of a joint between, in metres; the force at the joint is as weak as that. An error when the stroke does not fit, or when it cannot hold the joint."""
-        for link, _ in (a, b):
-            if link not in self.all:
-                raise ShapeError(f"cylinder '{name}': no link called '{link}'")
         c = Cylinder((a[0], tuple(map(float, a[1]))), (b[0], tuple(map(float, b[1]))), tuple(pin), 0.0, 0.0, 0.0)
-        between = [n for n in self.all if (n in self._up(a[0])) != (n in self._up(b[0])) and self.all[n].range[0] < self.all[n].range[1]]
-        if not between:
-            raise ShapeError(f"cylinder '{name}': nothing moves between '{a[0]}' and '{b[0]}'")
-        n = {1: 41, 2: 15, 3: 9}.get(len(between), 5)
-        sweep = [np.linspace(*self.all[k].range, n) for k in between]
-        L = np.array([self._length(dict(zip(between, v)), c) for v in itertools.product(*sweep)]).reshape([n] * len(between))
+        between, sweep, L = self._lengths(name, c)
         # the change of length for a turn of one is the distance of the line from the axis; where that changes its sign, the cylinder pushes the joint neither way
         slope = [np.gradient(L, (s[1] - s[0]) * (1.0 if self.all[k].slide else math.pi / 180), axis=i) for i, (k, s) in enumerate(zip(between, sweep))]
         k = int(np.argmax([np.abs(q).mean() for q in slope]))
@@ -140,6 +165,30 @@ class Joints:
         c = self.cylinders[name] = replace(c, closed=closed, stroke=stroke, lever=float(np.abs(main).min()))
         return c
 
+    def _lengths(self, name: str, c: Cylinder | Hose) -> tuple[list[str], list[np.ndarray], np.ndarray]:
+        """The joints between its two ends, their values, and its length at each combination of them."""
+        for link in (c.a[0], c.b[0]):
+            if link not in self.all:
+                raise ShapeError(f"Joints: '{name}' ends on '{link}', and no link is called that")
+        between = [n for n in self.all if (n in self._up(c.a[0])) != (n in self._up(c.b[0])) and self.all[n].range[0] < self.all[n].range[1]]
+        if not between:
+            raise ShapeError(f"Joints: '{name}': nothing moves between '{c.a[0]}' and '{c.b[0]}'")
+        n = {1: 41, 2: 15, 3: 9}.get(len(between), 5)
+        sweep = [np.linspace(*self.all[k].range, n) for k in between]
+        return between, sweep, np.array([self._length(dict(zip(between, v)), c) for v in itertools.product(*sweep)]).reshape([n] * len(between))
+
+    def hose(self, name: str, a: tuple, b: tuple, length: float | None = None) -> float:
+        """A hose or cable between two links, made of rubber: it keeps its length and bows out when its ends come together. a, b: (link, place of the fitting, direction in which the hose leaves it), in the
+        frame of that link. length: metres (None: a tenth more than the farthest that its ends get apart). Gives its length. Draw it at rest: M, line = J.frames(rest)[name];
+        m.add(name, tube(line, 0.02).put(M)). check() names it when its ends get too far apart."""
+        if name in self.all or name in self.cylinders or name in self.hoses:
+            raise ShapeError(f"Joints: there are two called '{name}'")
+        end = lambda e: (e[0], tuple(map(float, e[1])), tuple(np.asarray(e[2], float) / np.linalg.norm(e[2])))  # noqa: E731
+        h = Hose(end(a), end(b), 0.0)
+        length = length or 1.1 * float(self._lengths(name, h)[2].max())
+        self.hoses[name] = replace(h, length=length)
+        return length
+
     def mirror(self, one: str = "_l") -> None:
         """Every joint and cylinder whose name ends with "_l" once more on the other side (x against -x), ending with "_r"; one="_r": the other way round. The same angle is the same movement seen in a mirror."""
         if one not in ("_l", "_r"):
@@ -149,19 +198,20 @@ class Joints:
         if not side:
             raise ShapeError(f"Joints: no name ends with '{one}'")
         for j in side:
-            self.all[name(j.name)] = replace(j, name=name(j.name), on=name(j.on), mirrored=name(j.on) == j.on, parts=tuple(map(name, j.parts)))
-        for k, c in list(self.cylinders.items()):
-            if k.endswith(one):
-                for link, p in (c.a, c.b):
-                    if name(link) == link and p[0]:
-                        raise ShapeError(f"Joints: an eye of cylinder '{k}' sits on '{link}', which has no mirrored side; put a joint without a range there (range=(0, 0)), its name ending with '{one}'")
-                self.cylinders[name(k)] = replace(c, a=(name(c.a[0]), c.a[1]), b=(name(c.b[0]), c.b[1]))
+            self.all[name(j.name)] = replace(j, name=name(j.name), on=name(j.on), mirrored=name(j.on) == j.on, parts=tuple(map(name, j.parts)), follows=j.follows and (name(j.follows[0]), j.follows[1]))
+        for kind in (self.cylinders, self.hoses):
+            for k, c in list(kind.items()):
+                if not k.endswith(one):
+                    continue
+                ends = [(name(e[0]), e[1] if name(e[0]) != e[0] else tuple(np.multiply(e[1], (-1, 1, 1)).tolist()), *([e[2] if name(e[0]) != e[0] else tuple(np.multiply(e[2], (-1, 1, 1)).tolist())] if len(e) > 2 else []))
+                        for e in (c.a, c.b)]                                              # an end on a link in the middle goes to its other side
+                kind[name(k)] = replace(c, a=ends[0], b=ends[1])
 
     def link(self, part: str, stuff: str = "") -> str:
         """The link of a part, by its name: the longest beginning that fits, on the same side: `thigh_plate_l` goes with `thigh_l`, snow with what it lies on."""
         part = part.removeprefix("snow_")
         best, long = None, 0
-        for l, words in [(j.name, (j.name, *j.parts)) for j in self.all.values()] + [(h, (h,)) for k in self.cylinders for h in (_half(k, "barrel"), _half(k, "rod"))]:  # noqa: E741
+        for l, words in [(j.name, (j.name, *j.parts)) for j in self.all.values()] + [(h, (h,)) for k in self.cylinders for h in (_half(k, "barrel"), _half(k, "rod"))] + [(k, (k,)) for k in self.hoses]:  # noqa: E741
             for w in words:
                 head, end = _side(w)
                 if (part == w or part.startswith(head + "_") and part.endswith(end) or part == head and not end) and len(w) > long:
@@ -171,12 +221,12 @@ class Joints:
         return best
 
     def values(self, pose: dict) -> dict[str, float]:
-        """Every joint of a pose, and how far each cylinder is run out (0 to 1)."""
-        return {k: self._value(pose, k) for k in self.all} | {k: (self._length(pose, c) - c.closed) / c.stroke for k, c in self.cylinders.items()}
+        """Every joint of a pose, how far each cylinder is run out (0 to 1), and how far each hose is stretched (1: straight)."""
+        return {k: self._value(pose, k) for k in self.all} | {k: (self._length(pose, c) - c.closed) / c.stroke for k, c in self.cylinders.items()} | {k: self._length(pose, h) / h.length for k, h in self.hoses.items()}
 
     @property
     def range(self) -> dict[str, tuple]:
-        return {k: j.range for k, j in self.all.items()} | {k: (0.0, 1.0) for k in self.cylinders}
+        return {k: j.range for k, j in self.all.items()} | {k: (0.0, 1.0) for k in self.cylinders} | {k: (0.0, 0.97) for k in self.hoses}
 
     def check(self, pose, times) -> dict:
         """What limits() says about pose(t): only those that leave their range, {name: (lowest, highest, at how many moments, the worst moment)}. Empty: all is well."""
@@ -189,7 +239,7 @@ class Joints:
             raise ShapeError(f"reach: no link called '{link}'")
         given, names, goal = dict(start or {}), self._up(link), np.asarray(goal, float)
         whole = goal.shape == (4, 4)
-        free = [n for n in names if n not in given and self.all[n].range[0] < self.all[n].range[1]]
+        free = [n for n in names if n not in given and not self.all[n].follows and self.all[n].range[0] < self.all[n].range[1]]
         if not free:
             raise ShapeError(f"reach: nothing on the way to '{link}' may move")
         unit = np.array([1.0 if self.all[n].slide else math.pi / 180 for n in free])

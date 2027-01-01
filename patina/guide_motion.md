@@ -27,7 +27,9 @@ J.joint("pelvis")
 J.joint("thigh_l", "pelvis", at=(0.7, 0, 0), range=(-55, 10))                 # on what, where its hinge is, how far it turns (axis "x")
 J.joint("shin_l", "thigh_l", at=(0, 0, -1.8), range=(12, 74), parts=("knee_guard_l",))
 c = J.cylinder("lift_l", ("thigh_l", (0, 0.6, 0)), ("shin_l", (0, 0.46, -0.5)), room=0.5)   # its eyes; c.closed, c.stroke, c.lever
-J.mirror()                                                                    # all of it once more as .._r
+J.hose("feed_l", ("pelvis", (0.2, 0.3, 0.2), (0, 1, 0)), ("thigh_l", (-0.2, 0.3, -0.4), (0, 1, 0)))       # its two fittings, and the way it leaves each
+J.joint("pinion", "pelvis", at=(0.5, 0.8, 0), axis="z", follows=("torso", -5)) # a gear: five turns against one of "torso" (a joint above)
+J.mirror()                                                                    # all that ends with _l once more as .._r
 
 barrel, rod = ram(0.1, c.closed, c.stroke)                                    # m.add("lift_barrel_l", barrel.put(J.frames(rest)["lift_barrel_l"])) ..
 rig = Rig(load("walker.py"), pose, joints=J)                                  # pose(t) -> {"thigh_l": -20, "root": matrix of the whole machine}
@@ -35,7 +37,8 @@ rig = Rig(load("walker.py"), pose, joints=J)                                  # 
 - **Parts find their links by name:** `thigh_plate_l` moves with `thigh_l`, `snow_thigh_l` too. Other names: `parts=`.
 - **`J.reach("foot_l", goal, {"root": body})`** gives the pose in which the foot stands at `goal` (a 4x4 matrix, or only three numbers), under a millisecond for a leg. It keeps every range, and says which joint is at its end when the place is out of reach.
 - `c.lever` is the shortest distance between the cylinder and the axis: twice as much, twice as strong. Move the eyes and look at it again.
-- Hoses, and links whose matrix you make yourself: give `Rig` your own `frames(t)` as below, `{**J.frames(pose(t)), "hose": (matrix, line)}`, with `link=J.link` for the rest.
+- **A hose keeps its length** and bows out when its ends come together. Draw it at rest: `M, line = J.frames(rest)["feed_l"]`, `m.add("feed_l", tube(line, 0.02).put(M))`. Let it leave its fittings away from the machine, and `rig.sweep` says where it rubs.
+- Links whose matrix you make yourself: give `Rig` your own `frames(t)` as below, `{**J.frames(pose(t)), "chain": matrix}`, with `link=J.link` for the rest.
 
 ## The pieces (`from patina.shape.motion import Rig, at, ease, limits, shift, turn`)
 
@@ -72,7 +75,7 @@ def pose(t):
 | What one sees | Why | What to do |
 |---|---|---|
 | pink or dark bits stay behind | a stuff inside of a moving part belongs to another link | give it to the same link |
-| gears run through each other | both turn as one body with their link | draw the small one anew: its phase follows from the angle |
+| gears run through each other | both turn as one body with their link | the small one is a joint that `follows` the other, drawn with a tooth in a gap |
 | a wall of grey where the skin was | the part is drawn anew by `moving` | make it a rigid part or a bent link |
 | hoses cross | their middle points differ only along their own direction | set them apart across it, and measure the distance of the lines in several poses |
 | two poses, two results of the check | a body closed in one pose only | tell us: a closed body has to stay closed however it is turned |
