@@ -52,6 +52,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["patina"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"presets/fresh_snow.pat" = "patina/shape/fresh_snow.pat"    # what m.snow() is made of
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"

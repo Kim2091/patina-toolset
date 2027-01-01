@@ -944,6 +944,23 @@ def test_turning_a_part_leaves_it_closed():
             assert closed(n.P, n.T, pieces_of(n.P, n.T)).all()
 
 
+def test_snow_below_a_high_cover_ends_softly():
+    """Flakes drift: the higher the cover, the wider the strip at its edge that gets less. Under it nothing falls, and its own top has all of it."""
+    from patina.shape import Model, plate, rect
+
+    def deep_at(high, a, b):                                                       # metres of snow between these two distances from the edge
+        m = Model()
+        m.add("floor", plate(rect(3, 1), .05))                                     # its top at .05
+        m.add("cover", plate(rect(1.5, 1), .05).move(-.75, 0, high))               # over the left half
+        m.snow(.06, melt=0, wind=0)
+        P = {x.name: np.concatenate([n.P for n in x.part.nets]) for x in m.parts if x.name.startswith("snow_")}
+        F = P["snow_floor"]
+        assert F[:, 0].min() > -.03 and abs(P["snow_cover"][:, 2].max() - high - .11) < .01
+        return F[(F[:, 0] > a) & (F[:, 0] < b) & (np.abs(F[:, 1]) < .4)][:, 2].mean() - .05
+    assert deep_at(4, .1, .2) < .03 < .05 < deep_at(4, .4, .6)
+    assert deep_at(.8, .1, .2) > .05
+
+
 def test_snow_falls_from_above():
     from patina.shape import box, Model, plate, rect
     from patina.shape.net import area_of

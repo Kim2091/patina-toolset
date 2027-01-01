@@ -137,7 +137,7 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     return filled(text, w.skin is None, **{**lines, **{n: f"{v:g}" for n, v in w.tune}}), file
 
 
-SNOW = Path(__file__).parents[2] / "presets/fresh_snow.pat"
+SNOW = next((f for f in (Path(__file__).with_name("fresh_snow.pat"), Path(__file__).parents[2] / "presets/fresh_snow.pat") if f.is_file()), Path("fresh_snow.pat"))          # the first in an installed Patina (pyproject.toml puts it there)
 READY: dict[str, Look] = {s.name: s for s in (
     stuff("grey", "#8c8c8a", 0.55, doc="plain grey, for what has no material yet"),
     stuff("paint", "#8f2219", 0.38, coat=1, doc="red paint under a clear coat"),

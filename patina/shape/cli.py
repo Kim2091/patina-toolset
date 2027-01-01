@@ -619,7 +619,8 @@ def cmd_shape(a) -> int:
     from patina.shape.start import STARTER
 
     if a.new and (a.new.endswith(".pat") or a.name in RECIPES):
-        from patina.shape.skin import ready
+        from patina.lang.use import flatten
+        from patina.shape.skin import FOLDER, ready
 
         if (a.name or "painted") not in RECIPES:
             print("a recipe for a worn stuff starts from one of: " + ", ".join(f"{k} ({v.says})" for k, v in RECIPES.items()), file=sys.stderr)
@@ -629,7 +630,7 @@ def cmd_shape(a) -> int:
             print(f"{f} is already there; choose another name", file=sys.stderr)
             return EXIT_RECIPE
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(ready(a.name or "painted"), encoding="utf-8")
+        f.write_text(flatten(ready(a.name or "painted"), FOLDER), encoding="utf-8")                  # with the shared files in it: it stands alone
         print(f'wrote {f}; use it with: m.stuff("name", colour="#446688", skin="{f.name}")')
         return EXIT_OK
     if a.new:

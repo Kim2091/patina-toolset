@@ -16,17 +16,21 @@ from patina.shape.lighter import lighter
 FINE = 2                         # squares of the height picture along one square of the mesh
 FALLS, THAWS = 6, 14             # steps of each
 SUN = np.array([0.45, -0.55, 0.70])
+DRIFT = 0.1                      # metres a flake drifts sideways for each metre it falls: the edge of the snow below a high cover is soft
 LEAST = 0.0012                   # square metres: smaller heaps are blown away
 
 
-def _from_above(nets: list, lo: np.ndarray, px: float, shape: tuple[int, int]):
-    """What one sees from straight above: height, how far it looks up (0 to 1) and the number of the net, for each square; -inf where there is nothing."""
+def _from_above(nets: list, lo: np.ndarray, px: float, shape: tuple[int, int], below=None):
+    """What one sees from straight above: height, how far it looks up (0 to 1) and the number of the net, for each square; -inf where there is nothing.
+    below: only what looks up and lies lower than this, for each square."""
     high, up, who = np.full(shape[0] * shape[1], -np.inf), np.zeros(shape[0] * shape[1], np.float32), np.full(shape[0] * shape[1], -1, np.int32)
     for k, n in enumerate(nets):
         C = n.P[n.T]
         face = np.cross(C[:, 1] - C[:, 0], C[:, 2] - C[:, 0])
         flat = face[:, 2] / np.maximum(np.linalg.norm(face, axis=1), 1e-15)
         C, face, flat = (a[np.abs(face[:, 2]) > 1e-12] for a in (C, face, flat))
+        if below is not None:
+            C, face, flat = (a[face[:, 2] > 0] for a in (C, face, flat))
         q = (C[:, :, :2] - lo[:2]) / px - 0.5
         a, b = np.ceil(q.min(1)).astype(int), np.floor(q.max(1)).astype(int) + 1
         w, h = np.maximum(b - a, 0).T
@@ -41,10 +45,26 @@ def _from_above(nets: list, lo: np.ndarray, px: float, shape: tuple[int, int]):
                 u, v = q[t, j], q[t, (j + 1) % 3]
                 inside &= ((v[:, 0] - u[:, 0]) * (y - u[:, 1]) - (v[:, 1] - u[:, 1]) * (x - u[:, 0])) * np.sign(face[t, 2]) >= -1e-9
             at, z, t = (y * shape[1] + x)[inside], z[inside], t[inside]
+            if below is not None:
+                ok = z < below.ravel()[at]
+                at, z, t = at[ok], z[ok], t[ok]
             np.maximum.at(high, at, z)
             top = z >= high[at]
             up[at[top]], who[at[top]] = np.abs(flat[t[top]]), k
     return high.reshape(shape), up.reshape(shape), who.reshape(shape)
+
+
+def _open(high, low, px: float, rng) -> np.ndarray:
+    """How much of the snow reaches each square, 0 to 1. high: what is topmost; low: what lies in the dry below it, -inf where nothing does."""
+    from scipy import ndimage as ND
+
+    dry = np.isfinite(low)
+    if not dry.any():
+        return np.ones_like(high)
+    far, (r, c) = ND.distance_transform_edt(~dry, return_indices=True)
+    wide = np.clip(DRIFT * (high[r, c] - low[r, c]), px, 0.5)
+    beside = np.abs(high - low[r, c]) < 0.3 + far * px                       # the same floor goes on there; not the top of the cover itself
+    return np.where(beside, _ramp(far * px / wide + 0.25 * _soft(high.shape, 0.09 / px, rng), 0, 1), 1.0)
 
 
 def _soft(shape, size: float, rng) -> np.ndarray:
@@ -114,6 +134,8 @@ def settle(parts: list[tuple[str, Part]], deep: float = 0.06, melt: float = 0.3,
     holds = _ramp(look, math.cos(math.radians(steep)), math.cos(math.radians(0.5 * steep)))        # on bare metal it slides sooner than on itself
     rng = np.random.default_rng(seed)
     drifts = np.clip(1 + wind * (0.5 * _soft(shape, 0.45 / px, rng) + 0.25 * _soft(shape, 0.13 / px, rng)), 0.15, 2)
+    dry = _from_above(nets, lo, px, shape, high - 0.5)[0]                         # half a metre below a cover and more
+    drifts = drifts * _open(high, dry, px, np.random.default_rng(seed + 1))
     clumps = np.clip(1 + 0.42 * _soft(shape, 0.22 / px, rng) + 0.18 * _soft(shape, 0.07 / px, rng) + 0.05 * _soft(shape, 0.025 / px, rng), 0.1, 2.2)
     hot = np.array([any(o == w or o.startswith(w + "_") for w in warm) for o in owner] + [False])[who]           # the last one: nothing there
     cold = 1 - np.clip(2.5 * ND.gaussian_filter(hot.astype(float), 0.08 / px), 0, 1) if hot.any() else 1.0            # and it is warm round about it
