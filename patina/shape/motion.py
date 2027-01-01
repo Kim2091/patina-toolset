@@ -120,6 +120,7 @@ class Rig:
     def __init__(self, model, frames, link=None, moving=None, rest: float = 0.0, joints=None):
         if joints is not None:                                            # frames(t) is then a pose, {joint: angle}
             pose, frames, link = frames, lambda t: joints.frames(pose(t)), link or joints.link
+        self.joints = joints
         self.frames, self.moving, self.built = frames, moving, model.build(0, False)
         self.rest, self._closed = rest, None
         M0, self.links, self.sets = {k: _placed(f) for k, f in frames(rest).items()}, [], []

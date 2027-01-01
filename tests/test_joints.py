@@ -200,3 +200,15 @@ def test_a_hose_ends_on_a_cylinder():
     assert J.check(lambda t: {"shin_l": 12 + t}, range(60)) == {}
     with pytest.raises(ShapeError, match="no link is called"):
         J.hose("lost", ("thigh_l", (0, 0, 0), (0, 1, 0)), ("lift_piston_l", (0, 0, 0), (0, 1, 0)))
+
+
+def test_a_hose_stays_straight_in_its_sleeves():
+    J = Joints()
+    J.joint("base")
+    J.joint("arm", "base", (0, 0, 1), range=(-40, 40))
+    long = J.hose("line", ("base", (0, 0.2, 0), (0, 1, 0)), ("arm", (0, 0.2, 0.5), (0, 1, 0)), sleeve=0.1)
+    for v in (-40, 0, 40):
+        M, line = J.frames({"arm": v})["line"]
+        assert np.allclose(line[0], (0, 0.2, 0)) and np.allclose(line[1], (0, 0.3, 0))
+        assert np.linalg.norm(np.diff(line, axis=0), axis=1).sum() == pytest.approx(long, abs=1e-3)
+    assert not J.check(lambda t: {"arm": t}, np.linspace(-40, 40, 9))

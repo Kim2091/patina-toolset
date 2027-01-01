@@ -58,6 +58,7 @@ class Hose:
     a: tuple
     b: tuple
     length: float
+    sleeve: float = 0.0
 
 
 def _bow(A, B, a, b, long: float, n: int = 48) -> np.ndarray:
@@ -131,6 +132,9 @@ class Joints:
             A, B = M[h.a[0]], M[h.b[0]]
             back = np.linalg.inv(A) @ B                                                   # in the frame of its beginning, so that it never twists when the machine turns
             out[k] = A, _bow(np.array(h.a[1]), at(back, h.b[1]), np.array(h.a[2]), back[:3, :3] @ h.b[2], h.length)
+            if h.sleeve:
+                line = out[k][1]
+                out[k] = A, np.concatenate([line[:1] - np.array(h.a[2]) * h.sleeve, line, line[-1:] - back[:3, :3] @ h.b[2] * h.sleeve])
         return out
 
     def _halves(self, M: dict, names) -> dict:
@@ -180,27 +184,38 @@ class Joints:
         c = self.cylinders[name] = replace(c, closed=closed, stroke=stroke, lever=float(np.abs(main).min()))
         return c
 
-    def _lengths(self, name: str, c: Cylinder | Hose) -> tuple[list[str], list[np.ndarray], np.ndarray]:
-        """The joints between its two ends, their values, and its length at each combination of them."""
-        a, b = self._on(c.a[0])[0], self._on(c.b[0])[0]
-        both = [self._on(e[0])[1] for e in (c.a, c.b)]
-        between = [n for n in self.all if ((n in a) != (n in b) or any(both) and (n in a or n in b)) and self.all[n].range[0] < self.all[n].range[1] and not self.all[n].follows]
+    def _between(self, name: str, c: Cylinder | Hose) -> tuple[list[str], list[np.ndarray]]:
+        """The joints between its two ends, and values all over their ranges."""
+        ways = []
+        for e in (c.a, c.b):
+            k = self._on(e[0])[1]
+            ways += [self._up(x[0]) for x in (self.cylinders[k[0]].a, self.cylinders[k[0]].b)] if k else [self._up(e[0])]
+        between = [n for n in self.all if 0 < sum(n in w for w in ways) < len(ways) and self.all[n].range[0] < self.all[n].range[1] and not self.all[n].follows]
         if not between:
             raise ShapeError(f"Joints: '{name}': nothing moves between '{c.a[0]}' and '{c.b[0]}'")
         n = {1: 41, 2: 15, 3: 9}.get(len(between), 5)
-        sweep = [np.linspace(*self.all[k].range, n) for k in between]
-        return between, sweep, np.array([self._length(dict(zip(between, v)), c) for v in itertools.product(*sweep)]).reshape([n] * len(between))
+        return between, [np.linspace(*self.all[k].range, n) for k in between]
 
-    def hose(self, name: str, a: tuple, b: tuple, length: float | None = None) -> float:
+    def _lengths(self, name: str, c: Cylinder | Hose) -> tuple[list[str], list[np.ndarray], np.ndarray]:
+        """The same, and its length at each combination of them."""
+        between, sweep = self._between(name, c)
+        return between, sweep, np.array([self._length(dict(zip(between, v)), c) for v in itertools.product(*sweep)]).reshape([len(s) for s in sweep])
+
+    def hose(self, name: str, a: tuple, b: tuple, length: float | None = None, sleeve: float = 0.0) -> float:
         """A hose or cable between two links, made of rubber: it keeps its length and bows out when its ends come together. a, b: (link, place of the fitting, direction in which the hose leaves it), in the
-        frame of that link; a cylinder has two, "lift_barrel_l" and "lift_rod_l". length: metres (None: a tenth more than the farthest that its ends get apart). Gives its length. Draw it at rest: M, line = J.frames(rest)[name];
+        frame of that link; a cylinder has two, "lift_barrel_l" and "lift_rod_l". length: metres (None: a tenth more than the farthest that its ends get apart). sleeve: metres at both ends that stay straight, inside of the
+        metal fitting. Gives its length. Draw it at rest: M, line = J.frames(rest)[name];
         m.add(name, tube(line, 0.02).put(M)). check() names it when its ends get too far apart."""
         if name in self.all or name in self.cylinders or name in self.hoses:
             raise ShapeError(f"Joints: there are two called '{name}'")
         end = lambda e: (e[0], tuple(map(float, e[1])), tuple(np.asarray(e[2], float) / np.linalg.norm(e[2])))  # noqa: E731
-        h = Hose(end(a), end(b), 0.0)
-        length = length or 1.1 * float(self._lengths(name, h)[2].max())
-        self.hoses[name] = replace(h, length=length)
+        a, b = end(a), end(b)
+        a, b = ((e[0], tuple(np.add(e[1], np.multiply(e[2], sleeve)).tolist()), e[2]) for e in (a, b))     # the soft part lies between the mouths of the sleeves
+        h = Hose(a, b, 0.0, sleeve)
+        length = length or 2 * sleeve + 1.1 * float(self._lengths(name, h)[2].max())
+        if length <= 2 * sleeve:
+            raise ShapeError(f"hose '{name}': {length:.3f} m is not longer than its two sleeves")
+        self.hoses[name] = replace(h, length=length - 2 * sleeve)
         return length
 
     def mirror(self, one: str = "_l") -> None:

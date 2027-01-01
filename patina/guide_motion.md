@@ -38,6 +38,9 @@ rig = Rig(load("walker.py"), pose, joints=J)                                  # 
 - **`J.reach("foot_l", goal, {"root": body})`** gives the pose in which the foot stands at `goal` (a 4x4 matrix, or only three numbers), under a millisecond for a leg. It keeps every range, and says which joint is at its end when the place is out of reach.
 - `c.lever` is the shortest distance between the cylinder and the axis: twice as much, twice as strong. Move the eyes and look at it again.
 - **A hose keeps its length** and bows out when its ends come together. Draw it at rest: `M, line = J.frames(rest)["feed_l"]`, `m.add("feed_l", tube(line, 0.02).put(M))`. Let it leave its fittings away from the machine, and `rig.sweep` says where it rubs.
+  `sleeve=0.1` keeps that much straight at both ends, inside of the metal fitting. An end may sit on a cylinder: `("lift_barrel_l", place, direction)`.
+- **Do not lay hoses by hand: `patina.shape.route.route(rig, {"feed_l": 0.02}, times)`** tries directions and lengths until each hose stays clear of all parts and of the other hoses in all these moments, and does not bend tighter than 6 of its radii. It gives `{name: (direction, direction, length, air, bend)}`:
+  write those into the file, so that the search is not run again. Look at 30 moments or more of a whole step; for a machine with two sides add the same moments with left and right exchanged, then route only the left hoses before `mirror()`. Air below the gap or a bend below 5 says that the fittings sit in the wrong place: move them.
 - Links whose matrix you make yourself: give `Rig` your own `frames(t)` as below, `{**J.frames(pose(t)), "chain": matrix}`, with `link=J.link` for the rest.
 
 ## The pieces (`from patina.shape.motion import Rig, at, ease, limits, shift, turn`)
