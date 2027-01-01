@@ -190,6 +190,7 @@ class Model:
                 self.look(stuff)
                 self.parts.append(Named(f"snow_{name}", part.of(stuff), time.perf_counter() - t, L.tolerance()))
                 self.keep(f"snow_{name}")
+                self.into.append(f"snow_{name}")                # it lies on the thing, and round what stands on it
         self.open.append("snow")
 
     def original(self, part: Part) -> Part:

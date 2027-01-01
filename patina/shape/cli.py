@@ -128,9 +128,12 @@ def about_net(net: dict, a) -> list[Diagnostic]:
 
 
 def lines(m) -> list[str]:
+    from patina.mesh import lean
+
     w = m.whole()
+    full = "" if lean.ready() else " (about twice as many as needed: the simplifier is not there, bash scripts/fetch_toolchain.sh meshoptimizer)"
     s = " x ".join(f"{x:.3g}" for x in w.size)
-    return [f"{w.triangles:,} triangles in {len(m.parts)} parts, {s} m (wide, deep, high), lowest point {w.lo[2]:.3g} m",
+    return [f"{w.triangles:,} triangles in {len(m.parts)} parts, {s} m (wide, deep, high), lowest point {w.lo[2]:.3g} m{full}",
             "made of: " + ", ".join(f"{k} {n:,}" for k, n in sorted(_by_stuff(m).items(), key=lambda x: -x[1]))]
 
 
