@@ -777,3 +777,17 @@ def test_uneven_0_gives_a_new_surface_exactly_what_was_asked_for(kind, more):
     skin = m.build().meshes[0].skin
     on, f = skin.measured(128, ev.device)["coverage"] > 0, skin.evaluate(128, ev.device).fields
     assert np.allclose(f["roughness"][on], .4, atol=1e-3) and np.allclose(f["albedo"][on][:, :3], (.2, .3, .4), atol=1e-3)
+
+
+def test_water_from_snow_leaves_a_wall_its_paint():
+    """Water takes the paint off where it stands and runs, not from a whole wall; without it nothing changes there."""
+    def paint(melt):
+        m = Model()
+        m.stuff("a", "#c6c7c2", 0.6, skin="armour", worn=0.3, dirt=0, dust=0, rust=0.8, tune={"mud": 0, "melt": melt}, seed=10)
+        m.add("a", box(2, 0.3, 2, 0.01), "a")
+        got = m.build().meshes[0].skin.evaluate(512).fields
+        seen = got["albedo"][..., 3] > 0.5 if got["albedo"].shape[-1] == 4 else slice(None)
+        return float((got["albedo"][..., :3][seen].mean(-1) > 0.35).mean())
+    dry, wet = paint(0), paint(1)
+    print(dry, wet)
+    assert dry > 0.7 and 0.45 * dry < wet < 0.98 * dry

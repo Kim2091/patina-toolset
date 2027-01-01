@@ -172,6 +172,26 @@ class Model:
             self.parts.append(Named(name, part, time.perf_counter() - t, L.tolerance()))
         return part
 
+    def snow(self, deep: float = 0.06, melt: float = 0.3, steep: float = 50.0, wind: float = 0.3, fine: float | None = None, seed: int = 0, warm: tuple = (), stuff: str = "snow") -> None:
+        """Lets it snow on everything that was added so far, and thaw again: a layer with a thickness of its own, one part for each part it lies on (`snow_lid` on `lid`), so it can move with it.
+        It falls straight down in several goes, slides where it stands too steep, and then melts from its borders inwards; nothing lies under an overhang. deep: metres that fall on a level
+        place; melt: how much of that is gone again, 0 fresh, 0.3 open at the edges, 0.8 a few remains; steep: degrees at which nothing holds on the thing any more; wind: 0 even, 1 in drifts; fine: metres of one
+        triangle, a fifth of deep when nothing is said. warm: names of parts on which it melts at once (an exhaust). stuff: what it is made of. Paint below it that has stood in the water: skin="armour", tune={"melt": 1}."""
+        from patina.shape.snow import settle
+
+        if not 0.005 <= deep <= 1:
+            raise ShapeError(f"snow: deep={deep}, from 0.005 to 1 metre")
+        if not 0 <= melt <= 1:
+            raise ShapeError(f"snow: melt={melt}, from 0 to 1")
+        t = time.perf_counter()
+        for name, part in settle([(x.name, x.part) for x in self.parts], deep, melt, steep, wind, fine, seed, tuple(warm)).items():
+            self.asked.append(f"snow_{name}")
+            if self.wants(f"snow_{name}"):
+                self.look(stuff)
+                self.parts.append(Named(f"snow_{name}", part.of(stuff), time.perf_counter() - t, L.tolerance()))
+                self.keep(f"snow_{name}")
+        self.open.append("snow")
+
     def original(self, part: Part) -> Part:
         """The old mesh that this one replaces: it is not part of the model, but ``--against original`` shows and measures both."""
         self.originals.append(part)
@@ -194,7 +214,7 @@ Model.wanted = None
 
 def aged(k, all_: Wear | None):
     """The look with the wear it has in this model: its own, or that of the whole model."""
-    if k.clear or k.glow or k.brought or k.name in ("dark", "mirror"):
+    if k.clear or k.glow or k.brought or k.name in ("dark", "mirror", "snow"):
         return replace(k, wear=None)
     if k.wear is None or not k.wear.given:
         kind = k.wear.kind if k.wear is not None else None

@@ -942,3 +942,34 @@ def test_turning_a_part_leaves_it_closed():
     for i in range(12):
         for n in p.turn(7.3 * i, "x").turn(3.1 * i).move(.013 * i, 0, .0071 * i).nets:
             assert closed(n.P, n.T, pieces_of(n.P, n.T)).all()
+
+
+def test_snow_falls_from_above():
+    from patina.shape import box, Model, plate, rect
+    from patina.shape.net import area_of
+    """A layer with a thickness on what is topmost; none under a lid, on a wall or a steep roof; a bolt disappears below it, and it gets thin towards an edge."""
+    m = Model()
+    m.add("table", plate(rect(1, 1), .05).move(z=1))                       # its top at 1.05
+    m.add("under", plate(rect(.6, .6), .05).move(z=.3))                    # all of it below the table
+    m.add("bolt", box(.03, .03, .03, round=0).move(.2, .2, 1.065))
+    m.add("wall", box(.05, 1, 1.5, round=0).move(.6, 0, .75))
+    m.add("roof", box(.8, .8, .02, round=0).turn(65, "y").move(3, 0, 1))
+    m.add("slope", box(.8, .8, .02, round=0).turn(25, "y").move(5, 0, 1))
+    m.snow(.06, melt=0, wind=0)
+    got = {x.name: x.part for x in m.parts if x.name.startswith("snow_")}
+    assert "snow_under" not in got and "snow_roof" not in got and "snow_table" in got and "snow_slope" in got
+    P = np.concatenate([n.P for n in got["snow_table"].nets])
+    N = np.concatenate([n.N for n in got["snow_table"].nets])
+    r = np.abs(P[:, :2]).max(1)
+    assert np.abs(P[r < .3][:, 2] - 1.05 - .06).max() < .03 and P[(P[:, 0] < -.485)][:, 2].max() < 1.05 + .045            # thick in the middle, round at the edge
+    assert P[:, 2].min() > 1.04 and r.max() < .52 and N[:, 2].min() > 0
+    b = np.hypot(P[:, 0] - .2, P[:, 1] - .2) < .02
+    assert P[b][:, 2].min() > 1.08 + .005                                  # the bolt lies below it
+    area = lambda m: sum(float(area_of(n.P, n.T).sum()) for x in m.parts if x.name == "snow_table" for n in x.part.nets)  # noqa: E731
+    left = Model()
+    left.parts = [x for x in m.parts if not x.name.startswith("snow_")]
+    left.snow(.06, melt=.8, wind=0)
+    assert 0 < area(left) < .85 * area(m)                                  # it goes from the borders inwards
+    left.parts = [x for x in left.parts if not x.name.startswith("snow_")]
+    left.snow(.06, melt=0, warm=("table",))
+    assert {x.name for x in left.parts if x.name.startswith("snow_")} >= {"snow_slope"} and area(left) == 0

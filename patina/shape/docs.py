@@ -234,8 +234,8 @@ def markdown() -> str:
             out += [f"### `{name}{sig}`\n", " ".join((inspect.getdoc(o) or "").split()) + "\n"]
     out += ["## Ready materials\n", "| Name | What it is | Colour (linear) | Roughness | Metal | Coat | Clear | Glow | And |", "|---|---|---|---|---|---|---|---|---|"]
     for k, v in READY.items():
-        c, r, m = v.plain
-        out.append(f"| `{k}` | {v.doc} | {', '.join(f'{x:.2g}' for x in c)} | {r:g} | {m:g} | {v.coat:g} | {v.clear:g} | {v.glow:g} | {_and(v)} |")
+        c, r, m = v.plain or ((), 0, 0)                     # without: it has a picture
+        out.append(f"| `{k}` | {v.doc} | {', '.join(f'{x:.2g}' for x in c) or 'a picture'} | {r if c else '-'} | {m:g} | {v.coat:g} | {v.clear:g} | {v.glow:g} | {_and(v)} |")
     return "\n".join(out) + "\n"
 
 

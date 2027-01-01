@@ -139,7 +139,7 @@ def compile_skin(text: str, file: str, parts: list[str]) -> dict:
                 self._maps[name, select] = Out(n, "out")
             return self._maps[name, select]
 
-    parsed = parse(text, file)
+    parsed = parse(text, file, base=Path(file).parent)
     bad = [d for d in parsed.diagnostics if d.is_error]
     if parsed.tree is None or bad:
         raise SkinError(bad)

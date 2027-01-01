@@ -137,6 +137,7 @@ def skin_text(k: Look, look, chip: float, big: float) -> tuple[str, Path]:
     return filled(text, w.skin is None, **{**lines, **{n: f"{v:g}" for n, v in w.tune}}), file
 
 
+SNOW = Path(__file__).parents[2] / "presets/fresh_snow.pat"
 READY: dict[str, Look] = {s.name: s for s in (
     stuff("grey", "#8c8c8a", 0.55, doc="plain grey, for what has no material yet"),
     stuff("paint", "#8f2219", 0.38, coat=1, doc="red paint under a clear coat"),
@@ -157,6 +158,7 @@ READY: dict[str, Look] = {s.name: s for s in (
     stuff("leather", "#3b2a20", 0.6, skin="leather", doc="brown leather with its grain, wrinkled across each piece"),
     stuff("cloth", "#3d4046", 0.95, doc="dark cloth"),
     stuff("wood", "#7a5433", 0.6, wood=True, doc="solid wood with its grain, each piece from another board"),
+    stuff("snow", picture=SNOW, size=0.5, doc="fresh snow, crystal by crystal; m.snow() lays it on a model"),
     stuff("glass", "#0c1112", 0.02, clear=0.85, doc="clear glass"),
     stuff("glass_dark", "#050607", 0.02, clear=0.45, doc="dark window glass"),
     stuff("lens_red", "#a80d08", 0.05, clear=0.35, doc="red lamp glass"),

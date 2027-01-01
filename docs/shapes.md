@@ -220,6 +220,10 @@ Is this part to be built? No, when `--only` asks for others: a way round slow st
 
 Adds a part under a name. part: a Part, a list of them, or a function that makes one (it is only called when the part is wanted, and its time is measured). stuff: for everything in it that has none yet. Gives the part back.
 
+### `Model.snow(deep=0.06, melt=0.3, steep=50.0, wind=0.3, fine=None, seed=0, warm=(), stuff='snow')`
+
+Lets it snow on everything that was added so far, and thaw again: a layer with a thickness of its own, one part for each part it lies on (`snow_lid` on `lid`), so it can move with it. It falls straight down in several goes, slides where it stands too steep, and then melts from its borders inwards; nothing lies under an overhang. deep: metres that fall on a level place; melt: how much of that is gone again, 0 fresh, 0.3 open at the edges, 0.8 a few remains; steep: degrees at which nothing holds on the thing any more; wind: 0 even, 1 in drifts; fine: metres of one triangle, a fifth of deep when nothing is said. warm: names of parts on which it melts at once (an exhaust). stuff: what it is made of. Paint below it that has stood in the water: skin="armour", tune={"melt": 1}.
+
 ### `Model.original(part)`
 
 The old mesh that this one replaces: it is not part of the model, but ``--against original`` shows and measures both.
@@ -759,6 +763,7 @@ The same directions, each 1 long.
 | `leather` | brown leather with its grain, wrinkled across each piece | 0.044, 0.023, 0.014 | 0.6 | 0 | 0 | 0 | 0 |  |
 | `cloth` | dark cloth | 0.047, 0.051, 0.061 | 0.95 | 0 | 0 | 0 | 0 |  |
 | `wood` | solid wood with its grain, each piece from another board | 0.19, 0.089, 0.033 | 0.6 | 0 | 0 | 0 | 0 |  |
+| `snow` | fresh snow, crystal by crystal; m.snow() lays it on a model | a picture | - | 0 | 0 | 0 | 0 |  |
 | `glass` | clear glass | 0.0037, 0.0056, 0.006 | 0.02 | 0 | 0 | 0.85 | 0 |  |
 | `glass_dark` | dark window glass | 0.0015, 0.0018, 0.0021 | 0.02 | 0 | 0 | 0.45 | 0 |  |
 | `lens_red` | red lamp glass | 0.39, 0.004, 0.0024 | 0.05 | 0 | 0 | 0.35 | 0 |  |
