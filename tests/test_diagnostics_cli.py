@@ -170,6 +170,12 @@ def test_out_is_an_error_that_names_o(tmp_path, capsys, cmd):
     assert "E213" not in err and not (tmp_path / "x.png").exists()
 
 
+def test_an_option_of_another_command_names_that_command(capsys):
+    with pytest.raises(SystemExit):
+        main(["look", "walker.py", "--eye", "1,2,3"])
+    assert "--eye is an option of patina sheet, not of this command" in capsys.readouterr().err
+
+
 def test_abbreviated_options_are_refused_with_a_suggestion(tmp_path, capsys):
     p = _write(tmp_path, TINY)
     with pytest.raises(SystemExit):

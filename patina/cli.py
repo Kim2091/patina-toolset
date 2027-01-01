@@ -2016,9 +2016,9 @@ OUTPUT_PATH_GUESSES = ("--out", "--outfile", "--out-file", "--output-file", "--o
                        "--file", "--dest")
 
 
-def unknown_option_hints(parser: argparse.ArgumentParser, extras: list[str]) -> list[str]:
-    """For each unknown option in ``extras``: what to write instead (``-o`` for an output path, or the
-    closest real option of ``parser``)."""
+def unknown_option_hints(parser: argparse.ArgumentParser, extras: list[str], commands: dict | None = None) -> list[str]:
+    """For each unknown option in ``extras``: what to write instead (``-o`` for an output path, the command
+    of ``commands`` that has it, or the closest real option of ``parser``)."""
     import difflib
 
     opts = [o for act in parser._actions for o in act.option_strings]
@@ -2030,6 +2030,10 @@ def unknown_option_hints(parser: argparse.ArgumentParser, extras: list[str]) -> 
         if name in OUTPUT_PATH_GUESSES and "-o" in opts:
             extra = " (--output NAME picks which value to show, not a file)" if "--output" in opts else ""
             out.append(f"{name} is not an option: the output file is -o PATH{extra}")
+            continue
+        has = [k for k, c in (commands or {}).items() if name in c._option_string_actions]
+        if 0 < len(has) <= 3:
+            out.append(f"{name} is an option of {' and '.join('patina ' + k for k in has)}, not of this command")
             continue
         close = [o for o in opts if o.startswith(name) and o != name] + \
             difflib.get_close_matches(name, [o for o in opts if o.startswith("--")], n=2, cutoff=0.6)
@@ -2439,7 +2443,7 @@ def main(argv: list[str] | None = None) -> int:
     if extras:
         sub = next((a for a in parser._actions if isinstance(a, argparse._SubParsersAction)), None)
         cp = sub.choices.get(args.cmd) if sub is not None else None
-        hints = unknown_option_hints(cp or parser, extras)
+        hints = unknown_option_hints(cp or parser, extras, sub.choices if sub is not None else None)
         (cp or parser).error("unrecognized arguments: " + " ".join(extras) + ("; " + "; ".join(hints) if hints else ""))
     root = getattr(args, "scan_root_cmd", None) or getattr(args, "scan_root", None)
     if root:
