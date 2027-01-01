@@ -382,6 +382,10 @@ Makes one closed body of several closed ones that stand in each other: what is i
 
 Takes closed bodies out of a closed body: bores, slots, pockets, a bite of any form, all the way through or not. The new walls are made of what the tool is made of; a tool without a stuff leaves the stuff of the part. round: radius of the rounding along the rim, where the tool's surface leaves the part's. For an opening in a sheet that is not closed: punch().
 
+### `hit(part, at, way, wide, deep, hole=0.0, tongues=7, stuff=None, seed=0)`
+
+A closed plate after a hit at the place ``at`` (on its outer side) from something that flew along ``way``. wide: radius of the dent, deep: how far its middle is pushed in. hole: radius up to which the plate is torn open, 0 for a dent alone; the metal splits into ``tongues`` that are bent in, each by itself. stuff: what the torn edges are made of (bare steel). Give it one plate, not the whole machine: what lies behind is hit on its own, with less. seed: another tear.
+
 ### `weld(*parts, wide=0.008, drop=None, stuff=None)`
 
 Joins closed bodies like fuse() and lays a weld along the whole line where they meet: a flat arch with the ripples of a bead laid down by hand, round corners and where several lines meet too. It ends where the bodies part: a gap between them stays open. wide: how broad it is where two walls stand square to each other; drop: length of one ripple, half of that if you do not say. stuff: what it is made of, otherwise the same as the first body (a welded frame is painted as one). Two parts that only touch have no line to weld: let one stand a millimetre in the other.

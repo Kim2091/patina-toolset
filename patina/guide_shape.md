@@ -99,6 +99,7 @@ m.add("screws", [bolt(0.006, "cross", turn=70 * i).on(front.place(x, 0.04), body
 | openings | `punch(part, ground, outline)`: straight in like a cookie cutter, also over steps, ribs and round corners. Then `thick(part, 0.002)` if one sees how thick the sheet is |
 | one clean skin round a tangle | `remesh(part, size=0.004)` |
 | a bore, slot or pocket in a closed body | `carve(part, tool, round=0.001)` |
+| a dent, or a hole that a shell tore | `hit(plate_, at, way, wide=0.45, deep=0.09, hole=0.24, stuff="torn")`: tongues of metal bent in, round at least their own thickness. One plate at a time; soot and bare steel are stuffs of their own |
 | two parts from one | `cut(part, around(part, (0, 0, 0.9)))`: along a line that lies on the surface, for two colours or a lid. Not along a line that runs over a pressed step: cut first, then `low.of("red") + up.of("cream")` is one part again and lines may be pressed across both. A piece cut out of it later keeps its paint; `pane.of({"cream": "glass_dark"})` turns it into glass |
 | a whole piece bent onto a curve | `part.over(ground)`; round a pipe or bottle `part.wrapped(radius)` |
 | one thing at one place | `part.on(ground.place(x, y))`, `part.on(land(body, at=(0.3, -2, 0.8), towards=(0, 1, 0)))`: where a ray meets the body. **Never guess a height on a curved body** |
