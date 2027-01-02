@@ -2,10 +2,14 @@
 
 A card finishes one submitted step before it draws the next picture of the desktop, so a step of a second is a second in
 which the mouse stands still, and a queue of steps is as bad as a long one. ``Pace`` therefore hands over one step at a
-time, waits for it, and tells how much work fits the next one. ``PATINA_GPU_SHARE`` (0.05 to 1, default 1) leaves the card
-alone in between: with 0.5 it rests as long as it worked. A step also takes long when a game has the card and ours waits for
-its turn; smaller steps would not help then, only make more of them. So after a slow step an empty one is timed, and that much
-is not ours. On a CPU adapter none of this is needed, and nothing waits.
+time, waits for it, and tells how much work fits the next one. (Measured: the gap between two steps of 9 ms is 0.1 ms, and
+wgpu lets nobody submit while it waits, so two steps in flight would gain nothing.)
+
+After each step an empty one is timed. While that comes back at once nobody else wants the card, and the next step follows
+immediately; the longer it takes, the longer ours rest, up to as long as they worked. ``PATINA_GPU_SHARE`` (0.05 to 1) is a
+limit on top of that: with 0.5 it rests at least as long as it worked, whether or not somebody is waiting. Unset or
+``auto``: no such limit. The time of the empty step is also taken off a slow step, for smaller steps would not help against
+somebody else's turn, only make more of them. On a CPU adapter none of this is needed, and nothing waits.
 """
 
 from __future__ import annotations
@@ -15,7 +19,11 @@ import time
 
 AIM = 0.008          # seconds a step should take: half a picture at 60 Hz
 REST_MAX = 0.5       # seconds of rest after one step at most
-SLOW = 1.5           # so many times AIM: look whether it was the card that was busy
+FREE = 0.0003        # seconds an empty step may take on a card that nobody else uses
+GIVE = 4             # so many times as long as others were seen at work, ours rest; never longer than they worked themselves
+
+
+_seen: dict = {}     # device -> seconds that empty steps waited for others lately, a running mean
 
 
 def share() -> float:
@@ -42,13 +50,16 @@ class Pace:
             return
         self.device.queue.on_submitted_work_done_sync()
         took = time.perf_counter() - t
-        if took > SLOW * AIM:
-            took = max(took - self.others(), took / 10)
+        other = self.others()
+        took = max(took - other, took / 10)
+        key = id(self.device)                            # kept for the card, not for this Pace: many live only for a few steps
+        seen = _seen[key] = 0.9 * _seen.get(key, 0.0) + 0.1 * max(0.0, other - FREE)
         self.longest = max(self.longest, took)
         if work:
             self.size = self.sized(work, took)
-        if self.share < 1:
-            time.sleep(min(REST_MAX, took * (1 / self.share - 1)))
+        rest = max(took * (1 / self.share - 1), min(took, GIVE * seen))
+        if rest > 1e-4:
+            time.sleep(min(REST_MAX, rest))
 
     def others(self) -> float:
         """Seconds that an empty step takes now: the turn of whoever else is on the card."""

@@ -97,7 +97,8 @@ patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_<HEX1
   writes `export.json` with the settings, warnings and timings. See [export.md](export.md).
 - `--device` sets `PATINA_DEVICE`: `cpu` (lavapipe), `gpu` (the best hardware GPU), or part of an
   adapter name.
-- `PATINA_GPU_SHARE=0.5` leaves the graphics card alone half of the time, for work beside a game or a film (0.05 to 1,
-  default 1). In any case Patina gives the card short steps, one at a time, so that the desktop stays usable.
+- Patina gives the graphics card short steps (8 ms), one at a time, so that the desktop stays usable. While nobody else wants
+  the card it works without a pause; when a game or a film does, it rests as long as it works. `PATINA_GPU_SHARE=0.5` keeps it to
+  half of the time in any case (0.05 to 1; unset or `auto`: no fixed limit).
 - Exit codes: 0 success, 1 recipe errors (printed as diagnostics, never a traceback), 2 internal error.
 

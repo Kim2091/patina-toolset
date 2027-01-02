@@ -234,14 +234,3 @@ def test_the_start_of_a_run_does_not_jump_from_pixel_to_pixel():
     step = np.linalg.norm(np.diff(r[..., 1:], axis=1), axis=2)[both]
     apart = np.linalg.norm(np.diff(np.asarray(d["position"])[..., :3], axis=1), axis=2)[both]
     assert both.sum() > 1000 and np.percentile(step / apart, 95) < 3
-
-
-@pytest.mark.parametrize("n", [1, 5, 33, 700])
-def test_an_empty_box_of_the_tree_is_out_of_every_rays_way(n, gpu_device):
-    """The tree is filled up to a power of two. An empty box with its corners the wrong way round let every ray in: a place of a large part looked into 267,000 of them, and a step on the card took a third of a second."""
-    P = np.random.default_rng(3).random((3 * n, 3))
-    s = Scene.of([(P, np.arange(3 * n).reshape(-1, 3))], gpu_device)
-    b = np.frombuffer(gpu_device.queue.read_buffer(s.boxes), np.float32).reshape(-1, 2, 4)[1:, :, :3]
-    assert (b[:, 0] <= b[:, 1]).all()
-    assert (np.abs(b) < 10).all((1, 2)).sum() < 4 * n                             # the boxes that hold something
-    s.close()

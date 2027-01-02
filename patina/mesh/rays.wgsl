@@ -1,19 +1,16 @@
 // Rays against all triangles that stand round a place (rays.py): how open it is, how thick the body behind it is, how the surface bends round it.
-// The triangles lie in a full binary tree of boxes: node i has the children 2i and 2i + 1, the lowest row holds PER triangles each. No stack: the next node follows from the number.
+// The search for what a ray meets is bvh.wgsl, which stands behind this.
 
 struct Place { p: vec3f, n: u32, f: u32, k: u32, a: u32, b: u32 }
-struct Job { count: u32, leaves: u32, rays: u32, turns: u32, reach: f32, lift: f32, extra: f32, pad: f32 }
-struct Hit { t: f32, tri: u32, front: bool, u: f32, v: f32 }
+struct Job { count: u32, none: u32, rays: u32, turns: u32, reach: f32, lift: f32, extra: f32, pad: f32 }
 
 @group(0) @binding(0) var<uniform> job: Job;
 @group(0) @binding(1) var<storage, read> places: array<Place>;
-@group(0) @binding(2) var<storage, read> boxes: array<vec4f>;
-@group(0) @binding(3) var<storage, read> corners: array<f32>;
+@group(0) @binding(2) var<storage, read> bvh_nodes: array<vec4u>;
+@group(0) @binding(3) var<storage, read> bvh_triangles: array<vec4f>;
 @group(0) @binding(4) var<storage, read_write> result: array<vec4f>;
 
-const PER = 4u;
 const PI = 3.14159265358979;
-const NONE = 0xffffffffu;
 
 fn direction(e: u32) -> vec3f {
     let q = unpack2x16snorm(e);
@@ -28,44 +25,6 @@ fn across(n: vec3f) -> mat2x3f {
     let a = -1.0 / (s + n.z);
     let b = n.x * n.y * a;
     return mat2x3f(vec3f(1.0 + s * n.x * n.x * a, s * b, -s * n.x), vec3f(b, s + n.y * n.y * a, -n.y));
-}
-
-fn corner(i: u32) -> vec3f { return vec3f(corners[i], corners[i + 1u], corners[i + 2u]); }
-
-fn facing(tri: u32) -> vec3f { return normalize(cross(corner(9u * tri + 3u), corner(9u * tri + 6u))); }
-
-// The nearest triangle that the ray meets before far.
-fn meet(o: vec3f, d: vec3f, far: f32) -> Hit {
-    var h = Hit(far, NONE, true, 0.0, 0.0);
-    let one = 1.0 / select(d, vec3f(1e-20), abs(d) < vec3f(1e-20));
-    var i = 1u;
-    loop {
-        let a = (boxes[2u * i].xyz - o) * one;
-        let b = (boxes[2u * i + 1u].xyz - o) * one;
-        let lo = min(a, b);
-        let hi = max(a, b);
-        if max(max(lo.x, lo.y), max(lo.z, 0.0)) <= min(min(hi.x, hi.y), min(hi.z, h.t)) {
-            if i < job.leaves { i = 2u * i; continue; }
-            let first = (i - job.leaves) * PER;
-            for (var j = first; j < first + PER; j++) {
-                let e1 = corner(9u * j + 3u);
-                let e2 = corner(9u * j + 6u);
-                let q = cross(d, e2);
-                let det = dot(e1, q);
-                if abs(det) < 1e-20 { continue; }
-                let s = o - corner(9u * j);
-                let u = dot(s, q) / det;
-                let r = cross(s, e1);
-                let v = dot(d, r) / det;
-                let t = dot(e2, r) / det;
-                if u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001 && t > 0.0 && t < h.t { h = Hit(t, j, det > 0.0, u, v); }
-            }
-        }
-        i = i >> countTrailingZeros(~i);
-        if i == 0u { break; }
-        i += 1u;
-    }
-    return h;
 }
 
 // Direction i of the job's rays, spread over the half of the world above n as light counts it; turned by a share of a step for each pattern.
@@ -132,16 +91,27 @@ fn thick(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) g: v
 // Is all that lies within reach of p in the plane through p? Then nothing bends there.
 fn plane(p: vec3f, f: vec3f) -> bool {
     let r = job.reach;
-    var i = 1u;
-    loop {
-        let q = max(max(boxes[2u * i].xyz - p, p - boxes[2u * i + 1u].xyz), vec3f(0.0));
-        if dot(q, q) < r * r {
-            if i < job.leaves { i = 2u * i; continue; }
-            let first = (i - job.leaves) * PER;
-            for (var j = first; j < first + PER; j++) {
-                let a = corner(9u * j);
-                let b = corner(9u * j + 3u);
-                let c = corner(9u * j + 6u);
+    var stack: array<u32, 8u * BVH_DEEP>; var high = 1u;
+    stack[0] = 0u;
+    while high > 0u {
+        high--;
+        let at = stack[high] * 5u;
+        let head = bvh_nodes[at]; let more = bvh_nodes[at + 1u];
+        let low = bitcast<vec3f>(head.xyz); let step = bitcast<vec3f>((vec3u(head.w, head.w >> 8u, head.w >> 16u) & vec3u(255u)) << vec3u(23u));
+        var node = more.x;
+        for (var k = 0u; k < 8u; k++) {
+            let kind = more[2u + k / 4u] >> (8u * (k % 4u)) & 255u;
+            if kind == 0u { continue; }
+            let inner = (head.w >> (24u + k) & 1u) == 1u;
+            let mine = node;
+            if inner { node++; }
+            let q = max(max(low + bvh_side(at, k, 0u) * step - p, p - low - bvh_side(at, k, 6u) * step), vec3f(0.0));
+            if dot(q, q) >= r * r { continue; }
+            if inner { stack[high] = mine; high++; continue; }
+            for (var j = more.y + (kind & 31u); j < more.y + (kind & 31u) + countOneBits(kind >> 5u); j++) {
+                let a = bvh_triangles[3u * j].xyz;
+                let b = bvh_triangles[3u * j + 1u].xyz;
+                let c = bvh_triangles[3u * j + 2u].xyz;
                 let n = cross(b, c);
                 let l = length(n);
                 if l < 1e-20 { continue; }
@@ -152,11 +122,13 @@ fn plane(p: vec3f, f: vec3f) -> bool {
                 if dot(n, f) < 0.99999 * l || abs(dot(a - p, f)) > 0.004 * r { return false; }
             }
         }
-        i = i >> countTrailingZeros(~i);
-        if i == 0u { break; }
-        i += 1u;
     }
     return true;
+}
+fn bvh_side(at: u32, k: u32, from_: u32) -> vec3f {       // the lowest (0) or highest (6) corner of child k, in steps
+    var v = vec3f(0.0);
+    for (var x = 0u; x < 3u; x++) { let w = from_ + 2u * x + k / 4u; v[x] = f32(bvh_nodes[at + 2u + w / 4u][w % 4u] >> (8u * (k % 4u)) & 255u); }
+    return v;
 }
 
 // How the surface that one can see bends within reach: the mean height of it over the plane through the place, in shares of reach (a right-angled edge: about -1/3).

@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 
 from patina.core.pace import Pace
+from patina.mesh.bvh import Tree, triangles
 
-PER = 4                                                  # triangles in the lowest boxes, as in rays.wgsl
 LOT = 1 << 17                                            # places in one go: a short one, so that a card in use stays usable
 TURNS = 16                                               # patterns of directions: neighbours look in different ones (4 x 4 pixels)
 KIND = np.dtype([("p", "f4", 3), ("n", "u4"), ("f", "u4"), ("k", "u4"), ("a", "u4"), ("b", "u4")])
@@ -40,36 +40,6 @@ def places(P, N, F=None, pattern=None) -> np.ndarray:
     return out
 
 
-def tree(C: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
-    """Triangles (n, 3, 3) sorted into a full binary tree, halved at the middle one along the longest side: (order with -1 where a box is not full, boxes, lowest boxes)."""
-    n = len(C)
-    deep = max(0, int(np.ceil(np.log2(max(n, 1) / PER))))
-    leaves = 1 << deep
-    lo, hi = C.min(1), C.max(1)
-    mid = np.full((leaves * PER, 3), np.inf)
-    mid[:n] = (lo + hi) / 2
-    order = np.arange(leaves * PER)
-    for d in range(deep):
-        m = mid[order].reshape(1 << d, -1, 3)
-        real = np.isfinite(m[..., 0])
-        a = np.where(real[..., None], m, np.inf).min(1)
-        b = np.where(real[..., None], m, -np.inf).max(1)
-        ax = np.argmax(np.where(np.isfinite(b - a), b - a, 0), 1)
-        key = np.take_along_axis(m, ax[:, None, None].repeat(m.shape[1], 1), 2)[..., 0]
-        half = m.shape[1] // 2
-        order = np.take_along_axis(order.reshape(1 << d, -1), np.argpartition(key, half, axis=1) if half > 1 else np.argsort(key, 1), 1).ravel()
-    full = order < n
-    L, H = np.full((leaves * PER, 3), 1e30), np.full((leaves * PER, 3), -1e30)
-    L[full], H[full] = lo[order[full]], hi[order[full]]
-    B = np.zeros((2 * leaves, 2, 3), np.float64)
-    L, H = L.reshape(leaves, PER, 3).min(1), H.reshape(leaves, PER, 3).max(1)
-    for d in range(deep, -1, -1):
-        B[1 << d:2 << d, 0], B[1 << d:2 << d, 1] = L, H
-        if d:
-            L, H = L.reshape(-1, 2, 3).min(1), H.reshape(-1, 2, 3).max(1)
-    return np.where(full, order, -1), B, leaves
-
-
 class Rays:
     """The pipelines of one device."""
 
@@ -90,7 +60,7 @@ class Rays:
         import wgpu
 
         self.device, self.pipes, self.use = device, {}, wgpu.BufferUsage
-        self.code = device.create_shader_module(label="patina-mesh-rays", code=Path(__file__).with_name("rays.wgsl").read_text(encoding="utf-8"))
+        self.code = device.create_shader_module(label="patina-mesh-rays", code="\n".join(Path(__file__).with_name(x).read_text(encoding="utf-8") for x in ("rays.wgsl", "bvh.wgsl")))
         self.auto = wgpu.AutoLayoutMode.auto
 
     def pipe(self, name: str):
@@ -105,28 +75,42 @@ class Rays:
 class Scene:
     """The triangles that hide light and give shape, ready for rays."""
 
-    def __init__(self, whole: list, device=None):
+    def __init__(self, whole: list, device=None, apart=None):
+        """apart: for each triangle how far up it is thought to be while the tree is built (metres, the same for what moves together). Then move() changes the sizes of few boxes."""
         C = np.concatenate([np.asarray(p, np.float64)[np.asarray(t, np.int64)] for p, t in whole if len(t)])
         self.lo, self.hi = C.min((0, 1)), C.max((0, 1))
         self.mid, size = (self.lo + self.hi) / 2, float(np.linalg.norm(self.hi - self.lo))
         self.lift = max(2e-6, 3e-7 * size)               # metres above the surface at which rays start: just more than what a 32 bit number loses
+        self.first = C[:, 0].copy()
         C = C - self.mid
-        order, B, self.leaves = tree(C)
-        self.order, self.first = order, C[:, 0] + self.mid
-        flat = np.zeros((len(order), 9), np.float32)     # an empty place holds a triangle without an area, which no ray meets
-        ok = order >= 0
-        c = C[order[ok]]
-        flat[ok] = np.concatenate([c[:, 0], c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]], 1)
-        room = 2 * self.lift
-        box = np.zeros((2 * len(B), 4), np.float32)
-        B[(B[:, 0] > B[:, 1]).any(1)] = 1e30             # nothing in it: a point far away. With its corners the wrong way round it was endless to a ray, and each went through all of these
-        box[0::2, :3], box[1::2, :3] = B[:, 0] - room, B[:, 1] + room
-        self.rays = Rays.of(device)
-        self.boxes, self.corners = self.rays.buffer(box), self.rays.buffer(flat)
+        self._low, self._high = C.min(1).astype(np.float32), C.max(1).astype(np.float32)
+        if apart is None:
+            self.tree = Tree(self._low, self._high)
+        else:
+            up = np.zeros((len(C), 3), np.float32)
+            up[:, 2] = apart
+            self.tree = Tree(self._low + up, self._high + up)
+            self.tree.room = self.lift
+            self.tree.fit(self._low, self._high)
+        self.order, self.rays = self.tree.order, Rays.of(device)
+        self._rows = triangles(C[self.order])
+        self.boxes, self.corners = self.rays.buffer(self.tree.nodes), self.rays.buffer(self._rows)
 
     @classmethod
-    def of(cls, whole: list, device=None) -> Scene:
-        return cls(whole, device)
+    def of(cls, whole: list, device=None, apart=None) -> Scene:
+        return cls(whole, device, apart)
+
+    def move(self, C: np.ndarray, which: np.ndarray) -> None:
+        """Triangles that are elsewhere now: which (k,) of all, and their corners C (k, 3, 3). Only what belongs to them is worked out and sent again."""
+        if not len(which):
+            return
+        c = (C - self.mid).astype(np.float32)
+        self._low[which], self._high[which] = c.min(1), c.max(1)
+        at = self.tree.place[which]
+        self._rows[at] = triangles(c)
+        for changed, rows, buffer in ((self.tree.fit(self._low, self._high, which), self.tree.nodes, self.boxes), (np.sort(at), self._rows, self.corners)):
+            for g in np.split(changed, np.flatnonzero(np.diff(changed) > 256) + 1):                # a few that did not change go along: fewer pieces
+                self.rays.device.queue.write_buffer(buffer, int(g[0]) * rows[0].nbytes, rows[g[0]:g[-1] + 1])
 
     def corner(self, tri) -> np.ndarray:
         """The first corner of these triangles, counted as hits() does."""
@@ -145,7 +129,7 @@ class Scene:
             lot = at[i:i + pace.size]
             i += len(lot)
             here, got = R.buffer(lot), R.buffer(bytes(16 * len(lot)))
-            u = R.buffer(struct.pack("4I4f", len(lot), self.leaves, rays, TURNS, reach, self.lift, extra, 0), "UNIFORM")
+            u = R.buffer(struct.pack("4I4f", len(lot), 0, rays, TURNS, reach, self.lift, extra, 0), "UNIFORM")
             group = d.create_bind_group(layout=pipe.get_bind_group_layout(0), entries=[
                 {"binding": b, "resource": {"buffer": x, "offset": 0, "size": x.size}} for b, x in enumerate((u, here, self.boxes, self.corners, got))])
             enc = d.create_command_encoder()
@@ -190,4 +174,4 @@ class Scene:
         return t, tri, np.stack([1 - r[:, 2] - r[:, 3], r[:, 2], r[:, 3]], 1)
 
 
-__all__ = ["Rays", "Scene", "places", "tree"]
+__all__ = ["Rays", "Scene", "places"]
