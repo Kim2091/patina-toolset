@@ -65,6 +65,19 @@ def test_screws_on_a_plate():
     assert .5 < c[1] - c[0] < 4 and c[0] < 5 and a.min() > 30
 
 
+def test_where_another_part_touches_is_not_any_inward_corner():
+    """A casting is cut flat round its bolts, and was cut in the corner of a rib too, where nothing is bolted on."""
+    p, b = carve(box(.1, .1, .02, round=.0005), box(.02, .02, .01).move(-.03, 0, .015), round=.0005), bolt(.008, "hex").move(.02, 0, .02)
+    L = lines(p, b)
+    at, look = np.array([(-.03, -.0092, .015), (.02, -.0085, .02)]), np.array([UP, UP], float)
+    of = L.pieces(np.repeat(p.nets[0].P[:1], 2, 0))
+    assert (L.distance(at, look, of)[1] < .005).all()
+    t = L.touched(at, look, of)
+    assert t[0] > .03 and t[1] < .005
+    alone = lines(p)
+    assert (alone.touched(at, look, alone.pieces(np.repeat(p.nets[0].P[:1], 2, 0))) == .05).all()
+
+
 def test_a_skin_can_ask_for_it(tmp_path, monkeypatch):
     monkeypatch.setenv("PATINA_CACHE_DIR", str(tmp_path / "cache"))
     r = tmp_path / "a.pat"
@@ -101,3 +114,11 @@ def test_it_is_quick_enough():
     L = lines(*parts)
     a, c = L.distance(P, N, np.repeat(L.pieces(parts[0].nets[0].P[:1]), len(P)))
     assert time.perf_counter() - t < 60 and np.isfinite(a).all() and np.isfinite(c).all()
+
+
+def test_every_map_of_a_skin_is_known_where_it_is_drawn():
+    """Two tables name the maps: a new one that is missing in the second stops the recipe with "the mesh has no map"."""
+    from patina.shape.skin import MAPS
+    from patina.tex.atlas import MAP_TYPES
+
+    assert {k: MAP_TYPES.get(k) for k in MAPS} == MAPS

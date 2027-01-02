@@ -120,7 +120,7 @@ def frame_maps(mesh, maps, size: int) -> dict:
 FILM = {f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}      # what has become of a film of paint (patina.mesh.pieces)
 MAP_TYPES = {"position": "Vec3", "normal_ws": "Vec3", "coverage": "Gray", "part_id": "Id", "material_id": "Id",
              "island_id": "Id", "piece_id": "Id", "triangle_id": "Id", "ao": "Gray", "edge_convex": "Gray",
-             "edge_concave": "Gray", "frame_t": "Vec3", "frame_b": "Vec3", "part_mask": "Gray",
+             "edge_concave": "Gray", "edge_touch": "Gray", "frame_t": "Vec3", "frame_b": "Vec3", "part_mask": "Gray",
              "material_mask": "Gray", "angle": "Gray", "radius": "Gray",
              "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray", "grain": "Vec3", "grain_end": "Gray", "lay": "Vec3", "turned": "Vec3", "pixel": "Gray", **FILM, **MM.TYPES}         # the last ones: of a shape (patina.shape.skin)
 

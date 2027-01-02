@@ -276,6 +276,7 @@ class EdgeLines:
     piece: np.ndarray
     size: float
     step: float                                          # metres between the places on the marks
+    touch: Marks | None = None                           # of the inward corners those where another loose piece touches
 
     @classmethod
     def of(cls, whole: list, tight: float = TIGHT, step: float = 5e-4) -> EdgeLines:
@@ -299,10 +300,11 @@ class EdgeLines:
                 q, along, x, y = touching(P, T, piece, step)
                 half = along * (step / 2)
                 line = np.stack([q - half, q + half, q + half], 1)
+                touch = Marks.of_corners(np.concatenate([line, line]), np.r_[x, y], step)
                 C, who = np.concatenate([C, line, line]), np.r_[who, x, y]
             out.append(Marks.of_corners(C, who, step))
         used = np.unique(T, return_index=True)
-        return cls(out[0], out[1], P[used[0]], piece[used[1] // 3], size, step)
+        return cls(out[0], out[1], P[used[0]], piece[used[1] // 3], size, step, touch)
 
     def pieces(self, corners) -> np.ndarray:
         """The loose piece that each of these corners of the thing belongs to."""
@@ -317,6 +319,12 @@ class EdgeLines:
         near = self._nearest(self.concave, p, -n, piece, farthest, None)
         out = self._nearest(self.convex, p, n, piece, farthest, near)
         return tuple(np.sqrt(_dot(q - p, q - p)).clip(0, farthest).astype(np.float32) for q in (out, near))
+
+    def touched(self, places, looks, piece, farthest: float = FARTHEST) -> np.ndarray:
+        """Metres from places (n, 3) to where another loose piece touches the one they are on: a bolt, a washer, a pin. Not the inward corners of the piece itself."""
+        p, n = np.asarray(places, float), _unit(np.asarray(looks, float))
+        q = self._nearest(self.touch, p, -n, piece, farthest, None)
+        return np.sqrt(_dot(q - p, q - p)).clip(0, farthest).astype(np.float32)
 
     def _nearest(self, m: Marks, p, n, piece, farthest: float, before) -> np.ndarray:
         """The nearest place on the marks; a place `farthest` away where there is none. before: what may lie in front of it."""

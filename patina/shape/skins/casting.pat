@@ -14,7 +14,7 @@ s     = 0                                                           # another nu
 sand  = 1.0                                                         # how coarse the sand of the mould was: 0.5 a small neat casting, 1.5 a rough one
 faults = 1.0                                                        # how much went wrong in the mould: scabs, laps, holes, burnt-on sand; 0 none, 2 a poor casting
 ground = 1.0                                                        # how much of it was ground: 0 nothing, 2 many places
-machined = 0.030                                                    # how wide the face is that is cut flat round pins and bolts, metres; 0 none
+machined = 0.030                                                    # how wide the face is that is cut flat round pins and bolts, metres, and narrower on a thing below 1 m; 0 none
 oil    = 1.0                                                        # how much grease creeps out of the joints: 0 none, 2 a leaking machine
 parting = 1.0                                                       # how much is left of the seam between the two halves of the mould: 0 none, 2 a ridge all along
 seam_at = 0.0                                                       # how far that seam lies beside the middle of the piece, metres: say it when it falls on an edge or out of sight
@@ -106,11 +106,12 @@ turn_  = mix(disc1.f1 / 3.6, disc2.f1 / 3.1, (touch.id - 0.5).smoothstep(-0.01, 
 arc    = mix(0.5, fbm3d(vec3(turn_, touch.id * 0.1, 0.002 * area), scale=420, octaves=3, gain=0.75, seed=s + 724).levels(0.28, 0.72), seen_(0.0014))
 flat_  = 0.0012 + 0.0012 * (cloud(0.055, 741, 2) - 0.5) + 0.0005 * (touch.f1 - 0.5) + 0.00022 * (arc - 0.5) + lumps
 
-# ---- cut by a machine: flat faces round whatever goes through, with the rings of the tool. The shape tells: exactly level or upright, and close to an inward corner
+# ---- cut by a machine: flat faces round whatever goes through, with the rings of the tool. The shape tells: exactly level or upright, and close to where another part sits on it
 true_  = max(max(abs(n.x), abs(n.y)), abs(n.z)).smoothstep(0.9990, 0.9998)
-faced  = true_ * (1 - (thing.edge_concave - machined).smoothstep(0, 0.0006)) * clamp(machined * 1000, 0, 1)
-ring   = mix(0.5, fbm3d(vec3(thing.edge_concave, 0, 0), scale=900, octaves=3, gain=0.8, seed=s + 725).levels(0.28, 0.72), seen_(0.0012))
-bright_ = -0.0016 + 0.00003 * (ring - 0.5)
+face_  = min(machined, 0.03 * big)                                  # on a part of 30 cm a washer is followed by 9 mm of it, not by 30
+faced  = true_ * (1 - (thing.edge_touch - face_).smoothstep(0, 0.0006)) * clamp(machined * 1000, 0, 1)
+ring   = mix(0.5, fbm3d(vec3(thing.edge_touch, 0, 0), scale=900, octaves=3, gain=0.8, seed=s + 725).levels(0.28, 0.72), seen_(0.0012))
+bright_ = -0.0016 * clamp(face_ / 0.030, 0.3, 1) + 0.00003 * (ring - 0.5)
 
 # ---- steel and coat: the coat lies in the finest grain and is thin on every back
 even   = 1 - 0.85 * mended
@@ -144,7 +145,7 @@ bleed  = (max(max(hole, pore * mix(1, gather, large)), 0.7 * bite) + 0.55 * thin
 # ---- oil and grease from the joints; rain; dust; mud
 fast   = fbm3d(vec3(P.x, P.y, P.z * 0.04), scale=70, octaves=5, gain=0.62, seed=s + 750).levels(0.30, 0.70)
 lane   = fbm3d(vec3(P.x, P.y, P.z * 0.06) + bend * 0.004, scale=14, octaves=6, gain=0.60, seed=s + 751).levels(0.30, 0.70)
-joint  = 1 - ((thing.edge_concave + 0.006 * (mid - 0.5)) / 0.014).smoothstep(0.15, 1)
+joint  = 1 - ((thing.edge_touch + 0.006 * (mid - 0.5)) / 0.014).smoothstep(0.15, 1)
 seep   = thing.runs(0.45) * thing.drips.smoothstep(0, 0.4) * (1 - 0.8 * faced)
 wet    = (0.75 * joint + 0.85 * seep * (0.35 + 0.8 * lane) * wall + 0.30 * (fast - 0.5) * wall + 0.35 * (mid - 0.5) + 0.25 * drift - 0.12 * high_ + 0.50 * dirt - 0.82 - 0.08 * large + 0.12 * oil).smoothstep(0, 0.45) * dirt.smoothstep(0, 0.2) * clamp(oil * 2, 0, 1)
 caked  = (wet * 1.2 * (1 - 0.7 * joint) + 0.5 * (mid - 0.5) + 0.4 * (fine - 0.5) + 0.35 * dust - 0.45).smoothstep(0, 0.4) * wet     # dust that stuck in it

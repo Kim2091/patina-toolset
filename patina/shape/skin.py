@@ -2,6 +2,7 @@
 
     thing.position   thing.normal_ws        metres, and which way the surface looks (+z up): for fbm3d, worley3d, scratches3d, triplanar
     thing.edges      0 on a face, about 0.7 along an edge, 1 at a corner; round edges count as well as sharp ones
+    thing.edge_touch    metres to where another loose piece touches this one (a bolt, a washer), at most 0.05
     thing.edge_convex   thing.edge_concave  metres to the next outward edge (0 all over a tight rounding) and to the next inward corner, at most 0.05: for wear of a real width
     thing.hollows    1 at the foot of a wall, round a bolt, in a groove
     thing.corners    like edges, but in the large (6 % of the whole thing, 18 cm at most): what sticks out and is knocked first
@@ -36,7 +37,7 @@ from patina.shape.net import ShapeError, unit, welded
 FOLDER = Path(__file__).with_name("skins")
 MAPS = {"position": "Vec3", "normal_ws": "Vec3", "part_id": "Id", "island_id": "Id", "piece_id": "Id", "coverage": "Gray", "ao": "Gray",
         "edges": "Gray", "hollows": "Gray", "corners": "Gray", "sky": "Gray", "drips": "Gray",
-        "edge_convex": "Gray", "edge_concave": "Gray", "grain": "Vec3", "grain_end": "Gray", "lay": "Vec3", "turned": "Vec3", "pixel": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
+        "edge_convex": "Gray", "edge_concave": "Gray", "edge_touch": "Gray", "grain": "Vec3", "grain_end": "Gray", "lay": "Vec3", "turned": "Vec3", "pixel": "Gray", **{f"film_{k}": "Gray" for k in ("front", "crack", "open", "bare", "primer", "lift", "rim")}, **MM.TYPES}
 CHANNELS = ("albedo", "normal", "roughness", "metallic", "height")
 WINDOW, EDGE = 1024, 32                                    # a picture is made in windows of so many pixels; so many at their rims are made twice
 LARGEST, SMALLEST, MEASURED = 4096, 256, 2048            # pixels of a picture; it is measured at most this fine, the rest comes in between
@@ -409,24 +410,25 @@ class Skin:
         return out
 
     def edge_distance(self, m: dict, on=None) -> dict:
-        """edge_convex and edge_concave (metres) for the exact maps of one size: a general measurement (patina.mesh.edge_lines), for every recipe and tool that asks for it."""
+        """edge_convex, edge_concave and, when the recipe asks for it, edge_touch (metres) for the exact maps of one size: a general measurement (patina.mesh.edge_lines)."""
         from patina.mesh.edge_lines import FARTHEST
 
         on, some = np.nonzero(np.asarray(m["coverage"]) > 0 if on is None else on), on is not None
-        what = f"edges{len(m['coverage'])}"
-        d = None if some else self._load(what)
-        if d is None:
-            lines = _lines(self.whole, self.shaded)
-            of = lines.pieces(self.P[self.T[:, 0]])[np.asarray(m["triangle_id"])[on].astype(np.int64) - 1]
-            got = lines.distance(m["position"][on][:, :3], m["normal_ws"][on][:, :3], of)
-            d = {}
-            for k, v in zip(("edge_convex", "edge_concave"), got):
-                a = np.zeros(m["coverage"].shape, np.uint16)
-                a[on] = np.round(v / FARTHEST * 65535)
-                d[k] = a
-            if not some:
-                self._save(what, d)
-        return {k: v.astype(np.float32) / 65535 * FARTHEST for k, v in d.items()}
+        out = {}
+        for what, names in (("edges", ("edge_convex", "edge_concave")), *([("touch", ("edge_touch",))] if "thing.edge_touch" in self.text else [])):
+            what = f"{what}{len(m['coverage'])}"
+            d = None if some else self._load(what)
+            if d is None:
+                lines = _lines(self.whole, self.shaded)
+                at = m["position"][on][:, :3], m["normal_ws"][on][:, :3], lines.pieces(self.P[self.T[:, 0]])[np.asarray(m["triangle_id"])[on].astype(np.int64) - 1]
+                d = {}
+                for k, v in zip(names, lines.distance(*at) if len(names) == 2 else [lines.touched(*at)], strict=True):
+                    d[k] = np.zeros(m["coverage"].shape, np.uint16)
+                    d[k][on] = np.round(v / FARTHEST * 65535)
+                if not some:
+                    self._save(what, d)
+            out |= {k: v.astype(np.float32) / 65535 * FARTHEST for k, v in d.items()}
+        return out
 
     def measured(self, size: int, device=None, view: bool = False) -> dict:
         """All maps at size x size pixels; the distances to edges and the measured maps (patina.mesh.maps) only when the recipe asks for them. view: what takes long only where it shows."""
@@ -443,7 +445,7 @@ class Skin:
             b = np.pad(b, 2)
             near = np.logical_or.reduce([np.roll(b, (y, x), (0, 1)) for y in range(-2, 3) for x in range(-2, 3)])[2:-2, 2:-2]
             on &= np.repeat(np.repeat(near, EDGE, 0), EDGE, 1)[:size, :size]
-        lines = "thing.edge_con" in self.text or "thing.film_" in self.text          # the film starts to fail along them
+        lines = any(k in self.text for k in ("thing.edge_con", "thing.edge_touch")) or "thing.film_" in self.text          # the film starts to fail along them
         if size <= MEASURED and not self.cut:
             m |= self._around(m, device, lines)
         else:
@@ -475,7 +477,7 @@ class Skin:
             at = np.nonzero(np.asarray(m["coverage"]) > 0)
             d = self._put(m, at, measure(m["position"][at][:, :3], m["normal_ws"][at][:, :3], self.whole, self.edge, far=CORNER, device=device))
         out = {k: v.astype(np.float32) / 65535 for k, v in d.items()}
-        if lines or lines is None and ("thing.edge_con" in self.text or "thing.film_" in self.text):
+        if lines or lines is None and (any(k in self.text for k in ("thing.edge_con", "thing.edge_touch")) or "thing.film_" in self.text):
             out |= self.edge_distance(m)
         return out
 
