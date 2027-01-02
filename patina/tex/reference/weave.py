@@ -79,6 +79,25 @@ def up(pattern, over, i, j):
     return ((i + j) % 2).astype(F32)
 
 
+def float_place(pattern, over, i, j):
+    """Place of crossing (i, j) in the float of the thread running down: -1 at its first crossing, 1 at its last (weave_float)."""
+    sides = []
+    for way in (-1, 1):
+        on, n = up(pattern, over, i, j) > 0, 0
+        for k in range(1, 8):
+            on = on & (up(pattern, over, i, j + way * k) > 0)
+            n = n + on.astype(np.int32)
+        sides.append(n)
+    return ((sides[0] - sides[1]) / np.maximum(sides[0] + sides[1], 1)).astype(F32)
+
+
+def climb(pattern, over, i):
+    """Which way the diagonal climbs: 1 to the right, -1 to the left, 0 where there is none (weave_climb)."""
+    m = over + 1
+    return {"twill": np.ones(i.shape, F32), "satin": np.ones(i.shape, F32),
+            "herringbone": np.where(i % (8 * m) < 4 * m, F32(1), F32(-1))}.get(pattern, np.zeros(i.shape, F32))
+
+
 def path(a, b, t, flat):
     s = np.clip((t - flat) / (F32(1) - F32(2) * flat), F32(0), F32(1)).astype(F32)
     return (a + (b - a) * (F32(0.5) - F32(0.5) * np.cos(PI * s))).astype(F32)
@@ -361,9 +380,12 @@ def cloth(params, s, U, V, W):
     def draft(i, j):
         return up(params["pattern"], int(params["over"]), i, j)
 
-    def thread(key, d, along, t, width, other, n, a, b):
+    shrunk = F32(params["shrunk"])
+    sunk = one - F32(0.4) * shrunk
+
+    def thread(key, d, along, t, width, other, n, a, b, clear=one):
         """The thread at distance d, between the levels a and b of its two crossings."""
-        lift = path(a, b, t, min(F32(0.36) * other, F32(0.36)) * m)
+        lift = path(a, b, t, min(F32(0.36) * other, F32(0.36)) * m * clear)
         hw = F32(half * width)
         if k > 0:
             swell = F32(0.55) * min(other, one) * (path(a, b, t, zero) - half)
@@ -385,12 +407,17 @@ def cloth(params, s, U, V, W):
             if side == "y":
                 j, i1 = (j0 + a) % r, (i0 + 1) % c
                 y = thread(rng.hash2(s, j.astype(U32), U32(11)), _f(Y - y0 - F32(a)), X, _f(X - x0), wy, wx, c,
-                           level(i0, j, one - draft(i0, j), 1), level(i1, j, one - draft(i1, j), 1))
+                           level(i0, j, sunk * (one - draft(i0, j)), 1), level(i1, j, sunk * (one - draft(i1, j)), 1))
                 number = 1 + j
             else:
                 i, j1 = (i0 + a) % c, (j0 + 1) % r
-                y = thread(rng.hash2(s, i.astype(U32), U32(12)), _f(X - x0 - F32(a)), Y, _f(Y - y0), wx, wy, r,
-                           level(i, j0, draft(i, j0), 2), level(i, j1, draft(i, j1), 2))
+                lean, bow0, bow1 = zero, one, one
+                if shrunk > 0:
+                    e0, e1 = (float_place(params["pattern"], int(params["over"]), i, q) for q in (j0, j1))
+                    bow0, bow1 = (_f(one - F32(0.45) * shrunk * e * e) for e in (e0, e1))
+                    lean = _f(F32(-0.32) * shrunk * climb(params["pattern"], int(params["over"]), i) * (e0 + (e1 - e0) * (Y - y0)))
+                y = thread(rng.hash2(s, i.astype(U32), U32(12)), _f(X - x0 - F32(a) - lean), Y, _f(Y - y0), wx, wy, r,
+                           level(i, j0, bow0 * draft(i, j0), 2), level(i, j1, bow1 * draft(i, j1), 2), one - F32(0.7) * shrunk)
                 number = 1 + r + i
             z = np.minimum(y["z"] * y["level"] * stand[side], one)
             high[side] = np.maximum(high[side], z)

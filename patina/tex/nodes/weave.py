@@ -5,7 +5,7 @@ from patina.tex.reference.weave import PATTERNS, across_width, counts, samples
 
 WEAVE = kernel(
     "weave_k", "pattern/weave.wgsl",
-    params=[("count", "i32"), ("rows", "i32"), ("pattern", "u32"), ("over", "i32"), ("width", "f32"), ("across_width", "f32"), ("rough", "f32"), ("twist", "f32"), ("plies", "i32"), ("fibres", "i32"), ("hairs", "f32"), ("seed", "u32"), ("samples", "i32")],
+    params=[("count", "i32"), ("rows", "i32"), ("pattern", "u32"), ("over", "i32"), ("width", "f32"), ("across_width", "f32"), ("rough", "f32"), ("twist", "f32"), ("plies", "i32"), ("fibres", "i32"), ("hairs", "f32"), ("shrunk", "f32"), ("seed", "u32"), ("samples", "i32")],
     outputs={"height": Gray, "id": Id, "across": Gray, "tone": Gray, "hairs": Gray, "fray": Gray})
 
 
@@ -13,7 +13,7 @@ def weave_passes(plan):
     p = plan.params
     c, r = counts(p)
     plan.dispatch(WEAVE, params={"count": c, "rows": r, "pattern": PATTERNS.index(p["pattern"]), "over": p["over"], "width": p["width"], "across_width": across_width(p),
-                                 "rough": p["rough"], "twist": p["twist"], "plies": p["plies"], "fibres": p["fibres"], "hairs": p["hairs"], "seed": p["seed"], "samples": samples(p, *plan.ctx.size)},
+                                 "rough": p["rough"], "twist": p["twist"], "plies": p["plies"], "fibres": p["fibres"], "hairs": p["hairs"], "shrunk": p["shrunk"], "seed": p["seed"], "samples": samples(p, *plan.ctx.size)},
                   outputs={n: plan.output(n) for n in WEAVE.outputs}, label="weave")
 
 
@@ -43,6 +43,9 @@ def weave_passes(plan):
         "plies": Int(1, 4, default=1, doc="yarns twisted together to one thread: 1 = a single yarn (denim, sacking, shirts), 2-3 = twine, tweed, knitting wool"),
         "fibres": Int(4, 64, default=16, doc="fibres seen side by side across a thread: 8 = coarse (jute, straw), 16 = wool, linen, 40 = cotton"),
         "hairs": Float(0.0, 1.0, default=0.2, doc="stray fibres: the fuzz along the sides of the threads and hairs that curl over the cloth (output hairs): 0 = none, 0.2 = cotton, 1 = jute, wool"),
+        "shrunk": Float(0.0, 1.0, default=0.0,
+                        doc="cloth that was washed and drew together: every float of the threads running down bows up in its middle, dives at its "
+                            "ends and leans along the diagonal, and the threads running across sink between them. 0 = flat off the loom, 0.8 = jeans"),
         "seed": Seed(),
     },
     tileable=True, res_stable=True,
@@ -70,4 +73,4 @@ def weave_passes(plan):
         "of the yarn. hairs: 1 on loose fibres and stray hairs, also over the holes: the mask of a layer for them. fray: 0 where the yarn "
         "is tight and sleek, 1 where it is worn loose, for the roughness (0.6 + 0.3*w.fray).",
 )
-def weave(ctx, count, rows, pattern, over, width, across_width, rough, twist, plies, fibres, hairs, seed): ...
+def weave(ctx, count, rows, pattern, over, width, across_width, rough, twist, plies, fibres, hairs, shrunk, seed): ...

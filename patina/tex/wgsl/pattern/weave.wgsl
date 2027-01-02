@@ -25,6 +25,23 @@ fn weave_up(i: i32, j: i32) -> f32 {
     return f32((i + j) & 1);
 }
 
+// Place of crossing (i, j) in the float of the thread running down, as that thread lies on top: -1 at its first crossing, 1 at its last.
+fn weave_float(i: i32, j: i32) -> f32 {
+    if (weave_up(i, j) == 0.0) { return 0.0; }
+    var before = 0;
+    var after = 0;
+    for (var n = 1; n < 8 && weave_up(i, j - n) > 0.0; n++) { before++; }
+    for (var n = 1; n < 8 && weave_up(i, j + n) > 0.0; n++) { after++; }
+    return f32(before - after) / f32(max(before + after, 1));
+}
+
+// Which way the diagonal of the cloth climbs at column i: 1 to the right, -1 to the left, 0 where there is none.
+fn weave_climb(i: i32) -> f32 {
+    if (params.pattern == 1u || params.pattern == 4u) { return 1.0; }
+    let m = params.over + 1;
+    return select(0.0, select(-1.0, 1.0, wrap_coord(i, 8 * m) < 4 * m), params.pattern == 2u);
+}
+
 // Height of a thread between two crossings, a at the one behind and b at the one ahead. It cannot rise or dip before it is clear of the
 // thread it crosses: flat is that part, from each crossing on.
 fn weave_path(a: f32, b: f32, t: f32, flat_: f32) -> f32 {
@@ -235,8 +252,10 @@ fn weave_at(s: u32, k: f32, XY: vec2<f32>, W: f32) -> Cloth {
         let j = wrap_coord(i32(y0) + a, r);
         let i0 = wrap_coord(i32(x0), c);
         let i1 = wrap_coord(i0 + 1, c);
-        let from_ = weave_level(s, i0, j, 1.0 - weave_up(i0, j), 1u, k);
-        let to = weave_level(s, i1, j, 1.0 - weave_up(i1, j), 1u, k);
+        var on = vec2<f32>(1.0 - weave_up(i0, j), 1.0 - weave_up(i1, j));
+        if (params.shrunk > 0.0) { on *= 1.0 - 0.4 * params.shrunk; }          // they lie deeper between the bowed ones
+        let from_ = weave_level(s, i0, j, on.x, 1u, k);
+        let to = weave_level(s, i1, j, on.y, 1u, k);
         let lift = weave_path(from_, to, X - x0, min(0.36 * params.width, 0.36) * min(k, 1.0));
         // it swells where it lies on top and is squeezed where it dips between its neighbours
         let swell = 0.55 * min(params.width, 1.0) * (weave_path(from_, to, X - x0, 0.0) - 0.5);
@@ -257,12 +276,21 @@ fn weave_at(s: u32, k: f32, XY: vec2<f32>, W: f32) -> Cloth {
         let i = wrap_coord(i32(x0) + a, c);
         let j0 = wrap_coord(i32(y0), r);
         let j1 = wrap_coord(j0 + 1, r);
-        let from_ = weave_level(s, i, j0, weave_up(i, j0), 2u, k);
-        let to = weave_level(s, i, j1, weave_up(i, j1), 2u, k);
-        let lift = weave_path(from_, to, Y - y0, min(0.36 * params.across_width, 0.36) * min(k, 1.0));
+        var d = X - x0 - f32(a);
+        var on = vec2<f32>(weave_up(i, j0), weave_up(i, j1));
+        var clear = min(0.36 * params.across_width, 0.36) * min(k, 1.0);
+        if (params.shrunk > 0.0) {                             // a branch, so that cloth off the loom keeps every bit
+            let ends = vec2<f32>(weave_float(i, j0), weave_float(i, j1));
+            on *= 1.0 - 0.45 * params.shrunk * ends * ends;
+            d -= -0.32 * params.shrunk * weave_climb(i) * mix(ends.x, ends.y, Y - y0);
+            clear *= 1.0 - 0.7 * params.shrunk;
+        }
+        let from_ = weave_level(s, i, j0, on.x, 2u, k);
+        let to = weave_level(s, i, j1, on.y, 2u, k);
+        let lift = weave_path(from_, to, Y - y0, clear);
         let swell = 0.55 * min(params.across_width, 1.0) * (weave_path(from_, to, Y - y0, 0.0) - 0.5);
-        var y = Yarn(weave_cs(X - x0 - f32(a), 0.5 * params.width), 0.5, 0.0, 0.5, 0.0, 0.5);
-        if (k > 0.0) { y = weave_yarn(hash2(s, u32(i), 12u), X - x0 - f32(a), Y, 0.5 * params.width, r, k, swell, W); }
+        var y = Yarn(weave_cs(d, 0.5 * params.width), 0.5, 0.0, 0.5, 0.0, 0.5);
+        if (k > 0.0) { y = weave_yarn(hash2(s, u32(i), 12u), d, Y, 0.5 * params.width, r, k, swell, W); }
         let level = 0.5 + 0.5 * lift;
         let z = min(y.z * level * stand.x, 1.0);
         let top = level * select(0.0, whole + (1.0 - whole) * y.z, y.z > 0.0);

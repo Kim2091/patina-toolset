@@ -1249,7 +1249,7 @@ waves  (pattern, version 1)
 ```
 weave  (pattern, version 4)
   Woven cloth, thread by thread, each a bundle of loose fibres: canvas, sacking, denim, tweed, satin, wire mesh (rough=0). height: round threads, 1 where a thread is on top at a crossing, 0 in the holes. id: one per thread (tile_random for its shade): 1 + row for threads running across, then those running down, 0 in holes. across: 1 where a thread running across the tile is on top (the share of it where threads are finer than a texel), to give the two directions their own colour (denim: mix(blue, white, w.across)). tone: light and dark of the single fibres and threads, about 0.4 on average: mix(dark, light, w.tone) is the colour of the yarn. hairs: 1 on loose fibres and stray hairs, also over the holes: the mask of a layer for them. fray: 0 where the yarn is tight and sleek, 1 where it is worn loose, for the roughness (0.6 + 0.3*w.fray).
-  signature: weave(count=8, rows=0, pattern="plain", over=2, width=0.8, across_width=0, rough=0.5, twist=0.5, plies=1, fibres=16, hairs=0.2, seed=0)
+  signature: weave(count=8, rows=0, pattern="plain", over=2, width=0.8, across_width=0, rough=0.5, twist=0.5, plies=1, fibres=16, hairs=0.2, shrunk=0, seed=0)
   outputs:  height: Gray (default), id: Id, across: Gray, tone: Gray, hairs: Gray, fray: Gray
   params:
     count         Int 2 to 4096, default 8  (threads per tile that run down (rounded up to whole repeats of the pattern). Real cloth is fine: 5 threads per cm in sacking, 10-15 in canvas, 20-25 in denim, 40 in a shirt)
@@ -1263,6 +1263,7 @@ weave  (pattern, version 4)
     plies         Int 1 to 4, default 1  (yarns twisted together to one thread: 1 = a single yarn (denim, sacking, shirts), 2-3 = twine, tweed, knitting wool)
     fibres        Int 4 to 64, default 16  (fibres seen side by side across a thread: 8 = coarse (jute, straw), 16 = wool, linen, 40 = cotton)
     hairs         Float 0 to 1, default 0.2  (stray fibres: the fuzz along the sides of the threads and hairs that curl over the cloth (output hairs): 0 = none, 0.2 = cotton, 1 = jute, wool)
+    shrunk        Float 0 to 1, default 0  (cloth that was washed and drew together: every float of the threads running down bows up in its middle, dives at its ends and leans along the diagonal, and the threads running across sink between them. 0 = flat off the loom, 0.8 = jeans)
     seed          Seed 0 to 4294967295, default 0  (random stream of this node)
   tileable: yes   same look at every size: yes
 ```

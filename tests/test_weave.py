@@ -3,7 +3,9 @@
 import numpy as np
 import pytest
 
-from patina.tex.reference.weave import counts, up
+from patina.core.registry import get_registry
+from patina.testing import properties as P
+from patina.tex.reference.weave import counts, float_place, up
 from tests.test_wear_kit import border_rank, ev, run  # noqa: F401  (ev is a fixture)
 
 
@@ -123,3 +125,29 @@ def test_a_thread_covers_the_one_below_over_its_whole_width(ev):  # noqa: F811
             spans = [np.nonzero(row)[0] for row in mine]
             assert np.mean([len(s) / (s[-1] - s[0] + 1) for s in spans[52:68]]) > 0.95, (i, j)       # a frayed side may gap in a row
             assert np.mean([len(s) for s in spans[52:68]]) > 0.85 * np.mean([len(s) for s in spans[:8] + spans[-8:]]), (i, j)
+
+
+def test_shrunk_cloth_bows_its_floats_and_leans_them_along_the_diagonal(ev):  # noqa: F811
+    i, j = np.meshgrid(np.arange(1, 5), np.arange(4))
+    place = float_place("twill", 3, i, j)
+    assert sorted(place[:, 0]) == [-1, 0, 0, 1] and (place[up("twill", 3, i, j) == 0] == 0).all()         # first, middle, last crossing, and the dip
+    kw = dict(count=8, rows=8, pattern="twill", over=3, width=0.7, across_width=0.5, rough=0.0, hairs=0.0)
+    flat, bowed = (run(ev, "weave", shrunk=s, **kw) for s in (0.0, 1.0))
+    px = flat["height"].shape[0]
+    at = px // 8
+    # thread 2 lies on top at rows 3, 4, 5 and dips at 2 and 6: seen at its middle it is as high as before, at its first crossing lower
+    column = lambda o, row: o["height"][row * at, 2 * at - at // 2:2 * at + at // 2]                      # noqa: E731
+    assert column(bowed, 4).max() == pytest.approx(column(flat, 4).max(), abs=1e-3)
+    assert column(bowed, 3).max() < column(flat, 3).max() - 0.1 and column(bowed, 5).max() < column(flat, 5).max() - 0.1
+    down = lambda row: np.average(np.arange(at), weights=(bowed["id"][row * at, 2 * at - at // 2:2 * at + at // 2] == 1 + 8 + 2).astype(float))  # noqa: E731
+    assert down(3) - down(5) > 0.3 * at                                   # its upper end leans to the right, as the diagonal climbs
+
+
+@pytest.mark.parametrize("params", [dict(pattern="twill", over=3), dict(pattern="herringbone", count=32), dict(pattern="satin", count=10), dict(pattern="basket")])
+def test_shrunk_cloth_is_the_same_in_shader_and_reference(ev, params):  # noqa: F811
+    decl = get_registry().lookup("weave")
+    p = decl.full_params({**dict(count=12, rows=12, width=1.4, across_width=0.7, rough=0.5, hairs=0.3, shrunk=0.9), **params})
+    shader, ctx = P.run_node(ev, decl, p, {}, (128, 128)), P._ctx((128, 128), decl=decl)
+    numpy_ = decl.reference_fn()(ctx, {}, decl.kernel_values(p, ctx))
+    for name in ("height", "across", "tone", "fray"):
+        assert (np.abs(shader[name] - numpy_[name]) > 4.5e-3).mean() < 0.01, name
