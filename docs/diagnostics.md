@@ -124,7 +124,7 @@ A number is outside the parameter's range, or not whole where only whole numbers
 
 ## W208 tool has a successor
 
-The recipe uses a tool that a better one has replaced. It still renders as before in this version and is taken out in the next one. The hint says what to use instead.
+The recipe uses a tool that a better one has replaced. It still renders as before and is taken out in a later version. The hint says what to use instead.
 
 ## W210 layer covers almost nothing
 

@@ -1407,7 +1407,7 @@ class NodeDecl:
     variant: str = ""             # e.g. "Color" or "Gray,Color" on specialisations
     hidden: bool = False          # internal node (the layer stack's field nodes): not listed, not
                                   # callable from recipes; IR documents and the harness reach it
-    replaced_by: str = ""         # what to use instead: the node goes with the next version (W208 says so in every recipe that uses it)
+    replaced_by: str = ""         # what to use instead: the node goes with a later version (W208 says so in every recipe that uses it)
     # Atlas mode (internals 4.4): ``atlas(plan)`` records the node's dispatches when
     # ctx.wrap is False (island-aware kernels in ``atlas_kernels``). A neighbourhood node without
     # one is refused in atlas materials (E303, ``atlas_note`` says why); point nodes run unchanged.

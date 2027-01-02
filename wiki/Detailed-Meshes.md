@@ -47,6 +47,8 @@ Work from large to small. It keeps mistakes cheap.
 
 Two useful views: `--mode stripes` shows dents and kinks as broken stripes, and `--mode wire` shows the triangles. `--focus lamp` zooms to one part, `--only lamp` builds only that part.
 
+For a last look, add `--rays 16`. The light is then ray traced: soft shadows, light that bounces, and metal that mirrors what stands beside it. It runs on the graphics card as ordinary compute work, so it needs no ray tracing hardware.
+
 The full method: [patina/guide_shape.md](../patina/guide_shape.md). Every tool: [docs/shapes.md](../docs/shapes.md).
 
 ## Wear
@@ -64,6 +66,25 @@ One line makes it old:
 *The starter lamp from `patina shape --new`, before and after `m.wear(0.6, rust=0.3)`.*
 
 You can also age one material only: `m.stuff("hull", colour="#8c2a1c", coat=1, worn=0.6, dirt=0.3, rust=0.2)`. To change how wear looks, `patina shape painted --new hull.pat` writes a recipe to edit; use it with `skin="hull.pat"`.
+
+## Snow, and materials for larger machines
+
+- `m.snow(deep=0.06, melt=0.3)` lets snow fall from above. It lies only where it could land, and where it melts, water runs down and leaves rust.
+- There are ready materials for the parts of a machine: `armour`, `casting`, `machined`, `rubber`, `leather`, `wood`, `plaster` and more. Each wears in its own way. `patina shape painted` and [docs/shapes.md](../docs/shapes.md) say how to set them.
+- `hit()` dents a plate or tears it open, as a shell would.
+
+## Machines that move
+
+A shape can have joints, hydraulic cylinders and hoses. Patina checks that everything stays within its limits and that nothing runs into anything else, and then makes a film.
+
+```
+patina motion check examples/shapes/moving_arm.py                  # limits of joints and cylinders, collisions on the way
+patina motion film  examples/shapes/moving_arm.py -o out/arm.mp4   # the film (needs ffmpeg)
+```
+
+The movement stays inside Patina for now: the exported glTF and USD files hold the model standing still, without bones.
+
+How to build one: [patina/guide_motion.md](../patina/guide_motion.md). Two worked examples: [moving_arm.py](../examples/shapes/moving_arm.py), which is small, and the [walker](../examples/shapes/walker/README.md), which walks and fires.
 
 ## Export
 
@@ -106,4 +127,4 @@ Slow steps are kept on disk, so after the first build only what you changed is m
 
 ## Limits
 
-No bones for animation, no hair or leaves. `patina gui` does not run shape files; use the commands.
+No bones in the exported files, no hair or leaves. `patina gui` does not run shape files; use the commands.

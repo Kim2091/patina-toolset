@@ -52,7 +52,7 @@ Patina brings finished meshes down to the triangles they need, usually a third t
 bash scripts/fetch_toolchain.sh meshoptimizer
 ```
 
-Without it everything works, only with more triangles; `patina check` says so (W424).
+Without it you can still build and export meshes, only with more triangles; `patina check` says so (W424). `--lods` and `remesh` do need it, and so does the normal map in the glTF file of a prop.
 
 ## Optional: Blender
 

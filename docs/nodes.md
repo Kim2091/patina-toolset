@@ -422,7 +422,7 @@ brick_faces  (pattern, version 1)
   inputs:   id: Id
   outputs:  height: Gray (default), id: Id, tone: Gray, holes: Gray, edge: Gray, piece: Id, chip: Gray
   params:
-    size     Length 0.005 to 0.5, default 0.1  (Gone in the next version: take bricks. height of a brick (the shorter side of its face), fraction of the tile width. Chips, folds and grain follow from it; relief = size is true to scale)
+    size     Length 0.005 to 0.5, default 0.1  (Goes in a later version: take bricks. height of a brick (the shorter side of its face), fraction of the tile width. Chips, folds and grain follow from it; relief = size is true to scale)
     proud    Float 0 to 1, default 0.5  (how far the bricks stand out of the joints: 0 = flush, 0.5 = 1 cm on a common brick, 1 = far out)
     uneven   Float 0 to 1, default 0.5  (how much one stands out more than another, leans and lies askew: 0 = laid by a machine, 0.5 = by hand)
     chips    Float 0 to 1, default 0.5  (nicks along the edges and knocked-off corners: 0 = none, 0.5 = most bricks a little and a few badly, 1 = salvaged bricks)

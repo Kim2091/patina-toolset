@@ -374,12 +374,12 @@ def worley_stretch_warnings(doc: dict, file: str, text: str | None = None) -> li
 
 
 def retired_warnings(doc: dict, registry: Any, file: str) -> list[Diagnostic]:
-    """W208, once per tool: it has a successor and goes with the next version"""
+    """W208, once per tool: it has a successor and goes with a later version"""
     out: dict[str, Diagnostic] = {}
     for n in doc.get("nodes", []):
         d = registry.lookup(n["type"]) if n["type"] not in out else None
         if d is not None and getattr(d, "replaced_by", ""):
-            out[n["type"]] = Diagnostic("W208", f"{n['type']}() still works in this version and is gone in the next", d.replaced_by, file, _span(n), node=n["id"])
+            out[n["type"]] = Diagnostic("W208", f"{n['type']}() still works, but goes in a later version", d.replaced_by, file, _span(n), node=n["id"])
     return list(out.values())
 
 

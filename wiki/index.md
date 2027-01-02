@@ -22,7 +22,7 @@ You do not have to be a programmer. Ask an AI agent for the texture you want, or
 - **All the maps**: colour, roughness, metal, height, normal and more, as PNG, as DDS, as a ready RTX Remix mod, or for Substance.
 - **Any size up to 8K**, and it repeats without a visible seam.
 - **Remaking old textures**: Patina measures an old game texture and starts a sharp new one from it.
-- **Detailed meshes** too, with wear that follows their shape.
+- **Detailed meshes** too, with wear that follows their shape, and machines that move.
 
 ![The Patina page showing an old brick wall, with sliders beside it and the versions below](images/gui-overview.png)
 
