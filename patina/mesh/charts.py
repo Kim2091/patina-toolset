@@ -18,6 +18,8 @@ LIMIT = (0.80, 1.25)            # how small and how large a length on the pictur
 EMPTY, LARGE = 0.35, 0.004       # a piece that fills less of the box around it is cut, when the box is larger than this share of the whole
 ROUNDS = 6                      # of relaxing
 SAME = 1e-3                     # two pairs of pieces are copies of each other when no corner differs by more than this share of their size
+NEARLY = 1.05                   # only a piece that misses LIMIT by less than this is relaxed a second time, and longer: of the others 1 in 80 would still come to lie flat
+FEW = 96                        # with so many corners at most, a full matrix is turned over quicker than a sparse one is set up. From 100 on OpenBLAS shares it out, and the last digits depend on how many cores there are
 MOST = 6000                     # triangles of a joined piece: beyond, relaxing takes long and little is won
 
 
@@ -48,9 +50,6 @@ class Relax:
     """As rigid as possible, for one piece: T into n vertices, q its triangles laid flat."""
 
     def __init__(self, T, n, q):
-        import scipy.sparse as sp
-        from scipy.sparse.linalg import splu
-
         self.T, self.n = T, n
         w = []
         for i in range(3):                               # the cotangent of the corner opposite each side; never negative, so that nothing can fold
@@ -60,8 +59,16 @@ class Relax:
         self.w = np.stack(w, 1)
         self.i, self.j, k = T.ravel(), T[:, [1, 2, 0]].ravel(), self.w.ravel()
         i, j = self.i, self.j
-        L = sp.coo_matrix((np.concatenate([k, k, -k, -k]), (np.concatenate([i, j, i, j]), np.concatenate([i, j, j, i]))), (n, n)).tocsc()
-        self.solve = splu(L + sp.eye(n, format="csc") * (1e-9 * float(k.sum()) / n + 1e-12)).solve
+        a, b, v, least = np.concatenate([i, j, i, j]), np.concatenate([i, j, j, i]), np.concatenate([k, k, -k, -k]), 1e-9 * float(k.sum()) / n + 1e-12
+        if n <= FEW:
+            L = np.bincount(a * n + b, v, n * n).reshape(n, n)
+            L[np.arange(n), np.arange(n)] += least
+            self.solve = np.linalg.inv(L).__matmul__
+        else:
+            import scipy.sparse as sp
+            from scipy.sparse.linalg import splu
+
+            self.solve = splu(sp.coo_matrix((v, (a, b)), (n, n)).tocsc() + sp.eye(n, format="csc") * least).solve
         self.side = q - np.roll(q, -1, axis=1)           # each side in the flat triangle
 
     def __call__(self, uv, rounds=ROUNDS):
@@ -253,7 +260,8 @@ def _together(F, n, m, uv, q, area, longest, whole):
         hi, lo = lengths(q, area, out[F])
         if not good.any() or (lo[good].min() >= LIMIT[0] and hi[good].max() <= LIMIT[1]):
             break
-        if lo[good].min() < 0.3 or hi[good].max() > 2.5:
+        off = max(LIMIT[0] / max(lo[good].min(), 1e-9), hi[good].max() / LIMIT[1])
+        if off > (NEARLY if rounds else 2):
             return None
     else:
         return None

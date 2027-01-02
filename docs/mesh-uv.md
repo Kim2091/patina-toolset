@@ -87,6 +87,9 @@ is reused at every render size; `layout.density_at(size)` is the nominal texels 
   the binding's defaults), groups and vertices go in in a fixed order, and xatlas's packer has a fixed
   seed. Same mesh and settings, same bytes, also in a fresh process. `layout.settings.record()` is the
   settings part of a cache key (internals 7.2) and includes the xatlas version.
+- **Shapes.** Each worn stuff of a shape (`.py`) has a layout of its own, kept on disk until its own surface changes; a change elsewhere on
+  the thing leaves it. What is missing is worked out in up to 8 helper processes at once (`patina.shape.skin.spread_all`), with the same
+  bytes as in one.
 - Islands are numbered 1..N by their first triangle (`tri_island`).
 
 | Code | When |

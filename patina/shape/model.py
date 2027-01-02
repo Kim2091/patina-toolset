@@ -21,7 +21,7 @@ from patina.model import build as B
 from patina.shape import lines as L
 from patina.shape.net import area_of, boxed, Net, Part, ShapeError
 from patina.shape.read import BROUGHT
-from patina.shape.skin import Skin, Wear, pictures
+from patina.shape.skin import Skin, Wear, pictures, spread_all
 from patina.shape.stuff import READY, skin_text, stuff
 
 stuff_doc = " ".join(stuff.__doc__.split())
@@ -247,6 +247,7 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
     solid = [n for s, l in groups.items() if not look(s).clear for _, n in l]  # noqa: E741
     whole, shaded = [(n.P, n.T) for n in solid], [n.N for n in solid]
     wear = wear or beside([look(s) for s in groups], [sum(float(area_of(n.P, n.T).sum()) for _, n in l) for l in groups.values()])  # noqa: E741
+    worn: list[tuple[int, Skin, np.ndarray, object]] = []    # where in `out`, the stuff, its colours, its look: their pictures are laid out together at the end
     for s, l in groups.items():  # noqa: E741
         k = aged(look(s), wear)
         first, ends = np.cumsum([0] + [len(n.P) for _, n in l]), np.cumsum([0] + [len(n.T) for _, n in l])
@@ -273,12 +274,16 @@ def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | 
                     has = [(n, int(a), int(b)) for (n, _, _), (a, b) in zip(named, at) if b > a]
                     v, F = np.unique(T[t], return_inverse=True)
                     skin = Skin(own, text, file, P[v], N[v], F.reshape(-1, 3), has, whole, shaded, edge, pixel, names=names, every=(P, T) if divided else None)
-                    lay = skin.layout
-                    uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
-                    out.append(B.Mesh(own, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[v][lay.corner], np.zeros(len(uv), np.float32), k.file, has, k, skin))
+                    worn.append((len(out), skin, C[v], k))
+                    out.append(None)
                 continue
         out.append(B.Mesh(s, {}, P, cat(lambda n: n.N), cat(lambda n: n.UV) / np.asarray(k.size, np.float32), np.concatenate([n.T + o for (_, n), o in zip(l, first)]).astype(np.uint32),
                           C, np.zeros(len(P), np.float32), k.file, named, k))
+    spread_all([x[1] for x in worn])
+    for i, skin, C, k in worn:
+        lay = skin.layout
+        uv = np.stack([lay.mesh.uv[:, 0], 1 - lay.mesh.uv[:, 1]], 1)
+        out[i] = B.Mesh(skin.name, {}, lay.mesh.position, lay.mesh.normal, uv.astype(np.float32), lay.mesh.triangles.astype(np.uint32), C[lay.corner], np.zeros(len(uv), np.float32), k.file, skin.parts, k, skin)
     return B.Model(out, ms)
 
 

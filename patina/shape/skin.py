@@ -228,6 +228,16 @@ class Skin:
         return h.hexdigest()[:32]
 
     @cached_property
+    def _flat_key(self) -> str:
+        """Changes with what the layout depends on: this stuff's own surface. A change elsewhere on the thing leaves it as it is."""
+        h = hashlib.sha256(json.dumps([self._first, self.pixel, self.side, self.parts, self.names]).encode() + Path(__file__).read_bytes())
+        for f in ("uv.py", "charts.py"):
+            h.update((Path(__file__).parents[1] / "mesh" / f).read_bytes())
+        for a in (self.P, self.N, self.T):
+            h.update(np.ascontiguousarray(a).tobytes())
+        return h.hexdigest()[:32]
+
+    @cached_property
     def key(self) -> str:
         """Changes with the shape, the recipe, the textures that it lays on, those that they lay on, and their scans."""
         h, todo, done = hashlib.sha256((self.shape_key + self.text).encode()), [(self.text, self.file.parent)], set()
@@ -265,7 +275,7 @@ class Skin:
     def _file(self, what: str) -> Path:
         from patina.model import build as B
 
-        return B._folder().with_name("skin") / f"{what}-{self.shape_key}.npz"         # a folder of its own: these are large, and would push the built parts out
+        return B._folder().with_name("skin") / f"{what}-{self._flat_key if what == 'layout' else self.shape_key}.npz"         # a folder of its own: these are large, and would push the built parts out
 
     def _load(self, what: str) -> dict | None:
         try:
@@ -291,9 +301,21 @@ class Skin:
             uv = np.stack([(uv[:, 0] * S - x) / side, 1 - ((1 - uv[:, 1]) * S - y) / side], 1).astype(np.float32)
             per = whole.density_at(S) / side
             return SimpleNamespace(mesh=replace(whole.mesh, uv=uv), texel_density=per * side, resolution=side, density_at=lambda s: per * s, corner=whole.corner)
-        from patina.mesh import uv as UV
+        head, base, ids, tri, old = self._corners
+        d = self._load("layout")
+        if d is None:
+            d = self.spread()
+            self._save("layout", d)
+        self.__dict__.pop("_corners", None)              # not needed again
         from patina.mesh.frozen import from_arrays
 
+        m = from_arrays({"position": base["position"][d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head)
+        per, R = float(d["density"]), int(d["size"])     # density: pictures per metre
+        return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]], shared=(float(d["shared"]), d["sharing"]))
+
+    @cached_property
+    def _corners(self) -> tuple[dict, dict, dict, np.ndarray, np.ndarray]:
+        """The triangles as the unwrapping wants them: names, corners, numbers of the parts, the corners of each triangle, and which corner of the shape each one is."""
         T = len(self.T)
         part = np.zeros(T, np.uint32)
         names = self.names or list(dict.fromkeys(n for n, _, _ in self.parts))
@@ -309,25 +331,29 @@ class Skin:
         tri[odd] = len(self.P) + np.arange(3 * len(odd)).reshape(-1, 3)
         base = {"position": P, "normal": N.astype(np.float32)}
         ids = {"tri_part": part, "tri_material": np.zeros(T, np.uint32), **none}
-        d = self._load("layout")
-        if d is None:
-            same = _same(P, base["normal"])[tri]
-            tiny = (same == np.roll(same, 1, 1)).any(1)                            # so small that its corners lie at one place
-            same[tiny] = tri[tiny]
-            lay, size = _unwrap(from_arrays({**base, "triangles": same.astype(np.uint32), **ids}, head), self._first, 0 if self.side else COARSE * self.pixel)
-            m = lay.mesh
-            at = tri.ravel() * len(m.uv) + m.triangles.ravel()                      # every corner keeps its own vertex of the model
-            _, first, new = np.unique(at, return_index=True, return_inverse=True)
-            m = replace(m, xref=tri.ravel()[first].astype(np.uint32), uv=m.uv[m.triangles.ravel()[first]], triangles=new.reshape(-1, 3).astype(np.uint32))
-            full = reach(size)                           # all of it where whole windows reach: else a row more is made for a narrow strip
-            uv = np.stack([m.uv[:, 0] * full, 1 - (1 - m.uv[:, 1]) * full], 1).astype(np.float32)
-            d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution), "size": np.array(size)}
-            much, who = UV.shared(from_arrays({"position": P[d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head))
-            d |= {"shared": np.array(much), "sharing": np.array(who, int)}
-            self._save("layout", d)
-        m = from_arrays({"position": base["position"][d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head)
-        per, R = float(d["density"]), int(d["size"])     # density: pictures per metre
-        return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]], shared=(float(d["shared"]), d["sharing"]))
+        return head, base, ids, tri, old
+
+    def spread(self) -> dict:
+        """Works the layout out, as it is kept on disk. What takes long of it is the same whatever else there is on the thing."""
+        from patina.mesh import uv as UV
+        from patina.mesh.frozen import from_arrays
+
+        head, base, ids, tri, _ = self._corners
+        P = base["position"]
+        same = _same(P, base["normal"])[tri]
+        tiny = (same == np.roll(same, 1, 1)).any(1)                            # so small that its corners lie at one place
+        same[tiny] = tri[tiny]
+        lay, size = _unwrap(from_arrays({**base, "triangles": same.astype(np.uint32), **ids}, head), self._first, 0 if self.side else COARSE * self.pixel)
+        m = lay.mesh
+        at = tri.ravel() * len(m.uv) + m.triangles.ravel()                      # every corner keeps its own vertex of the model
+        _, first, new = np.unique(at, return_index=True, return_inverse=True)
+        m = replace(m, xref=tri.ravel()[first].astype(np.uint32), uv=m.uv[m.triangles.ravel()[first]], triangles=new.reshape(-1, 3).astype(np.uint32))
+        full = reach(size)                           # all of it where whole windows reach: else a row more is made for a narrow strip
+        uv = np.stack([m.uv[:, 0] * full, 1 - (1 - m.uv[:, 1]) * full], 1).astype(np.float32)
+        d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution), "size": np.array(size)}
+        much, who = UV.shared(from_arrays({"position": P[d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head))
+        d |= {"shared": np.array(much), "sharing": np.array(who, int)}
+        return d
 
     def size_for(self, fine: float) -> int:
         """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up needs the largest, and only of what it shows."""
@@ -857,6 +883,67 @@ def _same(P: np.ndarray, N: np.ndarray) -> np.ndarray:
         like = (np.einsum("ij,ij->i", N[todo], N[head]) > math.cos(math.radians(1))) | (head == todo)
         out[todo[like]] = head[like]
     return out
+
+
+MANY = 20_000                                            # triangles from which helpers are worth their start
+
+
+def spread_all(skins: list[Skin]) -> None:
+    """Works out the missing layouts of many stuffs in several processes at once and keeps them on disk. What goes wrong here is left to Skin.layout, which then says it."""
+    from patina.core.lots import WORKERS
+
+    todo = sorted((s for s in skins if not s._file("layout").exists()), key=lambda s: -len(s.T))
+    n = min(WORKERS, len(todo))
+    if n < 2 or sum(len(s.T) for s in todo) < MANY:
+        return
+    import os
+    import pickle
+    import subprocess
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+
+    env = os.environ | {"PYTHONPATH": os.pathsep.join(p for p in sys.path if p), "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
+    left = iter(todo)                                    # the largest first, so that none is left over at the end
+
+    def work(_):
+        with subprocess.Popen([sys.executable, "-c", "from patina.shape.skin import _helper; _helper()"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env) as p:
+            try:
+                for s in left:
+                    pickle.dump(replace(s, whole=[], shaded=[], every=None), p.stdin)
+                    p.stdin.flush()
+                    if (d := pickle.load(p.stdout)) is not None:
+                        s._save("layout", d)
+            except (OSError, EOFError, pickle.PickleError):
+                pass
+            finally:
+                try:
+                    p.stdin.close()
+                except OSError:
+                    pass
+
+    with ThreadPoolExecutor(n) as pool:
+        list(pool.map(work, range(n)))
+
+
+def _helper() -> None:
+    """One process of spread_all: a stuff comes in, its layout goes out."""
+    import os
+    import pickle
+    import sys
+
+    out = os.fdopen(os.dup(1), "wb")
+    os.dup2(2, 1)                                        # what a library prints must not get between
+    while True:
+        try:
+            s = pickle.load(sys.stdin.buffer)
+        except EOFError:
+            return
+        try:
+            d = s.spread()
+        except Exception:  # noqa: BLE001 - the one who asked tries it again himself and then says what is wrong
+            d = None
+        pickle.dump(d, out)
+        out.flush()
 
 
 def _unwrap(mesh, size: int, coarse: float = 0.0):
