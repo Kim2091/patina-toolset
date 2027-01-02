@@ -223,7 +223,8 @@ def _and(v) -> str:
 
 def markdown() -> str:
     import patina.shape as S
-    from patina.shape.cli import catalogue
+    from patina.shape.cli import _importing, catalogue, rare
+    from patina.shape.extras import extras
     from patina.shape.stuff import READY
 
     out = [INTRO.replace("@SURFACE@", surface_text()).rstrip() + "\n"]
@@ -233,6 +234,13 @@ def markdown() -> str:
             n = name.split(".")
             o = getattr(S, n[0]) if len(n) == 1 else getattr(getattr(S, n[0]), n[1])
             out += [f"### `{name}{sig}`\n", " ".join((inspect.getdoc(o) or "").split()) + "\n"]
+    out.append("## Extras for rare jobs\n\nNot part of `from patina.shape import *`: a file that needs them imports them by name.\n")
+    for g, (_, tools) in rare().items():
+        m = extras()[g]
+        says, *rest = inspect.getdoc(m).split("\n\n")
+        out += [f"### {g}\n", f"{says}\n\n```python\n{_importing(g)}\n```\n"]
+        out += [("```python\n" + inspect.cleandoc("\n" + x) + "\n```" if x.startswith("    ") else x) + "\n" for x in rest]
+        out += [x for name, sig, _ in tools for x in (f"#### `{name}{sig}`\n", " ".join((inspect.getdoc(getattr(m, name)) or "").split()) + "\n")]
     out += ["## Ready materials\n", "| Name | What it is | Colour (linear) | Roughness | Metal | Coat | Clear | Glow | And |", "|---|---|---|---|---|---|---|---|---|"]
     for k, v in READY.items():
         c, r, m = v.plain or ((), 0, 0)                     # without: it has a picture

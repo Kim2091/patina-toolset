@@ -1,10 +1,11 @@
-"""Plates on a body with flat sides (patina/shape/plates.py)."""
+"""Plates on a body with flat sides (patina/shape/extras/plates.py), and how the extras are found."""
 
 import numpy as np
 import pytest
 
-from patina.shape import Planes, ShapeError, area2, armour, circle, clad, cutcorners, detail, folded, rect, rib, shrink
+from patina.shape import ShapeError, area2, circle, detail, rect
 from patina.shape.check import findings
+from patina.shape.extras.plates import Planes, armour, clad, cutcorners, folded, rib, shrink
 
 
 def body(k=1.0, **more):
@@ -81,3 +82,17 @@ def test_what_is_wrong_is_said():
         armour(rect(1, 1), bolts="all")
     with pytest.raises(ShapeError, match="nothing of the body"):
         rib(B, 3.0)
+
+
+def test_extras_are_listed_shown_and_kept_out_of_the_main_set(capsys):
+    import patina.shape as S
+    from patina.cli import main
+    from patina.shape.cli import catalogue
+    from patina.shape.extras import extras
+
+    usual = {x[0] for l in catalogue().values() for x in l} | set(S.__all__)
+    for n, m in extras().items():
+        assert not set(m.__all__) & usual and m.__doc__.strip() and all(getattr(m, k).__doc__ for k in m.__all__)
+        for what in ([], [n], [m.__all__[0]]):
+            assert main(["shape", *what]) == 0
+            assert f"from patina.shape.extras.{n} import *" in capsys.readouterr().out

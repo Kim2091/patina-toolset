@@ -399,36 +399,6 @@ Joins closed bodies like fuse() and lays a weld along the whole line where they 
 
 Makes a new, clean, closed net of a part, whatever state the old one is in: pieces that stand in each other, holes, faces that do not fit, a tangle from a scan. For a sound part that only has too many triangles, take lighter(). size: metres of a cell (None: a hundredth of the longest side; at most 256 along it). What is thinner than two cells, or closer to each other, can grow together or vanish; a line five cells wide stays crisp. error: how far the new surface may lie from the old one, metres (None: detail()); single spots along sharp edges can lie a little further off. sharp: edges whose sides turn by more degrees stay hard. thick: an open sheet becomes a closed plate this thick, inwards; at least two and a half cells. Stuffs, tints and the shading of the old surface are taken over. Lost are the old layout of the textures (UV): they are laid on anew from six sides, so a picture that was painted for this mesh no longer fits; and all that lies inside.
 
-## Plates on a body
-
-### `Planes(sides, mirror=False)`
-
-A body between flat sides that have names: {name: (direction outwards, a place on that side)}. mirror: every side that looks left or right gets a partner "name_r" on the other side. ``body()`` is the solid, ``on("front")`` the place in the middle of a side for what stands on it, ``flat("front")`` the outline of a side there.
-
-### `clad(B, k, stand=0.06, gap=0.03, **more)`
-
-An armour() plate on one side of a body, standing off by ``stand``; gap: how far it stays back from the edges. Nothing where the side is too small for a plate with bolts.
-
-### `folded(B, sides, stand=0.05, thick=0.05, gap=0.02, corner=0.1, edge=0.011, stuff='paint', ribs=(), axis=2, bolt=0.055, inset=None, weld=None, trim=(), skip=(), head=None, mounts='dark_steel', back=None)`
-
-Several sides of a body as ONE plate, folded or welded along their common edges, with a cut and broken edge all round. ribs: heights (along axis 0, 1 or 2) at which it is bolted to rib()s of the frame; skip: sides without bolts. weld: radius of the bead along the folds, 0 for none. trim: more planes [(direction, place), ...] that cut it. The rest is as in armour().
-
-### `armour(P, thick=0.05, stand=0.0, bolt=0.055, corner=0.11, bolts='corners', stuff='paint', edge=0.012, holes=(), only=None, inset=None, head=None, mounts='dark_steel', back=None)`
-
-A flat plate from an outline, with cut corners, on spacers that reach ``stand`` metres down to what it protects, held by bolts. bolts: "corners" (the four outermost), places [(x, y), ...] or None; bolt: width of their heads, inset: how far they stand from the border; head: your own, a function (width, turn, stuff) -> part on z = 0. corner: how much is cut off, only: numbers of the corners. mounts: stuff of the spacers. back: a stuff for its hidden lower side, which then takes no room on the plate's picture. The sizes given are those of a vehicle.
-
-### `rib(B, at, thick=0.035, axis=2, trim=(), hole=None, stuff='dark_steel')`
-
-The section of a body at this height along axis 0, 1 or 2, as a plate: a rib of the frame that carries folded() plates. trim: as there. hole: an outline cut out of its middle.
-
-### `cutcorners(P, c, only=None)`
-
-An outline with its corners cut off, c metres from each, as a flame cutter leaves a plate. only: the numbers of the corners that are cut.
-
-### `shrink(P, d)`
-
-A convex outline with its sides moved in by d, or by one number for each side (from point i to i + 1). Other than with grown(), sides that become too short go, and nothing turns over; no points: nothing is left.
-
 ## Smooth bodies
 
 ### `ring(w, d, z=0.0, square=3.2, n=20, at=(0.0, 0.0))`
@@ -778,6 +748,58 @@ All of them as one part; lists are fine too.
 ### `unit(a, axis=-1)`
 
 The same directions, each 1 long.
+
+## Extras for rare jobs
+
+Not part of `from patina.shape import *`: a file that needs them imports them by name.
+
+### plates
+
+Flat plates on a body with slanted sides: hulls, turrets, machine housings, cladding.
+
+```python
+from patina.shape.extras.plates import *
+```
+
+Name the flat sides of the body once with Planes, and plates lie true on them, at any angle:
+
+```python
+B = Planes({"top": ((0, 0, 1), (0, 0, 1.3)), "front": ((0, -1, 0.35), (0, -1, 0.6)), "side": ((1, 0, 0.15), (0.8, 0, 0.5)),      # direction outwards, a place on that side
+            "corner": ((1, -1, 0.2), (0.6, -0.8, 0.5)), "back": ((0, 1, 0), (0, 0.9, 0)), "low": ((0, 0, -1), (0, 0, 0))}, mirror=True)      # "side_r", "corner_r" come by themselves
+m.add("body", B.body(round=0.03), "cast")
+m.add("lid", clad(B, "top", holes=[circle(0.2)]))                                    # one side: cut corners, bolts, on spacers
+m.add("nose", folded(B, ["front", "corner", "corner_r"], ribs=(0.9,)))               # several sides in one piece, welded along the folds
+```
+
+B.on("side") is the place for what stands on a side, rib(B, 0.9) the frame behind ribs=. The sizes given are those of a vehicle: on a small thing set stand, thick, gap, corner, edge and bolt.
+
+#### `Planes(sides, mirror=False)`
+
+A body between flat sides that have names: {name: (direction outwards, a place on that side)}. mirror: every side that looks left or right gets a partner "name_r" on the other side. ``body()`` is the solid, ``on("front")`` the place in the middle of a side for what stands on it, ``flat("front")`` the outline of a side there.
+
+#### `armour(P, thick=0.05, stand=0.0, bolt=0.055, corner=0.11, bolts='corners', stuff='paint', edge=0.012, holes=(), only=None, inset=None, head=None, mounts='dark_steel', back=None)`
+
+A flat plate from an outline, with cut corners, on spacers that reach ``stand`` metres down to what it protects, held by bolts. bolts: "corners" (the four outermost), places [(x, y), ...] or None; bolt: width of their heads, inset: how far they stand from the border; head: your own, a function (width, turn, stuff) -> part on z = 0. corner: how much is cut off, only: numbers of the corners. mounts: stuff of the spacers. back: a stuff for its hidden lower side, which then takes no room on the plate's picture. The sizes given are those of a vehicle.
+
+#### `clad(B, k, stand=0.06, gap=0.03, **more)`
+
+An armour() plate on one side of a body, standing off by ``stand``; gap: how far it stays back from the edges. Nothing where the side is too small for a plate with bolts.
+
+#### `cutcorners(P, c, only=None)`
+
+An outline with its corners cut off, c metres from each, as a flame cutter leaves a plate. only: the numbers of the corners that are cut.
+
+#### `folded(B, sides, stand=0.05, thick=0.05, gap=0.02, corner=0.1, edge=0.011, stuff='paint', ribs=(), axis=2, bolt=0.055, inset=None, weld=None, trim=(), skip=(), head=None, mounts='dark_steel', back=None)`
+
+Several sides of a body as ONE plate, folded or welded along their common edges, with a cut and broken edge all round. ribs: heights (along axis 0, 1 or 2) at which it is bolted to rib()s of the frame; skip: sides without bolts. weld: radius of the bead along the folds, 0 for none. trim: more planes [(direction, place), ...] that cut it. The rest is as in armour().
+
+#### `rib(B, at, thick=0.035, axis=2, trim=(), hole=None, stuff='dark_steel')`
+
+The section of a body at this height along axis 0, 1 or 2, as a plate: a rib of the frame that carries folded() plates. trim: as there. hole: an outline cut out of its middle.
+
+#### `shrink(P, d)`
+
+A convex outline with its sides moved in by d, or by one number for each side (from point i to i + 1). Other than with grown(), sides that become too short go, and nothing turns over; no points: nothing is left.
 
 ## Ready materials
 

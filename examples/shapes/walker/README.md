@@ -14,7 +14,7 @@ patina motion film examples/shapes/walker/walk.py -o out/walk.mp4          # 4. 
 | To learn | Look at |
 |---|---|
 | **Planning a machine** before modelling it: bones, joints, cylinders, load | [SCHEMATIC.md](SCHEMATIC.md) |
-| **The mesh:** castings with fillets, plates on spacers, a room with a way in | `legs.py`, `body.py`, `details.py`, `cabin.py`; the blocks they share are in `lib.py`, the plates are Patina's own (`Planes`, `clad`, `folded`, `rib`) |
+| **The mesh:** castings with fillets, plates on spacers, a room with a way in | `legs.py`, `body.py`, `details.py`, `cabin.py`; the blocks they share are in `lib.py`, the plates come from Patina's extras (`patina shape plates`) |
 | **Materials:** one for each kind of part (armour, casting, machined steel, rubber, glass), and how wear differs between colour schemes | `stuffs()` in `walker.py`, `schemes.py` |
 | **Rigging:** the range of every joint, cylinders that stretch, hoses that bend | `rig.py`, `joints.py` |
 | **Animation:** feet that stay where they stand, a body that follows, recoil | `walk.py` |

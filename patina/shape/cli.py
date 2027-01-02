@@ -564,7 +564,6 @@ GROUPS = {
     "flat drawings": ["rect", "circle", "ellipse", "ngon", "slot", "arc", "outline", "mirrored", "rounded", "curve", "grown", "evenly", "finer", "length", "area2", "inside", "helix", "hanging", "fill"],
     "solids": ["plate", "box", "block", "turned", "ball", "tube", "sweep", "loft", "spring", "bellows", "rope", "chain"],
     "solids joined and carved": ["fuse", "carve", "hit", "weld", "remesh"],
-    "plates on a body": ["Planes", "clad", "folded", "armour", "rib", "cutcorners", "shrink"],
     "smooth bodies": ["ring", "rings", "Cage", "sheet"],
     "working on a surface": ["ground", "land", "nearest", "along", "around", "place", "press", "groove", "bead", "crest", "step", "seam", "cut", "punch", "rims", "thick", "move", "over", "wrapped", "lighter"],
     "ready-made details": [],
@@ -590,6 +589,17 @@ def catalogue() -> dict[str, list[tuple[str, str, str]]]:
                 l.append((n, _signature(o), _first(o)))
         out[g] = l
     return out
+
+
+def _importing(name: str) -> str:
+    return f"from patina.shape.extras.{name} import *"
+
+
+def rare() -> dict[str, tuple[str, list[tuple[str, str, str]]]]:
+    """The extras, {name: (what it is for, [(tool, signature, first sentence)])}."""
+    from patina.shape.extras import extras
+
+    return {n: (_first(m), [(k, _signature(getattr(m, k)), _first(getattr(m, k))) for k in m.__all__]) for n, m in extras().items()}
 
 
 def _methods(c) -> list:
@@ -653,12 +663,24 @@ def cmd_shape(a) -> int:
         return EXIT_OK
     c = catalogue()
     if a.name:
+        from patina.shape.extras import extras
+
+        rare_ = rare()
+        for g, m in extras().items():
+            if a.name == g or a.name in m.__all__:
+                print(f"{_importing(g)}\n")
+                if a.name == g:
+                    print(inspect.getdoc(m) + "\n")
+                for k in [a.name] if a.name != g else m.__all__:
+                    o = getattr(m, k)
+                    print(f"{k}{_signature(o)}\n\n    " + "\n    ".join((inspect.getdoc(o) or "").splitlines()) + "\n")
+                return EXIT_OK
         n = a.name.rsplit(".", 1)
         found = [(g, x) for g, l in c.items() for x in l if x[0] == a.name or x[0].endswith("." + a.name)]
         if not found:
             import difflib
 
-            names = [x[0] for l in c.values() for x in l]
+            names = [x[0] for l in c.values() for x in l] + [n for g, (_, l) in rare_.items() for n in (g, *(x[0] for x in l))]
             near = difflib.get_close_matches(a.name, names, 4, 0.5)
             print(f"there is no tool called {a.name}" + (f"; perhaps {', '.join(near)}" if near else "; `patina shape` lists them"), file=sys.stderr)
             return EXIT_RECIPE
@@ -675,6 +697,8 @@ def cmd_shape(a) -> int:
 
     print("\nready materials (m.add(name, part, \"steel\") or part.of(\"steel\"); your own: patina shape Model.stuff)")
     print("\n".join(f"  {k:<14}{v.doc}" for k, v in READY.items()))
+    print("\nextras for rare jobs, imported by name (patina shape NAME shows one with an example)")
+    print("\n".join(f"  {g}: {says}\n      {_importing(g)}   # {' '.join(x[0] for x in l)}" for g, (says, l) in rare().items()))
     print("\nOne tool in full: patina shape NAME. How to go about it: patina guide shape. A file to start from: patina shape --new FILE.py")
     return EXIT_OK
 

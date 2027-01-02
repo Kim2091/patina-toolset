@@ -1,4 +1,14 @@
-"""Plates on a body with flat sides: hulls, turrets, machine housings, armour, cladding. :class:`Planes` is the body; its sides carry flat plates (``clad``), or plates folded over several sides (``folded``)."""
+"""Flat plates on a body with slanted sides: hulls, turrets, machine housings, cladding.
+
+Name the flat sides of the body once with Planes, and plates lie true on them, at any angle:
+
+    B = Planes({"top": ((0, 0, 1), (0, 0, 1.3)), "front": ((0, -1, 0.35), (0, -1, 0.6)), "side": ((1, 0, 0.15), (0.8, 0, 0.5)),      # direction outwards, a place on that side
+                "corner": ((1, -1, 0.2), (0.6, -0.8, 0.5)), "back": ((0, 1, 0), (0, 0.9, 0)), "low": ((0, 0, -1), (0, 0, 0))}, mirror=True)      # "side_r", "corner_r" come by themselves
+    m.add("body", B.body(round=0.03), "cast")
+    m.add("lid", clad(B, "top", holes=[circle(0.2)]))                                    # one side: cut corners, bolts, on spacers
+    m.add("nose", folded(B, ["front", "corner", "corner_r"], ribs=(0.9,)))               # several sides in one piece, welded along the folds
+
+B.on("side") is the place for what stands on a side, rib(B, 0.9) the frame behind ribs=. The sizes given are those of a vehicle: on a small thing set stand, thick, gap, corner, edge and bolt."""
 
 from __future__ import annotations
 

@@ -5,6 +5,7 @@ from functools import partial
 from pathlib import Path
 
 from patina.shape import *
+from patina.shape.extras.plates import *
 from patina.shape.net import ShapeError, turning
 
 X, Y, Z = np.eye(3)
