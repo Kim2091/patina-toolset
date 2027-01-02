@@ -2,6 +2,7 @@
 
 For machines with joints: walkers, cranes, guns that recoil, doors. A shape has no bones; it is made of **rigid links, each turned by one matrix**, of **hoses that bend along a line**, and, only for a grey film, of things that are **drawn anew for every moment** (chains, bellows). The result is a film, grey or with the finished
 stuffs, and a check that says where the shape cannot move. Worked example, copy it: `examples/shapes/moving_arm.py`.
+Two legs that walk, stop and fire: `examples/shapes/walker/` (`rig.py` for the joints, `walk.py` for the movement).
 
 ```bash
 patina motion check  examples/shapes/moving_arm.py                   # joints, cylinders, hoses within their limits, collisions on the way

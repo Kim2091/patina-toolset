@@ -13,6 +13,7 @@ patina mesh thing.py                  # triangles, place and building time of ev
 patina export thing.py -o out/thing   # glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres; --lods 3: lighter files for far away
 ```
 Worked example, read it next to this page: `examples/shapes/ray_gun.py` (a smooth cast body with everything set on it, ninety lines).
+A whole machine with plan, materials, joints and a walk: `examples/shapes/walker/` (start with its README.md).
 
 ## What makes it good
 

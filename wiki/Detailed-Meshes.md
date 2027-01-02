@@ -96,6 +96,8 @@ A mesh from a file can also be a part of the model: `m.add("crate", read("crate.
 
 [examples/shapes/ray_gun.py](../examples/shapes/ray_gun.py): a smooth cast body, with everything else set on it, in ninety lines.
 
+[examples/shapes/walker](../examples/shapes/walker/README.md): a whole machine, from the plan to the mesh, its materials, joints and walk.
+
 ```
 patina sheet examples/shapes/ray_gun.py
 ```

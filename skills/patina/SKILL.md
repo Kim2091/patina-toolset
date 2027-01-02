@@ -20,7 +20,7 @@ A short recipe becomes a finished material. You write the recipe, Patina checks 
 | a material from words | copy a preset, or write a recipe | `list_presets`, `get_preset` |
 | the settings of a tool | `patina nodes`, `patina describe NAME` | `list_nodes`, `describe_node([..])` |
 | a machine, vehicle, device; an old mesh to remake | `patina guide shape`, `patina shape --new FILE.py`, `patina sheet FILE.py`, `patina check FILE.py` | shell only: a shape file runs as a program |
-| a machine that moves, a film of it | `patina guide motion`, example `examples/shapes/moving_arm.py` | shell only |
+| a machine that moves, a film of it | `patina guide motion`, examples `examples/shapes/moving_arm.py`, `examples/shapes/walker/` | shell only |
 | a prop (`.asset`: crate, barrel, pipe) | `patina guide mesh`, `patina ops`, `patina sheet FILE.asset` | `list_ops`, `check_asset`, `build_mesh`, `asset_sheet`, `render_asset`, `export_asset` |
 
 ## The loop
