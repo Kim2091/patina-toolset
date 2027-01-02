@@ -193,6 +193,10 @@ Adds a material to this model; one of the ready materials with the same name is 
 
 Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.2 looked after, 0.4 used every day, 0.7 left outside. dirt and dust: as much as worn, a little less, when nothing is said. A stuff with a worn, dirt, dust or rust of its own keeps that; glass, lights and dark rooms stay as they are. Without this line, and when most of the surface is worn, the stuffs that say nothing age like the most worn one; worn=0 keeps a stuff new.
 
+### `Model.thing(name)`
+
+Every part that is added from here on belongs to this object of a scene; what came before stays with the one before. An object ages by its own size and its own shape: without this line a vehicle on a battlefield of 300 m got the stains of something 300 m large, and its edges were too small to be found, so it looked new. Objects do not darken or dirty each other. One line for each: `m.thing("tank")`.
+
 ### `Model.see_through(*names)`
 
 Says that one may look through the narrow gaps at these parts (vents, slats, a loose lid), so that `patina check` does not name them (W446). A name also stands for all that begin with it: `lamp` for `lamp_rim`. After the parts were added.
