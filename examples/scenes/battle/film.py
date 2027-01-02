@@ -270,6 +270,8 @@ def film(out, first, last, every, behind):
     ground = Ground(rig); field_ = rig.links.index("field")
     say(len(rig.sets), "meshes,", sum(len(q[3]) for q in rig.sets), "triangles; film", round(march.END, 2), "s")
     v = B.patched(); d = v.device; U, S = wgpu.BufferUsage, wgpu.ShaderStage.COMPUTE
+    if 48 * (n := sum(len(q[3]) for q in rig.sets)) > (most := d.limits["max-storage-buffer-binding-size"]):
+        raise SystemExit(f"{n:,} triangles are too many for this device, it takes {most // 48:,}. Get meshoptimizer, then the scene needs a fifth fewer: bash scripts/fetch_toolchain.sh meshoptimizer" + (" (and delete " + KEEP + ")" if KEEP else ""))
     times = [i / FPS for i in range(first, last, every)]
     mover = Mover(rig, ground, field_); m = mover.m; near = float(np.linalg.norm(B.EYE - B.TO)); fine = h / (2 * VW.TAN * near)
     poses = [look(t) for t in np.linspace(times[0], times[-1], 5)]

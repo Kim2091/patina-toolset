@@ -62,3 +62,13 @@ def test_the_quick_way_to_relax_gives_the_same(monkeypatch):
         monkeypatch.setattr(C, "FEW", few)
         out.append(C.Relax(T, n * n, q)(np.stack([x, y], 1), 6))
     assert np.allclose(out[0] - out[0].mean(0), out[1] - out[1].mean(0), atol=1e-9)
+
+
+def test_a_thin_triangle_that_welding_turns_over_keeps_its_corners(made):
+    """Two corners 8 micrometres apart become one; the triangle between them and a long edge would then look the other way, and nothing got a layout (seen in examples/scenes/battle)."""
+    s = _skins(made())["red"]
+    s.P = np.array([(0, -.05, 0), (.1, -.05, 0), (.05, -4e-6, 0), (0, 0, 0), (.1, 0, 0), (.05, 4e-6, 0)], np.float32)
+    s.N, s.T, s.parts, s.names = np.tile(np.float32((0, 0, 1)), (6, 1)), np.array([(0, 1, 2), (3, 4, 5)]), [("a", 0, 2)], None
+    s.__dict__.pop("_corners", None)
+    d = s.spread()
+    assert len(d["triangles"]) == 2 and np.isfinite(d["uv"]).all()

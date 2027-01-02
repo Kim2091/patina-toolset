@@ -15,7 +15,7 @@ uv run python examples/scenes/battle/film.py out/battle                         
 
 **What it needs:** about 2.25 million triangles and 13 GB of memory. Tested on a graphics card with 16 GB; smaller ones are untested.
 **How long it takes** on an RTX 5080: 4 to 6 minutes to build the scene, 5 to 11 minutes for the textures (the first time only), then about 2 seconds for each picture, 13 minutes for the film. Stopped, it goes on where it was.
-The small picture also works without a graphics card, in about 15 minutes.
+The small picture also works without a graphics card, in about 15 minutes; for that, get meshoptimizer first (`bash scripts/fetch_toolchain.sh meshoptimizer`), which saves half a million triangles.
 `--keep out/battle.scene` keeps the built scene (700 MB), so that the next start skips the building. Delete that file when you change a shape.
 
 | To learn | Look at |

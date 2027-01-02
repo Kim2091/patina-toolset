@@ -344,6 +344,8 @@ class Skin:
         P = base["position"]
         same = _same(P, base["normal"])[tri]
         tiny = (same == np.roll(same, 1, 1)).any(1)                            # so small that its corners lie at one place
+        q = P[same].astype(float)                                              # or so thin that it turned over when its corners moved onto their neighbours
+        tiny |= (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * base["normal"][same].astype(float).sum(1)).sum(1) < 0
         same[tiny] = tri[tiny]
         lay, size = _unwrap(from_arrays({**base, "triangles": same.astype(np.uint32), **ids}, head), self._first, 0 if self.side else COARSE * self.pixel)
         m = lay.mesh
