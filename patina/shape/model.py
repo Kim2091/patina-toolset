@@ -40,6 +40,7 @@ class Named:
     seconds: float = 0.0
     detail: float = 0.0                                  # detail() when it was added
     made: int = 0                                        # triangles before tidy()
+    thing: str = ""                                      # thing(): which object of a scene it belongs to
 
 
 @dataclass
@@ -57,6 +58,7 @@ class Model:
     whole_: list[str] = field(default_factory=list)      # keep(): parts whose triangles stay as they were made
     sizes: dict = field(default_factory=dict)            # measures(): {part: ((wide, deep, high), where that comes from)}
     aged: Wear | None = None                             # wear(): for every stuff that says nothing about it itself
+    now: str = ""                                        # thing(): what add() belongs to from here on
 
     def stuff(self, name: str, colour=None, rough: float = 0.5, metal: float = 0.0, coat: float = 0.0, clear: float = 0.0, glow: float = 0.0, picture=None, size=1.0, two_sided: bool = False,
               worn: float | None = None, dirt: float | None = None, dust: float | None = None, rust: float | None = None, under: str | None = None, skin=None, pixel: float | None = None, seed: int = 0, wood: bool = False, tune: dict | None = None,
@@ -78,6 +80,11 @@ class Model:
         for k in ("worn", "dirt", "dust", "rust"):
             if not 0 <= getattr(self.aged, k) <= 1:
                 raise ShapeError(f"wear: {k}={getattr(self.aged, k)}, from 0 to 1")
+
+    def thing(self, name: str) -> None:
+        """Every part that is added from here on belongs to this object of a scene; what came before stays with the one before. An object ages by its own size and its own shape: without this line a vehicle on
+        a battlefield of 300 m got the stains of something 300 m large, and its edges were too small to be found, so it looked new. Objects do not darken or dirty each other. One line for each: `m.thing("tank")`."""
+        self.now = name
 
     def see_through(self, *names: str) -> None:
         """Says that one may look through the narrow gaps at these parts (vents, slats, a loose lid), so that `patina check` does not name them (W446). A name also stands for
@@ -169,7 +176,7 @@ class Model:
             if not (np.isfinite(n.P).all() and np.isfinite(n.N).all()):
                 raise ShapeError(f'part "{name}" ({n.stuff or "grey"}) has places that are not numbers')
         if self.wants(name):
-            self.parts.append(Named(name, part, time.perf_counter() - t, L.tolerance()))
+            self.parts.append(Named(name, part, time.perf_counter() - t, L.tolerance(), thing=self.now))
         return part
 
     def snow(self, deep: float = 0.06, melt: float = 0.3, steep: float = 50.0, wind: float = 0.3, fine: float | None = None, seed: int = 0, warm: tuple = (), stuff: str = "snow") -> None:
@@ -184,11 +191,12 @@ class Model:
         if not 0 <= melt <= 1:
             raise ShapeError(f"snow: melt={melt}, from 0 to 1")
         t = time.perf_counter()
+        of = {x.name: x.thing for x in self.parts}
         for name, part in settle([(x.name, x.part) for x in self.parts], deep, melt, steep, wind, fine, seed, tuple(warm)).items():
             self.asked.append(f"snow_{name}")
             if self.wants(f"snow_{name}"):
                 self.look(stuff)
-                self.parts.append(Named(f"snow_{name}", part.of(stuff), time.perf_counter() - t, L.tolerance()))
+                self.parts.append(Named(f"snow_{name}", part.of(stuff), time.perf_counter() - t, L.tolerance(), thing=of.get(name, "")))
                 self.keep(f"snow_{name}")
                 self.into.append(f"snow_{name}")                # it lies on the thing, and round what stands on it
         self.open.append("snow")
@@ -207,7 +215,7 @@ class Model:
 
     def build(self, ms: float = 0.0, skins: bool = True) -> B.Model:
         """skins=False: without the pictures of worn stuffs, only their recipes are read; for looking at the form."""
-        return as_model([(x.name, x.part) for x in self.parts], self.look, ms, self.aged, skins)
+        return as_model([(x.name, x.part) for x in self.parts], self.look, ms, self.aged, skins, [x.thing for x in self.parts])
 
 
 Model.wanted = None
@@ -233,8 +241,17 @@ def beside(looks: list, area: list[float]) -> Wear | None:
     return Wear(w.worn, w.dirt, w.dust, w.rust, None, w.seed)
 
 
-def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | None = None, skins: bool = True) -> B.Model:
-    """Parts as Patina's own kind of model: one mesh for each stuff, the picture laid on in repeats, or made for the shape when the stuff has aged."""
+def as_model(parts: list[tuple[str, Part]], look, ms: float = 0.0, wear: Wear | None = None, skins: bool = True, things: list[str] | None = None) -> B.Model:
+    """Parts as Patina's own kind of model: one mesh for each stuff, the picture laid on in repeats, or made for the shape when the stuff has aged.
+    things: the object of a scene that each part belongs to (Model.thing); each is worked out as if it stood alone."""
+    if things and len(set(things)) > 1:
+        out, taken = [], set()
+        for k in dict.fromkeys(things):
+            for q in as_model([p for p, t in zip(parts, things, strict=True) if t == k], look, ms, wear, skins).meshes:
+                name = q.name if q.name not in taken else next(x for x in (f"{q.name}_{k or 'rest'}" + "_" * j for j in range(99)) if x not in taken)
+                taken.add(name)
+                out.append(replace(q, look=name))
+        return B.Model(out, ms)
     groups: dict[str, list[tuple[str, Net]]] = {}
     for name, p in parts:
         for n in p.nets:

@@ -115,16 +115,22 @@ def _placed(f) -> tuple[np.ndarray, np.ndarray | None]:
 class Rig:
     """model: a loaded shape (patina.shape.run.load) in its pose at the time ``rest``. frames(t) -> {link: 4x4 matrix into the world}, and for a link that bends (a hose, a cable) (matrix, line): the places
     of its middle line in the frame of that matrix. link(part name, stuff) -> the link it belongs to, or None for what is drawn anew. moving(t) -> Part: chains, gears at that time, in the world.
-    joints: a patina.shape.joints.Joints; then frames(t) gives a pose, {joint: angle}, and the parts find their links by their names."""
+    joints: a patina.shape.joints.Joints; then frames(t) gives a pose, {joint: angle}, and the parts find their links by their names.
+    skins: build it with the pictures of its worn stuffs at once. Otherwise that happens at the first model(skins=True) or film(skins=...), and the corners in ``sets`` are others from then on."""
 
-    def __init__(self, model, frames, link=None, moving=None, rest: float = 0.0, joints=None):
+    def __init__(self, model, frames, link=None, moving=None, rest: float = 0.0, joints=None, skins: bool = False):
         if joints is not None:                                            # frames(t) is then a pose, {joint: angle}
             pose, frames, link = frames, lambda t: joints.frames(pose(t)), link or joints.link
         self.joints = joints
-        self.frames, self.moving, self.built = frames, moving, model.build(0, False)
-        self.rest, self._closed = rest, None
+        self.frames, self.moving, self.rest, self.link, self._model = frames, moving, rest, link, model
+        self._take(skins)
+
+    def _take(self, skins: bool) -> None:
+        """Hangs the built model on its links. skins: with worn stuffs as they are finished; their pictures cut the surface into other pieces, so the corners are not those of the grey one."""
+        link, self.built, self.skins = self.link, self._model.build(0, skins), skins
+        self._closed = None
         self._last, self._made = None, []                                 # the moment before: what stands still since then is not worked out again
-        M0, self.links, self.sets = {k: _placed(f) for k, f in frames(rest).items()}, [], []
+        M0, self.links, self.sets = {k: _placed(f) for k, f in self.frames(self.rest).items()}, [], []
         for q in self.built.meshes:
             V, T, own, o = [], [], [], 0
             for name, a, b in q.parts:
@@ -174,6 +180,8 @@ class Rig:
 
     def model(self, t: float, scene: Part | None = None, skins: bool = False):
         """All of it at one moment, for patina.model.view. Everything has the grey of clay and panes stay clear; skins=True: each stuff as it is finished, and its picture is the one of the shape at rest."""
+        if skins and not self.skins and not (self.moving or scene):
+            self._take(True)
         f, out, now = np.float32, [], self._at(t)
         if skins:
             if self.moving or scene:

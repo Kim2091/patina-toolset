@@ -95,7 +95,7 @@ def test_a_finished_film_keeps_stuff_and_picture(tmp_path):
     m.add("bar", box(0.6, 0.3, 0.3), "red")
     rig = Rig(m, lambda t: {"bar": turn(40 * t)}, lambda name, stuff: name)
     q = rig.model(1, skins=True).meshes[0]
-    assert q.skin is rig.built.meshes[0].skin and np.array_equal(q.UV, rig.built.meshes[0].UV[rig.sets[0][5]])
+    assert np.array_equal(q.UV, rig.built.meshes[0].UV[rig.sets[0][5]])
     rig.film(tmp_path / "f", [0, 1], lambda t: Shot(30, 20, box=((-0.4,) * 3, (0.4,) * 3)), size=(160, 120), frames=2, skins=200)
     from PIL import Image
     a, b = (np.asarray(Image.open(f), float) for f in sorted((tmp_path / "f").glob("*.png")))
@@ -103,6 +103,19 @@ def test_a_finished_film_keeps_stuff_and_picture(tmp_path):
     assert r[0] > 1.6 * r[1] and np.abs(a - b).mean() > 0.5
     with pytest.raises(ShapeError, match="drawn anew"):
         rig.model(0, scene=box(1, 1, 0.1), skins=True)
+
+
+def test_worn_stuffs_keep_their_pictures_when_they_move():
+    """The films showed the plain colours of worn stuffs: the rig built the model without their pictures, and nothing said so."""
+    m = Model()
+    m.stuff("paint", colour="#4d6a50", rough=0.5, worn=0.6, dirt=0.5, pixel=0.01)
+    m.add("bar", box(0.6, 0.3, 0.3, 0.01), "paint")
+    want = m.build().meshes
+    for rig in (Rig(m, lambda t: {"bar": turn(40 * t)}, lambda name, stuff: name, skins=k) for k in (False, True)):
+        got = rig.model(1, skins=True).meshes
+        assert [q.look for q in got] == [q.look for q in want] and all(q.skin is not None and q.skin.shape_key == w.skin.shape_key for q, w in zip(got, want))
+        assert all(len(q.P) == len(q.UV) for q in got)
+        assert rig.built.meshes[0].skin is not None
 
 
 def test_what_stands_still_is_not_worked_out_again(tmp_path):

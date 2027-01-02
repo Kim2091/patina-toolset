@@ -791,3 +791,24 @@ def test_water_from_snow_leaves_a_wall_its_paint():
     dry, wet = paint(0), paint(1)
     print(dry, wet)
     assert dry > 0.7 and 0.45 * dry < wet < 0.98 * dry
+
+
+def test_a_thing_in_a_large_scene_wears_as_if_it_stood_alone():
+    """A box on a field of 300 m got the stains of something 300 m large, and its edges were not found at all."""
+    from patina.shape import Model, box
+
+    def made(scene):
+        m = Model()
+        m.stuff("paint", "#4d6a50", 0.5, worn=0.5, dirt=0.4, pixel=0.01)
+        m.stuff("earth", "#6a5b45", 0.9)
+        m.add("box", box(1, 0.7, 0.5, 0.01).move(0, 0, 0.5).of("paint"))
+        if scene:
+            m.thing("field")
+            m.add("field", box(300, 300, 1).move(0, 0, -1).of("earth"))
+            m.add("post", box(0.1, 0.1, 2).move(20, 0, 1).of("paint"))
+        return m.build()
+
+    alone, scene = made(False).meshes[0], made(True)
+    there = scene.meshes[0]
+    assert [q.look for q in scene.meshes] == ["paint", "earth", "paint_field"]
+    assert there.skin.text == alone.skin.text and there.skin.shape_key == alone.skin.shape_key
