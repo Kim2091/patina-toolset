@@ -112,6 +112,12 @@ def _placed(f) -> tuple[np.ndarray, np.ndarray | None]:
     return (np.asarray(f[0], float), np.asarray(f[1], float)) if isinstance(f, tuple) else (np.asarray(f, float), None)
 
 
+def _write(path, picture: np.ndarray) -> None:
+    from PIL import Image
+
+    Image.fromarray(picture).save(path, compress_level=3)
+
+
 class Rig:
     """model: a loaded shape (patina.shape.run.load) in its pose at the time ``rest``. frames(t) -> {link: 4x4 matrix into the world}, and for a link that bends (a hose, a cable) (matrix, line): the places
     of its middle line in the frame of that matrix. link(part name, stuff) -> the link it belongs to, or None for what is drawn anew. moving(t) -> Part: chains, gears at that time, in the world.
@@ -243,22 +249,27 @@ class Rig:
             self._closed = np.r_[self._closed, np.ones(len(self.links) - len(self._closed), bool)]
         return self._closed
 
-    def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 40, around=None, skins: float = 0) -> Path:
+    def _apart(self, far: float) -> np.ndarray:
+        """For each triangle that hides light a height of its own link, so that the tree of the rays keeps together what moves together."""
+        return np.concatenate([s[4][s[3][:, 0]] * 4.0 * far for s in self.sets if not s[0].about.clear])
+
+    def film(self, out, times, view, scene: Part | None = None, fps: int = 30, size: tuple[int, int] = (1920, 1080), frames: int = 40, around=None, skins: float = 0, rays: int = 0) -> Path:
         """view(t) -> patina.model.view.Shot, with a box= that stays the same. out: a .mp4 (needs ffmpeg), or a folder for single pictures: look at some of those first.
         around: (middle, radius) that holds the shadows still, or a function of the time; else the model at the first moment.
         frames: looks at each moment, every one with three other places of the sky: below 20 the shade gets blotches.
-        skins: 0 = grey; else the pixels per metre that its pictures need, 400 for a machine that fills the film."""
-        from PIL import Image
-
+        skins: 0 = grey; else the pixels per metre that its pictures need, 400 for a machine that fills the film.
+        rays: rounds of rays for each picture instead of looks, 16 for a finished film: real shade, bounced light and mirrored things (patina.model.trace)."""
+        from patina.core.behind import Behind
         from patina.model.view import Drawing, Loaded, View
 
-        out, v, pipe, on = Path(out), View.of(None), None, None
+        out, v, pipe, on, files = Path(out), View.of(None), None, None, None
         draw = Drawing(v, *size, 3072)
         if out.suffix:
             pipe = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "{}x{}".format(*size), "-r", str(fps), "-i", "-", "-c:v", "libx264",
                                      "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
         else:
             out.mkdir(parents=True, exist_ok=True)
+            files = Behind(_write, 2)                                              # packing a picture takes as long as drawing it
         try:
             for t in map(float, times):
                 now = self.model(t, scene, bool(skins))
@@ -272,12 +283,17 @@ class Rig:
                 on.middle, on.radius = around(t) if callable(around) else around
                 on.middle = np.asarray(on.middle, float)
                 draw.aim(on, replace(view(t), clay=not skins))
-                draw.add(frames)
+                if rays:
+                    draw.trace(rays, apart=None if self.moving or scene else self._apart(on.radius))
+                else:
+                    draw.add(frames)
                 picture = draw.image()
                 if pipe:
                     pipe.stdin.write(picture.tobytes())
                 else:
-                    Image.fromarray(picture).save(out / f"{t:07.2f}.png")
+                    files.put(out / f"{t:07.2f}.png", picture)
+            if files:
+                files.close()
         finally:
             if on is not None:
                 on.close()

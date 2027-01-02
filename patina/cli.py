@@ -2199,6 +2199,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--to", metavar="X,Y,Z", help="for a shape, with --eye: the place that is looked at (default: the middle of the thing)")
     c.add_argument("--sun", metavar="ROUND,ABOVE", help="for a shape: where the sun stands, degrees round from the front and above the ground (default -52,42); with --studio: where its largest light is")
     c.add_argument("--studio", action="store_true", help="for a shape: a dark room with large soft lights in place of sun and sky; shows how dull metal, lacquer and rubber are")
+    c.add_argument("--rays", type=int, default=0, metavar="N", help="for a shape: pictures by rays, with real shade, and metal and lacquer that mirror what stands round them; 16 rounds are finished, 4 a look (default: none)")
     c.add_argument("--only", metavar="PART,PART", help="for a shape: builds and shows only these parts")
     c.add_argument("--cut", metavar="x=0.1", help="for a shape: cut open there (x, y or z alone: in the middle); shows how thick walls are, what is buried and what runs into each other")
     c.add_argument("--quick", action="store_true", help="for a shape: a draft, several times as fast on worn stuffs; the same damage and colours, edges a little rougher")

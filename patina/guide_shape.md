@@ -152,7 +152,7 @@ m.add("crate", read("crate.glb", mend=True))                          # or it is
 `--mode relief`: grey too, but with the heights of the worn stuffs (clay shows the mesh alone); judge a skin there before its colour. `--mode wire`: the triangles. `--mode all`: material, clay, stripes and wire. `--view 40,20` or `--view "front;left"` (sides: front back left right top below corner far_corner), `--focus lamp`, `--focus x,y,z` (that place from 10 cm away) or `--focus x0,y0,z0,x1,y1,z1` for close-ups,
 `--only lamp,lamp_glass` for a part alone, `--quick` while trying (the same damage and colours, several times as fast, but coarser: grain finer than its pixels melts away, so judge grain and fine relief without it:
 `patina sheet FILE.py --quick --mode material --view 20,15 --focus x,y,z` is the way to judge one worn place), `--width 2400 --each` for large pictures, each also in its own file (one view alone: `--width 2560 --height 1440`). A look at what has not changed takes seconds: its textures are kept.
-`--studio`: large soft lights in a dark room; dull metal, lacquer and rubber only show there how they differ. `--eye 0.3,-0.5,0.2 --to 0,0,0.1` from an exact place, `--picture 2560x1080` in any proportion, `--sun -20,60` other light.
+`--studio`: large soft lights in a dark room; dull metal, lacquer and rubber only show there how they differ. `--eye 0.3,-0.5,0.2 --to 0,0,0.1` from an exact place, `--picture 2560x1080` in any proportion, `--sun -20,60` other light. `--rays 16`: real shade, bounced light, and metal that mirrors its neighbours; take it for the last look at chrome, lacquer and deep gaps.
 
 | What one sees | Why | What to do |
 |---|---|---|
