@@ -11,6 +11,10 @@ hide:
 
 [Install Patina](Installation.md){ .md-button .md-button--primary } [See the materials](Showcase.md){ .md-button }
 
+[![Watch the trailer on YouTube: a radial engine with its cylinders cut open, built from code](images/trailer.webp)](https://www.youtube.com/watch?v=SPsoxAKNvJk)
+
+*The trailer: click to watch it on YouTube.*
+
 ![Twenty balls in studio light, each covered in one of the materials that come with Patina](images/showcase/all-materials.webp)
 
 *Twenty of the 24 materials that come with Patina, raised and lit in Blender.*

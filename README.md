@@ -4,6 +4,10 @@
 
 **Patina** is a free, open-source toolset for making PBR textures and meshes with LLMs (Claude Code, Codex, Cursor, and others), **without using diffusion**, and with full control by the artist.
 
+[![Watch the trailer on YouTube: a radial engine with its cylinders cut open, built from code](wiki/images/trailer.webp)](https://www.youtube.com/watch?v=SPsoxAKNvJk)
+
+<p align="center"><b><a href="https://www.youtube.com/watch?v=SPsoxAKNvJk">Watch the trailer on YouTube</a></b></p>
+
 ### Why?
 
 Now I know what you're thinking: this is just another way to generate slop for game "remasters". It's not. I'm very much for artist control, and typically against AI for textures and meshes. That's exactly *why* I made this.
