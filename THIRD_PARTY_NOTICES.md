@@ -25,6 +25,12 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTH
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
+## Methods from papers (own code)
+
+The pictures by rays (`patina/mesh/bvh.py`, `patina/mesh/bvh.wgsl`, `patina/model/trace.wgsl`, `patina/model/denoise.wgsl`) are Patina's own code after published methods: Wald 2007 (binned surface
+area trees), Ylitie, Karras and Laine 2017 (compressed wide trees), Laine and Karras 2011 and Burley 2020 (scrambled Sobol points and the constants of their hash), O'Neill 2014 (PCG random numbers), Duff et
+al. 2017 (a basis round a normal), Dammertz et al. 2010 and Schied et al. 2017 (smoothing along edges).
+
 ## Blender worker (GPL-3.0-or-later)
 
 The scripts in `patina/mesh/blender_worker/` run inside Blender and use its Python interface. They are Patina's own work under the GPL 3.0 or

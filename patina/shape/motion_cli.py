@@ -77,7 +77,7 @@ def _pictures(rig, has, a) -> int:
     file, end, film = Path(a.file), has["END"], a.what == "film"
     out = Path(a.o or file.with_name(file.stem + (".mp4" if film else "_stills")))
     scene = has["scene"]() if "scene" in has and not a.skins else None
-    more = dict(scene=scene, fps=a.fps, size=a.size, frames=a.looks, around=has.get("around"), skins=a.skins)
+    more = dict(scene=scene, fps=a.fps, size=a.size, frames=a.looks, around=has.get("around"), skins=a.skins, rays=a.rays)
     view = _view(rig, has)
     if not film:
         times = [float(x) for x in a.at.split(",")] if a.at else np.linspace(0, end, 9)[:-1]
@@ -86,7 +86,7 @@ def _pictures(rig, has, a) -> int:
     if out.suffix != ".mp4":
         raise ShapeError("film: -o is a .mp4")
     # in pieces: a film that was stopped goes on where it was, unless the file, one beside it or a setting is another now
-    key = hashlib.sha256(repr((a.fps, a.size, a.looks, a.skins, [p.read_bytes() for p in sorted(file.resolve().parent.glob("*.py"))])).encode()).hexdigest()[:12]
+    key = hashlib.sha256(repr((a.fps, a.size, a.looks, a.skins, a.rays, [p.read_bytes() for p in sorted(file.resolve().parent.glob("*.py"))])).encode()).hexdigest()[:12]
     folder = out.with_suffix(".parts") / key
     folder.mkdir(parents=True, exist_ok=True)
     frames, per = np.arange(round(end * a.fps)) / a.fps, round(PIECE * a.fps)
@@ -131,4 +131,5 @@ def add_parser(sub) -> None:
     c.add_argument("--size", type=_size, default=(1920, 1080), metavar="WxH")
     c.add_argument("--fps", type=int, default=30)
     c.add_argument("--looks", type=int, default=40, help="light added up per picture; below 20 the shade gets blotches (default 40)")
+    c.add_argument("--rays", type=int, default=0, metavar="N", help="pictures by rays, with real shade, bounced and mirrored light: N rounds for each, 16 for a finished film, 4 for a look (default: none)")
     c.set_defaults(fn=cmd_motion)

@@ -340,7 +340,7 @@ class Drawing:
         whole = lambda b: {"buffer": b, "offset": 0, "size": b.size}  # noqa: E731
         self.g_cam = d.create_bind_group(layout=view.l_cam, entries=[{"binding": 0, "resource": whole(self.cam)}, {"binding": 7, "resource": whole(self.all)}])
         self.g_light = [d.create_bind_group(layout=view.l_light, entries=[{"binding": 1, "resource": whole(b)}]) for b in self.light]
-        self.whole, self.frame, self.model, self.g2 = whole, 0, None, []
+        self.whole, self.frame, self.model, self.g2, self.rays = whole, 0, None, [], None
         self._texture = tex
 
     def aim(self, model: Loaded, shot: Shot) -> None:
@@ -426,16 +426,7 @@ class Drawing:
                     p.draw_indexed(n)
                 p.end()
                 enc = pace.cut(enc)
-            p = enc.begin_render_pass(color_attachments=[{"view": t.create_view(), "clear_value": (0, 0, 0, 0), "load_op": "clear", "store_op": "store"} for t in self.g],
-                                      depth_stencil_attachment={"view": self.depth.create_view(), "depth_clear_value": 1.0, "depth_load_op": "clear", "depth_store_op": "discard"})
-            p.set_pipeline(v.p_main)
-            p.set_bind_group(0, self.g_cam)
-            for place, rest, tri, n, look, _ in m.draws:
-                p.set_bind_group(1, look)
-                p.set_vertex_buffer(0, place)
-                p.set_vertex_buffer(1, rest)
-                p.set_index_buffer(tri, "uint32")
-                p.draw_indexed(n)
+            p = self._shown(enc, v.p_main, self.g)
             if self.shot.wire:
                 p.set_pipeline(v.p_wire)
                 p.set_bind_group(0, self.g_cam)
@@ -449,20 +440,64 @@ class Drawing:
             if self.group_full is None:
                 self._run(enc, v.p_shade)
             else:
-                p = enc.begin_render_pass(color_attachments=[{"view": t.create_view(), "clear_value": (0, 0, 0, 0), "load_op": "clear", "store_op": "store"} for t in self.g2],
-                                          depth_stencil_attachment={"view": self.depth.create_view(), "depth_clear_value": 1.0, "depth_load_op": "clear", "depth_store_op": "discard"})
-                p.set_pipeline(v.full.p_more)
-                p.set_bind_group(0, self.g_cam)
-                for place, rest, tri, n, look, _ in m.draws:
-                    p.set_bind_group(1, look)
-                    p.set_vertex_buffer(0, place)
-                    p.set_vertex_buffer(1, rest)
-                    p.set_index_buffer(tri, "uint32")
-                    p.draw_indexed(n)
-                p.end()
+                self._shown(enc, v.full.p_more, self.g2).end()
                 enc = pace.cut(enc)
                 self._run(enc, v.full.p_shade, self.group_full)
             pace.submit(enc)
+
+    def _shown(self, enc, pipe, goal):
+        """A pass, still open, that has drawn all meshes into the pictures goal."""
+        p = enc.begin_render_pass(color_attachments=[{"view": t.create_view(), "clear_value": (0, 0, 0, 0), "load_op": "clear", "store_op": "store"} for t in goal],
+                                  depth_stencil_attachment={"view": self.depth.create_view(), "depth_clear_value": 1.0, "depth_load_op": "clear", "depth_store_op": "discard"})
+        p.set_pipeline(pipe)
+        p.set_bind_group(0, self.g_cam)
+        for place, rest, tri, n, look, _ in self.model.draws:
+            p.set_bind_group(1, look)
+            p.set_vertex_buffer(0, place)
+            p.set_vertex_buffer(1, rest)
+            p.set_index_buffer(tri, "uint32")
+            p.draw_indexed(n)
+        return p
+
+    def places(self, i: int) -> np.ndarray:
+        """Only what each pixel shows, from place i inside it, for rays (patina.model.trace). Returns the way back from the picture into the world."""
+        v, d, m = self.view, self.view.device, self.model
+        self.g2 = self.g2 or [self._texture("rgba16float"), self._texture("rgba16float")]
+        M = self._camera((_halton(i, 2) - 0.5, _halton(i, 3) - 0.5))
+        back = np.linalg.inv(M)
+        a, b = math.radians(self.shot.sun[0]), math.radians(self.shot.sun[1])
+        d.queue.write_buffer(self.all, 0, _flat(np.eye(4)) + struct.pack("8f", math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b), 0.01, 1, 1, 1, 1))
+        d.queue.write_buffer(self.cam, 0, _flat(M) + _flat(back) + struct.pack("4f", *self.eye, 0) + struct.pack("4f", self.w, self.h, 0, 0) + struct.pack("4f", *m.middle, 7 * m.radius) + struct.pack("4I", 1, i, int(self.shot.clay), 0) + struct.pack("4f", EXPOSURE * 2**self.shot.bright, 1, 0, 0))
+        enc, pace = d.create_command_encoder(), Pace(d)
+        for pipe, goal in ((v.p_main, self.g), (v.full.p_more, self.g2)):
+            self._shown(enc, pipe, goal).end()
+            enc = pace.cut(enc)
+        pace.submit(enc)
+        return back
+
+    def trace(self, rounds: int = 16, denoise: bool = True, apart=None) -> None:
+        """The whole picture by rays instead of add(): shade, what bounces and what is mirrored are those of the things themselves. 16 rounds, denoised, are a finished picture.
+        apart: for a film, see patina.mesh.rays.Scene."""
+        from patina.model.trace import Preview
+
+        self.rays = self.rays or Preview(self)
+        light = self.rays.light(rounds, denoise, apart)
+        self.view.device.queue.write_buffer(self.sum, 0, np.concatenate([light, np.ones_like(light[..., :1])], -1).tobytes())
+
+    def read(self, i: int) -> np.ndarray:
+        """What places() drew: 0 = place and look, 1 = normal and roughness, 2 = colour and metal."""
+        import wgpu
+
+        d, t = self.view.device, self.g[i]
+        n, kind = (16, np.float32) if t.format == "rgba32float" else (8, np.float16)
+        row = (self.w * n + 255) // 256 * 256
+        x = d.create_buffer(size=row * self.h, usage=wgpu.BufferUsage.COPY_DST | wgpu.BufferUsage.COPY_SRC)
+        enc = d.create_command_encoder()
+        enc.copy_texture_to_buffer({"texture": t}, {"buffer": x, "offset": 0, "bytes_per_row": row, "rows_per_image": self.h}, (self.w, self.h, 1))
+        d.queue.submit([enc.finish()])
+        a = np.frombuffer(d.queue.read_buffer(x), kind).reshape(self.h, -1, 4)[:, :self.w]
+        x.destroy()
+        return a
 
     def _run(self, enc, pipe, group=None) -> None:
         p = enc.begin_compute_pass()
@@ -479,6 +514,8 @@ class Drawing:
         return np.frombuffer(d.queue.read_buffer(self.shown), np.uint8).reshape(self.h, self.w, 4)[..., :3].copy()
 
     def close(self) -> None:
+        if self.rays:
+            self.rays.close()
         for x in (*self.g, *self.g2, self.depth, self.shadows, self.sum, self.shown, self.cam, self.all, *self.light):
             x.destroy()
 
@@ -497,8 +534,8 @@ def _in_view(P: np.ndarray, N: np.ndarray, model: Model, shots: list[Shot], widt
     return on
 
 
-def pictures_of(model: Model, shots: list[Shot], width: int = 1280, height: int = 960, *, frames: int = FRAMES, size: int | None = None, device=None) -> list[np.ndarray]:
-    """size: of the textures; None: 1024, and as large as it takes from so near for one that was made for its mesh."""
+def pictures_of(model: Model, shots: list[Shot], width: int = 1280, height: int = 960, *, frames: int = FRAMES, size: int | None = None, device=None, rays: int = 0) -> list[np.ndarray]:
+    """size: of the textures; None: 1024, and as large as it takes from so near for one that was made for its mesh. rays: rounds, for pictures by rays; those in the studio, with stripes, relief or wires are always drawn."""
     view = View.of(device)
     fine = None if size else max(height / (2 * TAN * distance(*(s.box or (model.lo, model.hi)), s, width, height)) for s in shots) * min(1.0, frames / 20)
     draft = frames < 20
@@ -512,7 +549,10 @@ def pictures_of(model: Model, shots: list[Shot], width: int = 1280, height: int 
         out = []
         for s in shots:
             draw.aim(on, s)
-            draw.add(frames)
+            if rays and not (s.studio or s.stripes or s.relief or s.wire):
+                draw.trace(rays)
+            else:
+                draw.add(frames)
             out.append(draw.image())
         return out
     finally:

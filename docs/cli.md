@@ -37,7 +37,7 @@ patina motion check|hoses|stills|film FILE.py [-o OUT] [--skins 400]    # a shap
 patina check FILE.py [--budget background|prop|hero|vehicle|wide] [--no-cache] [--json]
 patina mesh FILE.py [--only PART,PART] [--budget background|prop|hero|vehicle|wide] [-o out.npz] [--no-cache] [--json]
 patina sheet FILE.py [--mode material|relief|clay|stripes|wire|all] [--view SIDE|ROUND,ABOVE] [--focus PART|x,y,z|x0,y0,z0,x1,y1,z1] [--only PART,PART] [--cut x=0.1]
-             [--picture 2560x1080] [--eye X,Y,Z --to X,Y,Z] [--sun ROUND,ABOVE] [--studio]                # a picture of any shape, from an exact place, in other light
+             [--picture 2560x1080] [--eye X,Y,Z --to X,Y,Z] [--sun ROUND,ABOVE] [--studio] [--rays 16]                # a picture of any shape, from an exact place, in other light
              [--against FILE|original] [--quick] [--width 1536] [--height 1152] [--each] [--size 1024] [-o out.png] [--no-cache] [--json]
 patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_<HEX16>] [--size 2048] [--lods 1-4]
 ```
@@ -97,7 +97,8 @@ patina export FILE.py -o DIR [--format usda|glb|usda+glb] [--replaces mesh_<HEX1
   writes `export.json` with the settings, warnings and timings. See [export.md](export.md).
 - `--device` sets `PATINA_DEVICE`: `cpu` (lavapipe), `gpu` (the best hardware GPU), or part of an
   adapter name.
-- `PATINA_GPU_SHARE=0.5` leaves the graphics card alone half of the time, for work beside a game or a film (0.05 to 1,
-  default 1). In any case Patina gives the card short steps, one at a time, so that the desktop stays usable.
+- Patina gives the graphics card short steps (8 ms), one at a time, so that the desktop stays usable. While nobody else wants
+  the card it works without a pause; when a game or a film does, it rests as long as it works. `PATINA_GPU_SHARE=0.5` keeps it to
+  half of the time in any case (0.05 to 1; unset or `auto`: no fixed limit).
 - Exit codes: 0 success, 1 recipe errors (printed as diagnostics, never a traceback), 2 internal error.
 

@@ -392,11 +392,11 @@ def sheet(m, a, focus=None):
         raise ShapeFailed(Diagnostic("E213", f"a shape has no sheet in mode {mode!r}", "modes: " + "; ".join(f"{k}: {v}" for k, v in MODES.items()), a.file))
     width = a.width or 1536
     quick = getattr(a, "quick", False)
-    frames, w = (10 if quick else FRAMES), width // 2
+    frames, w, rays = (10 if quick else FRAMES), width // 2, getattr(a, "rays", 0)
     if not a.against and len(_asked(shots(m, m.build(skins=False), getattr(a, "view", None), focus, mode), a)) == 1:
         w = width
     w, h = _picture_size(a) or (w, getattr(a, "height", None) or w * 3 // 4)
-    most = View.of().device.limits["max-storage-buffer-binding-size"] // 16
+    most = View.of().device.limits["max-storage-buffer-binding-size"] // (128 if rays else 16)
     if w * h > most:
         raise ShapeFailed(Diagnostic("E205", f"{w} x {h} pixels are more than this graphics card takes at once ({most / 1e6:.1f} million)", "a smaller --picture"))
     M, text, pics = _built(m, a, m.seconds * 1000, skins=mode in ("material", "relief", "all")), [Path(a.file).name, *lines(m)], []
@@ -405,7 +405,7 @@ def sheet(m, a, focus=None):
         O, oldpart = (old.build(), old.whole()) if isinstance(old, Model) else (as_model([("original", old)], m.look), old)
         box = np.minimum(M.lo, O.lo), np.maximum(M.hi, O.hi)
         s = [replace(x, box=box) for x in _asked(shots(m, M, getattr(a, "view", None) or (None if focus is not None else "corner,far_corner"), focus, mode), a)]
-        for x, p, q in zip(s, pictures_of(O, s, w, h, frames=frames), pictures_of(M, s, w, h, frames=frames, size=a.size)):
+        for x, p, q in zip(s, pictures_of(O, s, w, h, frames=frames, rays=rays), pictures_of(M, s, w, h, frames=frames, size=a.size, rays=rays)):
             pics += [(f"old, {x.title}", p, None), (f"new, {x.title}", q, None)]
         d = difference(oldpart, m.whole())
         text += d.lines()
@@ -425,7 +425,7 @@ def sheet(m, a, focus=None):
         pics.append(("outlines from front, left and above: grey in both, red only in the old, blue only in the new", np.asarray(o), None))
     else:
         s = _asked(shots(m, M, getattr(a, "view", None), focus, mode), a)
-        for x, p in zip(s, pictures_of(M, s, w, h, frames=frames, size=a.size)):
+        for x, p in zip(s, pictures_of(M, s, w, h, frames=frames, size=a.size, rays=rays)):
             high = 2 * 0.2679 * distance(M.lo, M.hi, x, w, h)
             pics.append((x.title + (f", {high * 100:.3g} cm high" if x.at is not None else ""), p, None))
     del join
@@ -448,7 +448,7 @@ def _cut(m, a, focus):
     M, w = as_model(parts, cut.look), a.width or 1536
     s = shots(m, M, getattr(a, "view", None) or "{:g},{:g}".format(*cut.VIEWS["xyz"[axis]]), focus, "material")
     h = getattr(a, "height", None) or w * 3 // 4
-    pics = [(f"cut at {'xyz'[axis]} = {at:.4g} m", p, None) for p in pictures_of(M, s, w, h, frames=10 if getattr(a, "quick", False) else FRAMES)]
+    pics = [(f"cut at {'xyz'[axis]} = {at:.4g} m", p, None) for p in pictures_of(M, s, w, h, frames=10 if getattr(a, "quick", False) else FRAMES, rays=getattr(a, "rays", 0))]
     text = [Path(a.file).name, cut.SAYS, *([f"in the same place here: {', '.join(both[:8])}" + (f" and {len(both) - 8} more" if len(both) > 8 else "")] if both else [])]
     return _laid(pics, text, w, h, 2 if len(pics) > 1 else 1), pics, text
 
