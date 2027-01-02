@@ -598,12 +598,27 @@ def _behind(w: Way, fa: Field, fb: Field, seam, r: float, names: Names, inner: b
             for at, other, way in ((0, before, -1), (-1, after, 1)):
                 if other is None:
                     continue
-                a = math.acos(float(np.clip(t[at] @ other, -1, 1)))
-                more = Z[at].copy()
-                more[:, :3] += way * t[at] * (min(math.tan(a / 2), 3) * max(r, size[i[at]]) + e)
+                a, more = math.acos(float(np.clip(t[at] @ other, -1, 1))), Z[at].copy()
+                most = min(math.tan(a / 2), 3) * max(r, size[i[at]])
+                more[:, :3] += way * t[at] * (_until(more[:, :3], way * t[at], most, k, fa, fb, r) + e)[:, None]
                 Z, o, t = (np.concatenate([x[None], y] if way < 0 else [y, x[None]]) for x, y in ((more, Z), (o[at], o), (t[at], t)))
         out += _bodies(_spread(Z, t), o, k, shut, r, names, inner)
     return out, by
+
+
+def _until(X, t, most: float, k: int, fa: Field, fb: Field, r: float) -> np.ndarray:
+    """How far the points of a section (0 .. k on the arc, the others inside the walls) go along t to be inside the next wall: all of them so far, as long as the walls go on as well. Where these
+    bend away before, so that even what was inside them comes out, each goes until it meets one, and stays where it is if it meets none: the fillet would stand out in the air as a bundle of splinters."""
+    s = most * np.linspace(0, 1, 17)[1:]
+    P = (X[:, None] + s[None, :, None] * t).reshape(-1, 3)
+    d = np.minimum(fa.ask(P)[0], fb.ask(P)[0]).reshape(len(X), -1)
+    if (d[k + 1:] < 0.1 * r).all():
+        return np.full(len(X), most)
+    within = d < -0.02 * r
+    out = np.where(within.any(1), s[within.argmax(1)], 0)
+    leaves = np.where(within.all(1), most, np.r_[0, s][(~within).argmax(1)])
+    out[k + 1:] = np.minimum(out[:k + 1].max(), leaves[k + 1:])                                 # those go along as long as the wall goes on round them
+    return out
 
 
 def _folded(Z, k: int, shut: bool, r: float) -> np.ndarray:

@@ -506,3 +506,13 @@ def test_a_weld_leaves_a_gap_open():
     P = np.concatenate([n.P for n in p.nets])
     between = P[(P[:, 0] > .0053) & (P[:, 0] < .0072) & (np.abs(P[:, 1]) < .004)]
     assert between[:, 2].max() < .032                    # 2.5 mm wide: the bead of the foot, nothing climbs up the pipes
+
+
+def test_a_fillet_does_not_run_on_into_the_air():
+    """A web ends a millimetre before the two cylinders it stands between, less than the radius: the ball comes to a corner behind which all walls bend away. The fillet stood 3.5 mm out as splinters."""
+    detail(0.0001)
+    big = turned([(0, 0), (.013, 0), (.013, .028), (0, .028)], round=.001).turn(90, "x").move(y=-.318)
+    top = turned([(0, 0), (.007, 0), (.007, .028), (0, .028)], round=.0008).turn(90, "x").move(0, -.316, .019)
+    web = box(.012, .026, .019, round=.001).move(0, -.332, 0)
+    got, of = fuse(big, top, web, round=.003), (big, top, web)
+    assert (got.lo > np.min([x.lo for x in of], 0) - 1e-5).all() and (got.hi < np.max([x.hi for x in of], 0) + 1e-5).all()
