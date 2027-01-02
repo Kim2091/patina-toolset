@@ -143,8 +143,8 @@ Turn first: `green`.
 
 ![raw meat](../docs/cookbook/raw_meat.png)
 
-Wet muscle, 25 cm across, with a thin skin torn into strands between the bundles.
-Turn first: `webs` (how much skin is left), `rows` (how many bundles), and the colours in `meat` and `pale`.
+Wet muscle, 25 cm across: fine straight strands in long flat muscles, with seams of fat and a thin torn skin between them.
+Turn first: `webs` (how much skin is left), `fat`, `rows` (how many muscles), and the colours in `red`, `lard` and `skin`.
 
 ### denim
 

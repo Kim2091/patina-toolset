@@ -21,7 +21,7 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 - [Buttoned leather seat (cord between the buttons)](#buttoned-leather-seat-cord-between-the-buttons)
 - [Soft leather folds](#soft-leather-folds)
 - [Tarpaulin (folded cloth, sewn strips)](#tarpaulin-folded-cloth-sewn-strips)
-- [Raw meat (muscle bundles pressed together, torn skin)](#raw-meat-muscle-bundles-pressed-together-torn-skin)
+- [Raw meat (long flat muscles, straight strands, fat and skin)](#raw-meat-long-flat-muscles-straight-strands-fat-and-skin)
 - [Layered rock (ledges, silt, coarse grain)](#layered-rock-ledges-silt-coarse-grain)
 - [Rocky ground with weeds and grass](#rocky-ground-with-weeds-and-grass)
 - [Dried mud plates, each tilted and shaded its own way](#dried-mud-plates-each-tilted-and-shaded-its-own-way)
@@ -165,15 +165,15 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 
 **Trap.** Billows of `fbm` or a `warp`: cloth cannot stretch, so it folds in straight lines and flat faces, and noise makes it dough. Fold lines painted pale all along: a real one is worn in places only. Open weave with dark pinholes: that is sacking. A deep `relief`: spread on the ground, two metres of tarpaulin stand up two centimetres.
 
-## Raw meat (muscle bundles pressed together, torn skin)
+## Raw meat (long flat muscles, straight strands, fat and skin)
 
 [presets/raw_meat.pat](../presets/raw_meat.pat)
 
-![Raw meat (muscle bundles pressed together, torn skin)](cookbook/raw_meat.png)
+![Raw meat (long flat muscles, straight strands, fat and skin)](cookbook/raw_meat.png)
 
-**Trick.** An `@pixel` function asks the 49 long, round shapes around a place which of them reaches it first, and gives it to that one. Two bundles always share one border, so they press against each other and none looks cut out by the next. The height comes from how near all the neighbours are together (`-log` of a sum of `exp`), not from the nearest one: the tops stay round, without a crease where another neighbour becomes the nearest. Each place also knows where it lies along and across its bundle, and the fibres are looked up there, so they follow every bend. The skin hangs where three bundles meet, torn by ridged noise.
+**Trick.** Meat is fine straight strands, side by side. The first `@pixel` function asks the 49 long shapes around a place which of them reaches it first, so two muscles always share one border, and hands on where the place lies along and across its muscle (`run`, `side`). The second looks everything up there: bundles a few millimetres thick that push in between each other, strands under a millimetre (`fbm` that is 85 long and 2 wide, so dead straight), a few loose ones at a small angle, and the tissue and fat along the seams. Neighbours differ in direction by a few degrees only, and a whole muscle bends, never a strand. Juice stands in the hollows: it makes them glossy and levels the strands out there, from one field (`juice`).
 
-**Trap.** `scatter` with capsules: each lies whole on the last one, like sausages on a plate. Fibres in one direction over the whole picture: wood. Skin of even width along every border: mortar.
+**Trap.** `warp` on the strands: wood or silk. Muscles that cross at every angle: sausages on a plate. White dots painted for the wet shine: that belongs into the roughness. Skin of even width along every border: mortar.
 
 ## Layered rock (ledges, silt, coarse grain)
 
