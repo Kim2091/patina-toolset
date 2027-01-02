@@ -84,11 +84,11 @@ patina motion film  examples/shapes/moving_arm.py -o out/arm.mp4   # the film (n
 
 ![A two-legged walker with a cannon, in front of a burning tank in a ruined town](images/showcase/walker-battle.webp)
 
-*A picture from a film made with Patina: meshes, textures, movement and light. The walker comes with Patina, the battlefield round it does not.*
+*A picture from a film made with Patina: meshes, textures, movement and light. The whole scene comes with Patina, see [examples/scenes/battle](../examples/scenes/battle/README.md).*
 
 The movement stays inside Patina for now: the exported glTF and USD files hold the model standing still, without bones.
 
-How to build one: [patina/guide_motion.md](../patina/guide_motion.md). Two worked examples: [moving_arm.py](../examples/shapes/moving_arm.py), which is small, and the [walker](../examples/shapes/walker/README.md), which walks and fires.
+How to build one: [patina/guide_motion.md](../patina/guide_motion.md). Two worked examples: [moving_arm.py](../examples/shapes/moving_arm.py), which is small, and the [walker](../examples/shapes/walker/README.md), which walks and fires. The scene of the picture, with its town, tanks, smoke and film: [examples/scenes/battle](../examples/scenes/battle/README.md).
 
 ## Export
 

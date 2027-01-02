@@ -19,5 +19,7 @@ patina motion film examples/shapes/walker/walk.py -o out/walk.mp4          # 4. 
 | **Rigging:** the range of every joint, cylinders that stretch, hoses that bend | `rig.py`, `joints.py` |
 | **Animation:** feet that stay where they stand, a body that follows, recoil | `walk.py` |
 
+The same machine in a film, in a ruined town: [examples/scenes/battle](../../scenes/battle/README.md).
+
 The guides that go with it: `patina guide shape`, `patina guide mesh`, `patina guide motion`.
 Textures at their full size need a lot of memory. `WALKER_PIXEL=0.004` (metres per pixel) gives a draft.
