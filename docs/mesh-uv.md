@@ -90,6 +90,7 @@ is reused at every render size; `layout.density_at(size)` is the nominal texels 
 - **Shapes.** Each worn stuff of a shape (`.py`) has a layout of its own, kept on disk until its own surface changes; a change elsewhere on
   the thing leaves it. What is missing is worked out in up to 8 helper processes at once (`patina.shape.skin.spread_all`), with the same
   bytes as in one.
+- A sliver can come out a kilometre long and push the other pieces hundreds of metres away, where single precision rounds them by 0.1 mm. Each piece is then moved to the origin before it is stored.
 - Islands are numbered 1..N by their first triangle (`tri_island`).
 
 | Code | When |

@@ -306,6 +306,12 @@ def compute_charts(mesh: FrozenMesh) -> _Charts:
             verts = np.unique(tri1[sel])
             uv[verts, 0] = -uv[verts, 0]
             flipped += 1
+    if len(uv) and np.abs(uv).max() > 20 * math.sqrt(total):   # beside a sliver that came out a kilometre long the charts lie so far off that float32 rounds them by 0.1 mm, and then none fits: each to the origin
+        at = np.zeros(len(uv), np.int64)
+        at[tri1.ravel()] = np.repeat(chart_id, 3)
+        low = np.full((int(at.max()) + 1, 2), np.inf)
+        np.minimum.at(low, at, uv)
+        uv = uv - low[at]
     ch = _Charts(xref=xref.astype(np.uint32), uv=uv.astype(np.float32), triangles=tri1.astype(np.uint32),
                  chart=chart_id.astype(np.uint32), groups=n_groups, flipped=flipped)
     return _joined(mesh, ch, groups) if JOIN else ch

@@ -22,3 +22,15 @@ def test_a_sliver_is_laid_flat_true_to_size():
     assert len(same[1]) == 7                                # what is true already stays
     ch = UV.compute_charts(mesh)
     assert UV._edge_lengths(ch.uv, ch.triangles).max() < 1.5
+
+
+def test_pieces_far_from_the_origin_still_fit(monkeypatch):
+    """Beside a sliver a kilometre long xatlas lays the others hundreds of metres off, where float32 knows a tenth of a millimetre: no size fitted any more, and a part got 15 mm for a pixel."""
+    from patina.testing import mesh_samples
+
+    mesh = mesh_samples.SAMPLES["beveled_box_pair"]()
+    near, true = UV.pack(mesh, 1024).texel_density, UV._true
+    monkeypatch.setattr(UV, "_true", lambda *a: (lambda xref, uv, tri, chart: (xref, uv + 900.0, tri, chart))(*true(*a)))
+    ch = UV.compute_charts(mesh)
+    assert np.abs(ch.uv).max() < 4 * np.ptp(mesh.position, axis=0).max()
+    assert abs(UV.pack(mesh, 1024).texel_density / near - 1) < 0.02
