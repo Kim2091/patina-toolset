@@ -111,8 +111,8 @@ Turn first: `size=0.12` in `debris` (longest pieces), and the colours in `wood =
 
 ![furrowed bark](../docs/cookbook/furrowed_bark.png)
 
-The bark of an old tree, 2 m round the trunk and 2 m up it, with grey lichen on the ridges.
-Turn first: `furrows` (how wide they are), `splits` (cracks across the ridges), `lichen`, and the colours in `tones`.
+The bark of an old tree, 2 m round the trunk and 2 m up it: ridges that fork and join, red-brown layers in the furrows, grey lichen.
+Turn first: `furrows` (how wide they are), `splits` (cracks across the ridges), `lichen`, and the colours in `grey` and `red`.
 
 ## Metal
 

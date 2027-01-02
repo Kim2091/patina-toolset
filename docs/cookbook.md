@@ -15,7 +15,7 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 - [Weathered fence boards (grain figure, knots, silvered, nails)](#weathered-fence-boards-grain-figure-knots-silvered-nails)
 - [Driftwood and wood chips (pieces that lie on each other)](#driftwood-and-wood-chips-pieces-that-lie-on-each-other)
 - [Peeling paint on wood boards](#peeling-paint-on-wood-boards)
-- [Old bark (long ridges, torn furrows, lichen)](#old-bark-long-ridges-torn-furrows-lichen)
+- [Old bark (ridges that fork and join, layered furrows, lichen)](#old-bark-ridges-that-fork-and-join-layered-furrows-lichen)
 - [Denim (twill, thread by thread)](#denim-twill-thread-by-thread)
 - [Jute net and sacking (loose yarn, stray hairs)](#jute-net-and-sacking-loose-yarn-stray-hairs)
 - [Buttoned leather seat (cord between the buttons)](#buttoned-leather-seat-cord-between-the-buttons)
@@ -105,15 +105,15 @@ Every recipe checks and renders without a warning (`tests/test_cookbook.py`). Af
 
 **Trap.** Colour patches without a step in the height, or with a soft border, read as stains. Paint has a broken edge a hair thick, and it follows the grain.
 
-## Old bark (long ridges, torn furrows, lichen)
+## Old bark (ridges that fork and join, layered furrows, lichen)
 
 [presets/furrowed_bark.pat](../presets/furrowed_bark.pat)
 
-![Old bark (long ridges, torn furrows, lichen)](cookbook/furrowed_bark.png)
+![Old bark (ridges that fork and join, layered furrows, lichen)](cookbook/furrowed_bark.png)
 
-**Trick.** Tall `worley` cells (`stretch=6, along="y"`) are the ridges, and their `border` is the furrows. Grain noise goes into `border` before the `smoothstep`, so the furrows fray along the grain. A second `worley` with shorter cells cuts the ridges into plates; times `face` and a slow `fbm`, those cracks stay on the ridges and come in groups. `broken_plates` with `angle=270, stretch=3.5` lifts scales off the faces. `tile_random(r.id)` gives each ridge its own height and tone, and `density` keeps the lichen out of the furrows.
+**Trick.** Build it as the tree does. An `@pixel` function finds the ridge a place belongs to (tall cells, pushed about by a broad `noise`, so some ridges are wide and some narrow) and how far the nearest furrow is. Every pair of neighbours has a furrow of its own width; where it is hardly begun, or closes for a stretch, two ridges hold together, so they fork and join. Four layers of bark are torn back from the furrow, each along a line of its own (`layer`): the ledges on the sides, and the old red-brown bark that shows on them, come from that one number. Cracks run across at other heights on every ridge, and the corky grain is looked up along the ridge and starts anew on every plate (`g, s`), so it bends with the ridge and breaks at the cracks. Lichen comes last, on open faces only (`cavity`).
 
-**Trap.** Cracks that run on through the furrows: that is dried mud. Furrows of one width with clean edges: planks.
+**Trap.** Grain as one `aniso_noise` over the whole picture: lines drawn with a ruler. Cracks that run on through the furrows: that is dried mud. Furrows of one width with clean edges: planks. Furrows painted black: the depth makes them dark, the bark in them is red-brown.
 
 ## Denim (twill, thread by thread)
 
