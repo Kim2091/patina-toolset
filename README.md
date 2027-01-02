@@ -84,7 +84,11 @@ The agent uses the same page. Click a spot to see what it is made of and to writ
 A shape is a short Python file: smooth bodies from a few sketch points, lines and openings worked into them, and ready-made details set on top. After every change `patina sheet` shows it whole
 and close up. One line, `m.wear(0.5, rust=0.2)`, makes it old: paint chips where this very shape gets knocked, dirt sits in its hollows and runs down below them, dust lies on top.
 
-The ray gun is [examples/shapes/ray_gun.py](examples/shapes/ray_gun.py), ninety lines. A whole machine, from the plan to the mesh, its materials, joints and walk, is [examples/shapes/walker](examples/shapes/walker/README.md). Ask your agent:
+The ray gun is [examples/shapes/ray_gun.py](examples/shapes/ray_gun.py), ninety lines. A whole machine, from the plan to the mesh, its materials, joints and walk, is [examples/shapes/walker](examples/shapes/walker/README.md):
+
+![A two-legged walker with a cannon, in front of a burning tank in a ruined town](wiki/images/showcase/walker-battle.webp)
+
+Ask your agent:
 
 > Read `patina guide shape`. Remake `models/old_generator.glb` as a detailed mesh, keep its proportions and colours, and compare it with the original.
 
