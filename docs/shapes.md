@@ -195,7 +195,7 @@ Ages the whole thing, each stuff in its own way, from 0 (new) to 1 (a wreck): 0.
 
 ### `Model.thing(name)`
 
-Every part that is added from here on belongs to this object of a scene; what came before stays with the one before. An object ages by its own size and its own shape: without this line a vehicle on a battlefield of 300 m got the stains of something 300 m large, and its edges were too small to be found, so it looked new. Objects do not darken or dirty each other. One line for each: `m.thing("tank")`.
+Every part that is added from here on belongs to this object of a scene; what came before stays with the one before. An object ages by its own size and its own shape: without this line a vehicle on a battlefield of 300 m got the stains of something 300 m large, and its edges were too small to be found, so it looked new. Objects do not darken, dirty or cut each other. One line for each: `m.thing("tank")`.
 
 ### `Model.see_through(*names)`
 

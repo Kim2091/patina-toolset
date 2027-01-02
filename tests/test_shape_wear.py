@@ -842,3 +842,15 @@ def test_a_laid_out_skin_can_be_kept_in_a_file():
     size = x.pixels
     y = pickle.loads(pickle.dumps(x))
     assert y.pixels == size and y.size_for(100) == x.size_for(100)
+
+
+def test_things_of_a_scene_do_not_cut_each_other():
+    """A post stands in the ground of its own object and ends there; a machine that only passes keeps its feet."""
+    def triangles(apart):
+        m = Model()
+        m.add("ground", box(4, 4, 0.5), "steel")
+        m.thing("machine" if apart else "")
+        m.add("foot", box(0.3, 0.3, 1).move(z=0.4), "paint")
+        m.tidy()
+        return float(next(x.part for x in m.parts if x.name == "foot").nets[0].P[:, 2].min())
+    assert abs(triangles(False) - 0.5) < 0.01 and abs(triangles(True) - 0.4) < 0.01

@@ -83,7 +83,7 @@ class Model:
 
     def thing(self, name: str) -> None:
         """Every part that is added from here on belongs to this object of a scene; what came before stays with the one before. An object ages by its own size and its own shape: without this line a vehicle on
-        a battlefield of 300 m got the stains of something 300 m large, and its edges were too small to be found, so it looked new. Objects do not darken or dirty each other. One line for each: `m.thing("tank")`."""
+        a battlefield of 300 m got the stains of something 300 m large, and its edges were too small to be found, so it looked new. Objects do not darken, dirty or cut each other. One line for each: `m.thing("tank")`."""
         self.now = name
 
     def see_through(self, *names: str) -> None:
@@ -139,9 +139,11 @@ class Model:
             if not named(x, self.whole_):
                 x.part = one_skin(x.part, [c for c in clear if any(n.stuff == c for n in x.part.nets)])
                 x.part = tidied(x.part, x.detail) if go else x.part
-        ends = cut_back([x.part for x in self.parts], clear, [i for i, x in enumerate(self.parts) if named(x, [*self.whole_, *self.into])])
-        for x, part in zip(self.parts, ends):
-            x.part = part if named(x, self.whole_) else level(part)
+        for thing in dict.fromkeys(x.thing for x in self.parts):        # objects of a scene leave each other alone, so a change to one costs nothing for the rest
+            those = [x for x in self.parts if x.thing == thing]
+            ends = cut_back([x.part for x in those], clear, [i for i, x in enumerate(those) if named(x, [*self.whole_, *self.into])])
+            for x, part in zip(those, ends):
+                x.part = part if named(x, self.whole_) else level(part)
 
     stuff.__doc__ = "Adds a material to this model; one of the ready materials with the same name is replaced. " + stuff_doc.split(". ", 1)[1]
 
