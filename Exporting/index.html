@@ -2110,6 +2110,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2554,7 +2582,9 @@
 <h2 id="substance">Substance<a class="headerlink" href="#substance" title="Permanent link">&para;</a></h2>
 <p><code>--profile sbs</code> writes a <code>.sbs</code> graph that links the PNG maps (in <code>maps/</code>) to Substance's standard PBR outputs. A <code>.sbsar</code> is only made if Adobe's <code>sbscooker</code> tool is installed; without it Patina says so and writes the <code>.sbs</code> alone.</p>
 <h2 id="meshes-and-models">Meshes and models<a class="headerlink" href="#meshes-and-models" title="Permanent link">&para;</a></h2>
+<p>The normal maps in the glTF file are right for Blender, Unity, Unreal and Godot, those in <code>textures/</code> for RTX Remix. Do not swap them for worn meshes and props: the two look alike, but they are not the same.</p>
 <p>For a mesh, <code>export.json</code> also lists which triangles came from which of your parts, for your own tools and for giving single parts another material later.</p>
+<p>In the glTF file, pieces that repeat (bolts, wheels) are stored once and placed many times, so the file is smaller.</p>
 <p>Detailed meshes and models export as glTF and/or RTX Remix, see <a href="../Detailed-Meshes/">Detailed meshes</a> and <a href="../Models-and-Props/">Models and props</a>.</p>
 <p>All options and details: <a href="../docs/export/">docs/export.md</a>.</p>
 

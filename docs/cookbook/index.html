@@ -1455,6 +1455,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#old-bark-ridges-that-fork-and-join-layered-furrows-lichen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Old bark (ridges that fork and join, layered furrows, lichen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#denim-twill-thread-by-thread" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1503,6 +1514,17 @@
     <span class="md-ellipsis">
       
         Tarpaulin (folded cloth, sewn strips)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raw-meat-long-flat-muscles-straight-strands-fat-and-skin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Raw meat (long flat muscles, straight strands, fat and skin)
       
     </span>
   </a>
@@ -2930,6 +2952,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3196,6 +3246,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#old-bark-ridges-that-fork-and-join-layered-furrows-lichen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Old bark (ridges that fork and join, layered furrows, lichen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#denim-twill-thread-by-thread" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3244,6 +3305,17 @@
     <span class="md-ellipsis">
       
         Tarpaulin (folded cloth, sewn strips)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raw-meat-long-flat-muscles-straight-strands-fat-and-skin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Raw meat (long flat muscles, straight strands, fat and skin)
       
     </span>
   </a>
@@ -4030,7 +4102,7 @@
 
 
 <h1 id="cookbook">Cookbook<a class="headerlink" href="#cookbook" title="Permanent link">&para;</a></h1>
-<p>The 22 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets/</a>: copy one and
+<p>The 24 materials that come with Patina, with the key trick of each and the trap it avoids. The recipes are in <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets/</a>: copy one and
 change it. Each picture shows raking light, a lit ball, the colour alone, and the material repeated.</p>
 <p>Below them, under <a href="#more-tricks">more tricks</a>, is what we learned from other materials.</p>
 <p>Every recipe checks and renders without a warning (<code>tests/test_cookbook.py</code>). After changing one, make its picture again:
@@ -4043,11 +4115,13 @@ change it. Each picture shows raking light, a lit ball, the colour alone, and th
 <li><a href="#weathered-fence-boards-grain-figure-knots-silvered-nails">Weathered fence boards (grain figure, knots, silvered, nails)</a></li>
 <li><a href="#driftwood-and-wood-chips-pieces-that-lie-on-each-other">Driftwood and wood chips (pieces that lie on each other)</a></li>
 <li><a href="#peeling-paint-on-wood-boards">Peeling paint on wood boards</a></li>
+<li><a href="#old-bark-ridges-that-fork-and-join-layered-furrows-lichen">Old bark (ridges that fork and join, layered furrows, lichen)</a></li>
 <li><a href="#denim-twill-thread-by-thread">Denim (twill, thread by thread)</a></li>
 <li><a href="#jute-net-and-sacking-loose-yarn-stray-hairs">Jute net and sacking (loose yarn, stray hairs)</a></li>
 <li><a href="#buttoned-leather-seat-cord-between-the-buttons">Buttoned leather seat (cord between the buttons)</a></li>
 <li><a href="#soft-leather-folds">Soft leather folds</a></li>
 <li><a href="#tarpaulin-folded-cloth-sewn-strips">Tarpaulin (folded cloth, sewn strips)</a></li>
+<li><a href="#raw-meat-long-flat-muscles-straight-strands-fat-and-skin">Raw meat (long flat muscles, straight strands, fat and skin)</a></li>
 <li><a href="#layered-rock-ledges-silt-coarse-grain">Layered rock (ledges, silt, coarse grain)</a></li>
 <li><a href="#rocky-ground-with-weeds-and-grass">Rocky ground with weeds and grass</a></li>
 <li><a href="#dried-mud-plates-each-tilted-and-shaded-its-own-way">Dried mud plates, each tilted and shaded its own way</a></li>
@@ -4095,11 +4169,16 @@ change it. Each picture shows raking light, a lit ball, the colour alone, and th
 <p><img alt="Peeling paint on wood boards" src="peeling_paint.png" /></p>
 <p><strong>Trick.</strong> Tear the coat, do not grow it: <code>peel_off</code> takes flakes off along the grain (<code>stretch=6</code>), board edges first, and one mask (<code>gone</code>) switches colour, roughness and height at the same place. A second <code>peel_off</code> with the same <code>size</code> and <code>seed</code> and a smaller <code>amount</code> is the primer, so a pale rim shows round every loss. Paint fills the grain: the wood's own relief is only a third as deep below it.</p>
 <p><strong>Trap.</strong> Colour patches without a step in the height, or with a soft border, read as stains. Paint has a broken edge a hair thick, and it follows the grain.</p>
+<h2 id="old-bark-ridges-that-fork-and-join-layered-furrows-lichen">Old bark (ridges that fork and join, layered furrows, lichen)<a class="headerlink" href="#old-bark-ridges-that-fork-and-join-layered-furrows-lichen" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/furrowed_bark.pat">presets/furrowed_bark.pat</a></p>
+<p><img alt="Old bark (ridges that fork and join, layered furrows, lichen)" src="furrowed_bark.png" /></p>
+<p><strong>Trick.</strong> Build it as the tree does. An <code>@pixel</code> function finds the ridge a place belongs to (tall cells, pushed about by a broad <code>noise</code>, so some ridges are wide and some narrow) and how far the nearest furrow is. Every pair of neighbours has a furrow of its own width; where it is hardly begun, or closes for a stretch, two ridges hold together, so they fork and join. Four layers of bark are torn back from the furrow, each along a line of its own (<code>layer</code>): the ledges on the sides, and the old red-brown bark that shows on them, come from that one number. Cracks run across at other heights on every ridge, and the corky grain is looked up along the ridge and starts anew on every plate (<code>g, s</code>), so it bends with the ridge and breaks at the cracks. Lichen comes last, on open faces only (<code>cavity</code>).</p>
+<p><strong>Trap.</strong> Grain as one <code>aniso_noise</code> over the whole picture: lines drawn with a ruler. Cracks that run on through the furrows: that is dried mud. Furrows of one width with clean edges: planks. Furrows painted black: the depth makes them dark, the bark in them is red-brown.</p>
 <h2 id="denim-twill-thread-by-thread">Denim (twill, thread by thread)<a class="headerlink" href="#denim-twill-thread-by-thread" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/denim.pat">presets/denim.pat</a></p>
 <p><img alt="Denim (twill, thread by thread)" src="denim.png" /></p>
-<p><strong>Trick.</strong> Weave it as the mill does. <code>weave(pattern="twill", over=2)</code>: each blue thread passes over two white ones and under the next, one thread further in every row, which draws the diagonal. Real counts (21 threads per cm) and the real tile size give the right look at every distance. <code>width=1.8</code> crams the blue threads together until only small round dots of the white ones show (<code>across_width=0.75</code>; wide flat dots hide the diagonal); <code>w.across</code> tells the two apart for colour. Both yarns take their colour from the fibres: <code>mix(dark, light, w.tone)</code> draws a fine wobbly grain, down the blue threads and across the white ones, and low <code>twist</code> keeps it along the thread. Khaki, suits and tweed are the same with other colours or <code>pattern="herringbone"</code>.</p>
-<p><strong>Trap.</strong> A diagonal stripe pattern over a noise: from two steps away it is a barcode, close up there are no threads. One flat blue and one flat white: plastic. Plain weave in blue and white is chambray, not denim. Much relief: cloth is a tenth of a millimetre deep, and <code>relief</code> is a share of the tile's width (0.0006 of 25 cm = 0.15 mm).</p>
+<p><strong>Trick.</strong> Make it in the order the mill and the washing machine do. Weave: <code>weave(pattern="twill", over=3)</code>, each blue thread passes over three pale ones and under the next, one thread further in every row. More threads down than across (28 and 16.5 per cm) make the diagonal steep. Wash: <code>shrunk=0.9</code> draws the cloth together, so that every blue float bows up, dives at its ends and leans along the diagonal, and the pale threads sink between them. Rub: indigo only coats the yarn, its inside is white, so <code>worn</code> follows <code>w.height</code> (the top of each float), with some threads (<code>tile_random(w.id)</code>), some places (<code>slow</code>) and some fibres (<code>w.tone</code>) giving way sooner. Colour comes last: <code>mix(blue, white, w.across)</code>, darker toward the gaps. For raw denim lower <code>worn</code> (-1.8 in place of -1.35); khaki, suits and tweed are the same with other colours or <code>pattern="herringbone"</code>.</p>
+<p><strong>Trap.</strong> A diagonal stripe pattern over a noise: from two steps away it is a barcode, close up there are no threads. Fading drawn as clouds of its own: it has to sit on the high spots of the yarn. As many threads across as down: the diagonal lies at 45 degrees and the cloth looks like a basket. Plain weave in blue and white is chambray, not denim. Much relief: cloth is a quarter of a millimetre deep, and <code>relief</code> is a share of the tile's width (0.0017 of 15 cm = 0.25 mm).</p>
 <h2 id="jute-net-and-sacking-loose-yarn-stray-hairs">Jute net and sacking (loose yarn, stray hairs)<a class="headerlink" href="#jute-net-and-sacking-loose-yarn-stray-hairs" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/jute_net.pat">presets/jute_net.pat</a></p>
 <p><img alt="Jute net and sacking (loose yarn, stray hairs)" src="jute_net.png" /></p>
@@ -4120,6 +4199,11 @@ change it. Each picture shows raking light, a lit ball, the colour alone, and th
 <p><img alt="Tarpaulin (folded cloth, sewn strips)" src="tarpaulin.png" /></p>
 <p><strong>Trick.</strong> Three things that happened to it, each with its own tool. <code>folded</code> lets a sheet settle after it was folded up: folds that run right across, later ones that turn over and shift in every strip, some faint or missing (<code>uneven</code>), and small sharp creases from handling (<code>crumple</code>). <code>sewn_seam(kind="lap")</code> lays one strip over the next with a turned-under hem and two rows of twisted stitches 2 to 3 mm long. <code>weave</code> at 10 threads per cm is the canvas; <code>max(w.height, 0.5)</code> fills its holes, as the waterproofing does. Colour hardly varies; what tells its age is where it was touched: pale on ridges and on the seam, lint and specks, a few chalky stains, brown along the hem.</p>
 <p><strong>Trap.</strong> Billows of <code>fbm</code> or a <code>warp</code>: cloth cannot stretch, so it folds in straight lines and flat faces, and noise makes it dough. Fold lines painted pale all along: a real one is worn in places only. Open weave with dark pinholes: that is sacking. A deep <code>relief</code>: spread on the ground, two metres of tarpaulin stand up two centimetres.</p>
+<h2 id="raw-meat-long-flat-muscles-straight-strands-fat-and-skin">Raw meat (long flat muscles, straight strands, fat and skin)<a class="headerlink" href="#raw-meat-long-flat-muscles-straight-strands-fat-and-skin" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/raw_meat.pat">presets/raw_meat.pat</a></p>
+<p><img alt="Raw meat (long flat muscles, straight strands, fat and skin)" src="raw_meat.png" /></p>
+<p><strong>Trick.</strong> Meat is fine straight strands, side by side. The first <code>@pixel</code> function asks the 49 long shapes around a place which of them reaches it first, so two muscles always share one border, and hands on where the place lies along and across its muscle (<code>run</code>, <code>side</code>). The second looks everything up there: bundles a few millimetres thick that push in between each other, strands under a millimetre (<code>fbm</code> that is 85 long and 2 wide, so dead straight), a few loose ones at a small angle, and the tissue and fat along the seams. Neighbours differ in direction by a few degrees only, and a whole muscle bends, never a strand. Juice stands in the hollows: it makes them glossy and levels the strands out there, from one field (<code>juice</code>).</p>
+<p><strong>Trap.</strong> <code>warp</code> on the strands: wood or silk. Muscles that cross at every angle: sausages on a plate. White dots painted for the wet shine: that belongs into the roughness. Skin of even width along every border: mortar.</p>
 <h2 id="layered-rock-ledges-silt-coarse-grain">Layered rock (ledges, silt, coarse grain)<a class="headerlink" href="#layered-rock-ledges-silt-coarse-grain" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/Kim2091/patina-toolset/blob/main/presets/layered_rock.pat">presets/layered_rock.pat</a></p>
 <p><img alt="Layered rock (ledges, silt, coarse grain)" src="layered_rock.png" /></p>

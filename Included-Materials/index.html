@@ -1007,6 +1007,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#furrowed_bark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        furrowed_bark
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1073,6 +1084,17 @@
   
     <nav class="md-nav" aria-label="Cloth, leather and other things">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#raw_meat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        raw_meat
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#denim" class="md-nav__link">
@@ -2354,6 +2376,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2711,6 +2761,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#furrowed_bark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        furrowed_bark
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2777,6 +2838,17 @@
   
     <nav class="md-nav" aria-label="Cloth, leather and other things">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#raw_meat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        raw_meat
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#denim" class="md-nav__link">
@@ -2886,7 +2958,7 @@
 
 
 <h1 id="included-materials">Included materials<a class="headerlink" href="#included-materials" title="Permanent link">&para;</a></h1>
-<p>The folder <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets</a> holds 22 finished recipes. Copy one, change it, and keep the original:</p>
+<p>The folder <a href="https://github.com/Kim2091/patina-toolset/tree/main/presets">presets</a> holds 24 finished recipes. Copy one, change it, and keep the original:</p>
 <div class="highlight"><pre><span></span><code>cp presets/old_brick_wall.pat my_wall.pat
 patina gui my_wall.pat                 # change it and watch
 patina sheet my_wall.pat               # or draw it once
@@ -2947,6 +3019,10 @@ Turn first: <code>amount=0.42</code> in the <code>paint</code> line and <code>am
 <p><img alt="driftwood" src="../docs/cookbook/driftwood.png" /></p>
 <p>Sun-bleached sticks and wood chips on dark soil, 1 m across.
 Turn first: <code>size=0.12</code> in <code>debris</code> (longest pieces), and the colours in <code>wood = palette(...)</code>.</p>
+<h3 id="furrowed_bark">furrowed_bark<a class="headerlink" href="#furrowed_bark" title="Permanent link">&para;</a></h3>
+<p><img alt="furrowed bark" src="../docs/cookbook/furrowed_bark.png" /></p>
+<p>The bark of an old tree, 2 m round the trunk and 2 m up it: ridges that fork and join, red-brown layers in the furrows, grey lichen.
+Turn first: <code>furrows</code> (how wide they are), <code>splits</code> (cracks across the ridges), <code>lichen</code>, and the colours in <code>grey</code> and <code>red</code>.</p>
 <h2 id="metal">Metal<a class="headerlink" href="#metal" title="Permanent link">&para;</a></h2>
 <h3 id="scaling_rust">scaling_rust<a class="headerlink" href="#scaling_rust" title="Permanent link">&para;</a></h3>
 <p><img alt="scaling rust" src="../docs/cookbook/scaling_rust.png" /></p>
@@ -2961,10 +3037,14 @@ Turn first: <code>count=8</code> in <code>repeat</code> (how many cells), and <c
 <p>Hammered copper with brown tarnish and powdery green where water stood.
 Turn first: <code>green</code>.</p>
 <h2 id="cloth-leather-and-other-things">Cloth, leather and other things<a class="headerlink" href="#cloth-leather-and-other-things" title="Permanent link">&para;</a></h2>
+<h3 id="raw_meat">raw_meat<a class="headerlink" href="#raw_meat" title="Permanent link">&para;</a></h3>
+<p><img alt="raw meat" src="../docs/cookbook/raw_meat.png" /></p>
+<p>Wet muscle, 25 cm across: fine straight strands in long flat muscles, with seams of fat and a thin torn skin between them.
+Turn first: <code>webs</code> (how much skin is left), <code>fat</code>, <code>rows</code> (how many muscles), and the colours in <code>red</code>, <code>lard</code> and <code>skin</code>.</p>
 <h3 id="denim">denim<a class="headerlink" href="#denim" title="Permanent link">&para;</a></h3>
 <p><img alt="denim" src="../docs/cookbook/denim.png" /></p>
-<p>Blue twill, 25 cm across, woven thread by thread.
-Turn first: the colours in <code>blue</code> and <code>white</code>, and <code>count=</code> and <code>rows=</code> in <code>weave</code>.</p>
+<p>Washed blue jeans cloth, 15 cm across, woven thread by thread and rubbed pale on top of the yarn.
+Turn first: the number <code>- 1.35</code> in <code>worn</code> (-1.8 = hardly worn), the colours in <code>blue</code> and <code>white</code>, and <code>shrunk=</code> in <code>weave</code>.</p>
 <h3 id="jute_net">jute_net<a class="headerlink" href="#jute_net" title="Permanent link">&para;</a></h3>
 <p><img alt="jute net" src="../docs/cookbook/jute_net.png" /></p>
 <p>A loose hand-spun net with stray hairs.

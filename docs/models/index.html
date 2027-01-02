@@ -2177,6 +2177,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2551,7 +2579,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
 </tr>
 <tr>
 <td><code>patina mesh yard.asset</code></td>
-<td>builds it: triangles, size, textures, and what looks wrong (parts that hang in the air, stretched textures)</td>
+<td>builds it: triangles, size, textures, how good the net is (thin triangles, surface that never shows, repeats), and what looks wrong (parts that hang in the air, stretched textures)</td>
 </tr>
 <tr>
 <td><code>patina sheet yard.asset -o yard.png</code></td>
@@ -2559,7 +2587,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
 </tr>
 <tr>
 <td><code>patina export yard.asset -o yard --format usda+glb</code></td>
-<td>a glTF file (<code>.glb</code>) and an RTX Remix mod with its textures</td>
+<td>a glTF file (<code>.glb</code>) and an RTX Remix mod with its textures; <code>--lods 3</code> adds lighter glTF files for far away</td>
 </tr>
 <tr>
 <td><code>patina gui yard.asset</code></td>
@@ -2576,6 +2604,7 @@ model([fence.array(3, step=(3, 0, 0)), last.at(9, 0, 0)])
   What lies where on it is said in the first lines of the file and in the table at the end; keep to that.</li>
 <li>The export writes the tint (dust, earth, single darker leaves) as vertex colours, and how far a point sways in the wind as <code>_SWAY</code> (glTF) and
   <code>primvars:sway</code> (USD).</li>
+<li>Copies whose texture and tint agree too are stored once in the glTF file and placed by nodes, when that saves enough.</li>
 </ul>
 <h2 id="fences-and-nets">Fences and nets<a class="headerlink" href="#fences-and-nets" title="Permanent link">&para;</a></h2>
 <h3 id="chain_link"><code>chain_link</code><a class="headerlink" href="#chain_link" title="Permanent link">&para;</a></h3>

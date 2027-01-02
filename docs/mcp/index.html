@@ -2161,6 +2161,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2678,7 +2706,7 @@ uv sync --extra mcp            # the MCP Python SDK is an optional extra
 <tr>
 <td><code>build_mesh</code></td>
 <td><code>recipe</code>, <code>base_dir?</code>, <code>no_cache=false</code>, <code>save_npz=false</code></td>
-<td>the <code>patina mesh</code> summary, then JSON: <code>summary</code> (triangles, vertices, parts, materials, bounds in metres, sharp edges, manifold, ...), <code>uv</code> (resolution, islands, texel density, <code>utilisation</code>, worst island density, <code>overlap_texels</code>), <code>ghost</code>, <code>worker</code> (pid, starts), warnings</td>
+<td>the <code>patina mesh</code> summary, then JSON: <code>summary</code> (triangles, vertices, parts, materials, bounds in metres, sharp edges, manifold, ...), <code>uv</code> (resolution, islands, texel density, <code>utilisation</code>, worst island density, <code>overlap_texels</code>), <code>ghost</code>, <code>topology</code> (budget, thin triangles, hidden surface, repeated pieces), <code>worker</code> (pid, starts), warnings</td>
 <td><code>patina mesh FILE.asset</code></td>
 </tr>
 <tr>
@@ -2695,7 +2723,7 @@ uv sync --extra mcp            # the MCP Python SDK is an optional extra
 </tr>
 <tr>
 <td><code>export_asset</code></td>
-<td><code>recipe</code>, <code>out_dir</code>, <code>format?</code>, <code>profile?</code>, <code>replaces?</code>, <code>size?</code>, <code>subsets?</code>, <code>double_sided?</code>, <code>interim_preset?</code>, <code>name?</code>, <code>base_dir?</code>, <code>no_cache=false</code></td>
+<td><code>recipe</code>, <code>out_dir</code>, <code>format?</code>, <code>profile?</code>, <code>replaces?</code>, <code>size?</code>, <code>subsets?</code>, <code>double_sided?</code>, <code>interim_preset?</code>, <code>name?</code>, <code>base_dir?</code>, <code>no_cache=false</code>, <code>lods=0</code></td>
 <td>JSON: <code>summary</code>, the file list with sizes, <code>settings</code>, <code>timings_ms</code>, export warnings</td>
 <td><code>patina export FILE.asset</code></td>
 </tr>

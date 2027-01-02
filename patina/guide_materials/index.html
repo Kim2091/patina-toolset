@@ -1901,6 +1901,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -1917,6 +1935,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#build-it-do-not-paint-it-for-every-old-or-worn-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build it, do not paint it: for every old or worn material
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1994,6 +2042,34 @@
     
   
     Shapes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
   
 
     
@@ -2189,6 +2265,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#build-it-do-not-paint-it-for-every-old-or-worn-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build it, do not paint it: for every old or worn material
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2214,6 +2309,18 @@
 
 <h1 id="patina-guide-materials-what-works-for-which-material">patina guide materials: what works for which material<a class="headerlink" href="#patina-guide-materials-what-works-for-which-material" title="Permanent link">&para;</a></h1>
 <p>Look up the one you need. A finished start (<code>patina start</code>) already does all this.</p>
+<h2 id="build-it-do-not-paint-it-for-every-old-or-worn-material">Build it, do not paint it: for every old or worn material<a class="headerlink" href="#build-it-do-not-paint-it-for-every-old-or-worn-material" title="Permanent link">&para;</a></h2>
+<p><code>patina/shape/skins/plaster.pat</code> is the example: a wall whose bricks, mortar, coats and washes are each there. In this order, with a photo from a distance and one from close up beside you:</p>
+<ol>
+<li><strong>Name the bodies, from the inside out</strong>: steel, mill scale, rust, primer, paint; or brick, mortar, coarse coat, fine coat, washes. Each gets <strong>its own height in metres</strong> and its own colour, also where it is covered.</li>
+<li><strong>What stands highest is seen</strong>: <code>over(a, b) = (a - b).smoothstep(-0.00015, 0.00015)</code> picks colour, gloss and height together. No drawn mask for a border: it comes from the two heights, as ragged as both bodies are.</li>
+<li><strong>Break each body the way it breaks</strong>: angular bits of two sizes (<code>worley3d</code>) for what is brittle, splinters along the grain, lifted scales for a film. The upper body breaks off first, the lower one stays as a ledge, scraps are left behind. A chip is a flake: its large cells decide, fine noise moves its outline by less than a tenth of its width, or it becomes speckles. For an outline that closes and is equally wide all round, as of a bite or an island, use a distance in metres (its radius minus <code>f1</code> times the cell size), never the number of a cell (<code>id</code>): that jumps at one side only and reads as a crack.</li>
+<li><strong>What it is made of, down to the grain</strong>: grains of several sizes, each with its own colour, some proud, some fallen out. <code>thing.pixel</code> melts what is finer than the picture into its mean.</li>
+<li><strong>No two pieces alike</strong>: every brick, board or plate gets its own tone, tilt, size and wear from its number.</li>
+<li><strong>Then its life, in the order it happened</strong>: it moves and cracks, loses its hold and falls off, thin coats wear through one by one, water runs, dirt stays where the water stood. Each step reads the one before (<code>film_rim</code>, <code>weak</code>, <code>wear_</code>), never a noise of its own.</li>
+<li><strong>Colour last</strong>, from what the place now is. Before it, look at the relief alone, grey, from close up: <code>patina sheet FILE.py --mode relief --focus x,y,z</code> (without <code>--quick</code>, which melts the grain). If that does not look like the material yet, no colour will help.</li>
+<li><strong>Judge at 1:1</strong>, from about 60 and 20 cm, beside the photo: name the worst difference, find the step above that causes it, change that step only, look again.</li>
+</ol>
 <ul>
 <li><strong>Walls of field stones, setts, slate:</strong> <code>s = stone_faces(id=masonry(style="rubble").id, size=0.07)</code>, then <code>fill_joints(s.height, id=s.id, size=0.07)</code>, <code>relief</code> = <code>size</code>. Stones stand out of the mortar, the mortar climbs up their sides; it never lies on the bricks as if a second brick were under it.</li>
 <li><strong>Bricks:</strong> <code>b = bricks(count=(8, 24))</code> has bricks and mortar in one, <code>relief</code> = <code>1 / courses</code>; what they are: <code>torn</code> (rustic), <code>creased</code> (hand-moulded), <code>variety</code>, <code>chips</code>, <code>smear</code>. Colours with its masks: copy them from <code>presets/red_brick_wall.pat</code>, <code>rustic_brick_wall.pat</code> or <code>old_brick_wall.pat</code>. A brick wall in a picture: <code>patina start bricks PICTURE -o FOLDER</code>.</li>

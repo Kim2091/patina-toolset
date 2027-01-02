@@ -1777,6 +1777,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-standard-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The standard maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recipe-additions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1836,6 +1847,17 @@
     <span class="md-ellipsis">
       
         The 3D contact sheet (patina/preview/mesh3d.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edge-distance-of-any-mesh-patinameshedge_linespy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Edge distance of any mesh (patina/mesh/edge_lines.py)
       
     </span>
   </a>
@@ -2132,6 +2154,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2321,6 +2371,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-standard-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The standard maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recipe-additions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2387,6 +2448,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#edge-distance-of-any-mesh-patinameshedge_linespy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Edge distance of any mesh (patina/mesh/edge_lines.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#caches-internals-7" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2439,13 +2511,58 @@ and its 3D preview:</p>
 <div class="highlight"><pre><span></span><code>build (Blender) -&gt; frozen mesh -&gt; xatlas pack -&gt; [capture ghost, align_to] -&gt; UV-space raster
   -&gt; ao (Cycles, CPU)  edge_convex, edge_concave (wgpu)  -&gt; 3D contact sheet, patina bake
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>patina bake  tests/recipes_assets/b2_thin_lid.asset                       # maps into b2_thin_lid.bake/
+<div class="highlight"><pre><span></span><code>patina bake  examples/shapes/ray_gun.py                                # the seven standard maps into ray_gun.bake/
 patina bake  tests/recipes_assets/crate_ghost.asset --maps ao --size 512 -o out/crate_bake
 patina sheet tests/recipes_assets/crate_ghost.asset                    # clay, six views
 patina sheet tests/recipes_assets/crate_ghost.asset --mode all --figure
 patina sheet tests/recipes_assets/crate_ghost.asset --mode textured --texture edge_convex
 patina sheet tests/recipes_assets/crate_ghost.asset --mode ghost --json
 </code></pre></div>
+<h2 id="the-standard-maps">The standard maps<a class="headerlink" href="#the-standard-maps" title="Permanent link">&para;</a></h2>
+<p><code>patina bake FILE</code> writes them for a <strong>shape</strong> (<code>.py</code>), an <strong><code>.asset</code></strong>, or a <strong>mesh from elsewhere</strong> (<code>.glb .gltf .obj .usd .npz</code>), one picture each, and in <code>on_object/</code> how each looks on the thing itself:</p>
+<table>
+<thead>
+<tr>
+<th>Map</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normal</code></td>
+<td>the bumps of the finished surface in the space of the picture, y up; flat where there is no texture</td>
+</tr>
+<tr>
+<td><code>world_normal</code></td>
+<td>the way the surface looks; red, green, blue = x, y, z, 0.5 = square to it, z is up</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>a colour of its own for each part; <code>id.json</code> says which is which</td>
+</tr>
+<tr>
+<td><code>ambient_occlusion</code></td>
+<td>white = open, black = shut in; nothing farther than 0.2 m counts, and what is near counts more</td>
+</tr>
+<tr>
+<td><code>curvature</code></td>
+<td>grey = flat, brighter = edges, darker = corners and grooves, within 2 mm</td>
+</tr>
+<tr>
+<td><code>position</code></td>
+<td>red, green, blue = x, y, z over the box round the whole object</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>black = thin, white = 0.1 m or more</td>
+</tr>
+</tbody>
+</table>
+<p>Also <code>convexity</code>, <code>concavity</code>, <code>runs</code>, <code>piece_id</code>, <code>island_id</code>, <code>coverage</code>. A radius or reach goes behind a colon, in metres or as a size: <code>--maps curvature:0.0005,curvature:medium,ambient_occlusion:0.05</code>
+(<code>fine</code> 0.5 mm, <code>small</code> 2 mm, <code>medium</code> 8 mm, <code>large</code> 30 mm). They are measured with rays on the mesh in space (<code>patina/mesh/maps.py</code>, <code>rays.py</code>), without Blender. So they do not depend on the UV layout,
+neighbouring parts count, and an edge has the same grey on a screw and on a ship: a sharp right angle 0.83, the corner of a box 1, the foot of a wall 0.17, a flat face exactly 0.5.
+Measures have 16 bits a channel, colours and the normal map 8. A shape that ages keeps the layout of its texture, a mesh from elsewhere its own UVs when no two places share a spot of them; else it is unwrapped anew.</p>
+<p><strong>In a recipe</strong> the same maps are <code>thing.curvature(0.004)</code> on a shape and <code>prop.curvature(0.004)</code> in an <code>.asset</code>; nothing has to be asked for in <code>bake=[...]</code>. <code>prop.ao</code> and <code>prop.edge_convex</code> below are the older bakes and stay as they are.</p>
 <h2 id="recipe-additions">Recipe additions<a class="headerlink" href="#recipe-additions" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">ghost</span> <span class="o">=</span> <span class="n">capture</span><span class="p">(</span><span class="s2">"captures/meshes/mesh_683E86E4F49FBCCE.usda"</span><span class="p">,</span> <span class="n">prim</span><span class="o">=</span><span class="s2">"/RootNode/meshes/mesh_683E86E4F49FBCCE/mesh"</span><span class="p">,</span>
                 <span class="n">profile</span><span class="o">=</span><span class="s2">"remix:fallout4"</span><span class="p">)</span>
@@ -2495,13 +2612,15 @@ patina sheet tests/recipes_assets/crate_ghost.asset --mode ghost --json
 (<code>{ao_distance, ao_samples, edge_max}</code>). None of them is in the build's cache key, so changing them never
 rebuilds the mesh.</p>
 <h2 id="patina-bake"><code>patina bake</code><a class="headerlink" href="#patina-bake" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>patina bake FILE.asset [--size N] [--maps ao,edge_convex,edge_concave] [-o DIR] [--json] [--no-cache]
-                       [--allow-blender-version]
+<div class="highlight"><pre><span></span><code>patina bake FILE [--size N] [--maps NAME[:RADIUS],...] [-o DIR] [--flat] [--raw] [--json] [--no-cache]
+                 [--only PART,PART]  [--scale METRES_PER_UNIT] [--up y|z]  [--allow-blender-version]
 </code></pre></div>
-<p>Writes <code>&lt;map&gt;.npy</code> (float32, row 0 = top, metres for edges) and <code>&lt;map&gt;.png</code> (8-bit preview: AO as is, edges
+<p>Without <code>--maps</code> it writes the seven standard maps above, at 1024 pixels (an <code>.asset</code>: at its atlas resolution). <code>--flat</code> leaves out the pictures on the object, <code>--raw</code> adds each map as numbers (<code>.npy</code>).
+<code>--scale</code> and <code>--up</code> are for a mesh from elsewhere, <code>--only</code> for a shape.</p>
+<p>An <code>.asset</code> can also be asked for <code>ao</code>, <code>edge_convex</code> and <code>edge_concave</code>, the bakes that its <code>mesh(bake=[...])</code> uses. For these it writes <code>&lt;map&gt;.npy</code> (float32, row 0 = top, metres for edges) and <code>&lt;map&gt;.png</code> (8-bit preview: AO as is, edges
 divided by <code>edge_max</code>) for every bake, plus the UV-space raster maps and their previews (<code>position.png</code>,
 <code>coverage.png</code>, ...). The default folder is <code>&lt;recipe&gt;.bake/</code> next to the recipe; <code>--size</code> defaults to the
-atlas resolution. <code>--maps</code> defaults to all three, whatever the recipe lists. The readout:</p>
+atlas resolution. The readout:</p>
 <div class="highlight"><pre><span></span><code>UV atlas 512 px, padding 4, 11 islands, density 714.8 px/m (at 512), utilisation 0.58, worst island density x1.02
 AO (Cycles, CPU) 512 px, 128 samples, seed 0, ray length 0.2 m, 1111 border texels filled; mean 0.783
 edges: 24 sharp segments, capped at 0.05 m; texels within reach: convex 64%, concave 38%
@@ -2664,6 +2783,20 @@ three-quarter view of every mode.</p>
 <li>Textured mode spreads each island's border texels 4 texels into the gutter before upload, for display
   only, so bilinear sampling does not pull the black gutter into thin bevel strips. The baked maps are not
   changed.</li>
+</ul>
+<h2 id="edge-distance-of-any-mesh-patinameshedge_linespy">Edge distance of any mesh (<code>patina/mesh/edge_lines.py</code>)<a class="headerlink" href="#edge-distance-of-any-mesh-patinameshedge_linespy" title="Permanent link">&para;</a></h2>
+<p>The same two maps, <code>edge_convex</code> and <code>edge_concave</code> in metres, at most 0.05, for meshes without a list of sharp edges: shapes (<code>thing.edge_convex</code> in a skin) and whatever comes from a file.</p>
+<div class="highlight"><pre><span></span><code><span class="n">lines</span> <span class="o">=</span> <span class="n">EdgeLines</span><span class="o">.</span><span class="n">of</span><span class="p">([(</span><span class="n">P</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">T</span><span class="p">),</span> <span class="o">...</span><span class="p">])</span>                                   <span class="c1"># everything that stands together</span>
+<span class="n">convex</span><span class="p">,</span> <span class="n">concave</span> <span class="o">=</span> <span class="n">lines</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">places</span><span class="p">,</span> <span class="n">looks</span><span class="p">,</span> <span class="n">lines</span><span class="o">.</span><span class="n">pieces</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="n">T</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]])[</span><span class="n">triangle</span><span class="p">])</span>
+</code></pre></div>
+<ul>
+<li><strong>An edge</strong> is a side where the surface turns by 35 degrees or more, or a rounding with a radius of at most 1.5 mm (<code>tight</code>) that turns that far and has something calmer on both sides. From every triangle that bends
+  so tightly a walk goes straight over the net to both sides until the surface is calm. The side of a 2 mm pin bends as tightly, but the walk finds no calm side: a pin has edges at its ends only. The kind of net does not matter:
+  three strips along a rounding, a remeshed one, a flat shaded one.</li>
+<li><strong>Distance 0</strong> is the whole rounding, not the middle of it, so that wear has the same width beside a hard edge and beside a round one.</li>
+<li><strong>An inward corner</strong> is the same turned inside out, and every line where two loose pieces touch (up to 0.3 mm apart, so with a small rounding at the foot) or go into each other.</li>
+<li>An edge counts only for its own loose piece; not when it stands above the surface (the top of a step, seen from its foot), and not when an inward corner lies in front of it (the foot of a block on a plate).</li>
+<li>It is a straight distance, not one along the surface. Numpy and SciPy, no graphics card; 0.1 s for a small thing, some seconds for 100,000 triangles and a picture of 2048.</li>
 </ul>
 <h2 id="caches-internals-7">Caches (internals 7)<a class="headerlink" href="#caches-internals-7" title="Permanent link">&para;</a></h2>
 <table>

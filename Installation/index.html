@@ -586,6 +586,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#optional-lighter-meshes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional: lighter meshes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#optional-blender" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2099,6 +2110,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2318,6 +2357,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#optional-lighter-meshes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional: lighter meshes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#optional-blender" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2378,8 +2428,8 @@
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
 <h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Linux or Windows.</strong> macOS is not supported, because Patina draws with Vulkan (a standard way for programs to use a graphics card).</li>
-<li><strong>A graphics card with a Vulkan driver.</strong> On Linux it also runs without one, only slower (see below).</li>
+<li><strong>Linux, Windows, or a Mac with Apple silicon.</strong></li>
+<li><strong>A graphics card with a Vulkan driver</strong> (a standard way for programs to use a graphics card). A Mac needs nothing extra: Patina uses Metal there. On Linux it also runs without one, only slower (see below).</li>
 <li><strong><a href="https://docs.astral.sh/uv/">uv</a></strong>, a small tool that sets up Python and everything Patina needs. Patina uses Python 3.13.</li>
 <li><strong>git</strong>, to download Patina.</li>
 <li>A current web browser for the page (it uses WebGL 2, which every current browser has).</li>
@@ -2403,6 +2453,12 @@ uv sync --extra mcp
 </code></pre></div>
 <p>It downloads and builds the encoder into the <code>toolchain</code> folder. You do this once.</p>
 <p><strong>Windows</strong>: build <a href="https://github.com/richgel999/bc7enc_rdo">bc7enc_rdo</a> yourself and put <code>bc7enc.exe</code> somewhere on your PATH.</p>
+<p><strong>macOS</strong>: not tested. A <code>bc7enc</code> on your PATH is used if there is one.</p>
+<h2 id="optional-lighter-meshes">Optional: lighter meshes<a class="headerlink" href="#optional-lighter-meshes" title="Permanent link">&para;</a></h2>
+<p>Patina brings finished meshes down to the triangles they need, usually a third to a half fewer. That uses the library <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a>, which this command fetches and builds once (Linux, needs a C++ compiler):</p>
+<div class="highlight"><pre><span></span><code>bash scripts/fetch_toolchain.sh meshoptimizer
+</code></pre></div>
+<p>Without it you can still build and export meshes, only with more triangles; <code>patina check</code> says so (W424). <code>--lods</code> and <code>remesh</code> do need it, and so does the normal map in the glTF file of a prop.</p>
 <h2 id="optional-blender">Optional: Blender<a class="headerlink" href="#optional-blender" title="Permanent link">&para;</a></h2>
 <p>Only props with a baked texture layout (<code>.asset</code> files that build a mesh) need it, and only on Linux for now. Textures and detailed meshes do not.</p>
 <div class="highlight"><pre><span></span><code>bash scripts/fetch_toolchain.sh blender

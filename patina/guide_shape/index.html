@@ -16,7 +16,7 @@
         <link rel="prev" href="../guide_mesh/">
       
       
-        <link rel="next" href="../../CONTRIBUTING/">
+        <link rel="next" href="../guide_motion/">
       
       
         
@@ -2143,6 +2143,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2463,20 +2491,22 @@ patina<span class="w"> </span>shape<span class="w"> </span>press<span class="w">
 patina<span class="w"> </span>shape<span class="w"> </span>--new<span class="w"> </span>thing.py<span class="w">           </span><span class="c1"># a small wall lamp to start from</span>
 patina<span class="w"> </span>sheet<span class="w"> </span>thing.py<span class="w">                 </span><span class="c1"># pictures: corner, far corner, two close-ups. Do this after every change, and open the picture</span>
 patina<span class="w"> </span>check<span class="w"> </span>thing.py<span class="w">                 </span><span class="c1"># what pictures hide: holes, faces that are inside out or flicker, pieces that hang in the air, slits one sees through</span>
-patina<span class="w"> </span>mesh<span class="w"> </span>thing.py<span class="w">                  </span><span class="c1"># triangles, place and building time of every part</span>
-patina<span class="w"> </span><span class="nb">export</span><span class="w"> </span>thing.py<span class="w"> </span>-o<span class="w"> </span>out/thing<span class="w">   </span><span class="c1"># glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres</span>
+patina<span class="w"> </span>mesh<span class="w"> </span>thing.py<span class="w">                  </span><span class="c1"># triangles, place and building time of every part, and how good the net is: thin triangles, hidden surface, repeats</span>
+patina<span class="w"> </span><span class="nb">export</span><span class="w"> </span>thing.py<span class="w"> </span>-o<span class="w"> </span>out/thing<span class="w">   </span><span class="c1"># glTF in metres and an RTX Remix USD for Fallout 4 (70 units per metre); other games: --profile remix:metres; --lods 3: lighter files for far away</span>
 </code></pre></div>
-Worked example, read it next to this page: <code>examples/shapes/toaster.py</code> (a smooth body, sixty lines). A larger one: <code>examples/shapes/fuel_pump.py</code> (a machine, 48 parts); freer forms: <code>examples/shapes/ray_gun.py</code>; a vehicle: <code>examples/shapes/van.py</code> (the body from outlines at sixteen heights, both sides from one drawing).</p>
+Worked example, read it next to this page: <code>examples/shapes/ray_gun.py</code> (a smooth cast body with everything set on it, ninety lines).
+A whole machine with plan, materials, joints and a walk: <code>examples/shapes/walker/</code> (start with its README.md).</p>
 <h2 id="what-makes-it-good">What makes it good<a class="headerlink" href="#what-makes-it-good" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Know the thing before you draw.</strong> Whole and close up: what is it made of, how is it put together, how large is it in metres? Write the list of parts. Look at an old low-poly
-   original as at a sketch: a painted grille means a real grille with holes, eight sides mean a round pipe, a dark patch means an opening. <strong>Build what the sketch means.</strong></li>
-<li><strong>Large to small.</strong> Proportions and outline first, in grey, from all sides. Then the lines and openings in the body. Then the things on it, largest first. Then screws, letters, cables. Then materials.</li>
-<li><strong>Sheets are smooth, things are crisp.</strong> A body panel is one smooth skin from few sketch points; do not add points to force it. Lamps, handles, bolts, pipes are built on their own and set on.</li>
-<li><strong>No large face without a line.</strong> Real things have seams, folds, ribs, welts, trims, vents, plates, screws. An empty face as large as a hand looks like a toy.</li>
-<li><strong>Every edge is round</strong>, if only by half a millimetre: that is what catches the light. Blades and lips end blunt, not as a knife.</li>
-<li><strong>Openings are real</strong>: cut out, with an inside. Gaps between panels are real gaps, <strong>with something behind them</strong>: a frame, a lip, a dark inside; else one sees daylight through the thing. Nothing is painted on.</li>
-<li><strong>Everything is fixed to something</strong>: feet, brackets, screws, cable glands. Set parts a millimetre or two into the surface, never exactly on it.</li>
+<li><strong>Know the thing before you draw.</strong> Write its real measures at the top, from a data sheet or a photo beside something of known size: <code>m.measures({"whole": (0.54, 0.42, 1.75)}, source="data sheet")</code>; <code>patina check</code> compares. Then the list of parts, and for each: what
+   is it made of, how is it made, what holds it? An old low-poly original is a sketch: a painted grille means a real grille with holes, a dark patch an opening. <strong>Build what the sketch means.</strong></li>
+<li><strong>Large to small.</strong> Outline and proportions first, in grey blocks, from all sides. The blocks are measures, not parts: each is drawn again the way it is made before the detail begins. Then lines and openings, then the things on it, largest first, then screws, letters,
+   cables. Then materials.</li>
+<li><strong>How is it made?</strong> Sheet: 1 to 2 mm thick, smooth, folds and flanges. Moulded: even walls that lean 1 to 2 degrees, a parting line. Cast: thick, soft corners, flat milled pads under the bolts. Turned: round, with crisp steps.</li>
+<li><strong>Every edge is round, and not every edge alike:</strong> machined 0.2 to 0.5 mm, a fold in sheet one to two sheet thicknesses, moulded 1 to 3 mm, cast 2 to 6 mm. <code>box</code>, <code>plate</code> and <code>turned</code> break their edges a little by themselves, <code>fuse</code> and <code>carve</code> only with <code>round=</code>. Blades and lips end blunt. <code>patina check</code> names what is still sharp (W449).</li>
+<li><strong>Detail sits where something happens:</strong> hinges, locks, joints, controls, fillers. Calm faces between them, but none as large as a hand without a trace of how it was made: a seam, a fold, a welt. Nothing is quite symmetrical.</li>
+<li><strong>Openings are real</strong>: cut out, with an inside. Gaps between panels are real gaps <strong>with something behind them</strong>: a frame, a lip, a dark inside. Nothing is painted on.</li>
+<li><strong>Everything is fixed to something.</strong> Cast or moulded on: <code>fuse</code> it, with a <code>round</code>. Welded on: <code>weld</code>. Bolted on: it sits flat on the skin, <code>bolt(0.01).on(places, body)</code>. A pin or a pipe goes into a real hole. A hole and its bolt take place and size from the same variable.</li>
 <li><strong>Look, do not believe.</strong> After every change open the picture, whole and close up. Say what is wrong before you say what is good, fix the worst thing, look again.</li>
 </ol>
 <h2 id="the-file">The file<a class="headerlink" href="#the-file" title="Permanent link">&para;</a></h2>
@@ -2491,12 +2521,21 @@ Worked example, read it next to this page: <code>examples/shapes/toaster.py</cod
     <span class="k">return</span> <span class="n">m</span>
 </code></pre></div>
 - <strong>Metres, z up. The front looks to -y</strong>, so its own left side is +x. Things stand on z = 0.
-- Parts are made lying on z = 0 and growing towards +z, then set on a surface. A part never changes: <code>.move .turn .scale .mirror .both .row .round .of .tint</code> each give a new one; <code>a + b</code> is both.
+- Parts are made lying on z = 0 and growing towards +z, then set on a surface. A part never changes: <code>.move .turn .scale .mirror .both .row .round .of .tint</code> each give a new one; <code>a + b</code> is both. <code>.turn(90, "x")</code>: degrees, then the axis (z if you name none), about the origin.
 - Names with a common beginning belong together: <code>--only lamp</code> builds <code>lamp</code>, <code>lamp_glass</code>, <code>lamp_rim</code>. <code>m.add("engine", lambda: engine())</code> is not even made when it is not wanted.
 - Numbers that belong together go to the top or into a function; for two of a kind write a function, not a copy.
-- Slow steps (<code>sheet press seam cut punch over lighter</code>) are kept on disk: change one thing and only what follows from it is made again. The first build of a large thing takes minutes; the command names each line that takes long while it works.</p>
+- Slow steps (<code>sheet press seam cut punch over lighter fuse carve remesh</code>) are kept on disk: change one thing and only what follows from it is made again, and only the stuffs whose own surface changed are unwrapped anew. The first build of a large thing takes minutes; the command names each line that takes long while it works. Random numbers need a fixed seed (<code>np.random.default_rng(4)</code>), or everything after them is made again each time; the order of a <code>set</code> is the same at each start.</p>
 <h2 id="the-body">The body<a class="headerlink" href="#the-body" title="Permanent link">&para;</a></h2>
-<p><strong>Simple forms:</strong> <code>box</code>, <code>plate</code> (any outline, real holes), <code>turned</code> (a profile round z), <code>tube</code>, <code>sweep</code> (a section along a line), <code>loft</code> (a skin through a row of outlines).</p>
+<p><strong>Simple forms:</strong> <code>box</code>, <code>plate</code> (any outline, real holes), <code>block</code> (flat sides that lie any way: hulls, turrets, wedges; from its corners or its sides, <code>round=</code> for all edges), <code>turned</code> (a profile round z), <code>tube</code>, <code>sweep</code> (a section along a line), <code>loft</code> (a skin through a row of outlines).</p>
+<p><strong>One body of several:</strong> <code>a + b</code> only puts parts together. <code>fuse(a, b, round=0.006)</code> makes one closed skin of them with a fillet where they meet, as on a cast part; <code>weld(a, b, wide=0.006)</code> does the same with a rippled weld bead along the joint (<code>stuff="steel"</code>: bare on painted walls); <code>carve(a, tool, round=0.001)</code> takes a bore, a slot or a pocket
+out of a body and softens its rim. All of them must be closed; a sheet first gets a lid or its thickness.
+<div class="highlight"><pre><span></span><code><span class="n">cast</span> <span class="o">=</span> <span class="n">fuse</span><span class="p">(</span><span class="n">box</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.004</span><span class="p">),</span> <span class="n">tube</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.14</span><span class="p">)],</span> <span class="mf">0.04</span><span class="p">),</span> <span class="nb">round</span><span class="o">=</span><span class="mf">0.008</span><span class="p">)</span>
+<span class="n">cast</span> <span class="o">=</span> <span class="n">carve</span><span class="p">(</span><span class="n">cast</span><span class="p">,</span> <span class="n">tube</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)],</span> <span class="mf">0.025</span><span class="p">),</span> <span class="nb">round</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span>
+</code></pre></div>
+<code>round</code> is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). What is pushed into another part of the model is cut off at its surface when the model is loaded, and nothing stays hidden inside; but the joint is then a bare line. <strong>So never push a ring, a word or a pipe into a body and leave it so</strong>: it was cast or welded on and needs its rounding (<code>fuse</code>). A cutter runs at least 1 mm past the surface. A <code>sheet</code> is open below: <code>thick(body, 0.002)</code> or a <code>cap</code> first, then <code>fuse</code>. What moves in another part (a piston in its cylinder) or must stay whole inside it: <code>m.goes_into("piston")</code>; it is not cut and not named (W447).</p>
+<p><code>remesh(part, size=0.004)</code> draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
+edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open
+sheet becomes a plate, two and a half cells thick. For a sound part that only has too many triangles, <code>lighter(part)</code> is the right tool.</p>
 <p><strong>Smooth forms:</strong> a <code>Cage</code> is a sketch of few places; <code>sheet</code> lays a calm skin over it, with round edges where you say so.
 <div class="highlight"><pre><span></span><code><span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">ring</span><span class="p">(</span><span class="n">wide</span><span class="p">,</span> <span class="n">deep</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">square</span><span class="o">=</span><span class="mf">3.2</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span><span class="p">,</span> <span class="n">wide</span><span class="p">,</span> <span class="n">deep</span> <span class="ow">in</span>  <span class="c1"># sixteen places round the body at each height; square: 2 = an ellipse, 5 = a box with round corners</span>
          <span class="p">((</span><span class="mf">0.012</span><span class="p">,</span> <span class="mf">.276</span><span class="p">,</span> <span class="mf">.148</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.020</span><span class="p">,</span> <span class="mf">.290</span><span class="p">,</span> <span class="mf">.162</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.034</span><span class="p">,</span> <span class="mf">.301</span><span class="p">,</span> <span class="mf">.173</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.060</span><span class="p">,</span> <span class="mf">.306</span><span class="p">,</span> <span class="mf">.178</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.090</span><span class="p">,</span> <span class="mf">.308</span><span class="p">,</span> <span class="mf">.180</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.140</span><span class="p">,</span> <span class="mf">.300</span><span class="p">,</span> <span class="mf">.170</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.168</span><span class="p">,</span> <span class="mf">.276</span><span class="p">,</span> <span class="mf">.144</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.178</span><span class="p">,</span> <span class="mf">.244</span><span class="p">,</span> <span class="mf">.112</span><span class="p">))]</span>
@@ -2521,17 +2560,20 @@ Worked example, read it next to this page: <code>examples/shapes/toaster.py</cod
 <span class="n">body</span><span class="p">,</span> <span class="n">piece</span> <span class="o">=</span> <span class="n">punch</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">front</span><span class="p">,</span> <span class="n">door</span><span class="p">)</span>                                <span class="c1"># an opening, and what was in it</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"room"</span><span class="p">,</span> <span class="n">dark_room</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="n">door</span><span class="p">,</span> <span class="n">deep</span><span class="o">=</span><span class="mf">0.05</span><span class="p">))</span>                      <span class="c1"># its closed inside. Every opening gets one, or an inside of your own</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"vent"</span><span class="p">,</span> <span class="p">(</span><span class="n">grille</span><span class="p">(</span><span class="n">door</span><span class="p">,</span> <span class="mf">0.008</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">)</span> <span class="o">+</span> <span class="n">frame</span><span class="p">(</span><span class="n">door</span><span class="p">,</span> <span class="mf">0.004</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">))</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">front</span><span class="p">),</span> <span class="s2">"steel"</span><span class="p">)</span>       <span class="c1"># built flat, laid onto the curve</span>
-<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"screws"</span><span class="p">,</span> <span class="p">[</span><span class="n">bolt</span><span class="p">(</span><span class="mf">0.006</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">,</span> <span class="n">turn</span><span class="o">=</span><span class="mi">70</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="o">-</span><span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">))])</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"screws"</span><span class="p">,</span> <span class="p">[</span><span class="n">bolt</span><span class="p">(</span><span class="mf">0.006</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">,</span> <span class="n">turn</span><span class="o">=</span><span class="mi">70</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">),</span> <span class="n">body</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="o">-</span><span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">))])</span>
 </code></pre></div>
 | For | Tool |
 |---|---|
 | lines in the skin | <code>press</code> with <code>groove(wide, deep)</code>, <code>bead(wide, high)</code>, <code>crest(high, left, right)</code> (the crisp line along a car's side), <code>step(high, wide)</code> for all that lies inside, or your own <code>[(distance, height), ...]</code> |
 | gaps between panels | <code>seam(part, line, wide)</code> |
 | openings | <code>punch(part, ground, outline)</code>: straight in like a cookie cutter, also over steps, ribs and round corners. Then <code>thick(part, 0.002)</code> if one sees how thick the sheet is |
+| one clean skin round a tangle | <code>remesh(part, size=0.004)</code> |
+| a bore, slot or pocket in a closed body | <code>carve(part, tool, round=0.001)</code> |
+| a dent, or a hole that a shell tore | <code>hit(plate_, at, way, wide=0.45, deep=0.09, hole=0.24, stuff="torn")</code>: tongues of metal bent in, round at least their own thickness. One plate at a time. <strong>Bare steel, charred paint and soot round it come from the paint itself:</strong> give the hit plate a stuff of its own, <code>m.stuff("hull_hit", colour=.., skin="armour", worn=.5, tune={"burn": 0.3, "burn_x": x, "burn_y": y, "burn_z": z})</code>: how far the paint is off and where the middle was, metres in the model; never colour triangles for it, one sees their edges |
 | two parts from one | <code>cut(part, around(part, (0, 0, 0.9)))</code>: along a line that lies on the surface, for two colours or a lid. Not along a line that runs over a pressed step: cut first, then <code>low.of("red") + up.of("cream")</code> is one part again and lines may be pressed across both. A piece cut out of it later keeps its paint; <code>pane.of({"cream": "glass_dark"})</code> turns it into glass |
 | a whole piece bent onto a curve | <code>part.over(ground)</code>; round a pipe or bottle <code>part.wrapped(radius)</code> |
 | one thing at one place | <code>part.on(ground.place(x, y))</code>, <code>part.on(land(body, at=(0.3, -2, 0.8), towards=(0, 1, 0)))</code>: where a ray meets the body. <strong>Never guess a height on a curved body</strong> |
-| rows of rivets, stitches, studs | <code>rivet(0.004).on(along(body, line, step=0.03))</code> |
+| rows of rivets, stitches, studs | <code>rivet(0.004).on(along(body, line, step=0.03), body)</code>: with the body named, each underside follows its curve |
 | a trim, a seal along a border | <code>tube(rims(body)[0].points, 0.002, closed=True)</code>, <code>sweep(section, line)</code> |
 | bends, bulges, tapers of your own | <code>move(part, lambda P: new_places)</code> |</p>
 <p><strong>Order:</strong> sheet, wide presses, narrow presses, seams, openings, then things. Make the <code>ground</code> anew after a deep press. Lines for <code>press</code> may run out over the border of the part. A press needs its line to lie on the surface: <code>ground.line(...)</code>, <code>around(...)</code>, <code>sheet(...).line(sketch places)</code>.</p>
@@ -2539,24 +2581,37 @@ Worked example, read it next to this page: <code>examples/shapes/toaster.py</cod
 <p><code>bolt nut washer rivet thread</code> | <code>grille slats fins frame dark_room</code> | <code>handle knob button switch hinge valve_wheel</code> | <code>lamp gauge letters</code> | <code>flange clamp gear fan</code> | <code>tyre wheel</code> | <code>cushion stitches</code> | <code>spring bellows rope chain</code>.
 Each has settings (<code>patina shape lamp</code>) and brings its materials; <code>knob(0.01, 0.01).of({"plastic": "brass"})</code> changes one into another. They are a start: a thing people look at closely deserves its own shape. What is still missing you build from <code>turned</code>, <code>plate</code>, <code>sweep</code>, <code>loft</code>: a row of 5 to 10 points already makes a good profile.</p>
 <h2 id="materials">Materials<a class="headerlink" href="#materials" title="Permanent link">&para;</a></h2>
-<p>Ready ones have names: <code>paint paint_white paint_dark enamel steel cast dark_steel chrome aluminium brass copper gold plastic plastic_grey rubber leather cloth wood glass glass_dark lens_red lens_amber lens_clear mirror lit dark grey</code>.
+<p>Ready ones have names: <code>paint paint_white paint_dark enamel steel cast dark_steel chrome aluminium brass copper gold plastic plastic_grey rubber leather cloth wood glass glass_dark lens_red lens_amber lens_clear mirror lit dark grey</code>; with their whole surface, for close looks: <code>anodised phosphated blued polymer rubber_matte lens_coated painted_steel cast_iron brass_polished chrome_plated webbing</code>. Wood is solid: <code>m.stuff("oak", colour="#9a7448", wood=True, worn=0.5)</code>; its grain runs along each loose piece, so make every board a piece of its own. Leather and rubber of your own colour: <code>skin="leather"</code> (a pebbled grain, folds across each piece, colour rubbed off the edges) and <code>skin="rubber"</code> (worn, it blooms grey and splits in fine cracks across each piece). A painted wall is <code>skin="plaster"</code>: rain wears the colour down to an older coat and to the grey plaster, which cracks and falls off the bricks in pieces (<code>tune={"shell": .08}</code> larger ones; worn 0.6 lays about a third of the bricks bare). A road is <code>skin="asphalt"</code>: stones come out of the tar, and it breaks into a net of pieces (<code>"failed"</code>, <code>"piece"</code>, <code>"stone"</code>). Thick plate under matt paint (tanks, ships, cranes, bridges) is <code>skin="armour"</code>: rolled steel with its pits and islands of mill scale, sides cut with a torch, primer (<code>under="#6a3a2e"</code>), an older coat, the top coat and brushed patches, each with its thickness; <code>"mill"</code>, <code>"rough_"</code>, <code>"cutting"</code>, <code>"peel"</code>, <code>"patches"</code>, and <code>"mud"</code>: up to how many metres above 0 it is splashed. It brings the surface of matt paint along (<code>diffuse_rough</code>, a dull <code>coat</code>), and takes it off where it is worn, rusty or dusty.
+Steel that was turned, milled or ground is <code>metal=1, skin="machined"</code>: it finds out what was turned and which way the tool went on every other face, and draws the highlights out across those marks, for every place. <code>"tool"</code> how strongly, <code>"feed"</code> metres between marks, <code>"milled": 0</code> ground in lines instead of arcs, <code>"film": 1</code> a dark film of oxide, phosphate or blueing in the stuff's colour, rubbed through to steel at the edges, <code>"drag"</code> how much has slid over it lengthwise (chutes, rails, rods), <code>"oil"</code>, <code>"tarnish": 0</code> for what does not go straw coloured. Hard chrome: <code>colour="#d6d7d8", rough=0.12, tune={"tool": .12, "drag": .35, "tarnish": 0}</code>. Judge it with <code>--studio</code> or from eye level: by day metal mirrors a sky and one brown ground, not the things beside it.
+Heavy cast parts (housings, legs, bogies, couplers) are <code>m.stuff("housing", colour="#3b3e40", rough=0.6, skin="casting", worn=0.35, dirt=0.4, dust=0.3, rust=0.2)</code>: the print of the sand, blow holes, laps, the seam of the mould, ground gates, faces cut flat round pins, all under one thin coat; oil creeps out below the joints. <code>"sand"</code> 0.5 is a small neat casting, <code>"faults": 0</code> a perfect one, <code>"machined"</code> how wide the cut faces are, <code>"mud": 0</code> for what never stands on the ground. A thing larger than about a metre also gets broad ground facets and waves, and a paler, more even paint, so that it reads from a few steps away; <code>"seam_at": 0.2</code> moves the seam of the mould 20 cm off the middle when it falls on an edge or out of sight. Look at it once with <code>worn=0, dirt=0, dust=0, rust=0</code> in light grey, and never with <code>--quick</code>: a draft melts the grain.
+<strong>Each component its own surface.</strong> Colour alone makes everything look like one plastic. Split where the material changes and say how each reflects, with the inputs of OpenPBR: <code>ior=1.7</code> a dull oxide, <code>coat=1, coat_rough=0.2</code> lacquer, <code>diffuse_rough=1, fuzz=0.1</code>
+rubber, <code>fuzz=0.5</code> webbing, <code>metal=1, anisotropy=0.7</code> what was turned or brushed, <code>film=1</code> a coated lens. All of them: "What a surface is like" in <a href="../../docs/shapes/">shapes.md</a>. They reach RTX Remix (Remix Plus) and glTF. Look at the result with <code>--studio</code>.
 Your own: <code>m.stuff("shell", colour="#c9d6cf", rough=0.35, metal=0, coat=1)</code>, glass <code>clear=0.8</code>, light <code>glow=3</code>. <strong>A texture: <code>m.stuff("shell", picture="worn_paint.pat", size=0.5)</code></strong> takes any recipe of
 Patina (<code>patina guide</code>); one picture covers <code>size</code> metres. It lies on by itself, true to size; <code>part.picture(turn=90, shift=(0.1, 0))</code> moves it. <code>part.tint(lambda P: ...)</code> makes places darker or dirtier. First plain colours until the form is right, then textures.</p>
 <p><strong>Wear that follows the shape:</strong> one line, <code>m.wear(0.4)</code>, ages everything but glass and lights, from 0 (new) over 0.2 looked after, 0.4 used daily, 0.7 left outside to 1 (a wreck); <code>dirt= dust= rust=</code> on their own. Paint chips
-in runs along edges and corners down to primer and metal, dirt sits in hollows and round bolts, dust on what is open to the sky. One stuff alone: <code>m.stuff("hull", colour="#8c2a1c", coat=1, worn=0.6, dirt=0.3, rust=0.2)</code>;
-<code>under="#d8d2c4"</code> or a stuff: what shows under it (paint with a <code>coat</code> has steel); <code>seed=2</code> puts it elsewhere. Wear comes last, when the form is done. Your own recipe: <code>patina shape painted --new hull.pat</code>
-(or <code>bare</code>, <code>solid</code>), then <code>skin="hull.pat"</code>; it is a texture recipe that also knows <code>thing.edges .hollows .corners .drips .ao .sky .position .part_mask("lid")</code>.</p>
+in runs along edges and corners down to primer and metal, dirt sits in hollows and round bolts, dust on what is open to the sky. One stuff by itself: <code>m.stuff("hull", colour="#8c2a1c", coat=1, worn=0.6, dirt=0.3, rust=0.2)</code>, and when that is most of the surface, those that say nothing (screws) age along, <code>worn=0</code> stays new;
+<code>under="#d8d2c4"</code> or a stuff: what shows under it (paint, that is a <code>coat</code> or a <code>rust=</code> of its own, has steel); <strong>painted wood: <code>under="wood"</code></strong> or a <code>wood=True</code> stuff of your own: it cracks along the grain and comes off in strips; <code>seed=2</code> puts it elsewhere. Wear comes last, when the form is done. Your own recipe: <code>patina shape painted --new hull.pat</code>
+(or <code>bare</code>, <code>solid</code>, <code>wood</code>, <code>painted_wood</code>, <code>leather</code>, <code>rubber</code>; for one number no file is needed: <code>tune={"flake": 2, "chip": 0.01}</code>; <code>patina shape painted</code> lists what each has: size of the flakes, how far they curl, cracks, knots, folds; <code>"uneven": 0</code>: no variation in tone and gloss where nothing is worn), then <code>skin="hull.pat"</code>; heights are metres (a coat of paint: 0.0001 to 0.0003), and close up they throw shadows. Give a layer its thickness with <code>height=add(thickness=...)</code> and its surface no <code>height</code>, or the two are multiplied. It is a texture recipe that also knows <code>thing.edges .edge_convex .edge_concave .hollows .corners .drips .ao .sky .position .part_mask("lid")</code>.
+<strong>A scene of several objects:</strong> <code>m.thing("tank")</code> before the parts of each one (<code>""</code> is the first). Each then ages by its own size and its own edges; a vehicle that shares a 300 m battlefield without this line looks new.
+<strong>One line each, sizes in metres:</strong> <code>thing.edge_wear(amount=0.4, width=0.002)</code> chips the paint along edges, <code>thing.dirt(width=0.006)</code> sits in corners and round bolts, <code>thing.dust()</code> on what faces up, <code>thing.streaks(length=0.05)</code> runs down
+from ledges and seams. Under them lie <code>thing.curvature(0.004)</code>, <code>.ambient_occlusion(0.05)</code>, <code>.thickness(0.02)</code>, <code>.runs(0.1)</code>; <code>patina bake FILE.py</code> shows these maps. The maps say where; noise only frays the outline.
+Thin bare metal along the edges only: <code>1 - thing.edge_convex.smoothstep(0.0002, 0.0008)</code>, metres from the edge (it knows roundings up to a radius of 1.5 mm; on rounder borders take <code>thing.edges</code>); <code>thing.edges</code> alone reaches many millimetres into the faces.</p>
 <h2 id="remaking-an-old-mesh">Remaking an old mesh<a class="headerlink" href="#remaking-an-old-mesh" title="Permanent link">&para;</a></h2>
 <p><div class="highlight"><pre><span></span><code><span class="n">old</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">original</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"old.glb"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">up</span><span class="o">=</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">turn</span><span class="o">=</span><span class="mi">90</span><span class="p">))</span>         <span class="c1"># lies beside the file; .glb .gltf .obj .usd .npz. It is not part of the model, only there to be measured and compared</span>
+<span class="n">wrong</span> <span class="o">=</span> <span class="n">faults</span><span class="p">(</span><span class="n">old</span><span class="p">)</span>                                                   <span class="c1"># print it: holes, edges with three faces, faces turned round, triangles without area</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"crate"</span><span class="p">,</span> <span class="n">read</span><span class="p">(</span><span class="s2">"crate.glb"</span><span class="p">,</span> <span class="n">mend</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>                          <span class="c1"># or it is part of the model: with its own textures, texture layout and tints. mend makes one corner of those that are the same;</span>
+                                                                      <span class="c1"># without it a file of loose triangles does not get lighter</span>
 </code></pre></div>
 - <code>old.size</code>, <code>old.lo</code>, <code>old.hi</code>, <code>land(old, ...)</code>, <code>ground(old, ...)</code> give you its measures: take proportions, places and outlines from them, not from memory.
 - <code>patina sheet thing.py --against original</code> (or <code>--against old.glb</code>): both from the same places, the three outlines over each other, and how far apart they are in millimetres.
 - <code>Cage.of(old)</code> takes its triangles as the sketch. Good for a smooth body with sensible triangles (<code>.where(...)</code> picks a part of it); anything small or hard is better drawn anew.
 - Keep the outline, the proportions, the colours and what makes it itself. Everything between may become better than it was.</p>
 <h2 id="looking">Looking<a class="headerlink" href="#looking" title="Permanent link">&para;</a></h2>
-<p><code>--mode clay</code> grey: the form alone, and <strong>pink where one sees the back of a face</strong>. <code>--mode stripes</code>: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
-<code>--mode wire</code>: the triangles. <code>--mode all</code>: all four. <code>--view 40,20</code> or <code>--view "front;left"</code> (sides: front back left right top below corner far_corner), <code>--focus lamp</code> or <code>--focus x0,y0,z0,x1,y1,z1</code> for close-ups,
-<code>--only lamp,lamp_glass</code> for a part alone, <code>--quick</code> while trying, <code>--width 2400 --each</code> for large pictures, each also in its own file.</p>
+<p><code>--mode clay</code> grey: the form alone (glass is a haze, one sees what lies behind it), and <strong>pink where one sees the back of a face</strong>. <code>--cut x=0.1</code> opens it there: walls without thickness, buried parts and two parts in the same place (red) show at once. <code>--mode stripes</code>: a mirror; a dent, kink or wave breaks the stripes, a good sheet lets them run calmly.
+<code>--mode relief</code>: grey too, but with the heights of the worn stuffs (clay shows the mesh alone); judge a skin there before its colour. <code>--mode wire</code>: the triangles. <code>--mode all</code>: material, clay, stripes and wire. <code>--view 40,20</code> or <code>--view "front;left"</code> (sides: front back left right top below corner far_corner), <code>--focus lamp</code>, <code>--focus x,y,z</code> (that place from 10 cm away) or <code>--focus x0,y0,z0,x1,y1,z1</code> for close-ups,
+<code>--only lamp,lamp_glass</code> for a part alone, <code>--quick</code> while trying (the same damage and colours, several times as fast, but coarser: grain finer than its pixels melts away, so judge grain and fine relief without it:
+<code>patina sheet FILE.py --quick --mode material --view 20,15 --focus x,y,z</code> is the way to judge one worn place), <code>--width 2400 --each</code> for large pictures, each also in its own file (one view alone: <code>--width 2560 --height 1440</code>). A look at what has not changed takes seconds: its textures are kept.
+<code>--studio</code>: large soft lights in a dark room; dull metal, lacquer and rubber only show there how they differ. <code>--eye 0.3,-0.5,0.2 --to 0,0,0.1</code> from an exact place, <code>--picture 2560x1080</code> in any proportion, <code>--sun -20,60</code> other light. <code>--rays 16</code>: real shade, bounced light, and metal that mirrors its neighbours; take it for the last look at chrome, lacquer and deep gaps.</p>
 <table>
 <thead>
 <tr>
@@ -2584,7 +2639,17 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 <tr>
 <td>shimmering spots</td>
 <td>two faces in the same place (W441)</td>
-<td>move one by a millimetre, or sink it in</td>
+<td>let them only touch, or <code>fuse</code> them</td>
+</tr>
+<tr>
+<td>a bolt or a foot stands off a round or sloping body</td>
+<td>flat below, the body is not</td>
+<td><code>body, spot = boss(body, land(body, ...), circle(0.009))</code>, then <code>bolt(...).on(spot)</code>: a cast pad, one skin with the body</td>
+</tr>
+<tr>
+<td>a ring, a word or a pipe looks stuck into the body</td>
+<td>it was only pushed in (W447)</td>
+<td><code>fuse(body, ring, round=0.001)</code>, <code>fuse(body, letters("MK 2", 0.012, 0.002, back="flat"), round=0.0003)</code>; engraved: <code>carve</code></td>
 </tr>
 <tr>
 <td>stripes with waves</td>
@@ -2612,9 +2677,9 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 <td>rounding 0.5 to 3 mm, seams, three sizes of detail: large, hand, finger</td>
 </tr>
 <tr>
-<td>it looks like a model kit</td>
-<td>things float or lie on the skin</td>
-<td>feet, brackets, screws; sink them in</td>
+<td>a bolt or a plate hangs over on a curve</td>
+<td>its underside is flat</td>
+<td><code>.on(place, body)</code>; a larger one gets a flat pad: <code>fuse(body, box(..).on(place), round=0.002)</code></td>
 </tr>
 <tr>
 <td>corners along curves</td>
@@ -2624,7 +2689,7 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 <tr>
 <td>too many triangles</td>
 <td><code>patina mesh</code> says where (W443)</td>
-<td>larger <code>detail()</code>, <code>lighter(part)</code>, fewer copies; hidden sides away: <code>back="open"</code></td>
+<td>larger <code>detail()</code>, <code>lighter(part, to=2000)</code>: at most so many, with the smallest change that allows; fewer copies; hidden sides away: <code>back="open"</code></td>
 </tr>
 <tr>
 <td>"does not divide the part"</td>
@@ -2643,11 +2708,14 @@ in runs along edges and corners down to primer and metal, dirt sits in hollows a
 </tr>
 </tbody>
 </table>
-<p>A thing that is looked at from near may have 20,000 to 100,000 triangles; what stands in the background a tenth of that.</p>
+<p>Every finished part is brought down to the triangles it needs by itself, within about <code>detail()</code>, so set <code>detail()</code> to the size of the thing first: 0.0001 a pistol, 0.0003 a toaster, 0.001 a car. <code>m.keep("part")</code> leaves a part as it is.
+A thing that is looked at from near may have 20,000 to 100,000 triangles; what stands in the background a tenth of that (<code>--budget background</code>). A vehicle may have 250,000. <code>patina check</code> warns above that (W410),
+about many thin triangles (W421) and about surface that never shows (W422).</p>
 <h2 id="your-own-tools">Your own tools<a class="headerlink" href="#your-own-tools" title="Permanent link">&para;</a></h2>
 <p>Everything is NumPy: outlines are <code>(n, 2)</code>, lines <code>(n, 3)</code>, a <code>Part</code> holds <code>Net</code>s with places <code>P</code>, directions <code>N</code>, triangles <code>T</code>. <code>Soup()</code> collects loose triangles and grids and <code>.part()</code> makes a clean part of them.
 Helper files beside yours can be imported. An error names the line of your file.</p>
-<p>What it does not do: no single texture for the whole thing (each stuff has its own, repeating or, when worn, unwrapped), no bones, no hair or leaves. <code>patina gui</code> and the MCP server do not run Python files; use the commands.</p>
+<p>What it does by itself: UVs. Cutting, laying out, sharpness and the number of pictures are not your work: one material is one stuff, and a worn one gets as many pictures as it needs. Make a second stuff only when it is another material.</p>
+<p>What it does not do: no single texture for the whole thing (each stuff has its own, repeating or, when worn, unwrapped), no bones in the export (machines that move, and a film of them: <code>patina guide motion</code>), no hair or leaves. <code>patina gui</code> and the MCP server do not run Python files; use the commands.</p>
 
 
 
@@ -2700,13 +2768,13 @@ Helper files beside yours can be imported. An error names the line of your file.
         
         
           
-          <a href="../../CONTRIBUTING/" class="md-footer__link md-footer__link--next" aria-label="Next: Contributing">
+          <a href="../guide_motion/" class="md-footer__link md-footer__link--next" aria-label="Next: Shapes that move">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Contributing
+                Shapes that move
               </div>
             </div>
             <div class="md-footer__button md-icon">

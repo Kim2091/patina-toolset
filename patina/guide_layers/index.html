@@ -2077,6 +2077,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2373,10 +2401,12 @@ marks at chosen spots: <code>points([(x, y), ...])</code>, <code>repeat=(9, 1)</
   units --tile 2 5mm 3cm</code> turns sizes into widths (<code>5 mm</code> = 0.0025), scatter sizes (a radius: half of that) and
   frequencies (every 10 cm on 2 m = <code>freq=20</code>). <code>(2.0, 2.5)</code>: square texture on 2 m x 2.5 m, lengths down / 2.5.</p>
 <h2 id="materials-base-layers-height-modes">Materials: base, layers, height modes<a class="headerlink" href="#materials-base-layers-height-modes" title="Permanent link">&para;</a></h2>
-<p><div class="highlight"><pre><span></span><code><span class="n">rock</span>  <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#6b6259"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">fbm</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">))</span>
+<p><div class="highlight"><pre><span></span><code><span class="n">wall</span>  <span class="o">=</span> <span class="n">fbm</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">)</span>
+<span class="n">off</span>   <span class="o">=</span> <span class="n">peel_off</span><span class="p">(</span><span class="n">wall</span><span class="p">,</span> <span class="n">amount</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>                       <span class="c1"># where a coat has come off, in pieces</span>
+<span class="n">rock</span>  <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#6b6259"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">wall</span><span class="p">)</span>
 <span class="n">paint</span> <span class="o">=</span> <span class="n">surface</span><span class="p">(</span><span class="n">albedo</span><span class="o">=</span><span class="s2">"#2f5d3a"</span><span class="p">,</span> <span class="n">roughness</span><span class="o">=</span><span class="mf">0.45</span><span class="p">)</span>
 <span class="n">material</span><span class="p">(</span><span class="n">relief</span><span class="o">=</span><span class="mf">0.012</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="n">rock</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="p">[</span>
-    <span class="n">layer</span><span class="p">(</span><span class="s2">"paint"</span><span class="p">,</span> <span class="n">paint</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">fbm</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">smoothstep</span><span class="p">(</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">),</span> <span class="n">height</span><span class="o">=</span><span class="n">add</span><span class="p">(</span><span class="n">thickness</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)),</span>
+    <span class="n">layer</span><span class="p">(</span><span class="s2">"paint"</span><span class="p">,</span> <span class="n">paint</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="mi">1</span> <span class="o">-</span> <span class="n">off</span><span class="o">.</span><span class="n">gone</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">add</span><span class="p">(</span><span class="n">thickness</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)),</span>
 <span class="p">])</span>
 </code></pre></div>
 - <code>surface(...)</code> sets any of <code>albedo roughness metallic height emissive opacity</code>; a layer only touches the

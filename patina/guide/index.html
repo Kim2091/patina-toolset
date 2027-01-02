@@ -2110,6 +2110,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2561,14 +2589,14 @@ comment at the top (<code>wear = 0.45  # chipped edges</code>): they become slid
 </tbody>
 </table>
 <h2 id="what-makes-it-look-real">What makes it look real<a class="headerlink" href="#what-makes-it-look-real" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>From a distance first</strong>: whole pieces lighter, darker, higher, tilted, more or less worn; light and dark areas where the original has them.</li>
-<li><strong>True size</strong>: a blade, a grain, a crack is as large as it would be at that distance. Cracks are thin and not black.</li>
-<li><strong>Edges of bricks, tiles, boards are straight</strong>, with fine grit and a few single chips and whole edge between them: never wavy all along, never round, never with an even bright or dark line.</li>
-<li><strong>One cause, several effects</strong>: where an edge is chipped, height, colour and gloss change together.</li>
-<li><strong>Dirt lies where it is low</strong> or where water runs, in torn patches; it does not lie everywhere.</li>
-<li><strong>Close up</strong> every piece has detail down to one pixel, in the height too, and none is like its neighbour.</li>
-</ul>
+<p><strong>Make it in the order in which it happened, colour last.</strong> 1. what it is built of, each layer with its thickness; 2. the pieces it breaks into; 3. where damage starts: edges, joints, hollows, points where water stays;
+4. how far it has crept from there, so that every place has an age; 5. whole pieces fall off or stand up; 6. water, dirt and dust follow that relief; 7. colour and gloss from layer, age and wetness.
+Noise never decides <strong>where</strong>: it only roughens an outline or makes a grain. A mask that is <code>fbm(..)</code> cut at a level looks like spilled oil.
+- <strong>From a distance first</strong>: whole pieces lighter, darker, higher, tilted, more or less worn; light and dark areas where the original has them.
+- <strong>True size</strong>: a blade, a grain, a crack is as large as it would be at that distance. Cracks are thin and not black.
+- <strong>Edges of bricks, tiles, boards are straight</strong>, with fine grit and a few single chips and whole edge between them: never wavy all along, never round, never with an even bright or dark line.
+- <strong>One cause, several effects</strong>: height, colour and gloss change together, from one field (<code>gone</code>, <code>age</code>), not from three noises. Dirt lies where it is low or where water runs, in torn patches.
+- <strong>Close up</strong> every piece has detail down to one pixel, in the height too, and none is like its neighbour.</p>
 <h2 id="more">More<a class="headerlink" href="#more" title="Permanent link">&para;</a></h2>
 <p><code>patina guide materials</code> (what works for bricks, wood, cloth, concrete, asphalt, grass ..), <code>patina guide layers</code> (height modes, masks, scans), <code>patina guide checks</code> (reading the sheet, scans, every warning and its fix),
 <code>patina guide mesh</code> (props, <code>.asset</code>), <strong><code>patina guide shape</code></strong> (detailed meshes from scratch, written as Python: machines, vehicles, devices). docs/language.md, docs/authoring.md, docs/cookbook.md (worked examples with pictures).

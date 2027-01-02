@@ -956,6 +956,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#snow-and-materials-for-larger-machines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Snow, and materials for larger machines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#machines-that-move" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machines that move
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#export" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -978,10 +1000,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-examples" class="md-nav__link">
+  <a href="#the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The examples
+        The example
       
     </span>
   </a>
@@ -2110,6 +2132,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2329,6 +2379,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#snow-and-materials-for-larger-machines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Snow, and materials for larger machines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#machines-that-move" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Machines that move
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#export" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2351,10 +2423,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-examples" class="md-nav__link">
+  <a href="#the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The examples
+        The example
       
     </span>
   </a>
@@ -2402,14 +2474,14 @@
 <blockquote>
 <p><strong>A shape file runs as a program on your computer, with your rights.</strong> It can do anything you can do. Never build a shape from someone you do not trust, and read one you were sent before you run it.</p>
 </blockquote>
-<p><img alt="A petrol pump, a toaster and a toy ray gun" src="../docs/shapes.png" /></p>
+<p><img alt="A toy ray gun" src="../docs/shapes.png" /></p>
 <h2 id="your-first-one">Your first one<a class="headerlink" href="#your-first-one" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>patina shape                    # every tool, one line each
 patina shape press              # one tool in full
 patina shape --new lamp.py      # writes a small wall lamp to start from
 patina sheet lamp.py            # pictures: from two corners and close up
 patina check lamp.py            # what pictures hide: holes, inside-out faces, pieces in the air, slits one sees through
-patina mesh lamp.py             # triangles and size of each part
+patina mesh lamp.py             # triangles and size of each part, thin triangles, hidden surface
 </code></pre></div>
 <p>Open the picture after every change.</p>
 <p>A shape file has a <code>build()</code> function that returns a model. This is a very small one:</p>
@@ -2428,10 +2500,13 @@ patina mesh lamp.py             # triangles and size of each part
 <ol>
 <li><strong>Form.</strong> Get the proportions and outline right first, in plain grey (<code>patina sheet lamp.py --mode clay</code>). Know what the thing is made of and how large it really is.</li>
 <li><strong>Lines and openings.</strong> Real things have seams, ribs, vents and gaps. <code>press</code> pushes a line into the surface, <code>seam</code> cuts a real gap, <code>punch</code> cuts an opening. Give every opening an inside, and every gap between panels something behind it.</li>
-<li><strong>Parts.</strong> Then put things on it, largest first: handles, lamps, dials, then screws and cables. There are ready ones: <code>bolt</code>, <code>grille</code>, <code>knob</code>, <code>lamp</code>, <code>gauge</code>, <code>wheel</code> and many more.</li>
+<li><strong>Parts.</strong> Then put things on it, largest first: handles, lamps, dials, then screws and cables. There are ready ones: <code>bolt</code>, <code>grille</code>, <code>knob</code>, <code>lamp</code>, <code>gauge</code>, <code>wheel</code> and many more.
+   Things cast or welded in one piece are fused: <code>fuse(block, pipe, round=0.008)</code> gives one body with a rounded inner edge, <code>carve(block, tool, round=0.001)</code> bores a hole with a soft rim.
+   <code>remesh(part, size=0.004)</code> draws one new, closed skin round a tangle of pieces; the texture layout is made anew.</li>
 <li><strong>Materials.</strong> Plain colours until the form is right, then textures. A texture recipe works too: <code>m.stuff("shell", picture="paint.pat", size=0.5)</code>.</li>
 </ol>
 <p>Two useful views: <code>--mode stripes</code> shows dents and kinks as broken stripes, and <code>--mode wire</code> shows the triangles. <code>--focus lamp</code> zooms to one part, <code>--only lamp</code> builds only that part.</p>
+<p>For a last look, add <code>--rays 16</code>. The light is then ray traced: soft shadows, light that bounces, and metal that mirrors what stands beside it. It runs on the graphics card as ordinary compute work, so it needs no ray tracing hardware.</p>
 <p>The full method: <a href="../patina/guide_shape/">patina/guide_shape.md</a>. Every tool: <a href="../docs/shapes/">docs/shapes.md</a>.</p>
 <h2 id="wear">Wear<a class="headerlink" href="#wear" title="Permanent link">&para;</a></h2>
 <p>One line makes it old:</p>
@@ -2441,12 +2516,29 @@ patina mesh lamp.py             # triangles and size of each part
 <p><img alt="The starter lamp new, and with one line of wear" src="../images/mesh-wear.png" /></p>
 <p><em>The starter lamp from <code>patina shape --new</code>, before and after <code>m.wear(0.6, rust=0.3)</code>.</em></p>
 <p>You can also age one material only: <code>m.stuff("hull", colour="#8c2a1c", coat=1, worn=0.6, dirt=0.3, rust=0.2)</code>. To change how wear looks, <code>patina shape painted --new hull.pat</code> writes a recipe to edit; use it with <code>skin="hull.pat"</code>.</p>
+<h2 id="snow-and-materials-for-larger-machines">Snow, and materials for larger machines<a class="headerlink" href="#snow-and-materials-for-larger-machines" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>m.snow(deep=0.06, melt=0.3)</code> lets snow fall from above. It lies only where it could land, and where it melts, water runs down and leaves rust.</li>
+<li>There are ready materials for the parts of a machine: <code>armour</code>, <code>casting</code>, <code>machined</code>, <code>rubber</code>, <code>leather</code>, <code>wood</code>, <code>plaster</code> and more. Each wears in its own way. <code>patina shape painted</code> and <a href="../docs/shapes/">docs/shapes.md</a> say how to set them.</li>
+<li><code>hit()</code> dents a plate or tears it open, as a shell would.</li>
+</ul>
+<h2 id="machines-that-move">Machines that move<a class="headerlink" href="#machines-that-move" title="Permanent link">&para;</a></h2>
+<p>A shape can have joints, hydraulic cylinders and hoses. Patina checks that everything stays within its limits and that nothing runs into anything else, and then makes a film.</p>
+<div class="highlight"><pre><span></span><code>patina motion check examples/shapes/moving_arm.py                  # limits of joints and cylinders, collisions on the way
+patina motion film  examples/shapes/moving_arm.py -o out/arm.mp4   # the film (needs ffmpeg)
+</code></pre></div>
+<p><img alt="A two-legged walker with a cannon, in front of a burning tank in a ruined town" src="../images/showcase/walker-battle.webp" /></p>
+<p><em>A picture from a film made with Patina: meshes, textures, movement and light. The whole scene comes with Patina, see <a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/scenes/battle/README.md">examples/scenes/battle</a>.</em></p>
+<p>The movement stays inside Patina for now: the exported glTF and USD files hold the model standing still, without bones.</p>
+<p>How to build one: <a href="../patina/guide_motion/">patina/guide_motion.md</a>. Two worked examples: <a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/moving_arm.py">moving_arm.py</a>, which is small, and the <a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/walker/README.md">walker</a>, which walks and fires. The scene of the picture, with its town, tanks, smoke and film: <a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/scenes/battle/README.md">examples/scenes/battle</a>.</p>
 <h2 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>patina export lamp.py -o lamp_out                                          # glTF, and an RTX Remix USD for Fallout 4
 patina export lamp.py -o lamp_m --profile remix:metres --format glb        # glTF only
+patina export lamp.py -o lamp_out --lods 3                                 # and three lighter ones for far away
 </code></pre></div>
 <ul>
 <li>The glTF file (<code>.glb</code>) is in metres.</li>
+<li><code>--lods 3</code> also writes <code>lamp_lod1.glb</code>, <code>lamp_lod2.glb</code>, <code>lamp_lod3.glb</code> with about a half, a quarter and an eighth of the triangles. The command says from which distance each one is good enough. They use the pictures in the <code>png</code> folder, so keep it beside them. Remix does not use them.</li>
 <li>The Remix USD is made for Fallout 4 unless you say otherwise (70 units per metre). For other games use <code>--profile remix:metres</code>.</li>
 <li>To replace a mesh in a game, give its captured hash: <code>--replaces mesh_&lt;16 hex digits&gt;</code>. Without it the export warns (W614) that the Remix mod matches no game mesh.</li>
 </ul>
@@ -2456,40 +2548,15 @@ patina export lamp.py -o lamp_m --profile remix:metres --format glb        # glT
 <div class="highlight"><pre><span></span><code><span class="n">old</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">original</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"old.glb"</span><span class="p">))</span>     <span class="c1"># .glb .gltf .obj .usd .npz; a file in centimetres: read("old.glb", scale=0.01)</span>
 </code></pre></div>
 <p>It is not part of your model. <code>patina sheet thing.py --against original</code> shows both from the same places and how far apart they are. Keep the outline and proportions; the rest may be better than before.</p>
-<h2 id="the-examples">The examples<a class="headerlink" href="#the-examples" title="Permanent link">&para;</a></h2>
-<p>In <a href="https://github.com/Kim2091/patina-toolset/tree/main/examples/shapes">examples/shapes</a>:</p>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>What it shows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/toaster.py">toaster.py</a></td>
-<td>a smooth body with pressed lines and openings; the best one to read first</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/fuel_pump.py">fuel_pump.py</a></td>
-<td>a machine with many parts</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/ray_gun.py">ray_gun.py</a></td>
-<td>freer, curved forms</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/van.py">van.py</a></td>
-<td>a whole vehicle; its first build takes several minutes</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code>patina sheet examples/shapes/toaster.py
+<p>A mesh from a file can also be a part of the model: <code>m.add("crate", read("crate.glb", mend=True))</code>. It keeps its own textures, and <code>mend</code> cleans it. <code>print(faults(part))</code> says what is wrong with a mesh, such as holes.</p>
+<h2 id="the-example">The example<a class="headerlink" href="#the-example" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/ray_gun.py">examples/shapes/ray_gun.py</a>: a smooth cast body, with everything else set on it, in ninety lines.</p>
+<p><a href="https://github.com/Kim2091/patina-toolset/blob/main/examples/shapes/walker/README.md">examples/shapes/walker</a>: a whole machine, from the plan to the mesh, its materials, joints and walk.</p>
+<div class="highlight"><pre><span></span><code>patina sheet examples/shapes/ray_gun.py
 </code></pre></div>
 <p>Slow steps are kept on disk, so after the first build only what you changed is made again.</p>
-<p><img alt="The petrol pump new and worn" src="../docs/shapes-worn.png" /></p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
-<p>No bones for animation, no hair or leaves. <code>patina gui</code> does not run shape files; use the commands.</p>
+<p>No bones in the exported files, no hair or leaves. <code>patina gui</code> does not run shape files; use the commands.</p>
 
 
 

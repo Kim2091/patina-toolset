@@ -2182,6 +2182,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2535,7 +2563,8 @@
 
 <h1 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h1>
 <p>For asset recipes (<code>.asset</code>), <code>patina export</code> writes a Remix mod that replaces a game mesh, and a GLB:
-see <a href="../asset-export/">asset-export.md</a>. This page is about tiling materials.</p>
+see <a href="../asset-export/">asset-export.md</a>. This page is about tiling materials. (Their normal maps are right in every program once y points the
+right way, <code>--normal</code>; only the map of an atlas has to be turned over for other engines, and the GLB export does that.) <code>--lods</code> and the other mesh options are described there too.</p>
 <p><code>patina export</code> evaluates a recipe's <code>material(...)</code> at one size and writes its maps as files: plain
 PNG maps, or an RTX Remix material (DDS textures with mips, <code>material.usda</code>, <code>mod.usda</code>), or PNGs laid
 out for the RTX Remix Toolkit's ingest.</p>

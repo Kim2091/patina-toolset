@@ -2108,6 +2108,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2400,7 +2428,7 @@
 <tbody>
 <tr>
 <td><code>patina guide</code></td>
-<td>how to make a texture, on one page (<code>patina guide shape</code> for meshes)</td>
+<td>how to make a texture, on one page (<code>patina guide shape</code> for meshes, <code>patina guide motion</code> for machines that move)</td>
 </tr>
 <tr>
 <td><code>patina nodes --category pattern</code></td>
@@ -2537,11 +2565,15 @@
 </tr>
 <tr>
 <td><code>patina mesh lamp.py</code></td>
-<td>triangles and sizes</td>
+<td>triangles, sizes, and how good the mesh is: thin triangles, hidden surface, repeats</td>
 </tr>
 <tr>
 <td><code>patina export lamp.py -o lamp_out</code></td>
 <td>glTF and Remix USD</td>
+</tr>
+<tr>
+<td><code>patina export lamp.py -o lamp_out --lods 3</code></td>
+<td>also three lighter glTF files for far away</td>
 </tr>
 <tr>
 <td><code>patina ops --group model</code></td>

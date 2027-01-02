@@ -1149,10 +1149,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#do-things-work-the-same-on-linux-and-windows" class="md-nav__link">
+  <a href="#do-things-work-the-same-on-every-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Do things work the same on Linux and Windows?
+        Do things work the same on every system?
       
     </span>
   </a>
@@ -2176,6 +2176,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2417,10 +2445,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#do-things-work-the-same-on-linux-and-windows" class="md-nav__link">
+  <a href="#do-things-work-the-same-on-every-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Do things work the same on Linux and Windows?
+        Do things work the same on every system?
       
     </span>
   </a>
@@ -2538,11 +2566,11 @@
 <p>Patina and the recipes in it are under the <a href="https://github.com/Kim2091/patina-toolset/blob/main/LICENSE">Apache License 2.0</a>. What you make with it is yours, and your textures and meshes need no notice. If you pass on Patina itself, or parts of it, include the <a href="https://github.com/Kim2091/patina-toolset/blob/main/NOTICE">NOTICE</a> file. One part is different: the scripts that run inside Blender are under the GPL 3.0. Blender and the DDS compressor you may download keep their own licences.</p>
 <p>That says nothing about other people's material. If you remake a game's texture or a photo, the rights to the original, and the game's mod rules, still apply.</p>
 <h3 id="do-i-need-a-graphics-card">Do I need a graphics card?<a class="headerlink" href="#do-i-need-a-graphics-card" title="Permanent link">&para;</a></h3>
-<p>It is much faster with one that has a Vulkan driver. Without it, Patina also runs on the processor (on Linux through Mesa lavapipe), only slower. Choose with <code>--device cpu</code> or <code>PATINA_DEVICE=cpu</code>.</p>
+<p>It is much faster with one that has a Vulkan driver. A Mac with Apple silicon has what it needs built in. Without a card, Patina also runs on the processor (on Linux through Mesa lavapipe), only slower. Choose with <code>--device cpu</code> or <code>PATINA_DEVICE=cpu</code>.</p>
 <h3 id="does-it-run-on-macos">Does it run on macOS?<a class="headerlink" href="#does-it-run-on-macos" title="Permanent link">&para;</a></h3>
-<p>No. Patina uses Vulkan only. Linux and Windows are supported.</p>
-<h3 id="do-things-work-the-same-on-linux-and-windows">Do things work the same on Linux and Windows?<a class="headerlink" href="#do-things-work-the-same-on-linux-and-windows" title="Permanent link">&para;</a></h3>
-<p>Textures and detailed meshes work on both. Props built with Blender (<code>.asset</code> files with a mesh) are Linux only for now. Compressed DDS files need the <code>bc7enc</code> tool once; see <a href="../Installation/">Installation</a>.</p>
+<p>Yes, on Macs with Apple silicon, where it draws with Metal. Textures and detailed meshes work. Props built with Blender (<code>.asset</code> files with a mesh) are not supported there yet, and there is no processor-only mode (<code>--device cpu</code>).</p>
+<h3 id="do-things-work-the-same-on-every-system">Do things work the same on every system?<a class="headerlink" href="#do-things-work-the-same-on-every-system" title="Permanent link">&para;</a></h3>
+<p>Textures and detailed meshes work on all of them. Props built with Blender (<code>.asset</code> files with a mesh) are Linux only for now. Compressed DDS files need the <code>bc7enc</code> tool once; see <a href="../Installation/">Installation</a>.</p>
 <h3 id="which-game-engines-can-use-the-output">Which game engines can use the output?<a class="headerlink" href="#which-game-engines-can-use-the-output" title="Permanent link">&para;</a></h3>
 <p>Export gives ordinary files:</p>
 <ul>

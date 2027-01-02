@@ -2088,6 +2088,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2474,7 +2502,12 @@ either <code>model([...])</code> or <code>mesh([...])</code>. Another texture fo
 <tr>
 <td>W410 / W411</td>
 <td>over the triangle budget / mesh not closed</td>
-<td>fewer segments; fine for a plane, but AO and booleans expect closed parts</td>
+<td>fewer segments (<code>patina mesh --budget hero</code> for something seen from near); fine for a plane, but AO and booleans expect closed parts</td>
+</tr>
+<tr>
+<td>W421 / W422 / W423</td>
+<td>many thin triangles / surface that never shows, but takes its share of the atlas / corners that nobody shares</td>
+<td>fewer cuts through each other; leave away faces inside other parts; smooth shading on round things</td>
 </tr>
 <tr>
 <td>W416</td>
@@ -2514,8 +2547,10 @@ either <code>model([...])</code> or <code>mesh([...])</code>. Another texture fo
 </code></pre></div>
 - Patterns: <code>fbm3d</code> / <code>worley3d</code> on <code>prop.position</code>, or <code>triplanar("tile.pat", ...)</code> for repeating
   detail from a tiling recipe. 2D noises (<code>fbm</code>, <code>perlin</code>, <code>tiles</code>) follow the UV islands and seam (W310).
+- Cracks: <code>cracks3d(prop.position, prop.normal_ws, scale=200).far / 200</code>, metres to the nearest one, along the surface
 - Scratches: <code>scratches3d(prop.position, prop.normal_ws, density=300, length=(0.03, 0.15), width=0.0008)</code>
   (per m2, metres; <code>direction=(0, 0, 1)</code> runs down walls); not 2D <code>scratches</code> (W310). Under a texel: W210 / W311.
+- Ready wear: <code>prop.edge_wear(amount=0.4, width=0.002)</code>, <code>.dirt(width=0.006)</code>, <code>.dust()</code>, <code>.streaks(length=0.05)</code>; the maps under them need no bake: <code>prop.curvature(0.004)</code>, <code>.ambient_occlusion(0.05)</code>, <code>.thickness(0.02)</code>.
 - Mesh masks: <code>prop.ao</code>, <code>prop.edge_convex</code>/<code>.edge_concave</code> (metres), <code>prop.part_mask("lid")</code>, <code>.material_mask("steel")</code>;
   one value per <code>.array</code>/<code>.radial</code> copy <code>tile_random(prop.piece_id).value</code>; round parts <code>prop.angle(axis="z")</code> (deg),
   <code>prop.radius()</code> (m); <code>prop.position.z</code> (metres up), <code>prop.normal_ws.z</code> (1 on tops). <code>smoothstep</code>/<code>levels</code> take

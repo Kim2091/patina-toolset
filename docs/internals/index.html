@@ -1993,6 +1993,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3910,7 +3938,7 @@ of the prelude, or at least the generator's struct and packer are the single sou
 <h3 id="35-device-and-errors-runner-rules">3.5 Device and errors (runner rules)<a class="headerlink" href="#35-device-and-errors-runner-rules" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Adapter: <code>patina.core.device.select_adapter()</code> with <code>PATINA_DEVICE=cpu|gpu|&lt;name substring&gt;</code>; only the
-  Vulkan backend is enumerated. Unset or <code>gpu</code>: DiscreteGPU, else IntegratedGPU, never lavapipe; <code>gpu</code> or a
+  Vulkan backend is enumerated (on macOS only Metal, which has no <code>cpu</code> adapter). Unset or <code>gpu</code>: DiscreteGPU, else IntegratedGPU, never lavapipe; <code>gpu</code> or a
   name with no match is E503. Unset with no hardware adapter at all uses lavapipe with W512. The
   <code>nvidia-smi</code> VRAM guard (W510/W511) runs whenever the chosen adapter is NVIDIA, also when it was named
   explicitly. <code>cpu</code> also sets <code>VK_LOADER_DRIVERS_SELECT=*lvp*</code> before the Vulkan instance
@@ -4055,7 +4083,7 @@ edge_detect, distance, bevel, directional_blur, slope_blur, smear, warp, ao.</p>
   (<code>scripts/hash_renders.py</code> before/after).</li>
 </ul>
 <p><strong>3D generators.</strong> <code>fbm3d(position, scale, octaves, gain, mode, seed)</code> and <code>worley3d(position, scale,
-jitter, ...)</code> read a Vec3 position in metres (normally <code>prop.position</code>); <code>scale</code> is cycles per metre, not
+jitter, ...)</code> (and <code>cracks3d</code>, which also reads the normal) read a Vec3 position in metres (normally <code>prop.position</code>); <code>scale</code> is cycles per metre, not
 periodic. They are continuous across UV seams by construction. 2D generators (categories noise, pattern,
 shape) in an atlas material warn W310; <code>white_noise</code> and constants are exempt.</p>
 <p><strong>Finalize (section 10 in atlas mode).</strong></p>
@@ -5176,7 +5204,7 @@ by the expansion:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">patina.export.asset</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_asset</span><span class="p">,</span> <span class="n">write_asset_files</span><span class="p">,</span> <span class="n">resolve_settings</span><span class="p">,</span> <span class="n">AssetExportResult</span>
 <span class="n">export_asset</span><span class="p">(</span><span class="n">recipe</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">replaces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">double_sided</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
              <span class="n">subsets</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">worker</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">use_cache</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">material_fn</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fallback_preset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-             <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">allow_blender_version</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AssetExportResult</span>   <span class="c1"># files, warnings, timings, settings,</span>
+             <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">allow_blender_version</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lods</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AssetExportResult</span>   <span class="c1"># files, warnings, timings, settings,</span>
                                                                            <span class="c1"># material, state (AssetState)</span>
 </code></pre></div>
 <ul>
@@ -5202,9 +5230,10 @@ by the expansion:</p>
   (the runtime's <code>getNamedHash</code> would key it by that number). Also used by <code>material.usda</code>.</li>
 <li><strong>Profiles</strong> (<code>patina.usd.profiles</code>): <code>remix:fallout4</code> 70 units per metre Z up; <code>remix:metres</code> 1, Z up. Both
   write stage metadata <code>upAxis</code>, <code>metersPerUnit</code> (ignored by the runtime).</li>
-<li><strong>GLB</strong>: glTF 2.0, +Y up (<code>(x, z, -y)</code>), <code>v = 1 - v</code>, base colour + ORM (R AO, G roughness, B metallic), no
-  normal map (<code>asset.extras.normal_map</code>).</li>
-<li><strong>Codes</strong>: W614 placeholder mesh hash, W615 interim material; E603 extended to the asset arguments.</li>
+<li><strong>GLB</strong>: glTF 2.0, +Y up (<code>(x, z, -y)</code>), <code>v = 1 - v</code>, base colour + ORM (R AO, G roughness, B metallic), and the
+  normal map turned from the <code>genTangSpace</code> frame to MikkTSpace with <code>TANGENT</code> (<code>patina/export/frames.py</code>; needs meshoptimizer, else W617
+  and <code>asset.extras.normal_map</code>). <code>patina/export/scene.py</code>: pieces that repeat (models and shapes) and levels of detail.</li>
+<li><strong>Codes</strong>: W614 placeholder mesh hash, W615 interim material, W617 left out of the GLB without meshoptimizer, W618 fewer levels of detail than asked for; E603 extended to the asset arguments.</li>
 </ul>
 <h2 id="13-scanned-surface-sets-scan">13. Scanned surface sets (<code>scan</code>)<a class="headerlink" href="#13-scanned-surface-sets-scan" title="Permanent link">&para;</a></h2>
 <p><code>patina/tex/scan.py</code> (host side: resolving, units, sampling, cache), <code>patina/tex/nodes/scan.py</code>

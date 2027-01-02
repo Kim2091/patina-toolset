@@ -1803,6 +1803,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tangents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tangents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#diagnostics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2193,6 +2204,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2520,6 +2559,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tangents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tangents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#diagnostics" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2748,6 +2798,9 @@ just breaks the surface: <code>boolean(drum, sphere(radius=0.13, segments=48, ri
   density that fits (E432 when a given density does not fit).</li>
 <li><code>ao_distance</code> (metres, default 0.2), <code>ao_samples</code> (default 128) and <code>edge_max</code> (metres, default 0.05)
   set the bakes (<a href="../mesh-bake/">mesh-bake.md</a>).</li>
+<li><code>hidden="drop"</code> takes away faces that cannot be seen from any side, before the atlas is made, so that the visible surface gets its place.
+  <code>lighter=0.0005</code> takes away triangles as long as the surface moves by about so many metres (single spots up to three times that). <code>keep=["door"]</code> names parts that stay whole: whatever
+  moves or gets uncovered, because the insides of closed things are otherwise gone. <code>lighter</code> needs meshoptimizer (W424). The bakes see the mesh as it is afterwards.</li>
 <li><code>capture("file.usda", prim=..., profile="remix:fallout4")</code> and <code>align_to(ghost, anchor="bottom_center")</code>
   load the game mesh this asset replaces and move the mesh onto it (<a href="../mesh-bake/">mesh-bake.md</a>).</li>
 <li><code>prop.part_mask("lid")</code> and <code>prop.material_mask("steel")</code> select by part or material slot (binary,
@@ -2783,6 +2836,9 @@ just breaks the surface: <code>boolean(drum, sphere(radius=0.13, segments=48, ri
 <li><strong>3D noise</strong>: <code>fbm3d(position, scale, octaves, gain, mode, seed)</code> and <code>worley3d(position, scale, jitter,
   ...)</code>. They run straight across UV cuts. 2D generators (<code>perlin</code>, <code>fbm</code>, <code>tiles</code>, ...) still work but
   follow the UV islands and show seams: W310.</li>
+<li><strong>Cracks</strong>: <code>cracks3d(position, normal, scale, jitter, seed)</code>: <code>far</code> is the distance to the nearest crack along the
+  surface in cell widths, so <code>far / scale</code> is metres and a line keeps its width everywhere; <code>id</code> is one gray per piece.
+  Bend the position with <code>fbm3d</code> first, else the cracks are straight.</li>
 <li>
 <p><strong>Scratches</strong>: <code>scratches3d(position, normal, density, length, width, depth, direction, spread,
   bundle_size, bundle_width, fan, breakup, taper, seed)</code>: hairlines and scuff bundles measured on the
@@ -2791,7 +2847,7 @@ just breaks the surface: <code>boolean(drum, sphere(radius=0.13, segments=48, ri
   <code>spread</code> the random turn in degrees. A width under one texel at the atlas's texels per metre renders as a
   fainter line, so a threshold above that removes it: a layer that then covers almost nothing gets W210 with
   the cause and the atlas size from which the strokes are a full texel (<code>stats</code> adds the same as a note).
-  Likewise an <code>fbm3d</code> / <code>worley3d</code> whose first octave or cell is under about 2 texels (4 for <code>ridged</code> /
+  Likewise an <code>fbm3d</code> / <code>worley3d</code> / <code>cracks3d</code> whose first octave or cell is under about 2 texels (4 for <code>ridged</code> /
   <code>turbulence</code> crests) is W311, and <code>stats</code> notes octaves finer than 2 texels. Use <code>out</code> as a mask, <code>id</code> for a
   per-stroke variation:</p>
 <p><div class="highlight"><pre><span></span><code><span class="n">s</span> <span class="o">=</span> <span class="n">scratches3d</span><span class="p">(</span><span class="n">prop</span><span class="o">.</span><span class="n">position</span><span class="p">,</span> <span class="n">prop</span><span class="o">.</span><span class="n">normal_ws</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="p">(</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.0008</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
@@ -2950,11 +3006,16 @@ Rewrite the goldens on purpose with <code>PATINA_UPDATE_GOLDENS=1</code> and say
   folders in <code>v1/jobs/</code> (deleted once loaded). Without a writable cache the build still works (W530).</li>
 </ul>
 <p>Warm timings on this machine: crate 5-7 ms, barrel 16-18 ms per build; spawn to ready 0.35 s.</p>
+<h2 id="tangents">Tangents<a class="headerlink" href="#tangents" title="Permanent link">&para;</a></h2>
+<p>A <code>.asset</code> has one atlas, and its normal map is baked in the frame that RTX Remix builds. The GLB gets a map of its own in the MikkTSpace frame
+(<a href="../asset-export/">asset-export.md</a>, "The GLB"); <code>patina.mesh.lean.tangents</code> makes the frames as Blender does.</p>
+<p><code>patina export FILE.asset --lods 3</code> writes lighter GLBs for far away (<a href="../asset-export/#levels-of-detail">asset-export.md</a>).</p>
 <h2 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h2>
 <p>E401 unknown part name, E402 boolean failed, E403 unknown material name, E404 part has no name, E405 duplicate
 part name, E406 bad name, E407 bad profile, E408 transform given twice, E409 bad or missing mesh, E410 unknown
 or missing mesh map, E411 geometry op failed, E412 wrong Blender version, E413 worker cannot start, E504
-worker crashed; W410 over the triangle budget (50 000), W411 mesh not closed, W412 triangles without area.
+worker crashed; W410 over the triangle budget (50 000; <code>--budget</code>), W411 mesh not closed, W412 triangles without area, W421 many thin
+triangles, W422 much hidden surface, W423 corners that are not shared. The report behind them is <code>patina/mesh/report.py</code>, the same for shapes, props and models.
 Bakes and ghosts: E414-E416, W413-W415 (<a href="../mesh-bake/">mesh-bake.md</a>). Details: <a href="../diagnostics/">diagnostics.md</a>. E430-E449 and W430-W449 belong to the UV atlas stage.</p>
 
 

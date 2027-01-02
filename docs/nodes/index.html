@@ -1260,6 +1260,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#cracks3d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cracks3d
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fbm" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1898,6 +1909,17 @@
     <span class="md-ellipsis">
       
         threshold
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wear_mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wear_mask
       
     </span>
   </a>
@@ -3533,6 +3555,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../patina/guide_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shapes that move
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3738,6 +3788,17 @@
     <span class="md-ellipsis">
       
         aniso_noise
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cracks3d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cracks3d
       
     </span>
   </a>
@@ -4383,6 +4444,17 @@
     <span class="md-ellipsis">
       
         threshold
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wear_mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wear_mask
       
     </span>
   </a>
@@ -5259,6 +5331,11 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <td>Streaky noise: scale = (cells along x, cells along y) per tile, and the streaks run along the axis with fewer cells ((3, 200) horizontal, (200, 3) vertical); every row (or column) of cells is a soft random line with its own brightness changes. Values in [0, 1] around 0.5 (mostly 0.2-0.8 with the defaults); use levels for more contrast. For brushed metal roughness.</td>
 </tr>
 <tr>
+<td><a href="#cracks3d"><code>cracks3d</code></a></td>
+<td>noise</td>
+<td>A net of cracks on a surface: position (prop.position, metres) and normal (prop.normal_ws) in, continuous across UV cuts. far = distance to the nearest crack along the surface, in cell widths (divide by scale for metres), so a line <code>far / scale &lt; 0.0001</code> is equally wide everywhere; worley3d's edge swells where cells meet. id: one random gray per piece. Bend the position with fbm3d first, else the cracks are straight.</td>
+</tr>
+<tr>
 <td><a href="#fbm"><code>fbm</code></a></td>
 <td>noise</td>
 <td>Fractal noise: octaves of the basis noise, each twice as fine and gain times weaker, in [0, 1]. perlin and value octaves sit on grids tilted about 27 degrees (alternating), so no straight lines or blocky shapes along the tile edges. Contrast is low (5-95% of values: fbm 0.35-0.65, ridged 0.15-0.85, billow 0.2-0.7, turbulence 0.1-0.4); follow it with levels or auto_levels to use the full range.</td>
@@ -5301,7 +5378,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <tr>
 <td><a href="#worley3d"><code>worley3d</code></a></td>
 <td>noise</td>
-<td>3D cellular (Voronoi) noise of a position (prop.position, metres), continuous across UV cuts. f1 / f2: distance to the nearest / second nearest cell point in cell widths (f1 mostly 0-0.9); edge = f2 - f1 (0 on cell borders: threshold it for cracks); id: one random gray per cell.</td>
+<td>3D cellular (Voronoi) noise of a position (prop.position, metres), continuous across UV cuts. f1 / f2: distance to the nearest / second nearest cell point in cell widths (f1 mostly 0-0.9); edge = f2 - f1 (0 on cell borders; for lines of even width take cracks3d); id: one random gray per cell.</td>
 </tr>
 <tr>
 <td><a href="#aggregate"><code>aggregate</code></a></td>
@@ -5527,6 +5604,11 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <td><a href="#threshold"><code>threshold</code></a></td>
 <td>tone</td>
 <td>Hard switch per channel: 1 where x &gt;= level, else 0. Use smoothstep for a soft edge. Gray or Color; the output has the type of x.</td>
+</tr>
+<tr>
+<td><a href="#wear_mask"><code>wear_mask</code></a></td>
+<td>tone</td>
+<td>A mask that lies where <code>cause</code> is strong: thing.convexity for chips, 1 - thing.ambient_occlusion for dirt, curvature(height, mode="convex") on a flat texture. noise multiplies the cause: 0.5 leaves it as it is, 1 doubles it, 0 takes it away. So noise frays the outline, and where the cause is 0 the mask is 0, whatever the noise. For a mesh the ready calls thing.edge_wear, thing.dirt, thing.dust and thing.streaks do it in one line.</td>
 </tr>
 <tr>
 <td><a href="#blend"><code>blend</code></a></td>
@@ -5850,6 +5932,20 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
     seed     Seed 0 to 4294967295, default 0  (pattern variant; two nodes with the same parameters and seed give the identical field, so give each use its own seed (1, 2, 3...))
   tileable: yes   same look at every size: yes
 </code></pre></div>
+<h3 id="cracks3d">cracks3d<a class="headerlink" href="#cracks3d" title="Permanent link">&para;</a></h3>
+<p><img alt="cracks3d" src="img/cracks3d.png" /></p>
+<p><code>x = cracks3d(prop.position, prop.normal_ws)</code></p>
+<div class="highlight"><pre><span></span><code>cracks3d  (noise, version 1)
+  A net of cracks on a surface: position (prop.position, metres) and normal (prop.normal_ws) in, continuous across UV cuts. far = distance to the nearest crack along the surface, in cell widths (divide by scale for metres), so a line `far / scale &lt; 0.0001` is equally wide everywhere; worley3d's edge swells where cells meet. id: one random gray per piece. Bend the position with fbm3d first, else the cracks are straight.
+  signature: cracks3d(position, normal, scale=10, jitter=1, seed=0)
+  inputs:   position: Vec3, normal: Vec3
+  outputs:  far: Gray (default), id: Gray
+  params:
+    scale   Float 0.01 to 20000, default 10  (pieces per metre: 250 for old enamel, 20 for dry mud)
+    jitter  Float 0 to 1, default 1  (0 = square pieces, 1 = fully random)
+    seed    Seed 0 to 4294967295, default 0  (pattern variant; the pieces are the cells of worley3d with the same seed)
+  tileable: yes   same look at every size: yes
+</code></pre></div>
 <h3 id="fbm">fbm<a class="headerlink" href="#fbm" title="Permanent link">&para;</a></h3>
 <p><img alt="fbm" src="img/fbm.png" /></p>
 <p><code>x = fbm()</code></p>
@@ -5875,7 +5971,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
   inputs:   position: Vec3
   outputs:  out: Gray
   params:
-    scale    Float 0.01 to 1000, default 4  (cycles per metre of the largest octave: 2-4 for blotches the size of a crate side, 20-50 for grain)
+    scale    Float 0.01 to 20000, default 4  (cycles per metre of the largest octave: 2-4 for blotches the size of a crate side, 20-50 for grain, 5000-20000 for that of blasted metal and moulded plastic (0.2 to 0.05 mm))
     octaves  Int 1 to 10, default 5  (number of layers, each with twice the frequency of the last; octaves finer than the atlas texels fade out)
     gain     Float 0 to 1, default 0.5  (amplitude of each octave relative to the previous: 0.3-0.4 smooth, 0.5 natural, 0.6-0.8 rough)
     mode     Enum one of "fbm", "ridged", "billow", "turbulence", default "fbm"  (fbm: soft clouds around 0.5; ridged: bright crests (veins, cracks); billow: lumps with dark creases (2 |n|); turbulence: |n|, mostly dark)
@@ -5981,12 +6077,12 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
 <p><img alt="worley3d" src="img/worley3d.png" /></p>
 <p><code>x = worley3d(prop.position)</code></p>
 <div class="highlight"><pre><span></span><code>worley3d  (noise, version 1)
-  3D cellular (Voronoi) noise of a position (prop.position, metres), continuous across UV cuts. f1 / f2: distance to the nearest / second nearest cell point in cell widths (f1 mostly 0-0.9); edge = f2 - f1 (0 on cell borders: threshold it for cracks); id: one random gray per cell.
+  3D cellular (Voronoi) noise of a position (prop.position, metres), continuous across UV cuts. f1 / f2: distance to the nearest / second nearest cell point in cell widths (f1 mostly 0-0.9); edge = f2 - f1 (0 on cell borders; for lines of even width take cracks3d); id: one random gray per cell.
   signature: worley3d(position, scale=10, jitter=1, seed=0)
   inputs:   position: Vec3
   outputs:  f1: Gray (default), f2: Gray, edge: Gray, id: Gray
   params:
-    scale   Float 0.01 to 1000, default 10  (cells per metre: 5-20 for stones or flakes on a prop, 100+ for pores)
+    scale   Float 0.01 to 20000, default 10  (cells per metre: 5-20 for stones or flakes on a prop, 100+ for pores)
     jitter  Float 0 to 1, default 1  (how far points stray from the cell centres: 0 = a regular grid, 1 = fully random)
     seed    Seed 0 to 4294967295, default 0  (pattern variant; give each use its own seed (1, 2, 3...))
   tileable: yes   same look at every size: yes
@@ -6042,7 +6138,7 @@ inputs get standard ones (the recipe line under the picture). Gray shows 0..1 as
   inputs:   id: Id
   outputs:  height: Gray (default), id: Id, tone: Gray, holes: Gray, edge: Gray, piece: Id, chip: Gray
   params:
-    size     Length 0.005 to 0.5, default 0.1  (Gone in the next version: take bricks. height of a brick (the shorter side of its face), fraction of the tile width. Chips, folds and grain follow from it; relief = size is true to scale)
+    size     Length 0.005 to 0.5, default 0.1  (Goes in a later version: take bricks. height of a brick (the shorter side of its face), fraction of the tile width. Chips, folds and grain follow from it; relief = size is true to scale)
     proud    Float 0 to 1, default 0.5  (how far the bricks stand out of the joints: 0 = flush, 0.5 = 1 cm on a common brick, 1 = far out)
     uneven   Float 0 to 1, default 0.5  (how much one stands out more than another, leans and lies askew: 0 = laid by a machine, 0.5 = by hand)
     chips    Float 0 to 1, default 0.5  (nicks along the edges and knocked-off corners: 0 = none, 0.5 = most bricks a little and a few badly, 1 = salvaged bricks)
@@ -6719,7 +6815,7 @@ cut disc 144 64 r=6"  (text in triple quotes, one part per line, later ones lie 
 <p><code>x = weave()</code></p>
 <div class="highlight"><pre><span></span><code>weave  (pattern, version 4)
   Woven cloth, thread by thread, each a bundle of loose fibres: canvas, sacking, denim, tweed, satin, wire mesh (rough=0). height: round threads, 1 where a thread is on top at a crossing, 0 in the holes. id: one per thread (tile_random for its shade): 1 + row for threads running across, then those running down, 0 in holes. across: 1 where a thread running across the tile is on top (the share of it where threads are finer than a texel), to give the two directions their own colour (denim: mix(blue, white, w.across)). tone: light and dark of the single fibres and threads, about 0.4 on average: mix(dark, light, w.tone) is the colour of the yarn. hairs: 1 on loose fibres and stray hairs, also over the holes: the mask of a layer for them. fray: 0 where the yarn is tight and sleek, 1 where it is worn loose, for the roughness (0.6 + 0.3*w.fray).
-  signature: weave(count=8, rows=0, pattern="plain", over=2, width=0.8, across_width=0, rough=0.5, twist=0.5, plies=1, fibres=16, hairs=0.2, seed=0)
+  signature: weave(count=8, rows=0, pattern="plain", over=2, width=0.8, across_width=0, rough=0.5, twist=0.5, plies=1, fibres=16, hairs=0.2, shrunk=0, seed=0)
   outputs:  height: Gray (default), id: Id, across: Gray, tone: Gray, hairs: Gray, fray: Gray
   params:
     count         Int 2 to 4096, default 8  (threads per tile that run down (rounded up to whole repeats of the pattern). Real cloth is fine: 5 threads per cm in sacking, 10-15 in canvas, 20-25 in denim, 40 in a shirt)
@@ -6733,6 +6829,7 @@ cut disc 144 64 r=6"  (text in triple quotes, one part per line, later ones lie 
     plies         Int 1 to 4, default 1  (yarns twisted together to one thread: 1 = a single yarn (denim, sacking, shirts), 2-3 = twine, tweed, knitting wool)
     fibres        Int 4 to 64, default 16  (fibres seen side by side across a thread: 8 = coarse (jute, straw), 16 = wool, linen, 40 = cotton)
     hairs         Float 0 to 1, default 0.2  (stray fibres: the fuzz along the sides of the threads and hairs that curl over the cloth (output hairs): 0 = none, 0.2 = cotton, 1 = jute, wool)
+    shrunk        Float 0 to 1, default 0  (cloth that was washed and drew together: every float of the threads running down bows up in its middle, dives at its ends and leans along the diagonal, and the threads running across sink between them. 0 = flat off the loom, 0.8 = jeans)
     seed          Seed 0 to 4294967295, default 0  (random stream of this node)
   tileable: yes   same look at every size: yes
 </code></pre></div>
@@ -6910,6 +7007,19 @@ cut disc 144 64 r=6"  (text in triple quotes, one part per line, later ones lie 
   outputs:  out: same type as x
   params:
     level  Float -1000 to 1000, default 0.5  (values at or above it become 1, below it 0 (any number: metres in an asset))
+  tileable: yes   same look at every size: yes
+</code></pre></div>
+<h3 id="wear_mask">wear_mask<a class="headerlink" href="#wear_mask" title="Permanent link">&para;</a></h3>
+<p><img alt="wear_mask" src="img/wear_mask.png" /></p>
+<p><code>x = wear_mask(fbm(freq=3, seed=1).levels(0.3, 0.7))</code></p>
+<div class="highlight"><pre><span></span><code>wear_mask  (tone, version 1)
+  A mask that lies where `cause` is strong: thing.convexity for chips, 1 - thing.ambient_occlusion for dirt, curvature(height, mode="convex") on a flat texture. noise multiplies the cause: 0.5 leaves it as it is, 1 doubles it, 0 takes it away. So noise frays the outline, and where the cause is 0 the mask is 0, whatever the noise. For a mesh the ready calls thing.edge_wear, thing.dirt, thing.dust and thing.streaks do it in one line.
+  signature: wear_mask(cause, noise=None, level=0.5, contrast=0.7)
+  inputs:   cause: Gray, noise: Gray (optional)
+  outputs:  out: Gray
+  params:
+    level     Float 0.001 to 10, default 0.5  (how much of the cause is needed, with noise of 0.5: lower lets the mask spread further from an edge or a hollow)
+    contrast  Float 0 to 1, default 0.7  (1 = hard edge, as of a chip; lower fades, as dirt does)
   tileable: yes   same look at every size: yes
 </code></pre></div>
 <h2 id="colour">colour<a class="headerlink" href="#colour" title="Permanent link">&para;</a></h2>
