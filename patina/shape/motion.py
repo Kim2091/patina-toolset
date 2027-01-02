@@ -269,7 +269,7 @@ class Rig:
                                      "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
         else:
             out.mkdir(parents=True, exist_ok=True)
-            files = Behind(_write, 2)                                              # packing a picture takes as long as drawing it
+            files = Behind(_write, 2, threads=True)                                # packing a picture takes as long as drawing it
         try:
             for t in map(float, times):
                 now = self.model(t, scene, bool(skins))

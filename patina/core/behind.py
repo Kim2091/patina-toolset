@@ -4,7 +4,8 @@
         for ...: b.put(array, path)                      # waits only when two are waiting already
 
 What goes wrong in there comes out of the next put(), or of the end of the with block: no picture is lost in silence. Processes, not threads: Python
-runs one thread at a time, and the steps for the card would wait for the arithmetic.
+runs one thread at a time, and the steps for the card would wait for the arithmetic. Such a script needs ``if __name__ == "__main__":``, for each process
+reads it again. threads=True for work that is done outside of Python, like packing a PNG: that runs side by side in threads too, and from any script.
 """
 
 from __future__ import annotations
@@ -12,14 +13,15 @@ from __future__ import annotations
 import multiprocessing
 import os
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 
 class Behind:
-    def __init__(self, work, workers: int = 1, waiting: int = 2):
+    def __init__(self, work, workers: int = 1, waiting: int = 2, threads: bool = False):
         self.work, self.most, self.jobs = work, workers + waiting, deque()
-        self.pool = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))      # a fork would take the open card along
+        # spawn: a fork would take the open card along
+        self.pool = ThreadPoolExecutor(workers) if threads else ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))
 
     def put(self, *a, **k) -> None:
         while self.jobs and (len(self.jobs) >= self.most or self.jobs[0].done()):
