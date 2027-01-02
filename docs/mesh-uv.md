@@ -51,7 +51,7 @@ is reused at every render size; `layout.density_at(size)` is the nominal texels 
 - **xatlas** is the `xatlas` package 0.0.11 from PyPI (Python bindings by Markus Worchel around
   Jonathan Young's xatlas), MIT licence for both, so it fits the Apache-2.0 main package. Wheels exist up to
   CPython 3.13, the project's pinned Python.
-- **Joined and cut (`patina/mesh/charts.py`).** xatlas leaves rounded forms in hundreds of strips. Neighbours inside a face group
+- **Joined and cut (`patina/mesh/charts.py`).** xatlas leaves rounded forms in hundreds of strips, and stretches a few of them by half or more. A chart with more than 5% of its area off by more than the limit below is taken apart and made anew. Neighbours inside a face group
   are joined, longest common border first, when the joined piece can be laid flat with no length off by more than 20 to 25% and
   without lying on itself. Hoops around empty room and pieces longer than the picture are cut first, where the cut is shortest.
   Measured on 12 surfaces of real models: the used share of the picture went from 15 to 58% up to 39 to 71%.

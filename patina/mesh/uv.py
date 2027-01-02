@@ -9,8 +9,8 @@ Rules
   groups before xatlas sees them: two triangles are in one group only when they share an edge by
   vertex index (split vertices already differ across a sharp edge), have the same part and the same
   material, and the shared edge is not on the sharp-edge list. Each group is added to xatlas as its
-  own mesh, so no chart can cross a group boundary. xatlas may cut a group into more charts; ``patina.mesh.charts``
-  then joins those that lie flat together and cuts hoops and what is longer than the picture.
+  own mesh, so no chart can cross a group boundary. xatlas may cut a group into more charts, and one that it
+  leaves stretched is made anew; ``patina.mesh.charts`` then joins those that lie flat together and cuts hoops and what is longer than the picture.
 - **Split normals and ids survive.** The pack only adds vertices at UV seams. ``xref`` maps every new
   vertex to the frozen vertex it came from; ``position`` and ``normal`` are re-indexed through it.
   Triangle count and order do not change, so ``tri_part`` and ``tri_material`` stay aligned.
@@ -53,6 +53,7 @@ MIN_CHECKED_TEXELS = 64.0      # islands below this UV area (texels) are not che
 MIN_RESOLUTION, MAX_RESOLUTION = 64, 8192
 XATLAS_UNITS = 1000.0          # xatlas gets millimetres: it ignores triangles under about 1.2e-7 square units, 0.12 mm2 in metres
 MOST_SHARED = 0.002           # W324 when more of the used picture belongs to two places of the surface
+STRETCHED = 0.05               # a chart of xatlas with more of its area stretched beyond charts.LIMIT is made anew
 LEAST_FILLED = 0.35            # W322 when the islands cover less of the picture
 JOIN = True                    # neighbouring charts are joined where the surface runs on
 LONGEST = 0.9                  # of the side of the picture: no chart is longer
@@ -311,13 +312,18 @@ def compute_charts(mesh: FrozenMesh) -> _Charts:
 
 
 def _true(mesh: FrozenMesh, xref, uv, tri, chart):
-    """xatlas divides by the height of a triangle: one of 35 mm by 0.0001 mm came out 200 m long, and nothing else had room beside it. A chart with such a triangle is taken apart, and each
-    of its triangles laid flat as it is; what belongs together is joined again afterwards."""
-    from patina.mesh.charts import flat
+    """xatlas divides by the height of a triangle: one of 35 mm by 0.0001 mm came out 200 m long, and nothing else had room beside it. It also leaves some charts stretched by half. A chart with
+    such a triangle, or with more than STRETCHED of its area beyond what a joined piece may have, is taken apart, and each of its triangles laid flat as it is; what belongs together is joined
+    again afterwards."""
+    from patina.mesh.charts import LIMIT, flat, lengths
 
-    P = mesh.position.astype(np.float64)
-    bad = np.zeros(int(chart.max()) + 1, bool)
-    bad[chart[(_edge_lengths(uv, tri).max(1) > 4 * _edge_lengths(P, mesh.triangles).max(1)) & (chart > 0)]] = True
+    P, n = mesh.position.astype(np.float64), int(chart.max()) + 1
+    q, area = flat(P, mesh.triangles.astype(np.int64))
+    large, small = lengths(q, area, uv[tri])
+    off = (large > LIMIT[1]) | (np.abs(small) < LIMIT[0])   # a mirrored chart is turned over later
+    bad = np.bincount(chart, area * off, n) > STRETCHED * np.bincount(chart, area, n)
+    bad[chart[_edge_lengths(uv, tri).max(1) > 4 * _edge_lengths(P, mesh.triangles).max(1)]] = True
+    bad[0] = False
     t = np.flatnonzero(bad[chart])
     if not len(t):
         return xref, uv, tri, chart

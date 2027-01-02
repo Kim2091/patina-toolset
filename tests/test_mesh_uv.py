@@ -307,6 +307,24 @@ def test_a_triangle_without_area_does_not_shrink_the_others(sample):
     assert all(np.linalg.norm(near - c, axis=1).min() < 1.5 / RES for c in t), "it lies on an island"
 
 
+def test_a_dome_is_not_left_stretched():
+    """xatlas laid a fifth of it down at half its size in one direction."""
+    from patina.mesh.charts import LIMIT, flat, lengths
+
+    n, x = 24, np.linspace(-0.5, 0.5, 24)
+    u, v = (a.ravel() for a in np.meshgrid(x, x, indexing="ij"))
+    z = 0.48 * np.exp(-9 * (u * u + v * v))
+    N = np.stack([18 * u * z, 18 * v * z, np.ones(n * n)], 1)
+    i = np.arange(n * n).reshape(n, n)
+    a, b, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
+    m = _flat(np.stack([u, v, z], 1), N / np.linalg.norm(N, axis=1, keepdims=True), np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]))
+    ch = uv.compute_charts(m)
+    q, area = flat(m.position.astype(float), m.triangles.astype(int))
+    large, small = lengths(q, area, ch.uv.astype(float)[ch.triangles])
+    assert area[(large > LIMIT[1]) | (small < LIMIT[0])].sum() < 0.01 * area.sum()
+    assert ch.chart.max() <= 6                          # and it does not fall to pieces for that
+
+
 def test_an_empty_picture_is_reported(monkeypatch):
     m = mesh_samples.SAMPLES["cylinder"]()
     assert not [w for w in uv.pack(m, RES).warnings if w.code == "W322"]
