@@ -854,3 +854,13 @@ def test_things_of_a_scene_do_not_cut_each_other():
         m.tidy()
         return float(next(x.part for x in m.parts if x.name == "foot").nets[0].P[:, 2].min())
     assert abs(triangles(False) - 0.5) < 0.01 and abs(triangles(True) - 0.4) < 0.01
+
+
+@pytest.mark.parametrize("more", [{"coat": 1}, {"metal": 1}, {}, {"wood": True}, *({"skin": k} for k in ("armour", "casting", "machined", "leather", "rubber", "plaster", "asphalt"))], ids=lambda m: "-".join(map(str, *m.items())) if m else "solid")
+def test_a_wreck_can_be_made_of_anything(more):
+    """All of worn, dirt, dust and rust at 1: machined steel asked for more scratches than can be drawn."""
+    m = Model()
+    m.stuff("a", "#8a8a88", 0.5, **more, worn=1.0, dirt=1.0, dust=1.0, rust=1.0, pixel=0.004)
+    m.add("a", box(0.5, 0.2, 0.3, 0.004), "a")
+    got = m.build().meshes[0].skin.evaluate(256).fields
+    assert np.isfinite(got["albedo"]).all() and np.isfinite(got["height"]).all()

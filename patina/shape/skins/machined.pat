@@ -88,7 +88,7 @@ gap    = spot.f1 * chip / 0.22 - deep_                              # metres to 
 dent   = (deep_ / 0.0001).smoothstep(0, 1) * (1 - (gap / (0.35 * chip * 0.3)).smoothstep(-1, 0))
 lip    = (deep_ / 0.0001).smoothstep(0, 1) * (1 - abs(gap / (0.09 * chip) - 0.6)).smoothstep(0, 1)
 # scratches from handling: hairlines in bundles, a few deeper
-hair   = scratches3d(p, n, density=9000 * worn, length=(0.008, 0.06), width=0.00018, spread=180, bundle_size=4, bundle_width=0.004, seed=s + 31) * (1 - 0.8 * seat)
+hair   = scratches3d(p, n, density=clamp(9000 * worn, 0, 5700), length=(0.008, 0.06), width=0.00018, spread=180, bundle_size=4, bundle_width=0.004, seed=s + 31) * (1 - 0.8 * seat)
 score  = scratches3d(p, n, density=1300 * worn, length=(0.008, 0.045), width=0.0003, depth=(0.4, 1), spread=180, bundle_size=2, bundle_width=0.003, seed=s + 32) * (1 - 0.8 * seat)
 
 bright = clamp(max(max(rub, slid), max(0.85 * score, max(0.7 * hair, 0.8 * lip))), 0, 1)                                      # here is clean steel
