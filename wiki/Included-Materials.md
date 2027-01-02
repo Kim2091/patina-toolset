@@ -136,8 +136,8 @@ Turn first: `green`.
 
 ![denim](../docs/cookbook/denim.png)
 
-Blue twill, 25 cm across, woven thread by thread.
-Turn first: the colours in `blue` and `white`, and `count=` and `rows=` in `weave`.
+Washed blue jeans cloth, 15 cm across, woven thread by thread and rubbed pale on top of the yarn.
+Turn first: the number `- 1.35` in `worn` (-1.8 = hardly worn), the colours in `blue` and `white`, and `shrunk=` in `weave`.
 
 ### jute_net
 

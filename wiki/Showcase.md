@@ -110,7 +110,7 @@ Brown tarnish, and green where water stood. [See the recipe](../presets/hammered
 
 ### Denim
 
-Blue twill, woven thread by thread. [See the recipe](../presets/denim.pat)
+Washed blue twill, woven thread by thread, pale where the yarn stands highest. [See the recipe](../presets/denim.pat)
 
 ![Denim: the surface, a ball and the maps](images/showcase/denim.webp)
 
