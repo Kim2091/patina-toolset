@@ -44,7 +44,17 @@ seat   = (max(thing.hollows, (1 - thing.ao) * 0.75) + (cloud(chip * 3, 26, 5, 0.
 place  = clamp(seat + runs_, 0, 1)
 grime  = (seat * (0.55 + 0.6 * film) + runs_ * 0.55 + ((film - 0.5) * 0.5 + (streak - 0.35) * 0.35 * film + (fine - 0.5) * 0.5 + (cloud(chip * 4, 25, 5, 0.6) - 0.5) * 0.5) * (0.15 + 0.85 * place) + dirt * 0.9 - 0.70).smoothstep(0.0, 0.55) * dirt.smoothstep(0, 0.15) * (0.45 + 0.4 * seat) * (0.2 + 0.8 * place)
 haze   = clamp(film * 0.35 + seat * 0.5 + runs_ * 0.6 + thing.drips * 0.15, 0, 1) * dirt * 0.45                         # thin and brown, the colour below still shows
-settle = (thing.sky * (0.75 + 0.5 * film) + thing.hollows * thing.sky * 0.6 + (fine - 0.5) * 0.18 - (0.95 - 0.75 * dust)).smoothstep(0, 0.6) * dust.smoothstep(0, 0.1)
+# dust, last: it falls on all of it (shared/dust.pat)
+dust_at    = p
+dust_dir   = n
+dust_sky   = thing.sky
+dust_foot  = thing.edge_concave
+dust_touch = clamp(thing.edges.smoothstep(0.25, 0.80) * (0.45 + 0.55 * runs) + 0.4 * worn * thing.corners.smoothstep(0.3, 1.0), 0, 1)
+dust_much  = dust
+dust_big   = big
+dust_seed  = s
+use("shared/dust.pat")
+settle = dust_lies
 
 # rust: single points take hold first, where water stays: in joints, along edges, below runs. Each grows outward, so its middle is old, dark and thick and its rim young and orange;
 # beyond the rim lie the first pin pricks. What hands rub stays clean. (thing.film_front: how far it has come, patina/mesh/pieces.py)
@@ -66,5 +76,5 @@ material(base=surface(albedo=mix(tone * (1 + 0.2 * hair - 0.08 * drops), tone * 
     layer("rust", surface(albedo=rust_colour, roughness=rust_rough, metallic=0), mask=rust_there, height=add(thickness=rust_rise)),
     layer("haze", surface(albedo=mix("#2a2118", "#4a3c2b", fine), roughness=0.7, metallic=0), mask=haze * (1 - 0.6 * rust_there), height=keep()),
     layer("grime", surface(albedo=mix("#1d1812", "#3a3126", fine), roughness=0.86, metallic=0), mask=grime * (1 - 0.5 * rust_there), height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.6, height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97, metallic=0), mask=settle, height=keep()),
 ])

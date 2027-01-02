@@ -158,5 +158,5 @@ seen2  = mix(mid_ * mix(color(1, 1, 1), stain, 0.35), mix(col_p * stain, col_c *
 coat   = 0
 
 material(base=surface(albedo=clamp(seen2, 0, 1), roughness=mix(0.95, clamp(base.roughness, 0.75, 1), top_ * broken), metallic=0, height=relief_), layers=[
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.5, height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97, metallic=0), mask=settle * 0.5, height=keep()),
 ])

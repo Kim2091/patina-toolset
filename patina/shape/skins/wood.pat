@@ -79,7 +79,17 @@ film   = cloud(big * 0.14, 11, 6, 0.6)
 seat   = (max(thing.hollows, (1 - thing.ao) * 0.75) + (cloud(chip * 3, 26, 5, 0.6) - 0.5) * 0.7 + (fine - 0.5) * 0.3).smoothstep(0.35, 1.05)
 damp   = (end * 0.8 + thing.drips * 0.35 * wall + (cloud(chip * 6, 27, 5) - 0.5) * 0.6 - 0.45).smoothstep(0, 0.5) * dirt
 grime  = clamp((seat * (0.5 + 0.6 * film) + 0.30 * film * (1 - ring) * (0.4 + 0.6 * fibre)) * (0.2 + 1.2 * dirt), 0, 1) * dirt.smoothstep(0, 0.1) * (1 - 0.7 * rub)
-settle = (thing.sky * (0.75 + 0.5 * film) + thing.hollows * thing.sky * 0.6 + (fine - 0.5) * 0.30 - (0.95 - 0.75 * dust)).smoothstep(0, 0.6) * dust.smoothstep(0, 0.1)
+# dust, last: it falls on all of it (shared/dust.pat)
+dust_at    = p
+dust_dir   = n
+dust_sky   = thing.sky
+dust_foot  = thing.edge_concave
+dust_touch = clamp(thing.edges.smoothstep(0.25, 0.80) * (0.45 + 0.55 * runs) + 0.4 * worn * thing.corners.smoothstep(0.3, 1.0), 0, 1)
+dust_much  = dust
+dust_big   = big
+dust_seed  = s
+use("shared/dust.pat")
+settle = dust_lies
 
 # 5. colour and gloss, last
 fresh  = base.albedo * mix(color(1.16, 1.15, 1.12), color(0.60, 0.47, 0.37), ring * 0.75) * (0.74 + 0.30 * fibre + 0.22 * hair) * (0.88 + 0.24 * band)
@@ -100,5 +110,5 @@ material(base=surface(albedo=tone, roughness=gloss, metallic=0, height=relief), 
     layer("dents", surface(albedo=tone * 0.72, roughness=gloss), mask=dent * 0.8, height=subtract(depth=0.0004)),
     layer("splits", surface(albedo=mix("#17110c", "#33281d", fine), roughness=0.95), mask=crack * 0.92, height=subtract(depth=0.0009)),
     layer("grime", surface(albedo=mix("#1f1710", "#3b2e20", fine), roughness=0.85), mask=grime * 0.75, height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97), mask=settle * (0.75 - 0.55 * ridge), height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97), mask=settle * (0.75 - 0.55 * ridge), height=keep()),
 ])

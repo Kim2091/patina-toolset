@@ -32,5 +32,5 @@ material(base=surface(albedo=hide, roughness=sheen, metallic=0, height=0.0004 + 
     layer("cracks", surface(albedo=mix("#5d4632", "#2a1d13", clamp(0.4 + dirt * 0.6 + (fine - 0.5), 0, 1)), roughness=0.95), mask=cracked * 0.9, height=subtract(depth=0.00022)),
     layer("cuts", surface(albedo=pale_, roughness=0.88), mask=cut.smoothstep(0.35, 0.6) * 0.9, height=subtract(depth=0.00012)),
     layer("grime", surface(albedo=mix("#1f1a14", "#3b3227", fine), roughness=0.88, metallic=0), mask=clamp(cake + 0.25 * dirt * ditch * (1 - out), 0, 1), height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * (0.10 + 0.22 * ditch * flat_ + 0.2 * crease), height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97, metallic=0), mask=settle * (0.10 + 0.22 * ditch * flat_ + 0.2 * crease), height=keep()),
 ])

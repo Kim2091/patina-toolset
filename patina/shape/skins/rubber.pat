@@ -27,5 +27,5 @@ material(base=surface(albedo=skin_, roughness=dull, metallic=0, height=0.0004 + 
     layer("nicks", surface(albedo=base.albedo * (0.8 + 0.4 * fine), roughness=0.8), mask=nick * 0.7, height=subtract(depth=0.0003)),
     layer("cuts", surface(albedo=base.albedo * 0.7, roughness=0.8), mask=cut.smoothstep(0.35, 0.6) * 0.8, height=subtract(depth=0.00015)),
     layer("grime", surface(albedo=mix("#1f1a14", "#3b3227", fine), roughness=0.92, metallic=0), mask=clamp(cake + 0.3 * gap * dirt, 0, 1), height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.28, height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97, metallic=0), mask=settle * 0.28, height=keep()),
 ])

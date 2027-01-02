@@ -50,7 +50,17 @@ smear  = cloud(chip * 14, 27, 6, 0.6) * (0.4 + 0.6 * fbm3d(vec3(P.x + P.z * 0.35
 lies   = hold * hold * (0.55 + 0.75 * cloud(chip * 3.5, 26, 5, 0.62)) + runs_ * 0.45 + (0.22 * smear + 0.08 * film) * (1 - 0.7 * out)
 thick  = clamp(lies * (0.75 + 0.5 * fine) * (0.3 + 1.3 * dirt) * (1 - 0.8 * scuff), 0, 1) * dirt.smoothstep(0, 0.1)
 cake   = (thick + (fine - 0.5) * 0.18 - 0.70).smoothstep(0, 0.40) * 0.8 * hold.smoothstep(0.5, 0.9)              # so much of it that nothing shows through
-settle = (thing.sky * (0.75 + 0.5 * film) + thing.hollows * thing.sky * 0.6 + (fine - 0.5) * 0.30 - (0.95 - 0.75 * dust)).smoothstep(0, 0.6) * dust.smoothstep(0, 0.1)
+# dust, last: it falls on all of it (shared/dust.pat)
+dust_at    = p
+dust_dir   = n
+dust_sky   = thing.sky
+dust_foot  = thing.edge_concave
+dust_touch = clamp(thing.edges.smoothstep(0.25, 0.80) * (0.45 + 0.55 * runs) + 0.4 * worn * thing.corners.smoothstep(0.3, 1.0), 0, 1)
+dust_much  = dust
+dust_big   = big
+dust_seed  = s
+use("shared/dust.pat")
+settle = dust_lies
 stay   = dirt * (cut * 0.7 + nick * 0.4)                             # and in every scratch some is left
 
 # 4. colour and gloss, last
@@ -64,5 +74,5 @@ material(base=surface(albedo=seen_, roughness=gloss, metallic=base.metallic, hei
     layer("nicks", surface(albedo=chalk * (0.75 + 0.4 * fine) * (1 - 0.35 * dirt), roughness=0.85), mask=nick * 0.85, height=subtract(depth=0.00015)),
     layer("cuts", surface(albedo=chalk * (1 - 0.45 * dirt), roughness=0.8), mask=cut.smoothstep(0.35, 0.6), height=subtract(depth=0.00008)),
     layer("grime", surface(albedo=mix("#1f1a14", "#3b3227", fine), roughness=0.88, metallic=0), mask=cake, height=add(thickness=0.00006)),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97, metallic=0), mask=settle * 0.6, height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97, metallic=0), mask=settle, height=keep()),
 ])

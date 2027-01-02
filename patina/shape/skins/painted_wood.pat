@@ -44,5 +44,5 @@ material(base=surface(albedo=wood_, roughness=gloss, metallic=0, height=max(reli
     layer("cracks", surface(albedo=mix("#1c150f", "#3a2e22", fine), roughness=0.92), mask=max(split_, 0.7 * fineck) * (1 - off) * (1 - prime_) * 0.9, height=subtract(depth=0.00025)),
     layer("splits", surface(albedo=mix("#17110c", "#33281d", fine), roughness=0.95), mask=crack * (0.25 + 0.75 * max(off, loose)) * 0.92, height=subtract(depth=0.0009)),
     layer("grime", surface(albedo=mix("#1f1710", "#3b2e20", fine), roughness=0.85), mask=grime * mix(0.45, 0.75, off), height=keep()),
-    layer("dust", surface(albedo=mix("#8d877b", "#a19a8d", fine), roughness=0.97), mask=settle * (0.75 - 0.45 * ridge * off), height=keep()),
+    layer("dust", surface(albedo=dust_colour, roughness=0.97), mask=settle * (0.75 - 0.45 * ridge * off), height=keep()),
 ])
