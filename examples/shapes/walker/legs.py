@@ -287,7 +287,7 @@ def toe(s):
     for x in ((0.17, 0.42, 0.71) if s > 0 else (-0.71, -0.42, -0.17)):
         c = fuse(c, slab_x(hullof([(0, 0, 0.10), (-0.26, 0.055, 0.075)]), x - 0.045, x + 0.045, 0.01), round=0.02)
     c = lighter(c, tol=0.003, turn=9).of("cast")
-    a = folded(B, ["t", "tt", "x", "y", "c", "d"], stand=0.0, thick=0.05, gap=0.0, corner=0.08, ribs=(-0.24, -0.62), axis=1, bolt=0.05, skip=("x", "y", "tt", "c", "d"))
+    a = folded(B, ["t", "tt", "x", "y", "c", "d"], stand=0.0, thick=0.05, gap=0.0, corner=0.08, ribs=(-0.24, -0.62), axis=1, bolt=0.05, inset=0.11, skip=("x", "y", "tt", "c", "d"))
     sole = B.poly("b")[:, :2]
     sole = sole[::-1] if area2(sole) < 0 else sole
     p = plate(shrink(sole, 0.02), 0.05, 0.008, back="round").move(z=G - tz + 0.085).of("steel")

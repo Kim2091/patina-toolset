@@ -59,6 +59,16 @@ cast = carve(cast, tube([(0, 0, -0.1), (0, 0, 0.2)], 0.025), round=0.001)
 ```
 `round` is the radius of a ball that rolls along the joint: it must find room there (not in a bore narrower than itself). What is pushed into another part of the model is cut off at its surface when the model is loaded, and nothing stays hidden inside; but the joint is then a bare line. **So never push a ring, a word or a pipe into a body and leave it so**: it was cast or welded on and needs its rounding (`fuse`). A cutter runs at least 1 mm past the surface. A `sheet` is open below: `thick(body, 0.002)` or a `cap` first, then `fuse`. What moves in another part (a piston in its cylinder) or must stay whole inside it: `m.goes_into("piston")`; it is not cut and not named (W447).
 
+**Plates on a body** (armour, a machine's housing, cladding): name the flat sides of the body once with `Planes`, and plates lie true on them, at any angle.
+```python
+B = Planes({"top": ((0, 0, 1), (0, 0, 1.3)), "front": ((0, -1, 0.35), (0, -1, 0.6)), "side": ((1, 0, 0.15), (0.8, 0, 0.5)),      # direction outwards, a place on that side
+            "corner": ((1, -1, 0.2), (0.6, -0.8, 0.5)), "back": ((0, 1, 0), (0, 0.9, 0)), "low": ((0, 0, -1), (0, 0, 0))}, mirror=True)      # "side_r", "corner_r" come by themselves
+m.add("body", B.body(round=0.03), "cast")
+m.add("lid", clad(B, "top", holes=[circle(0.2)]))                     # one side: cut corners, bolts, on spacers
+m.add("nose", folded(B, ["front", "corner", "corner_r"], ribs=(0.9,)))               # several sides in one piece, welded along the folds
+```
+`B.on("side")` is the place for what stands on a side, `rib(B, 0.9)` the frame behind `ribs=`. The sizes given are those of a vehicle: on a small thing set `stand thick gap corner edge bolt`.
+
 `remesh(part, size=0.004)` draws a new closed net round anything: pieces that merely stand in each other, a tangled scan, a sheet with holes. The surface stays within about detail() (single spots at sharp
 edges a little more), hard edges stay hard, materials and tints stay. Lost are the old layout of the textures (UV) and all that lies inside. A line must be two cells wide to survive and about five to look crisp. An open
 sheet becomes a plate, two and a half cells thick. For a sound part that only has too many triangles, `lighter(part)` is the right tool.
