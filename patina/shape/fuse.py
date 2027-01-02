@@ -200,12 +200,13 @@ class Field:
         """(signed distances, the way that leads away from the body, nearest places, their triangles, the shares of its three corners)"""
         P = np.atleast_2d(P)
         n = len(P)
-        first, least = np.full(n, np.inf), np.full(n, np.inf)
+        least, some = np.full(n, np.inf), []
         for tree, ids, _ in self.trees:                  # a first guess, then only what could be nearer
             e, j = tree.query(P, k=min(3, len(ids)))
             e, j = np.asarray(e).reshape(n, -1), ids[np.asarray(j).reshape(n, -1)]
-            first = np.minimum(first, long(_closest(P[:, None], self.A[self.owner[j]])[0] - P[:, None]).min(1))
+            some.append(j)
             least = np.minimum(least, (e - self.R[j]).min(1))
+        first = long(_closest(P[:, None], self.A[self.owner[np.concatenate(some, 1)]])[0] - P[:, None]).min(1)
         first = np.maximum(first, least) + 2e-9          # the nearest place of a large triangle may lie on a piece of it that was too far off to be kept
         some = []
         for tree, ids, wide in self.trees:
@@ -214,7 +215,8 @@ class Field:
             j = ids[np.fromiter(chain.from_iterable(near), int, len(row))]
             ok = long(self.C[j] - P[row]) - self.R[j] <= first[row]
             some.append(row[ok] * len(self.A) + self.owner[j[ok]])
-        row, t = np.divmod(np.unique(np.concatenate(some)), len(self.A))           # each triangle once
+        some = np.sort(np.concatenate(some))
+        row, t = np.divmod(some[np.r_[True, some[1:] != some[:-1]]], len(self.A))  # each triangle once
         y, s = _closest(P[row], self.A[t])
         q = long(y - P[row])
         d = np.minimum.reduceat(q, np.flatnonzero(np.r_[True, row[1:] != row[:-1]]))
@@ -999,7 +1001,6 @@ def _shut(nets, P, T, own, lab, good, apart) -> tuple[list, list]:
     return out, held
 
 
-@kept
 def one_skin(part: Part, apart: list) -> Part:
     """A finished part whose pieces run into each other, with those joined: no hidden faces, no two skins that cross. A piece counts as closed also when its open border lies inside another one (the head of a
     screw, a weld); what was open to see stays open. Other open pieces, pieces that only touch and stuffs in apart (glass) stay as they are."""

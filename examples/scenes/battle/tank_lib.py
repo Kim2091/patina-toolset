@@ -257,7 +257,7 @@ def folded(B, faces, stand=0.05, thick=0.05, gap=0.02, corner=0.1, edge=0.011, s
         x, y, _ = flat_basis(n)
         o = n * (d + out)
         P, G = [o + 30 * (a * x + b * y) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], ["far"] * 4
-        for j in group - {k}:
+        for j in [j for j in dict.fromkeys(faces) if j != k]:          # not through the set: its order changes from run to run, and nothing that is kept would fit again
             m, e = B.sides[j]
             P, G = clipped(P, G, m, e + out, j)
         for j, (m, e) in lim.items():

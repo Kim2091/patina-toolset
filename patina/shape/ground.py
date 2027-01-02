@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from patina.shape.net import Part, Place, ShapeError, dot, place, unit, welded
+from patina.shape.net import Part, Place, ShapeError, dot, long, place, unit, welded
 
 
 class Surface:
@@ -104,29 +104,28 @@ class Surface:
         return X[r, b], N, np.where(d[r, b] >= 1e6, np.inf, d[r, b])
 
 
+_NEXT = np.array([1, 2, 0])
+_FROM, _TO = np.eye(3), np.eye(3)[_NEXT]                 # the shares of the corners at both ends of each edge
+
+
 def _closest(P, A):
     """The point of each triangle A (..., 3, 3) nearest to P, and its shares of the three corners."""
-    a, b, c = A[..., 0, :], A[..., 1, :], A[..., 2, :]
-    ab, ac, ap = b - a, c - a, P - a
-    d00, d01, d11, d20, d21 = dot(ab, ab), dot(ab, ac), dot(ac, ac), dot(ap, ab), dot(ap, ac)
+    E, to = A.take(_NEXT, -2) - A, P[..., None, :] - A                             # the three edges at once: many ask about a few places, where each call of numpy counts
+    ab, ac, ap = E[..., 0, :], A[..., 2, :] - A[..., 0, :], to[..., 0, :]
+    EE, along = dot(E, E), dot(to, E)
+    d00, d01, d11, d20, d21 = EE[..., 0], dot(ab, ac), dot(ac, ac), along[..., 0], dot(ap, ac)
     den = np.maximum(d00 * d11 - d01 * d01, 1e-40)
     v, w = (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den
-    W = np.stack([1 - v - w, v, w], -1)
-    X = a + ab * v[..., None] + ac * w[..., None]
-    out = W.min(-1) < 0
-    best = np.where(out, np.inf, np.linalg.norm(X - P, axis=-1))
-    for i, j in ((0, 1), (1, 2), (2, 0)):
-        p, q = A[..., i, :], A[..., j, :]
-        t = np.clip(dot(P - p, q - p) / np.maximum(dot(q - p, q - p), 1e-40), 0, 1)
-        Y = p + (q - p) * t[..., None]
-        d = np.linalg.norm(Y - P, axis=-1)
-        m = d < best
-        best = np.where(m, d, best)
-        X = np.where(m[..., None], Y, X)
-        V = np.zeros(W.shape)
-        V[..., i], V[..., j] = 1 - t, t
-        W = np.where(m[..., None], V, W)
-    return X, W
+    u = 1 - v - w
+    X = A[..., 0, :] + ab * v[..., None] + ac * w[..., None]
+    best = np.where((u < 0) | (v < 0) | (w < 0), np.inf, long(X - P))
+    t = np.minimum(np.maximum(along / np.maximum(EE, 1e-40), 0), 1)
+    Y = A + E * t[..., None]
+    d = long(Y - P[..., None, :])
+    i = d.argmin(-1)
+    at = (*np.ogrid[tuple(map(slice, i.shape))], i)
+    m, t = (d[at] < best)[..., None], t[at][..., None]
+    return np.where(m, Y[at], X), np.where(m, _FROM[i] * (1 - t) + _TO[i] * t, np.stack([u, v, w], -1))
 
 
 def land(part: Part, at, towards=(0, 1, 0), up=(0, 0, 1), turn: float = 0.0, miss="error") -> Place:

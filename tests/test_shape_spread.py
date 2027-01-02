@@ -72,3 +72,20 @@ def test_a_thin_triangle_that_welding_turns_over_keeps_its_corners(made):
     s.__dict__.pop("_corners", None)
     d = s.spread()
     assert len(d["triangles"]) == 2 and np.isfinite(d["uv"]).all()
+
+
+def test_helpers_finish_parts_like_one_process(tmp_path, monkeypatch):
+    from patina.shape import tidy
+    from patina.shape.kept import name
+
+    a, b = ball(0.1) + box(0.02, 0.02, 0.4), ball(0.08) + ball(0.06).move(0.07)
+    out = []
+    for i, workers in enumerate((1, 2)):
+        monkeypatch.setenv("PATINA_CACHE_DIR", str(tmp_path / str(i)))
+        monkeypatch.setattr("patina.core.lots.WORKERS", workers)
+        monkeypatch.setattr(tidy, "LARGE", 1)
+        monkeypatch.setattr(tidy, "MANY", 1)
+        if workers > 1:
+            monkeypatch.setattr(tidy, "_finished", type("Never", (), {"known": staticmethod(lambda *j: False)})())      # in this process nobody needs to
+        out.append([name(p) for p in tidy.finished([(a, [], 0.0003), (b, [], None)])])
+    assert out[0] == out[1]

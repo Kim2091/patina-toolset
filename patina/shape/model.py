@@ -122,8 +122,8 @@ class Model:
     def tidy(self) -> None:
         """What was added under one name becomes one part, its closed pieces that run into each other one skin; a part that stands in another one ends at its surface; every part gets the triangles that it needs, and large flat faces are shaded flat; load() does it at the end."""
         from patina.mesh import lean
-        from patina.shape.fuse import cut_back, one_skin
-        from patina.shape.tidy import level, tidied
+        from patina.shape.fuse import cut_back
+        from patina.shape.tidy import finished, level
 
         same: dict[str, Named] = {}
         for x in self.parts:
@@ -136,9 +136,9 @@ class Model:
         clear = sorted({n.stuff for x in self.parts for n in x.part.nets if self.look(n.stuff or "grey").clear})
         for x in self.parts:
             x.made = x.made or x.part.triangles
-            if not named(x, self.whole_):
-                x.part = one_skin(x.part, [c for c in clear if any(n.stuff == c for n in x.part.nets)])
-                x.part = tidied(x.part, x.detail) if go else x.part
+        those = [x for x in self.parts if not named(x, self.whole_)]
+        for x, part in zip(those, finished([(x.part, [c for c in clear if any(n.stuff == c for n in x.part.nets)], x.detail if go else None) for x in those])):
+            x.part = part
         for thing in dict.fromkeys(x.thing for x in self.parts):        # objects of a scene leave each other alone, so a change to one costs nothing for the rest
             those = [x for x in self.parts if x.thing == thing]
             ends = cut_back([x.part for x in those], clear, [i for i, x in enumerate(those) if named(x, [*self.whole_, *self.into])])

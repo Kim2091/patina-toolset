@@ -895,60 +895,18 @@ MANY = 20_000                                            # triangles from which 
 
 def spread_all(skins: list[Skin]) -> None:
     """Works out the missing layouts of many stuffs in several processes at once and keeps them on disk. What goes wrong here is left to Skin.layout, which then says it."""
-    from patina.core.lots import WORKERS
+    from patina.core.helpers import several
 
     todo = sorted((s for s in skins if not s._file("layout").exists()), key=lambda s: -len(s.T))
-    n = min(WORKERS, len(todo))
-    if n < 2 or sum(len(s.T) for s in todo) < MANY:
+    if sum(len(s.T) for s in todo) < MANY:
         return
-    import os
-    import pickle
-    import subprocess
-    import sys
-    from concurrent.futures import ThreadPoolExecutor
-
-    env = os.environ | {"PYTHONPATH": os.pathsep.join(p for p in sys.path if p), "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-    left = iter(todo)                                    # the largest first, so that none is left over at the end
-
-    def work(_):
-        with subprocess.Popen([sys.executable, "-c", "from patina.shape.skin import _helper; _helper()"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env) as p:
-            try:
-                for s in left:
-                    pickle.dump(replace(s, whole=[], shaded=[], every=None), p.stdin)
-                    p.stdin.flush()
-                    if (d := pickle.load(p.stdout)) is not None:
-                        s._save("layout", d)
-            except (OSError, EOFError, pickle.PickleError):
-                pass
-            finally:
-                try:
-                    p.stdin.close()
-                except OSError:
-                    pass
-
-    with ThreadPoolExecutor(n) as pool:
-        list(pool.map(work, range(n)))
+    for s, d in zip(todo, several("patina.shape.skin:_spread", [(replace(s, whole=[], shaded=[], every=None),) for s in todo])):
+        if d is not None:
+            s._save("layout", d)
 
 
-def _helper() -> None:
-    """One process of spread_all: a stuff comes in, its layout goes out."""
-    import os
-    import pickle
-    import sys
-
-    out = os.fdopen(os.dup(1), "wb")
-    os.dup2(2, 1)                                        # what a library prints must not get between
-    while True:
-        try:
-            s = pickle.load(sys.stdin.buffer)
-        except EOFError:
-            return
-        try:
-            d = s.spread()
-        except Exception:  # noqa: BLE001 - the one who asked tries it again himself and then says what is wrong
-            d = None
-        pickle.dump(d, out)
-        out.flush()
+def _spread(s: Skin) -> dict:
+    return s.spread()
 
 
 def _unwrap(mesh, size: int, coarse: float = 0.0):

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import numpy as np
 
+from patina.core.helpers import several
 from patina.mesh import lean
 from patina.shape import lines as L
 from patina.shape.kept import kept
 from patina.shape.net import dot, Net, Part, unit, welded
 
 FEW = 60                                                 # triangles: less is not worth looking at
+LARGE, MANY = 1500, 20_000                                # triangles of a part, and of all such parts together, from which helpers are worth their start
 
 
 def lightened(part: Part, tol: float, turn: float = lean.TURN) -> Part:
@@ -51,14 +53,33 @@ def lightened(part: Part, tol: float, turn: float = lean.TURN) -> Part:
     return Part(out)
 
 
-@kept
-def _tidied(part: Part, tol: float, version: int) -> Part:
-    return lightened(part, tol)
-
-
 def tidied(part: Part, detail: float | None = None) -> Part:
     """A finished part as it is given out: 99 % of it within half of detail() of what was made, single spots up to about one and a half times detail()."""
-    return _tidied(part, (detail or L.tolerance()) / 2, lean.VERSION)
+    return lightened(part, (detail or L.tolerance()) / 2)
+
+
+@kept
+def _finished(part: Part, apart: list, detail: float | None, version: int) -> Part:
+    from patina.shape.fuse import one_skin
+
+    p = one_skin(part, apart)
+    return p if detail is None else tidied(p, detail)
+
+
+def _in_helper(fine: float, *job) -> Part:
+    L.detail(fine)
+    return _finished(*job)
+
+
+def finished(jobs: list[tuple[Part, list, float | None]]) -> list[Part]:
+    """For each (part, stuffs that stay apart, its detail() or None when its triangles stay): its closed pieces that run into each other as one skin, with the triangles that it needs.
+    The large ones that are not known from last time are done by several processes at once; the result is the same."""
+    jobs = [(*j, lean.VERSION) for j in jobs]
+    todo = sorted((j for j in jobs if j[0].triangles >= LARGE and not _finished.known(*j)), key=lambda j: -j[0].triangles)
+    done = {}
+    if sum(j[0].triangles for j in todo) >= MANY:
+        done = {id(j): p for j, p in zip(todo, several("patina.shape.tidy:_in_helper", [(L.tolerance(), *j) for j in todo])) if p is not None}
+    return [done[id(j)] if id(j) in done else _finished(*j) for j in jobs]
 
 
 def level(part: Part) -> Part:
@@ -108,4 +129,4 @@ def level(part: Part) -> Part:
     return Part([replace(n, N=new[i:i + len(n.P)]) for n, i in zip(nets, first)])
 
 
-__all__ = ["level", "lightened", "tidied"]
+__all__ = ["finished", "level", "lightened", "tidied"]

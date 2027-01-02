@@ -15,7 +15,7 @@ import numpy as np
 from patina.shape import lines as L
 from patina.shape.net import Net, Part, Place
 
-ON, SLOW = [True], 0.15                                  # seconds: quicker steps are not worth a file
+ON, SLOW = [True], 0.03                                  # seconds: quicker steps are not worth a file
 RUNS = {"kept": 0, "made": 0}
 TELL, LONG = [None], 3.0                                 # told of each step that takes longer than this many seconds: (its name, seconds)
 
@@ -84,16 +84,19 @@ def _data(p: Part, i: int) -> dict:
 
 def kept(fn):
     """For functions that give a part, or a tuple of parts, and nothing else."""
-    @functools.wraps(fn)
-    def run(*args, **more):
-        if not ON[0]:
-            return fn(*args, **more)
+    def place(args, more) -> Path | None:                # where it is kept; None: it cannot be
         h = hashlib.sha256(_sources() + fn.__name__.encode() + repr(L.tolerance()).encode())
-        if not _fed(h, args, more):
-            return fn(*args, **more)
+        if not ON[0] or not _fed(h, args, more):
+            return None
         from patina.model import build as B
 
-        file = B._folder().with_name("shape") / f"{fn.__name__}-{h.hexdigest()[:32]}.npz"
+        return B._folder().with_name("shape") / f"{fn.__name__}-{h.hexdigest()[:32]}.npz"
+
+    @functools.wraps(fn)
+    def run(*args, **more):
+        file = place(args, more)
+        if file is None:
+            return fn(*args, **more)
         try:
             with np.load(file, allow_pickle=False) as z:
                 out = []
@@ -120,9 +123,12 @@ def kept(fn):
                 d |= _data(p, i)
             if hasattr(r, "extra"):
                 d |= {"+" + k: v for k, v in r.extra().items()}
+            from patina.model import build as B
+
             B._store(file, d)
         return r
     run.remade = None
+    run.known = lambda *args, **more: (file := place(args, more)) is not None and file.exists()
     return run
 
 
