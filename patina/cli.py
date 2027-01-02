@@ -2436,7 +2436,24 @@ def _signed(argv: list[str]) -> list[str]:
     return out
 
 
+def _same_order(argv: list[str]) -> int | None:
+    """Python shuffles sets of names anew at each start. A shape file that goes through one would get other triangles each time, and nothing that is kept on disk would
+    ever be found again. So a command with a shape file starts itself once more with a fixed order (0.02 s). None: nothing to do."""
+    if not sys.flags.hash_randomization or not any(a.endswith(".py") for a in argv):
+        return None
+    env, again = {**os.environ, "PYTHONHASHSEED": "0"}, [sys.executable, *sys.orig_argv[1:]]
+    if os.name == "nt":                                  # exec would give the prompt back before the work is done
+        import subprocess
+
+        return subprocess.run(again, env=env).returncode
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execve(sys.executable, again, env)
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv is None and (code := _same_order(sys.argv[1:])) is not None:
+        return code
     argv = _signed(sys.argv[1:] if argv is None else list(argv))
     parser = build_parser()
     args, extras = parser.parse_known_args(argv)

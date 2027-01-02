@@ -488,14 +488,23 @@ def _off(Y: np.ndarray, A: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     d, i = cKDTree(np.concatenate([A.reshape(-1, 3), A.mean(1)])).query(Y)
     i = np.where(i < 3 * len(A), i // 3, i - 3 * len(A))
     lo, hi, best = A.min(1), A.max(1), d.copy()
-    for y in np.array_split(np.argsort(d), len(d) // 256 + 1):
-        r = best.min()                                   # nothing further away than the best so far is of interest
-        j, k = np.nonzero((np.linalg.norm(np.maximum(np.maximum(lo - Y[y][:, None], Y[y][:, None] - hi), 0), axis=2) < r))
-        if len(j):
-            e = np.linalg.norm(_closest(Y[y[j]], A[k])[0] - Y[y[j]], axis=1)
-            m = int(e.argmin())
-            if e[m] < best[y[j[m]]]:
-                best[y[j[m]]], i[y[j[m]]] = e[m], k[m]
+    mid, far = (lo + hi) / 2, np.linalg.norm(hi - lo, axis=1) / 2
+    size = np.frexp(np.maximum(far, 1e-9))[1]            # triangles of about one size together: round each its own small search
+    for g in np.unique(size):
+        of = np.flatnonzero(size == g)
+        tree, reach = cKDTree(mid[of]), float(far[of].max())
+        near = np.flatnonzero(tree.query(Y)[0] < best.min() + reach)
+        for y in np.array_split(near[np.argsort(d[near])], len(near) // 256 + 1):
+            r = best.min()                               # nothing further away than the best so far is of interest
+            hit = tree.query_ball_point(Y[y], r + reach)
+            j, k = np.repeat(np.arange(len(y)), [len(h) for h in hit]), of[np.concatenate([np.zeros(0, int), *hit]).astype(int)]
+            ok = np.linalg.norm(np.maximum(np.maximum(lo[k] - Y[y[j]], Y[y[j]] - hi[k]), 0), axis=1) < r
+            j, k = j[ok], k[ok]
+            if len(j):
+                e = np.linalg.norm(_closest(Y[y[j]], A[k])[0] - Y[y[j]], axis=1)
+                m = int(e.argmin())
+                if e[m] < best[y[j[m]]]:
+                    best[y[j[m]]], i[y[j[m]]] = e[m], k[m]
     return best, i
 
 

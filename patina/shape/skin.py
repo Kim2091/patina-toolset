@@ -291,6 +291,7 @@ class Skin:
             uv = np.stack([(uv[:, 0] * S - x) / side, 1 - ((1 - uv[:, 1]) * S - y) / side], 1).astype(np.float32)
             per = whole.density_at(S) / side
             return SimpleNamespace(mesh=replace(whole.mesh, uv=uv), texel_density=per * side, resolution=side, density_at=lambda s: per * s, corner=whole.corner)
+        from patina.mesh import uv as UV
         from patina.mesh.frozen import from_arrays
 
         T = len(self.T)
@@ -321,10 +322,12 @@ class Skin:
             full = reach(size)                           # all of it where whole windows reach: else a row more is made for a narrow strip
             uv = np.stack([m.uv[:, 0] * full, 1 - (1 - m.uv[:, 1]) * full], 1).astype(np.float32)
             d = {"xref": m.xref, "uv": uv, "triangles": m.triangles, "tri_island": m.tri_island, "density": np.array(full * lay.texel_density / lay.resolution), "size": np.array(size)}
+            much, who = UV.shared(from_arrays({"position": P[d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head))
+            d |= {"shared": np.array(much), "sharing": np.array(who, int)}
             self._save("layout", d)
         m = from_arrays({"position": base["position"][d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head)
         per, R = float(d["density"]), int(d["size"])     # density: pictures per metre
-        return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]])
+        return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]], shared=(float(d["shared"]), d["sharing"]))
 
     def size_for(self, fine: float) -> int:
         """The smallest size at which one of its pixels is not much larger than one of `fine` pixels per metre. For looking: only a close-up needs the largest, and only of what it shows."""
@@ -642,7 +645,7 @@ class Skin:
             out.append(_warn("W323", f"stuff {self.name}: a pixel covers {real * 1000:.2g} mm at {self.pixels} px, {self.pixel * 1000:.2g} mm were asked for; finer grain and scratches do not show"
                              + (f" ({1000 / self.layout.density_at(size):.2g} mm at the {size} px written now)" if size < self.pixels else ""),
                              "it has got as many pictures as one stuff can have, or it is one large piece: make it of several parts, or ask for a larger pixel=", {"mm": round(real * 1000, 4), "asked_mm": round(self.pixel * 1000, 4)}))
-        twice, who = UV.shared(self.layout.mesh)
+        twice, who = self.layout.shared
         if twice > UV.MOST_SHARED:
             of = sorted({self.layout.mesh.parts[int(k)] for k in np.asarray(self.layout.mesh.tri_part)[np.isin(self.layout.mesh.tri_island, who)]})
             out.append(_warn("W324", f"stuff {self.name}: {twice:.1%} of its picture belongs to two places of the surface, on " + ", ".join(of[:4]),
