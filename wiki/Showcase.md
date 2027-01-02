@@ -1,6 +1,6 @@
 # Showcase
 
-22 of the 24 materials that come with Patina. Each one is drawn from a short text recipe that you can open, copy and change. There is no photo in any of them.
+The 24 materials that come with Patina. Each one is drawn from a short text recipe that you can open, copy and change. There is no photo in any of them.
 
 Every picture shows the surface up close, a ball with its real relief in studio light (rendered in Blender), and the maps.
 
@@ -86,6 +86,12 @@ Sun-bleached sticks on dark soil. [See the recipe](../presets/driftwood.pat)
 
 ![Driftwood: the surface, a ball and the maps](images/showcase/driftwood.webp)
 
+### Old bark
+
+Ridges that fork and join, with older layers in the furrows and lichen on the tops. Began as a recipe by [extremophi1e](https://github.com/extremophi1e). [See the recipe](../presets/furrowed_bark.pat)
+
+![Old bark: the surface, a ball and the maps](images/showcase/old-bark.webp)
+
 ## Metal
 
 ### Scaling rust
@@ -137,6 +143,12 @@ A black buttoned leather seat. [See the recipe](../presets/tufted_leather.pat)
 Soft folds over a pebbled grain. [See the recipe](../presets/leather_folds.pat)
 
 ![Folded leather: the surface, a ball and the maps](images/showcase/folded-leather.webp)
+
+### Raw meat
+
+Fine straight strands in long muscles, with fat along the seams. Began as a recipe by [extremophi1e](https://github.com/extremophi1e). [See the recipe](../presets/raw_meat.pat)
+
+![Raw meat: the surface, a ball and the maps](images/showcase/raw-meat.webp)
 
 ### Terrazzo
 
