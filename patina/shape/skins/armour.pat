@@ -21,6 +21,10 @@ patches = 1.0                                                       # how much w
 mud     = 1.2                                                       # up to what height mud splashes, metres above 0; 0 none
 uneven  = 1.0                                                       # how much tone and gloss vary where nothing has happened yet: 0 not at all
 melt    = 0.0                                                       # water from melting snow has stood and run here: 0 never, 1 large patches of rust below it, 2 most of the paint is gone
+burn    = 0.0                                                       # a shell or a fire: how far from its middle the paint is blown off, metres; charred paint and soot reach further. 0: none
+burn_x  = 0.0                                                       # the place of its middle, metres in the model, across
+burn_y  = 0.0                                                       # the same, deep
+burn_z  = 0.0                                                       # the same, up
 
 # ------------------------------------------------------------ how it is made
 p = thing.position
@@ -104,9 +108,17 @@ soaked  = mix(-1.0, 0.85 * pools + 0.55 * watered + 0.26 * cloud(0.060, 111, 5, 
 blister = worley3d(q + bend, scale=40, seed=s + 117)                 # ahead of that single blisters burst, the more the closer
 burst   = mix(-1.0, 0.10 + 0.24 * fract(blister.id * 13) - blister.f1 + 0.16 * (crumb - 0.5), (0.55 * soaked.smoothstep(-0.32, 0.02) - blister.id).smoothstep(0, 0.01))       # far below 0 where there is none: the paint there is whole
 field   = max(field, max(7 * soaked, 2.5 * burst - 0.0005))          # it breaks off at a clear edge, the coats show for some millimetres only
-off1   = torn(field + 0.150 + 0.08 * (cloud(0.022, 49, 3) - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the top coat
-off2   = torn(field + 0.085 + 0.05 * (bits2.id - 0.5), 0.005) * worn.smoothstep(0, 0.03)       # the older one
-off3   = torn(field, 0.005) * worn.smoothstep(0, 0.03)               # and the primer
+# ---- a blast comes last of all and takes everything off
+scorch_at   = p
+scorch_from = vec3(burn_x, burn_y, burn_z)
+scorch_size = burn
+scorch_edge = edge
+scorch_seed = s
+use("shared/scorch.pat")
+field   = max(mix(-9.0, field, worn.smoothstep(0, 0.03)), 0.5 * scorch_gone)            # new paint is whole, unless it was hit
+off1   = torn(field + 0.150 + 0.08 * (cloud(0.022, 49, 3) - 0.5), 0.005)       # the top coat
+off2   = torn(field + 0.085 + 0.05 * (bits2.id - 0.5), 0.005)       # the older one
+off3   = torn(field, 0.005)               # and the primer
 single = worley3d(q + bend * 0.5, scale=0.30 / chip, seed=s + 52)    # a stone, a tool: single chips on open faces, few, and several where it was hit; most are only millimetres wide
 small  = fract(single.id * 37)
 hit    = (0.03 + 0.30 * small * small * small - single.f1 + 0.16 * (crumb - 0.5) + 0.20 * (bits3.id - 0.5)) * (single.id - 0.955 + 0.07 * (worn - 0.4) + 0.16 * (cloud(0.45, 53, 3) - 0.56)).smoothstep(0, 0.002) * open_ * worn.smoothstep(0, 0.1)
@@ -140,7 +152,7 @@ smooth_ = 0.00008 * peel * (orange - 0.5) * (1 - gone1) * (1 - 0.7 * brush) + 0.
 bare   = gone3
 young  = cloud(0.012, 70, 6, 0.75)
 eaten  = bare * (0.45 * young + 0.35 * cloud(0.10, 71, 3) + 0.25 * (0.5 - proud) + 0.20 * (grit - 0.5) + 0.85 * rust - 0.30 * edge - 0.42).smoothstep(0, 0.22) * rust.smoothstep(0, 0.1)
-eaten  = max(eaten, bare * max(soaked.smoothstep(0, 0.02), burst.smoothstep(0, 0.02)) * rust.smoothstep(0, 0.1))
+eaten  = max(eaten, bare * max(soaked.smoothstep(0, 0.02), burst.smoothstep(0, 0.02)) * rust.smoothstep(0, 0.1)) * (1 - scorch_char)        # fresh steel has not rusted yet
 run_at   = p
 run_dir  = n
 run_from = thing.run_start(0.60)
@@ -199,32 +211,33 @@ second = mix(mix("#8a8468", "#4b5140", light.smoothstep(0.08, 0.26)), base.albed
 first_ = under.albedo * (0.80 + 0.22 * young + 0.20 * grit)
 metal_ = mix(mix("#4a4744", "#7d7a76", grit * 0.5 + 0.5 * cloud(0.004, 102, 4, 0.7)), "#3a3634", skin1 * 0.7 * (1 - edge))              # mill scale is blue black
 rusty  = mix(mix("#2e1e18", "#5a3a29", young), "#80532f", (cloud(0.006, 103, 5, 0.8) + 0.3 * (grit - 0.5) - 0.62).smoothstep(0, 0.25)) * (0.75 + 0.5 * grit)
-iron   = mix(metal_, mix(rusty, rust_colour, melt.smoothstep(0, 0.05)), eaten)
+iron   = mix(metal_ * scorch_tint, mix(rusty, rust_colour, melt.smoothstep(0, 0.05)), eaten)
 
 def seen(a, b): return (a - b).smoothstep(-0.000012, 0.000012)
 on3    = seen(coat3, 0.000035)
 on2    = seen(coat2, 0.000050)
 on1    = seen(coat1 + extra, 0.000070)
 clean  = mix(mix(mix(iron, first_, on3), second, on2), paint, on1)
+clean  = mix(clean, clean * mix(color(0.66, 0.47, 0.33), color(0.17, 0.14, 0.12), scorch_char.smoothstep(0.35, 0.95)) * (0.75 + 0.5 * scorch_grain), scorch_char * on3)          # paint goes brown, then black
 gloss  = mix(mix(mix(mix(0.46 + 0.14 * grit, 0.88, eaten), under.roughness, on3), 0.74, on2), clamp(base.roughness + 0.10 * uneven * (cloud(0.06, 104, 6, 0.7) - 0.5) + 0.05 * dry - 0.10 * rubbed + 0.22 * sun + 0.06 * (grit - 0.5) - 0.03 * brush, 0.2, 1), on1)
 wet    = mix(clean, clean * color(0.50, 0.41, 0.33), clamp(0.80 * grime + 0.35 * dirt * sunk * (0.6 - pebble).smoothstep(0, 0.4), 0, 1))
 stained = mix(wet, mix("#5a3219", mix("#8f5a2c", "#a5632c", melt.smoothstep(0, 0.05)), young), clamp(0.55 * stain + 0.75 * halo, 0, 0.8))
 rinsed = clamp(1.3 * brown, 0, 1) * (1 - bare)
 stained = stained * mix(mix(color(1, 1, 1), color(0.80, 0.52, 0.27), rinsed.smoothstep(0, 0.5)), color(0.42, 0.19, 0.075), rinsed.smoothstep(0.40, 1.0))       # a thin film of rust is yellow brown, a thick one dark
 powder = mix("#9a8c74", "#b1a48c", crumb)
-dusty  = mix(stained, powder, clamp(0.55 * lies + 0.55 * film2 + 0.33 * dust.smoothstep(0, 0.5) * bed * (1 - 0.6 * washed) * cloud(0.09, 109, 5, 0.6), 0, 0.8))
+dusty  = mix(stained, powder, (1 - scorch_char) * clamp(0.55 * lies + 0.55 * film2 + 0.33 * dust.smoothstep(0, 0.5) * bed * (1 - 0.6 * washed) * cloud(0.09, 109, 5, 0.6), 0, 0.8))
 soil   = mix(mix("#5f4f3c", "#8d7a60", 0.5 * cloud(0.03, 105, 6, 0.7) + 0.5 * grit), "#a3927a", 0.35 * cloud(0.12, 106, 4))
 
-relief_ = body + film_ + smooth_ + 0.00003 * eaten * (young + grit) + eaten * rust_rise * melt.smoothstep(0, 0.05)
+relief_ = body + film_ + smooth_ + scorch_rise * on3 + 0.00003 * eaten * (young + grit) + eaten * rust_rise * melt.smoothstep(0, 0.05)
 on_    = (clod - (body - mean_) * 0.6).smoothstep(-0.00006, 0.00006)
 shown  = (1 - on_) * on1                                            # the skin of the binder is only on whole paint; sun and dust take it, hands and boots polish it
-coat_weight = clamp(shown * (1 - 0.8 * sun) * (1 - lies) * (1 - 0.7 * film2) * (1 - grime) * (0.7 + 0.6 * rubbed + 0.5 * brush), 0, 1)
-specular_weight = clamp(1 - 0.75 * max(max(eaten * (1 - on1), on_), max(0.8 * lies, 0.5 * grime)), 0, 1)      # rust, dirt and dust are full of holes
+coat_weight = clamp(shown * (1 - max(scorch_char, scorch_soot)) * (1 - 0.8 * sun) * (1 - lies) * (1 - 0.7 * film2) * (1 - grime) * (0.7 + 0.6 * rubbed + 0.5 * brush), 0, 1)
+specular_weight = clamp(1 - 0.75 * max(scorch_soot, max(eaten * (1 - on1), on_), max(0.8 * lies, 0.5 * grime)), 0, 1)      # rust, dirt and dust are full of holes
 
 
 # ---- wet where the water still runs
 damp   = clamp(1.4 * thing.runs(0.45) * lane + 0.5 * settled, 0, 1) * melt.smoothstep(0, 0.1)
-dry_c  = clamp(mix(dusty, soil, on_), 0, 1)
-dry_r  = clamp(mix(mix(gloss, 0.92, clamp(0.6 * grime + 0.8 * lies + 0.5 * film2 + 0.4 * brown, 0, 1)), 0.96, on_), 0.05, 1)
+dry_c  = clamp(mix(mix(dusty, soil, on_), "#171412", scorch_soot), 0, 1)
+dry_r  = clamp(mix(mix(gloss, 0.92, clamp(0.6 * grime + 0.8 * lies + 0.5 * film2 + 0.4 * brown, 0, 1)), 0.96, on_) + 0.35 * max(scorch_soot, scorch_char), 0.05, 0.97)
 
-material(base=surface(albedo=dry_c * mix(1, 0.66, damp), roughness=mix(dry_r, 0.30, 0.6 * damp), metallic=(1 - on3) * (1 - on2) * (1 - on1) * (1 - eaten) * (1 - 0.8 * lies) * (1 - on_), height=wave + relief_ + max(clod, 0) * on_))
+material(base=surface(albedo=dry_c * mix(1, 0.66, damp), roughness=mix(dry_r, 0.30, 0.6 * damp), metallic=(1 - on3) * (1 - on2) * (1 - on1) * (1 - eaten) * (1 - 0.8 * lies) * (1 - on_) * (1 - 0.85 * scorch_soot), height=wave + relief_ + max(clod, 0) * on_))

@@ -812,3 +812,33 @@ def test_a_thing_in_a_large_scene_wears_as_if_it_stood_alone():
     there = scene.meshes[0]
     assert [q.look for q in scene.meshes] == ["paint", "earth", "paint_field"]
     assert there.skin.text == alone.skin.text and there.skin.shape_key == alone.skin.shape_key
+
+
+def test_a_blast_bares_the_steel_and_its_soot_fades():
+    """burn in the armour: steel in the middle, black beside it, and the paint as it was further out."""
+    from patina.shape import Model, box
+    def look(**tune):
+        m = Model()
+        m.stuff("hull", colour="#b59a6e", rough=0.7, skin="armour", worn=0.0, dirt=0.0, dust=0.0, rust=0.0, pixel=0.01, tune={"mud": 0, **tune})
+        m.add("plate", box(3, 0.05, 3), "hull")
+        x = m.build().meshes[0].skin
+        d, o = x.measured(512), x.evaluate(512).fields
+        on = d["coverage"] > 0
+        return np.linalg.norm(d["position"][on], axis=1), o["albedo"][..., :3][on].mean(1), o["metallic"][on].reshape(on.sum(), -1)[:, 0]
+    (r, new, _), (_, lit, metal) = look(), look(burn=0.25)
+    middle, beside, out = r < 0.15, (r > 0.40) & (r < 0.5), r > 1.45
+    assert metal[middle].mean() > 0.4 > 0.1 > metal[beside].mean() and metal[out].mean() < 0.001
+    dark = [float((lit / new)[(r > a) & (r < a + 0.1)].mean()) for a in np.arange(0.4, 1.4, 0.1)]
+    assert dark[0] < 0.55 and dark[-1] > 0.9 and max(a - b for a, b in zip(dark, dark[1:])) < 0.06 and max(b - a for a, b in zip(dark, dark[1:])) < 0.3, dark      # no border anywhere
+
+
+def test_a_laid_out_skin_can_be_kept_in_a_file():
+    """A large scene is built once and then drawn in many runs."""
+    import pickle
+    m = Model()
+    m.stuff("hull", colour="#b59a6e", worn=0.3, pixel=0.01)
+    m.add("plate", box(1, 0.05, 1), "hull")
+    x = m.build().meshes[0].skin
+    size = x.pixels
+    y = pickle.loads(pickle.dumps(x))
+    assert y.pixels == size and y.size_for(100) == x.size_for(100)

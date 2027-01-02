@@ -21,9 +21,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import operator
 import re
 from dataclasses import dataclass, field, replace
-from functools import cached_property
+from functools import cached_property, partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -301,7 +302,7 @@ class Skin:
             uv = np.asarray(whole.mesh.uv, float)
             uv = np.stack([(uv[:, 0] * S - x) / side, 1 - ((1 - uv[:, 1]) * S - y) / side], 1).astype(np.float32)
             per = whole.density_at(S) / side
-            return SimpleNamespace(mesh=replace(whole.mesh, uv=uv), texel_density=per * side, resolution=side, density_at=lambda s: per * s, corner=whole.corner)
+            return SimpleNamespace(mesh=replace(whole.mesh, uv=uv), texel_density=per * side, resolution=side, density_at=partial(operator.mul, per), corner=whole.corner)
         head, base, ids, tri, old = self._corners
         d = self._load("layout")
         if d is None:
@@ -312,7 +313,7 @@ class Skin:
 
         m = from_arrays({"position": base["position"][d["xref"]], "normal": base["normal"][d["xref"]], **{k: d[k] for k in ("xref", "uv", "triangles", "tri_island")}, **ids}, head)
         per, R = float(d["density"]), int(d["size"])     # density: pictures per metre
-        return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=lambda s: per * s, corner=old[d["xref"]], shared=(float(d["shared"]), d["sharing"]))
+        return SimpleNamespace(mesh=m, texel_density=per * R, resolution=R, density_at=partial(operator.mul, per), corner=old[d["xref"]], shared=(float(d["shared"]), d["sharing"]))
 
     @cached_property
     def _corners(self) -> tuple[dict, dict, dict, np.ndarray, np.ndarray]:
